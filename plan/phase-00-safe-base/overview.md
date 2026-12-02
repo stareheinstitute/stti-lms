@@ -6,7 +6,7 @@ Fill this in after the Definition of Done is met. Every section is mandatory; wr
 
 | Step | State | Date | Notes |
 |---|---|---|---|
-| 00.01 Close the old system and start version control | Done except the owner's decision | 2026-12-02 | Git started on `main`, repository test added. The decision to fix or pause the old live system is still open. |
+| 00.01 Close the old system and start version control | Done | 2026-12-02 | Git started on `main`, repository test added. Owner decided on 2026-12-02 to fix the old live system; the hotfix was applied (see design decisions). |
 | 00.02 Remove website references to missing modules | Done | 2026-12-02 | No website file refers to `@ee/`; the placeholder folder is gone. Type check clean; no web test fails that did not already fail on the untouched copy; smoke test 14/14; screenshots show no page errors. |
 | 00.03 Remove backend references to the missing package | Done | 2026-12-02 | `ee_hooks` and every `ee` import are gone; the app imports cleanly. Full backend suite: 132 failed, 12496 passed, 45 skipped (13 min with 4 workers); the 129 baseline failures are unchanged and the 4 new ones were fixed afterwards. Guard tests in `src/tests/core/test_enterprise_package_removal.py`. |
 | 00.04 Remove sales and multi-organisation features | Not started |  |  |
@@ -18,7 +18,7 @@ _Path, purpose, anything non-obvious._
 
 ## Design decisions and rationale
 
-- The owner's decision on the old system: ____
+- The owner's decision on the old system: fix it (2026-12-02). Hotfix `STTI Hub/stti-hub/supabase/hotfixes/001_lock_open_policies.sql` was tested on the test project (17 database tests, which fail before the fix and pass after), then applied to production on 2026-12-02. Way back: `001_lock_open_policies.rollback.sql`; the 63 policies before the change are in `docs/runbooks/policies-before.md`. It closes attendance (A3), notifications and grading templates (A4), anonymous profile reads (A19), role/status self-promotion (A20), self-created admin profiles (A21) and student score edits (A22). Left open on purpose: signed-in users can still read all profiles (the groups and support pages need it); the 30 seeded logins are not deleted (needs the owner's approval, but they can no longer become admin); a support ticket may still insert a notification addressed to an admin; no database dump was taken because PostgreSQL client tools are not installed here. The old app's support-ticket action should move to the service client when that app is next deployed.
 - Security checks that depended on a removed hook: now stricter, never looser. Impersonation tokens are always refused; features without code here (`UNAVAILABLE_FEATURES`) still answer 403; group email and manager digests answer 501; play activities are refused; paywall and lock-by-purchase checks are gone, so nothing can be locked by payment.
 - Full backend suite duration and baseline failures: untouched copy 129 failed / 12635 passed / 45 skipped in 4071 s (single worker). After 00.03: 4 workers, 794 s. Baseline failures are Windows symlink/file-response, import hardening, sqlite storage, drip and course-copy tests.
 - ____
