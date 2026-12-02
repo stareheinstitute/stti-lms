@@ -492,18 +492,3 @@ async def test_summary_reports_overdue_and_org_policy(db, org, admin_user, regul
     assert summary["at_risk"] is True
 
 
-async def test_ee_risk_reasons_hook():
-    from unittest.mock import AsyncMock, patch
-    from types import SimpleNamespace
-
-    from src.core.ee_hooks import get_ee_member_risk_reasons
-
-    reason = {"code": "training_overdue", "params": {"count": 1, "title": "Safety"}}
-    with patch("src.core.ee_hooks.get_ee_hooks", return_value=None):
-        assert await get_ee_member_risk_reasons(1, 2, None) == []
-    hooks = SimpleNamespace(member_risk_reasons=AsyncMock(return_value=(reason,)))
-    with patch("src.core.ee_hooks.get_ee_hooks", return_value=hooks):
-        assert await get_ee_member_risk_reasons(1, 2, None) == [reason]
-    broken = SimpleNamespace(member_risk_reasons=AsyncMock(side_effect=RuntimeError("boom")))
-    with patch("src.core.ee_hooks.get_ee_hooks", return_value=broken):
-        assert await get_ee_member_risk_reasons(1, 2, None) == []

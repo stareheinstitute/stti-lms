@@ -1,7 +1,7 @@
 """RAG retrieval only returns content the caller could open directly.
 
 Covers the course-level scope built before the vector search and the
-activity-level filter (drafts, locks, paid access) applied to its results.
+activity-level filter (drafts, locks) applied to its results.
 """
 
 from datetime import datetime
@@ -212,15 +212,6 @@ class TestActivityFilter:
         scope.co_readers = [blind, never]
         assert await filter_readable_chunks([_row(course, visible)], scope, db) == []
 
-    async def test_paid_activity_is_dropped_without_access(
-        self, db, org, regular_user, course, chapter, mock_request
-    ):
-        paid = await _activity(db, org, course, chapter, 46, "act_paid")
-        scope = await build_rag_access_scope(mock_request, regular_user, org.id, db, course=course)
-        with patch.object(
-            rag_access, "check_ee_activity_paid_access", new=AsyncMock(return_value=False)
-        ):
-            assert await filter_readable_chunks([_row(course, paid)], scope, db) == []
 
     async def test_rows_outside_scope_are_dropped(
         self, db, org, regular_user, course, chapter, private_course, mock_request

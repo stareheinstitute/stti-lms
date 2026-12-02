@@ -21,7 +21,7 @@ from sqlalchemy import func, update
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.db.courses.courses import Course
 from src.db.org_invitations import InvitationStatus, OrgInvitation, OrgInviteCode
 from src.db.organizations import Organization
@@ -366,7 +366,7 @@ async def close_pending_invitations(
         db_session.add(inv)
     await db_session.commit()
     for inv in rows:
-        audit_event(
+        record_event(
             request, action="members.invitation.closed", org_id=org_id, actor=actor,
             target_type="invitation", target_id=inv.invitation_uuid, target_name=inv.email,
             details={"reason": "joined_another_way"},
@@ -503,13 +503,13 @@ async def accept_invitation(
     _invalidate_session_cache(user.id)
     await _after_grants(request, db_session, org, user, groups, courses, "invitation")
 
-    audit_event(
+    record_event(
         request, action="members.invitation.accepted", org_id=org.id, actor=user,
         target_type="invitation", target_id=inv.invitation_uuid, target_name=inv.email,
         details={"via": via, "joined": created},
     )
     if role_applied and previous_role_id != role.id:
-        audit_event(
+        record_event(
             request, action="members.invitation.role_applied", org_id=org.id, actor=user,
             target_type="user", target_id=user.user_uuid, target_name=user.username,
             changes={"role": {"from": await role_name(db_session, previous_role_id) if previous_role_id else None, "to": role.name}},
@@ -621,7 +621,7 @@ async def apply_invite_code(
 
             _invalidate_session_cache(user.id)
         await _after_grants(request, db_session, org, user, groups, courses, "invite_code")
-        audit_event(
+        record_event(
             request, action="members.invite_code.used", org_id=org.id, actor=user,
             target_type="invite_code", target_id=code.code_uuid,
             details={

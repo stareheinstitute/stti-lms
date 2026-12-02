@@ -347,9 +347,6 @@ async def verify_email_token(
         claimed_password = bool(user.password)
         await claim_account_on_inbox_proof(user, db_session)
     else:
-        # Identity-provider links made while the address was unproven go first.
-        await _drop_unverified_sso_links(user.id, db_session)
-
         # Mark email as verified
         user.email_verified = True
         user.email_verified_at = datetime.now(timezone.utc).isoformat()
@@ -362,9 +359,7 @@ async def verify_email_token(
     r.delete(redis_key)
 
     # Grants held for this address until it was proven (EE: CRM rules).
-    from src.core.ee_hooks import notify_ee_email_verified
 
-    notify_ee_email_verified(user.id)
 
     # Invitations addressed to the now-proven inbox apply.
     await _apply_invitations(request, db_session, user)
@@ -391,12 +386,6 @@ async def _invitations_waiting(db_session: AsyncSession, email: str) -> bool:
     from src.services.onboarding.invites import _db_pending, _pending_records
 
     return bool(await _db_pending(db_session, email)) or bool(_pending_records(email))
-
-
-async def _drop_unverified_sso_links(user_id: int, db_session: AsyncSession) -> None:
-    from src.services.auth.utils import _drop_unverified_sso_links as drop
-
-    await drop(user_id, db_session)
 
 
 async def _apply_invitations(request: Request, db_session: AsyncSession, user: User) -> None:

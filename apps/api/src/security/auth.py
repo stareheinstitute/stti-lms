@@ -19,22 +19,18 @@ from src.security.embed_session import enforce_embed_scope
 from src.security.impersonation import (
     CODE_DENIED as IMPERSONATION_CODE_DENIED,
     CODE_ENDED as IMPERSONATION_CODE_ENDED,
-    CODE_WRONG_ORG as IMPERSONATION_CODE_WRONG_ORG,
     REASON_TOKEN_EXPIRED as IMPERSONATION_REASON_TOKEN_EXPIRED,
     context_from_claims,
     error_detail as impersonation_error_detail,
-    impersonation_end_reason,
     report_denied as report_impersonation_denied,
     report_misplaced as report_misplaced_impersonation,
     request_policy as impersonation_request_policy,
     resolve_credential as resolve_impersonation_credential,
-    set_impersonation,
 )
 from src.security.session_context import (
     AMR_CLAIM,
     AUTH_METHOD_API_TOKEN,
     AUTH_METHOD_EMBED,
-    AUTH_METHOD_IMPERSONATION,
     CUSTOM_DOMAIN_CLAIM,
     LEGACY_GRACE_CLAIM,
     SORG_CLAIM,
@@ -904,11 +900,8 @@ async def _resolve_impersonated_user(
 ) -> PublicUser:
     """Resolve an impersonation token to the target user.
 
-    The EE hook confirms the server-side record (live, not revoked, token
-    fingerprint, impersonator still allowed, target still a non-staff member
-    holding the role the session allows) and returns the target's row. The
-    target's own memberships and roles then decide everything, exactly as if
-    they had signed in, with no backoffice bypass and no activity tracking.
+    Impersonation is not part of this app: a token that claims it is always
+    refused with the "ended" error.
     """
     ctx = context_from_claims(payload)
     if ctx is None:
@@ -923,38 +916,9 @@ async def _resolve_impersonated_user(
         code = IMPERSONATION_CODE_DENIED if decision == "swallow" else decision
         report_impersonation_denied(ctx, method, path, code)
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=impersonation_error_detail(code))
-    from src.core.ee_hooks import get_ee_hooks
-
-    hooks = get_ee_hooks()
-    confirm = getattr(hooks, "confirm_impersonation", None) if hooks else None
-    if confirm is None:
-        raise _impersonation_ended_exception()
-    user = await confirm(db_session, ctx)
-    if user is None:
-        # Say why (revoked, expired, permission changed…) so the badge can.
-        raise _impersonation_ended_exception(await impersonation_end_reason(db_session, ctx))
-
-    scoped_org = await _request_org_id(request, db_session)
-    if scoped_org is not None and scoped_org != ctx.org_id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=impersonation_error_detail(IMPERSONATION_CODE_WRONG_ORG),
-        )
-
-    label = " ".join(p for p in (user.first_name, user.last_name) if p).strip() or user.username
-    confirmed = ctx.confirmed(label)
-    public_user = PublicUser(**user.model_dump())
-    backoffice_memo = getattr(db_session, "_backoffice_cache", None)
-    if not isinstance(backoffice_memo, dict):
-        backoffice_memo = {}
-        db_session._backoffice_cache = backoffice_memo
-    backoffice_memo[user.id] = False
-    request.state.user = public_user
-    request.state.is_api_token = False
-    request.state.impersonation = confirmed
-    set_impersonation(confirmed)
-    _publish_session_provenance(AUTH_METHOD_IMPERSONATION, ctx.org_id)
-    return public_user
+    # Nothing in this app can confirm an impersonation session, so every
+    # impersonation token is refused (fail closed).
+    raise _impersonation_ended_exception()
 
 
 async def non_public_endpoint(current_user: UserRead | AnonymousUser):

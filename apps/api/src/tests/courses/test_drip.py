@@ -281,7 +281,6 @@ async def drip_course(db, org, course):
 @pytest.fixture
 def tree_patches():
     with patch("src.services.courses.chapters.check_resource_access", new_callable=AsyncMock), \
-         patch("src.services.courses.chapters.check_ee_activity_paid_access", new=AsyncMock(return_value=True)), \
          patch("src.services.courses.activities.access.can_edit_course", new=AsyncMock(return_value=False)):
         yield
 
@@ -368,7 +367,6 @@ class TestCourseTree:
 
     async def test_editor_sees_everything(self, db, drip_course, regular_user, mock_request):
         with patch("src.services.courses.chapters.check_resource_access", new_callable=AsyncMock), \
-             patch("src.services.courses.chapters.check_ee_activity_paid_access", new=AsyncMock(return_value=True)), \
              patch("src.services.courses.activities.access.can_edit_course", new=AsyncMock(return_value=True)):
             chapters = await get_course_chapters(
                 mock_request, drip_course.id, db, regular_user, with_unpublished_activities=False, course=drip_course,
@@ -423,8 +421,7 @@ class TestActivityGate:
     async def test_editor_gets_content_back(self, db, drip_course, regular_user, mock_request):
         activity = await db.get(Activity, 2)
         read = ActivityRead.model_validate(activity)
-        with patch("src.services.courses.activities.access.check_ee_activity_paid_access", new=AsyncMock(return_value=True)), \
-             patch("src.services.courses.activities.access.can_edit_course", new=AsyncMock(return_value=True)):
+        with patch("src.services.courses.activities.access.can_edit_course", new=AsyncMock(return_value=True)):
             state = await _reader_state(mock_request, read, activity, drip_course, regular_user, db)
         assert state == "ok"
         assert not read.is_locked and read.drip_reason is None and read.drip_unlock_at is None
@@ -433,8 +430,7 @@ class TestActivityGate:
     async def test_learner_is_locked(self, db, drip_course, regular_user, mock_request):
         activity = await db.get(Activity, 2)
         read = ActivityRead.model_validate(activity)
-        with patch("src.services.courses.activities.access.check_ee_activity_paid_access", new=AsyncMock(return_value=True)), \
-             patch("src.services.courses.activities.access.can_edit_course", new=AsyncMock(return_value=False)):
+        with patch("src.services.courses.activities.access.can_edit_course", new=AsyncMock(return_value=False)):
             assert await _reader_state(mock_request, read, activity, drip_course, regular_user, db) == "locked"
 
 
@@ -447,11 +443,10 @@ class TestRagAccess:
 
         scope = RagAccessScope(request=mock_request, current_user=regular_user, org_id=drip_course.org_id)
         grant = CourseGrant(course_uuid=drip_course.course_uuid)
-        with patch("src.services.ai.rag.access.check_ee_activity_paid_access", new=AsyncMock(return_value=True)):
-            assert not await _activity_readable(await db.get(Activity, 2), await db.get(Chapter, 2), grant, scope, set(), db)
-            assert await _activity_readable(await db.get(Activity, 1), await db.get(Chapter, 1), grant, scope, set(), db)
-            author = CourseGrant(course_uuid=drip_course.course_uuid, is_author=True)
-            assert await _activity_readable(await db.get(Activity, 2), await db.get(Chapter, 2), author, scope, set(), db)
+        assert not await _activity_readable(await db.get(Activity, 2), await db.get(Chapter, 2), grant, scope, set(), db)
+        assert await _activity_readable(await db.get(Activity, 1), await db.get(Chapter, 1), grant, scope, set(), db)
+        author = CourseGrant(course_uuid=drip_course.course_uuid, is_author=True)
+        assert await _activity_readable(await db.get(Activity, 2), await db.get(Chapter, 2), author, scope, set(), db)
 
 
 # ── Schedule editing ────────────────────────────────────────────────────────

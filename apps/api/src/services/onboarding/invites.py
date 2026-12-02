@@ -360,7 +360,7 @@ async def apply_all_pending_invites(
 
 
 async def decline_invite(db_session: AsyncSession, user_id: int, org_uuid: str, request: Optional[Request] = None) -> dict:
-    from src.core.ee_hooks import audit_event
+    from src.services.audit.org_log import record_event
     from src.db.org_invitations import InvitationStatus
     from src.services.orgs.invitations.apply import find_pending_invitation
     from src.services.orgs.invitations.policy import utcnow
@@ -378,7 +378,7 @@ async def decline_invite(db_session: AsyncSession, user_id: int, org_uuid: str, 
             status=InvitationStatus.DECLINED.value, updated_at=utcnow(),
         )
         await db_session.commit()
-        audit_event(
+        record_event(
             request, action="members.invitation.declined", org_id=org.id, actor=user,
             target_type="invitation", target_id=inv.invitation_uuid, target_name=inv.email,
         )

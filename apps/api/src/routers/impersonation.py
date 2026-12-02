@@ -28,14 +28,9 @@ def _session_or_404():
     return ctx
 
 
-def _hook(name: str):
-    from src.core.ee_hooks import get_ee_hooks
-
-    hooks = get_ee_hooks()
-    hook = getattr(hooks, name, None) if hooks else None
-    if hook is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not impersonating")
-    return hook
+def _not_impersonating():
+    """Impersonation is not part of this app: every call answers 404."""
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not impersonating")
 
 
 @router.get("/status", summary="Describe the impersonation this request runs in")
@@ -44,8 +39,8 @@ async def api_impersonation_status(
     db_session: AsyncSession = Depends(get_db_session),
     current_user=Depends(get_current_user),
 ):
-    ctx = _session_or_404()
-    return await _hook("describe_impersonation")(db_session, ctx)
+    _session_or_404()
+    return _not_impersonating()
 
 
 @router.post("/end", summary="Stop impersonating")
@@ -54,8 +49,8 @@ async def api_impersonation_end(
     db_session: AsyncSession = Depends(get_db_session),
     current_user=Depends(get_current_user),
 ):
-    ctx = _session_or_404()
-    return await _hook("end_impersonation_session")(db_session, ctx)
+    _session_or_404()
+    return _not_impersonating()
 
 
 class ImpersonationSwitch(BaseModel):
@@ -72,8 +67,8 @@ async def api_impersonation_switch(
     db_session: AsyncSession = Depends(get_db_session),
     current_user=Depends(get_current_user),
 ):
-    ctx = _session_or_404()
-    return await _hook("switch_impersonation")(db_session, ctx, body.model_dump())
+    _session_or_404()
+    return _not_impersonating()
 
 
 @router.get("/targets", summary="Members and roles of this org you could switch to")
@@ -83,5 +78,5 @@ async def api_impersonation_targets(
     db_session: AsyncSession = Depends(get_db_session),
     current_user=Depends(get_current_user),
 ):
-    ctx = _session_or_404()
-    return await _hook("impersonation_targets")(db_session, ctx, q)
+    _session_or_404()
+    return _not_impersonating()

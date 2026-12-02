@@ -6,7 +6,7 @@ Central feature resolution logic (v2 config).
 
 from datetime import datetime, timezone
 
-from src.core.deployment_mode import get_deployment_mode, EE_ONLY_FEATURES, is_ee_feature_licensed
+from src.core.deployment_mode import get_deployment_mode, UNAVAILABLE_FEATURES
 from src.security.features_utils.plans import (
     FEATURE_PLAN_REQUIREMENTS,
     LEGACY_PRO_FEATURES,
@@ -186,7 +186,7 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
 
     # Always-on features WITH plan limits: enabled in all modes, but limit comes from plan
     if feature in ALWAYS_ON_WITH_LIMITS:
-        if mode in ("ee", "oss"):
+        if mode == "oss":
             return _state(True, True, 0, required_plan)
         # SaaS: always enabled, but respect the plan limit + overrides + packs
         plan = _get_plan_from_config(config)
@@ -203,18 +203,9 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
 
     admin_toggle = _get_admin_toggle(config, feature)
 
-    # EE mode: everything the license includes is available & unlimited
-    # (toggles may still turn it off). EE features left out of the license
-    # behave as in OSS mode.
-    if mode == "ee":
-        if feature in EE_ONLY_FEATURES and not is_ee_feature_licensed(feature):
-            return _state(False, False, 0, required_plan, upgrade_plan="enterprise")
-        off_by = _toggle_off_reason(admin_toggle)
-        return _state(off_by is None, True, 0, required_plan, off_by)
-
-    # OSS mode: EE features unavailable, rest available & unlimited
+    # OSS mode: features without code here are unavailable, the rest are available & unlimited
     if mode == "oss":
-        if feature in EE_ONLY_FEATURES:
+        if feature in UNAVAILABLE_FEATURES:
             return _state(False, False, 0, required_plan, upgrade_plan="enterprise")
         off_by = _toggle_off_reason(admin_toggle)
         return _state(off_by is None, True, 0, required_plan, off_by)

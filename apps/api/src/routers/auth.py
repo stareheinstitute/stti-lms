@@ -37,7 +37,7 @@ from src.security.auth import (
 from src.services.users.users import security_get_user
 from src.services.auth.utils import claim_account_on_inbox_proof, get_google_user_info, signWithGoogle
 from src.services.audit.audit import record_audit_event
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.db.user_audit_events import UserAuditEventType
 from src.services.dev.dev import isDevModeEnabled
 from src.services.security.rate_limiting import (
@@ -548,7 +548,7 @@ async def refresh(
                     level=logging.WARNING,
                 )
                 revoke_user_sessions_before(user.id)
-                audit_event(
+                record_event(
                     request,
                     action="auth.session.replay_detected",
                     org_id=payload.get("sorg"),
@@ -690,7 +690,7 @@ async def login(
                 ip_address=get_client_ip(request),
             )
             # The org's audit log, when the account is one of its members.
-            audit_event(
+            record_event(
                 request,
                 action="auth.login.failed",
                 org_id=failed_org_id,
@@ -719,7 +719,7 @@ async def login(
 
     # Step 4: Check email verification (required for SaaS login only)
     if not user.email_verified and get_deployment_mode() == 'saas':
-        audit_event(
+        record_event(
             request,
             action="auth.login.failed",
             org_id=await _resolve_org_id_from_slug(org_slug, db_session) if org_slug else None,
@@ -1593,7 +1593,7 @@ async def logout(
                 revoke_user_sessions_before(user_record.id)
                 # Signing out also ends every impersonation this user opened.
                 await end_impersonations_started_by(db_session, user_record.id)
-                audit_event(
+                record_event(
                     request,
                     action="auth.logout",
                     org_id=payload.get("sorg"),

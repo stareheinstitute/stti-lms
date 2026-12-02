@@ -55,7 +55,6 @@ OSS_TEMPLATE_MODULES = (
     "src.services.email.templates.learning",
     "src.services.email.templates.billing",
 )
-EE_TEMPLATE_MODULE = "ee.services.email_templates"
 
 
 def email_template(
@@ -80,32 +79,17 @@ def email_template(
 
 
 def load_templates() -> None:
-    """Import every template module once (EE only when it is available)."""
+    """Import every template module once."""
     global _loaded
     if _loaded:
         return
     for module in OSS_TEMPLATE_MODULES:
         importlib.import_module(module)
-    from src.core.ee_hooks import is_ee_available
-
-    if is_ee_available():
-        _load_ee()
     _loaded = True
-
-
-def _load_ee() -> None:
-    try:
-        importlib.import_module(EE_TEMPLATE_MODULE)
-    except ImportError:
-        logger.debug("EE email templates not importable", exc_info=True)
 
 
 def get_template(name: str) -> EmailTemplate:
     load_templates()
-    if name not in _REGISTRY:
-        # An EE feature asking for its own template means the EE code is
-        # running, whatever the availability probe said (tests pin OSS mode).
-        _load_ee()
     try:
         return _REGISTRY[name]
     except KeyError:

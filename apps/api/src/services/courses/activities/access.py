@@ -1,7 +1,7 @@
 """One gate for "may this caller consume this activity".
 
 Reading a course is not the same as being allowed every activity in it: an
-activity can be unpublished, behind a paid offer, locked to a user group, or
+activity can be unpublished, locked to a user group, or
 in a chapter the course's drip schedule hasn't released yet.
 Every path that hands out activity content or its files (the activity read,
 the chapter tree, media streams, ``/content`` files, trail progress,
@@ -15,7 +15,6 @@ from fastapi import HTTPException, Request
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import check_ee_activity_paid_access
 from src.db.courses.activities import Activity, ActivityRead
 from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.chapters import Chapter
@@ -34,7 +33,7 @@ from src.services.courses.locks import (
     is_org_admin,
 )
 
-ReaderState = Literal["ok", "draft", "unpaid", "locked"]
+ReaderState = Literal["ok", "draft", "locked"]
 
 
 async def can_edit_course(request: Request, course_uuid: str, current_user, db_session: AsyncSession) -> bool:
@@ -145,16 +144,15 @@ async def _reader_state(
     """Classify ``current_user``'s access to ``activity``; applies the lock
     scrub to ``activity_read`` as a side effect so both callers share it.
 
-    Anyone who can edit the course passes: they manage its paid and locked
+    Anyone who can edit the course passes: they manage its locked
     content (editor, grading, test runs) and can rewrite it anyway."""
     if not activity.published:
         return "ok" if await can_edit_course(request, course.course_uuid, current_user, db_session) else "draft"
-    paid = await check_ee_activity_paid_access(request, activity.id, current_user, db_session)
     content, details = activity_read.content, activity_read.details
     await apply_activity_lock(
         activity_read, activity, course, current_user, db_session, parent_chapter=parent_chapter
     )
-    if paid and not activity_read.is_locked:
+    if not activity_read.is_locked:
         return "ok"
     # Only reached for a gated activity, so ungated reads skip the extra check.
     if await can_edit_course(request, course.course_uuid, current_user, db_session):
@@ -162,8 +160,6 @@ async def _reader_state(
         activity_read.is_locked = False
         activity_read.drip_unlock_at = activity_read.drip_reason = None
         return "ok"
-    if not paid:
-        return "unpaid"
     return "locked"
 
 
@@ -179,9 +175,8 @@ async def verify_activity_reader_access(
     """Raise unless ``current_user`` may consume ``activity``.
 
     401/403 when the course itself can't be read, 404 for an unpublished
-    activity the caller can't edit, 402 when the course is paid and unpaid
-    for, 403 when a chapter/activity lock applies. Course editors pass the
-    draft, paywall and lock checks.
+    activity the caller can't edit, 403 when a chapter/activity lock applies.
+    Course editors pass the draft and lock checks.
     """
     decision = await check_resource_access(
         request, db_session, current_user, course.course_uuid,
@@ -198,8 +193,6 @@ async def verify_activity_reader_access(
     )
     if state == "draft":
         raise HTTPException(status_code=404, detail="Activity not found")
-    if state == "unpaid":
-        raise HTTPException(status_code=402, detail="This activity requires a purchase")
     if state == "locked":
         raise HTTPException(status_code=403, detail="This activity is locked")
 
@@ -248,7 +241,7 @@ async def redact_activity_for_reader(
     parent_chapter: Chapter | None = None,
 ) -> ActivityRead:
     """Same policy as ``verify_activity_reader_access`` for a read that still
-    answers: drafts 404, unpaid content is replaced by a paywall marker, locked
+    answers: drafts 404, locked
     content is scrubbed with ``is_locked`` set. The caller has already checked
     course READ."""
     state = await _reader_state(
@@ -256,10 +249,7 @@ async def redact_activity_for_reader(
     )
     if state == "draft":
         raise HTTPException(status_code=404, detail="Activity not found")
-    if state == "unpaid":
-        activity_read.content = {"paid_access": False}
-        activity_read.details = None
-    elif not activity_read.is_locked:
+    if not activity_read.is_locked:
         # Conditional blocks and variables resolve per reader, server side,
         # so hidden blocks never leave the API. Editors keep the raw doc.
         from src.services.courses.activities.dynamic_context import render_for_reader

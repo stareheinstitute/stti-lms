@@ -316,8 +316,8 @@ async def test_hub_decline_and_mixed_sources(world, mock_request, db):
     await _invite(world, mock_request, db, "lea@test.com")
     await _user(db, 51, "lea@test.com")
     redis = AsyncMock()
-    with patch("src.services.orgs.invitations.service.audit_event"), patch(
-        "src.core.ee_hooks.audit_event"
+    with patch("src.services.orgs.invitations.service.record_event"), patch(
+        "src.services.audit.org_log.record_event"
     ) as audit:
         out = await hub.decline_invite(db, 51, world.org.org_uuid, mock_request)
     assert out == {"org_id": world.org.id, "declined": True}

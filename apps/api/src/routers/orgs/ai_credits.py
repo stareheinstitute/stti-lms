@@ -30,14 +30,8 @@ router = APIRouter()
 
 
 async def _require_platform_plan_role(user_id: int, db_session: AsyncSession) -> None:
-    """On EE the platform console roles apply here too: a backoffice staff member whose
-    team role lacks ``orgs.plan`` (viewer, support, sales) can't change credits."""
-    from src.core.ee_hooks import get_ee_hooks
-
-    hooks = get_ee_hooks()
-    denied = getattr(hooks, "platform_permission_denied", None) if hooks else None
-    if denied is not None and await denied(db_session, user_id, "orgs.plan"):
-        raise HTTPException(status_code=403, detail="Your platform role can't change AI credits")
+    """Platform console roles do not exist in this app, so nothing narrows the
+    caller's existing permission to change credits."""
 
 
 class AddCreditsRequest(BaseModel):

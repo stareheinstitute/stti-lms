@@ -1101,14 +1101,6 @@ def _resource_model(resource_type: str):
     if resource_type == "media":
         from src.db.media.media import Media
         return Media, "media_uuid"
-    if resource_type == "boards":
-        from src.core.ee_hooks import get_ee_module
-        boards = get_ee_module("ee.db.boards")  # Boards are EE-only
-        return (boards.Board, "board_uuid") if boards is not None else None
-    if resource_type == "playgrounds":
-        from src.core.ee_hooks import get_ee_module
-        playgrounds = get_ee_module("ee.db.playgrounds")  # Plays are EE-only
-        return (playgrounds.Playground, "playground_uuid") if playgrounds is not None else None
     # Child resources
     if resource_type == "coursechapters":
         from src.db.courses.chapters import Chapter

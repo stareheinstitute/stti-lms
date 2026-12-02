@@ -9,7 +9,6 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-import src.core.ee_hooks as ee_hooks
 import src.core.events.autoinstall as autoinstall
 import src.core.events.content as content_events
 import src.core.events.events as core_events
@@ -168,7 +167,6 @@ async def test_content_and_logs_helpers(monkeypatch, tmp_path):
     assert mkdir_calls == ["logs"]
 
 
-
 @pytest.mark.asyncio
 async def test_events_startup_shutdown_and_reconcile(monkeypatch):
     app = SimpleNamespace()
@@ -179,7 +177,6 @@ async def test_events_startup_shutdown_and_reconcile(monkeypatch):
     connect_to_db = AsyncMock()
     create_logs_dir = AsyncMock()
     check_content_directory = AsyncMock()
-    run_ee_startup = Mock()
     auto_install = AsyncMock()
     reconcile_packs = AsyncMock()
     cleanup_temp_migrations = Mock()
@@ -204,7 +201,6 @@ async def test_events_startup_shutdown_and_reconcile(monkeypatch):
     monkeypatch.setattr(core_events, "check_content_directory", check_content_directory)
     monkeypatch.setattr(core_events, "auto_install", auto_install)
     monkeypatch.setattr(core_events, "_reconcile_packs", reconcile_packs)
-    monkeypatch.setattr(core_events, "run_ee_startup", run_ee_startup)
     monkeypatch.setattr(core_events.asyncio, "create_task", fake_create_task)
     monkeypatch.setattr(
         "src.services.courses.migration.migration_service.cleanup_old_temp_migrations",
@@ -232,7 +228,6 @@ async def test_events_startup_shutdown_and_reconcile(monkeypatch):
     auto_install.assert_called_once()
     reconcile_packs.assert_called_once()
     cleanup_temp_migrations.assert_called_once()
-    run_ee_startup.assert_called_once_with(app)
     assert core_events._cleanup_task is fake_task
 
     close_webhook_client = AsyncMock()
@@ -318,103 +313,6 @@ async def test_periodic_migration_cleanup(monkeypatch, caplog):
     assert sleep_calls == [600, 600]
     assert cleanup_calls == [True]
     assert "Periodic migration cleanup failed" in caplog.text
-
-
-def test_ee_hooks_availability_and_loading(monkeypatch, caplog):
-    monkeypatch.delenv("STTIHUB_DISABLE_EE", raising=False)
-    monkeypatch.setattr(ee_hooks.os.path, "isdir", lambda path: path == "ee")
-    monkeypatch.setattr(ee_hooks.os.path, "isfile", lambda path: True)
-    assert ee_hooks.is_ee_available() is True
-
-    monkeypatch.setenv("STTIHUB_DISABLE_EE", "1")
-    assert ee_hooks.is_ee_available() is False
-    assert ee_hooks.get_ee_hooks() is None
-
-    monkeypatch.delenv("STTIHUB_DISABLE_EE", raising=False)
-    monkeypatch.setattr(ee_hooks.os.path, "isdir", lambda path: True)
-    monkeypatch.setattr(ee_hooks.importlib.util, "find_spec", lambda name: None)
-    assert ee_hooks.get_ee_hooks() is None
-
-    monkeypatch.setattr(ee_hooks.importlib.util, "find_spec", lambda name: object())
-    monkeypatch.setattr(
-        ee_hooks.importlib,
-        "import_module",
-        lambda name: SimpleNamespace(register_middlewares=Mock()),
-    )
-    hooks = ee_hooks.get_ee_hooks()
-    assert hooks is not None
-
-    monkeypatch.setattr(
-        ee_hooks.importlib,
-        "import_module",
-        lambda name: (_ for _ in ()).throw(ImportError("missing hooks")),
-    )
-    with caplog.at_level(logging.ERROR):
-        assert ee_hooks.get_ee_hooks() is None
-    assert "Failed to import EE hooks" in caplog.text
-
-    monkeypatch.setattr(
-        ee_hooks.importlib,
-        "import_module",
-        lambda name: (_ for _ in ()).throw(RuntimeError("unexpected")),
-    )
-    with caplog.at_level(logging.ERROR):
-        assert ee_hooks.get_ee_hooks() is None
-    assert "Unexpected error loading EE hooks" in caplog.text
-
-
-def test_ee_hook_registration_and_paid_access(monkeypatch):
-    middleware_calls = []
-    router_calls = []
-    startup_calls = []
-    paid_calls = []
-
-    fake_hooks = SimpleNamespace(
-        register_middlewares=lambda app: middleware_calls.append(app),
-        register_routers=lambda router: router_calls.append(router),
-        on_startup=lambda app: startup_calls.append(app),
-        check_activity_paid_access=AsyncMock(side_effect=lambda request, activity_id, user, db_session: paid_calls.append((activity_id, user))),
-    )
-
-    monkeypatch.setattr(ee_hooks, "get_ee_hooks", lambda: fake_hooks)
-
-    app = object()
-    router = object()
-    ee_hooks.register_ee_middlewares(app)
-    ee_hooks.register_ee_routers(router)
-    ee_hooks.run_ee_startup(app)
-
-    assert middleware_calls == [app]
-    assert router_calls == [router]
-    assert startup_calls == [app]
-
-    monkeypatch.setattr("src.core.deployment_mode.get_deployment_mode", lambda: "ee")
-    assert ee_hooks.is_multi_org_allowed() is True
-    monkeypatch.setattr("src.core.deployment_mode.get_deployment_mode", lambda: "saas")
-    assert ee_hooks.is_multi_org_allowed() is True
-    monkeypatch.setattr("src.core.deployment_mode.get_deployment_mode", lambda: "free")
-    assert ee_hooks.is_multi_org_allowed() is False
-
-    result = asyncio.run(
-        ee_hooks.check_ee_activity_paid_access(
-            object(),
-            99,
-            object(),
-            object(),
-        )
-    )
-    assert result is None
-    assert paid_calls
-
-    monkeypatch.setattr(ee_hooks, "get_ee_hooks", lambda: None)
-    assert asyncio.run(
-        ee_hooks.check_ee_activity_paid_access(
-            object(),
-            99,
-            object(),
-            object(),
-        )
-    ) is True
 
 
 # --------------------------------------------------------------------------

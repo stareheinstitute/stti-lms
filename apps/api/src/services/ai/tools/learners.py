@@ -55,7 +55,6 @@ from src.db.user_activity import UserActivityDay
 from src.db.user_audit_events import UserAuditEvent, UserAuditEventType
 from src.db.user_organizations import UserOrganization
 from src.db.users import APITokenUser, User
-from src.core.ee_hooks import get_ee_user_behavior
 from src.security.auth import resolve_acting_user_id
 from src.security.features_utils import plan_check
 from src.security.features_utils.plan_check import get_org_plan
@@ -1039,8 +1038,8 @@ async def _timeline(ctx: ToolContext, user_id: int, days: int, course: Course | 
 
 
 async def _engagement(ctx: ToolContext, user_id: int, days: int, course: Course | None) -> dict:
-    """Active days (always recorded) and, when EE analytics is available,
-    time spent, views and recent searches, as the audit dossier reads them."""
+    """Active days (always recorded). Time spent, views and recent searches
+    are reported as unavailable until the analytics rebuild lands."""
     since = date.today() - timedelta(days=days)
     active = (
         await ctx.db_session.execute(
@@ -1057,49 +1056,9 @@ async def _engagement(ctx: ToolContext, user_id: int, days: int, course: Course 
         "last_active_day": max(active).isoformat() if active else None,
     }
 
-    try:
-        behavior = await get_ee_user_behavior(user_id, ctx.org.id, days)
-    except Exception:
-        behavior = {}
-    if not behavior:
-        out["time_spent"] = None
-        out["note"] = (
-            "Time spent, views and searches come from analytics, which needs the Enterprise "
-            "Edition (or did not answer). Active days are still counted."
-        )
-        return out
-
-    by_course_rows = [r for r in behavior.get("user_time_by_course") or [] if isinstance(r, dict)]
-    courses = await _org_rows(ctx, Course, "course_uuid", {r.get("course_uuid") for r in by_course_rows})
-    by_course = []
-    for r in by_course_rows:
-        c = courses.get(r.get("course_uuid") or "")
-        if c is None or (course is not None and c.id != course.id):
-            continue
-        by_course.append({"course": await course_ref(ctx, c), "seconds": int(r.get("total_seconds") or 0)})
-    total = next(iter(behavior.get("user_time_total") or []), {}) or {}
-    out["time_spent"] = {
-        "total_seconds": int(total.get("total_seconds") or 0),
-        "activities_touched": int(total.get("activities_touched") or 0),
-        "by_course": by_course,
-    }
-    if course is not None:
-        out["time_spent"]["course_seconds"] = sum(r["seconds"] for r in by_course)
-    out["views"] = {
-        str(r.get("event_name")): int(r.get("count") or 0)
-        for r in behavior.get("user_views") or []
-        if isinstance(r, dict)
-    }
-    daily = [r for r in behavior.get("user_daily_activity") or [] if isinstance(r, dict)]
-    out["recent_days"] = [
-        {"day": str(r.get("day")), "events": int(r.get("events") or 0), "seconds": int(r.get("seconds") or 0)}
-        for r in daily[-MAX_DAILY:]
-    ]
-    out["searches"] = [
-        {"query": results.clip(str(r.get("query") or ""), 120), "count": int(r.get("count") or 0)}
-        for r in (behavior.get("user_searches") or [])[:MAX_SEARCHES]
-        if isinstance(r, dict)
-    ]
+    # Time spent, views and searches need the analytics rebuild (plan phase 08).
+    out["time_spent"] = None
+    out["note"] = "Time spent, views and searches are not available yet. Active days are still counted."
     return out
 
 

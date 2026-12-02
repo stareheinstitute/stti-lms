@@ -88,7 +88,7 @@ async def test_preview_classifies_addresses(world, mock_request, db):
 
 
 async def test_send_with_role_groups_courses_note_and_expiry(world, mock_request, db, quiet, analytics_queue):
-    with patch("src.services.orgs.invitations.service.audit_event") as audit:
+    with patch("src.services.orgs.invitations.service.record_event") as audit:
         out = await _invite(
             world, mock_request, db, "Lea@Test.com\nsam@test.com; lea@test.com",
             role_id=3, usergroup_ids=[1], course_uuids=["course_test"], message="  Welcome aboard!\n", expires_in_days=7,
@@ -244,7 +244,7 @@ async def test_list_shows_legacy_redis_invitations(world, mock_request, db):
 async def test_update_pending_invitation(world, mock_request, db):
     await _invite(world, mock_request, db, "a@test.com")
     inv = await _row(db, "a@test.com")
-    with patch("src.services.orgs.invitations.service.audit_event") as audit:
+    with patch("src.services.orgs.invitations.service.record_event") as audit:
         out = await service.update_invitation(
             mock_request, db, world.org.id, inv.invitation_uuid,
             service.InvitationUpdate(role_id=3, usergroup_ids=[1], course_uuids=["course_test"], message="Hi there", expires_in_days=30),
@@ -256,7 +256,7 @@ async def test_update_pending_invitation(world, mock_request, db):
     assert changes["message"] == {"from": False, "to": True} and "expires_at" in changes
 
     # Same values again: nothing to record.
-    with patch("src.services.orgs.invitations.service.audit_event") as audit:
+    with patch("src.services.orgs.invitations.service.record_event") as audit:
         await service.update_invitation(
             mock_request, db, world.org.id, inv.invitation_uuid,
             service.InvitationUpdate(role_id=3, usergroup_ids=[1], message="Hi there"), world.admin,
@@ -394,7 +394,7 @@ async def test_accept_creates_the_membership_with_everything(world, mock_request
     inv = await _row(db, "lea@test.com")
     lea = await _user(db, 20, "lea@test.com")
     lea.first_name = "Lea"
-    with patch("src.services.orgs.invitations.apply.audit_event") as audit:
+    with patch("src.services.orgs.invitations.apply.record_event") as audit:
         out = await apply.accept_invitation(mock_request, db, lea, world.org, inv, via="email_invite")
     assert out == {
         "org_id": world.org.id, "slug": world.org.slug, "name": world.org.name, "role": "Instructor",
@@ -526,7 +526,7 @@ async def test_grants_and_side_effects_tolerate_gaps(world, mock_request, db):
 
 
 async def test_code_with_role_groups_courses_cap_and_expiry(world, mock_request, db):
-    with patch("src.services.orgs.invitations.codes.audit_event") as audit:
+    with patch("src.services.orgs.invitations.codes.record_event") as audit:
         out = await _code(world, mock_request, db, role_id=9, usergroup_ids=[1], course_uuids=["course_test"], max_uses=2, expires_in_days=10)
     assert out["role"]["name"] == "Learner Plus" and out["usergroups"][0]["name"] == "Cohort A"
     assert out["courses"][0]["name"] == "Test Course" and out["max_uses"] == 2 and out["uses"] == 0
@@ -573,7 +573,7 @@ async def test_list_update_and_revoke_codes(world, mock_request, db):
     with patch("src.core.redis.get_redis_client", return_value=broken):
         assert codes._legacy_codes(world.org) == []
 
-    with patch("src.services.orgs.invitations.codes.audit_event") as audit:
+    with patch("src.services.orgs.invitations.codes.record_event") as audit:
         out = await codes.update_code(
             mock_request, db, world.org.id, live["invite_code_uuid"],
             codes.InviteCodeUpdate(role_id=9, usergroup_ids=[1], max_uses=5, expires_in_days=3), world.admin,
@@ -624,7 +624,7 @@ async def test_joining_with_a_code(world, mock_request, db, analytics_queue):
     code = await _code(world, mock_request, db, role_id=9, usergroup_ids=[1], course_uuids=["course_test"], max_uses=1)
     data = codes.as_join_data(await codes.find_active_code(db, world.org.id, code["invite_code"]))
     lea = await _user(db, 20, "lea@test.com", world.org, 4)
-    with patch("src.services.orgs.invitations.apply.audit_event") as audit:
+    with patch("src.services.orgs.invitations.apply.record_event") as audit:
         await apply.apply_invite_code(mock_request, db, lea, world.org, data)
     assert (await _membership(db, 20, world.org.id)).role_id == 9
     assert (await db.execute(select(UserGroupUser).where(UserGroupUser.user_id == 20))).scalars().one().sources == ["code"]

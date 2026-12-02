@@ -55,7 +55,6 @@ class TestFeaturePlans:
         [
             ("saas", "standard", "analytics", True),
             ("saas", "free", "analytics", False),
-            ("ee", "free", "analytics", True),
             ("oss", "free", "boards", True),
             ("oss", "free", "analytics", False),
             ("oss", "free", "api", False),
@@ -78,7 +77,6 @@ class TestFeaturePlans:
             ("saas", "pro", "ai", 3000),
             ("saas", "missing", "ai", 0),
             ("saas", "free", "missing", 0),
-            ("ee", "standard", "members", 0),
             ("oss", "standard", "members", 0),
         ],
     )
@@ -95,7 +93,6 @@ class TestFeaturePlans:
             ("saas", "personal", 500),
             ("saas", "enterprise", -1),
             ("saas", "missing", 0),
-            ("ee", "free", -1),
             ("oss", "free", -1),
         ],
     )
@@ -110,7 +107,6 @@ class TestFeaturePlans:
             ("saas", "pro", "admin_seats", 10),
             ("saas", "missing", "members", 10),
             ("saas", "free", "missing", 0),
-            ("ee", "free", "members", 0),
             ("oss", "free", "members", 0),
         ],
     )
@@ -125,9 +121,6 @@ class TestFeaturePlans:
             assert plan_meets_requirement("missing", "missing") is True
 
     def test_plan_meets_requirement_mode_bypass(self):
-        with _patch_mode("ee"):
-            assert plan_meets_requirement("free", "enterprise") is True
-
         with _patch_mode("oss"):
             assert plan_meets_requirement("free", "enterprise") is False
             assert plan_meets_requirement("free", "business") is False

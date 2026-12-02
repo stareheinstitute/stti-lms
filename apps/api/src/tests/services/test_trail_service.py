@@ -246,7 +246,7 @@ class TestTrailService:
         assert (await db.execute(TrailStep.__table__.select())).all()
 
     @pytest.mark.asyncio
-    async def test_progress_changes_notify_ee_once(
+    async def test_progress_changes_queue_the_group_sync_once(
         self, db, org, admin_user, mock_request, activity, course
     ):
         with patch("src.services.trail.trail.track", new_callable=AsyncMock), patch(
@@ -254,11 +254,11 @@ class TestTrailService:
         ), patch(
             "src.services.trail.trail.check_course_completion_and_create_certificate",
             new_callable=AsyncMock,
-        ), patch("src.services.trail.trail.notify_ee_learner_progress") as notify:
+        ), patch("src.services.trail.trail.on_course_progress") as notify:
             await add_activity_to_trail(mock_request, admin_user, activity.activity_uuid, db)
             # A re-visit is not a progress change.
             await add_activity_to_trail(mock_request, admin_user, activity.activity_uuid, db)
-            assert notify.call_args_list == [((admin_user.id, course.id),)]
+            assert notify.call_args_list == [((course.id,),)]
             await remove_activity_from_trail(mock_request, admin_user, activity.activity_uuid, db)
             assert notify.call_count == 2
             # Leaving the course drops its progress too.

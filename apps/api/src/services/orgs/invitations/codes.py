@@ -27,7 +27,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.db.courses.courses import Course
 from src.db.org_invitations import OrgInviteCode
 from src.db.organizations import Organization
@@ -238,7 +238,7 @@ async def create_code(request: Request, db_session: AsyncSession, org_id: int, b
         user_id=acting,
         properties={"invite_method": "invite_code"},
     )
-    audit_event(
+    record_event(
         request, action="members.invite_code.created", org_id=org.id, actor=current_user,
         target_type="invite_code", target_id=code.code_uuid,
         details={
@@ -296,7 +296,7 @@ async def update_code(
     code.updated_at = utcnow()
     db_session.add(code)
     await db_session.commit()
-    audit_event(
+    record_event(
         request, action="members.invite_code.updated", org_id=org.id, actor=current_user,
         target_type="invite_code", target_id=code.code_uuid, changes=changes,
     )
@@ -320,7 +320,7 @@ async def revoke_code(request: Request, db_session: AsyncSession, org_id: int, c
         code.updated_at = code.revoked_at
         db_session.add(code)
         await db_session.commit()
-        audit_event(
+        record_event(
             request, action="members.invite_code.deleted", org_id=org.id, actor=current_user,
             target_type="invite_code", target_id=code.code_uuid, details={"uses": code.uses},
         )

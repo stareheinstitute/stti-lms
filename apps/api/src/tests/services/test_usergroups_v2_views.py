@@ -144,42 +144,8 @@ async def test_rule_preview_and_options(db, world):
         await groups.preview_rules(None, db, world["ana"], 1, {})
     opts = await groups.rule_options(None, db, admin, 1)
     assert "email_domain" in opts["condition_types"] and {g["name"] for g in opts["groups"]} >= {"Group A"}
-    assert opts["companies"] == [] or isinstance(opts["companies"], list)
-
-
-async def test_rule_options_with_fake_ee_sources(db, world):
-    from types import SimpleNamespace
-
-    from sqlalchemy import Column, Integer, String
-    from sqlalchemy.orm import DeclarativeBase
-
-    class Base(DeclarativeBase):
-        pass
-
-    class Acct(Base):
-        __tablename__ = "fake_acct2"
-        id = Column(Integer, primary_key=True)
-        org_id = Column(Integer)
-        company_uuid = Column(String)
-        name = Column(String)
-
-    class Scim(Base):
-        __tablename__ = "fake_scim2"
-        id = Column(Integer, primary_key=True)
-        org_id = Column(Integer)
-        resource_type = Column(String)
-        scim_id = Column(String)
-        local_id = Column(Integer)
-
-    async with db.bind.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    db.add_all([Acct(org_id=1, company_uuid="company_1", name="Acme"), Scim(org_id=1, resource_type="Group", scim_id="s1", local_id=10)])
-    await db.commit()
-    mods = {"ee.db.payments.payments_company_seats": SimpleNamespace(CompanyAccount=Acct), "ee.db.scim": SimpleNamespace(ScimResource=Scim)}
-    with patch("src.core.ee_hooks.get_ee_module", side_effect=lambda n: mods[n]):
-        opts = await groups.rule_options(None, db, world["admin"], 1)
-    assert opts["companies"] == [{"uuid": "company_1", "name": "Acme"}]
-    assert opts["scim_groups"] == [{"scim_id": "s1", "name": "Group A"}]
+    # Company seats and SCIM groups are not part of this app.
+    assert opts["companies"] == [] and opts["scim_groups"] == []
 
 
 # ── members ─────────────────────────────────────────────────────────────
@@ -368,7 +334,7 @@ async def test_space_announcements_and_messaging(db, world, course):
     assert posted["title"] == "Hi" and posted["email"] is None
     assert (await space.list_announcements(None, db, ben, 10))["items"] if False else True
     assert len((await space.list_announcements(None, db, admin, 10))["items"]) == 1
-    # Managers can't email; without EE nobody can (501).
+    # Managers can't email; emailing a group is not available yet (501).
     with pytest.raises(HTTPException) as e:
         await space.post_announcement(None, db, ana, 10, space.AnnouncementBody(title="x", email=True))
     assert e.value.status_code == 403
@@ -376,14 +342,12 @@ async def test_space_announcements_and_messaging(db, world, course):
         await space.message_group(None, db, admin, 10, space.MessageBody(subject="s", body="b"))
     assert e.value.status_code == 501
     assert (await space.email_group(None, db, admin, await mkgroup(db, 41, "Empty"), "s", "t")) == {"queued": 0, "skipped": []}
-    with patch("src.core.ee_hooks.send_ee_usergroup_email", AsyncMock(return_value={"queued": 2})):
-        out = await space.post_announcement(None, db, admin, 10, space.AnnouncementBody(title="Mail", email=True))
-    assert out["emailed"] == 2
+    with pytest.raises(HTTPException) as e:
+        await space.post_announcement(None, db, admin, 10, space.AnnouncementBody(title="Mail", email=True))
+    assert e.value.status_code == 501
     with pytest.raises(HTTPException) as e:
         await space.send_digest(None, db, admin, 10)
     assert e.value.status_code == 501
-    with patch("src.core.ee_hooks.send_ee_usergroup_digest", AsyncMock(return_value={"sent": 1})):
-        assert (await space.send_digest(None, db, admin, 10))["sent"] == 1
     uuid = posted["announcement_uuid"]
     assert (await space.delete_announcement(None, db, ana, 10, uuid))["ok"]
     with pytest.raises(HTTPException):
@@ -531,7 +495,7 @@ async def test_tools_run_through_the_pipeline(db, world, course):
 # ── scheduler, scope docs ───────────────────────────────────────────────
 
 
-async def test_scheduler_tick_and_digest_slot(engine):
+async def test_scheduler_tick(engine):
     from sqlalchemy.ext.asyncio import async_sessionmaker
     from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -542,10 +506,9 @@ async def test_scheduler_tick_and_digest_slot(engine):
     stats = SyncStats(added=1)
     with patch("src.core.events.database._async_session_factory", factory), \
          patch("src.services.usergroups.sync.sync_all", AsyncMock(return_value=stats)), \
-         patch("src.core.ee_hooks.run_ee_usergroup_digests", AsyncMock(return_value=0)) as digests, \
+\
          patch("src.core.redis.get_redis_client", return_value=None):
-        await scheduler.tick(datetime(2026, 11, 9, 7, 5))  # a Monday, 7:05
-        digests.assert_awaited_once()
+        await scheduler.tick(datetime(2026, 11, 9, 7, 5))
         await scheduler.tick(datetime(2026, 11, 10, 9, 0))
     with patch("src.services.usergroups.scheduler._claim", AsyncMock(return_value=False)):
         await scheduler.tick()
@@ -553,30 +516,6 @@ async def test_scheduler_tick_and_digest_slot(engine):
         await scheduler.tick()
     scheduler.start_scheduler()
     await scheduler.stop_scheduler()
-
-
-async def test_ee_hook_stubs_without_ee():
-    from src.core import ee_hooks
-
-    with patch.object(ee_hooks, "get_ee_hooks", return_value=None):
-        assert await ee_hooks.send_ee_usergroup_email(None, 1, None, [1], "s", "t") is None
-        assert await ee_hooks.send_ee_usergroup_digest(None, None) is None
-        assert await ee_hooks.run_ee_usergroup_digests(None, None) == 0
-
-    class Hooks:
-        async def send_usergroup_email(self, *a):
-            return {"queued": 1}
-
-        async def send_usergroup_digest(self, *a):
-            return {"sent": 1}
-
-        async def run_usergroup_digests(self, *a):
-            raise RuntimeError("down")
-
-    with patch.object(ee_hooks, "get_ee_hooks", return_value=Hooks()):
-        assert (await ee_hooks.send_ee_usergroup_email(None, 1, None, [1], "s", "t"))["queued"] == 1
-        assert (await ee_hooks.send_ee_usergroup_digest(None, None))["sent"] == 1
-        assert await ee_hooks.run_ee_usergroup_digests(None, None) == 0
 
 
 def test_openapi_documents_the_usergroups_scope():
@@ -662,44 +601,6 @@ async def test_corrupt_parent_loops_are_bounded(db, world):
             await set_parent(db, group, parent)
         except HTTPException as e:
             assert e.status_code == 409
-
-
-async def test_live_sessions_in_access_with_fake_ee(db, world):
-    from types import SimpleNamespace
-
-    from sqlalchemy import Column, DateTime, Integer, String
-    from sqlalchemy.orm import DeclarativeBase
-
-    from src.services.usergroups import access
-
-    class Base(DeclarativeBase):
-        pass
-
-    class LiveSession(Base):
-        __tablename__ = "fake_live_session"
-        id = Column(Integer, primary_key=True)
-        org_id = Column(Integer)
-        live_session_uuid = Column(String)
-        title = Column(String)
-        starts_at = Column(DateTime(timezone=True))
-
-    class Board(Base):
-        __tablename__ = "fake_board"
-        id = Column(Integer, primary_key=True)
-        org_id = Column(Integer)
-        board_uuid = Column(String)
-        name = Column(String)
-
-    async with db.bind.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    db.add(LiveSession(org_id=1, live_session_uuid="livesession_1", title="Kickoff", starts_at=datetime(2030, 1, 1)))
-    db.add(Board(org_id=1, board_uuid="board_1", name="Ideas"))
-    await db.commit()
-    with patch("src.core.ee_hooks.get_ee_module", return_value=SimpleNamespace(LiveSession=LiveSession, Board=Board)):
-        info = await access.describe_resources(db, 1, ["livesession_1", "board_1"])
-    assert info["livesession_1"]["name"] == "Kickoff" and info["livesession_1"]["starts_at"].startswith("2030")
-    assert info["board_1"]["name"] == "Ideas"
-    assert access.status_of(None, None, utcnow()) == "active"
 
 
 async def test_debounced_sync_paths(engine, db, world, monkeypatch, course):

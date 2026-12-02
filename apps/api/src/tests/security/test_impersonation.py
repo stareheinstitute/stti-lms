@@ -254,44 +254,6 @@ class TestPolicy:
 # ── EE hand-offs ────────────────────────────────────────────────────────
 
 
-class TestHooks:
-    def test_report_denied(self):
-        ctx = _ctx()
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=None):
-            imp.report_denied(ctx, "POST", "/x", imp.CODE_READ_ONLY)
-        hook = MagicMock()
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=SimpleNamespace(record_impersonation_denied=hook)):
-            imp.report_denied(ctx, "POST", "/x", imp.CODE_READ_ONLY)
-        hook.assert_called_once_with(ctx, "POST", "/x", imp.CODE_READ_ONLY)
-        boom = MagicMock(side_effect=RuntimeError("x"))
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=SimpleNamespace(record_impersonation_denied=boom)):
-            imp.report_denied(ctx, "POST", "/x", imp.CODE_READ_ONLY)
-
-    async def test_end_started_by(self):
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=None):
-            assert await imp.end_impersonations_started_by(None, 1) == 0
-        ok = AsyncMock(return_value=2)
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=SimpleNamespace(end_impersonations_started_by=ok)):
-            assert await imp.end_impersonations_started_by("db", 1, "logout") == 2
-        ok.assert_awaited_once_with("db", 1, "logout")
-        boom = AsyncMock(side_effect=RuntimeError("x"))
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=SimpleNamespace(end_impersonations_started_by=boom)):
-            assert await imp.end_impersonations_started_by("db", 1) == 0
-
-    async def test_end_reason(self):
-        ctx = _ctx()
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=None):
-            assert await imp.impersonation_end_reason("db", ctx) is None
-        for value, expected in (("revoked", "revoked"), ("", None), (None, None), (3, None)):
-            hook = AsyncMock(return_value=value)
-            with patch("src.core.ee_hooks.get_ee_hooks", return_value=SimpleNamespace(impersonation_end_reason=hook)):
-                assert await imp.impersonation_end_reason("db", ctx) == expected
-        hook.assert_awaited_with("db", ctx)
-        boom = AsyncMock(side_effect=RuntimeError("x"))
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=SimpleNamespace(impersonation_end_reason=boom)):
-            assert await imp.impersonation_end_reason("db", ctx) is None
-
-
 # ── middleware ──────────────────────────────────────────────────────────
 
 
@@ -433,62 +395,36 @@ def _request(token=None, cookie=None, path="/api/v1/courses/x", query=b"", metho
 
 
 class TestResolve:
-    async def _resolve(self, db, request, confirm=None, hooks=True):
+    async def _resolve(self, db, request):
         from src.security.auth import get_current_user
 
-        ns = SimpleNamespace(confirm_impersonation=confirm) if hooks else None
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=ns):
-            return await get_current_user(request, db)
+        return await get_current_user(request, db)
 
     async def _row(self, db, uid):
         return await db.get(User, uid)
 
-    async def test_resolves_the_target_exactly(self, db, org, regular_user):
-        row = await self._row(db, regular_user.id)
-        confirm = AsyncMock(return_value=row)
-        request = _request(token=_token())
-        holder = {}
-
-        async def go():
-            user = await self._resolve(db, request, confirm)
-            holder["ctx"] = imp.current_impersonation()
-            from src.security.session_context import get_session_provenance, held_org_id
-
-            holder["prov"] = get_session_provenance()
-            holder["held"] = held_org_id()
-            return user
-
-        user = await _in_ctx(contextvars.copy_context(), go)
-        assert isinstance(user, PublicUser) and user.id == regular_user.id
-        assert holder["ctx"].verified and holder["ctx"].target_label == "Regular User"
-        assert holder["prov"].amr == "impersonation" and holder["held"] == org.id
-        assert request.state.impersonation.verified and db._backoffice_cache[regular_user.id] is False
 
     async def test_tokens_outside_lh_imp_or_bearer_are_refused(self, db, org, regular_user):
         """An impersonation token in LH_access is a 401 (and audited), never a
         session the gate didn't see; a normal token in LH_imp is a 401 too."""
         from src.security.auth import create_access_token
 
-        row = await self._row(db, regular_user.id)
-        confirm = AsyncMock(return_value=row)
         with patch.object(imp, "report_denied") as report:
             with pytest.raises(HTTPException) as e:
-                await self._resolve(db, _request(cookie=f"LH_access={_token(mode=imp.MODE_FULL)}", method="PUT"), confirm)
+                await self._resolve(db, _request(cookie=f"LH_access={_token(mode=imp.MODE_FULL)}", method="PUT"))
         assert e.value.status_code == 401 and e.value.detail["code"] == imp.CODE_ENDED
         assert report.call_args.args[3] == imp.CODE_MISPLACED
-        confirm.assert_not_called()
-        normal = create_access_token({"sub": row.email, "purpose": "session"})
+        normal = create_access_token({"sub": regular_user.email, "purpose": "session"})
         with pytest.raises(HTTPException) as e:
-            await self._resolve(db, _request(cookie=f"{imp.IMPERSONATION_COOKIE}={normal}; LH_access={normal}"), confirm)
+            await self._resolve(db, _request(cookie=f"{imp.IMPERSONATION_COOKIE}={normal}; LH_access={normal}"))
         assert e.value.status_code == 401
         # The normal token still works where it belongs.
-        user = await _in_ctx(contextvars.copy_context(), self._resolve, db, _request(cookie=f"LH_access={normal}"), confirm)
+        user = await _in_ctx(contextvars.copy_context(), self._resolve, db, _request(cookie=f"LH_access={normal}"))
         assert user.id == regular_user.id
 
     async def test_auth_applies_the_policy_itself(self, db, org, regular_user):
         """Even with no gate in front, the resolved principal is held to the
         session's mode and the denylist."""
-        row = await self._row(db, regular_user.id)
         with patch("src.security.auth.report_impersonation_denied") as report:
             for method, path, mode, code in (
                 ("PUT", "/api/v1/courses/x", imp.MODE_READ_ONLY, imp.CODE_READ_ONLY),
@@ -498,32 +434,18 @@ class TestResolve:
                 for req in (_request(token=_token(mode=mode), method=method, path=path),
                             _request(cookie=f"{imp.IMPERSONATION_COOKIE}={_token(mode=mode)}", method=method, path=path)):
                     with pytest.raises(HTTPException) as e:
-                        await self._resolve(db, req, AsyncMock(return_value=row))
+                        await self._resolve(db, req)
                     assert e.value.status_code == 403 and e.value.detail["code"] == code
         assert report.call_count == 6
-        user = await _in_ctx(contextvars.copy_context(), self._resolve, db,
-                             _request(token=_token(mode=imp.MODE_FULL), method="PUT"), AsyncMock(return_value=row))
-        assert user.id == regular_user.id
 
-    async def test_no_ee_or_no_record_is_401(self, db, org, regular_user):
-        with pytest.raises(HTTPException) as e:
-            await self._resolve(db, _request(token=_token()), hooks=False)
-        assert e.value.status_code == 401 and e.value.detail["code"] == imp.CODE_ENDED
-        with pytest.raises(HTTPException):
-            await self._resolve(db, _request(token=_token()), AsyncMock(return_value=None))
-
-    async def test_an_ended_session_says_why(self, db, org):
-        from src.security.auth import get_current_user
-
-        ns = SimpleNamespace(
-            confirm_impersonation=AsyncMock(return_value=None),
-            impersonation_end_reason=AsyncMock(return_value="impersonator_changed"),
-        )
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=ns):
+    async def test_a_well_formed_token_is_still_refused_because_nothing_confirms_it(self, db, org, regular_user):
+        """security_checks_unchanged_after_hook_removal: no server-side record
+        exists to confirm an impersonation session, so none is ever honoured."""
+        for request in (_request(token=_token(mode=imp.MODE_FULL), method="PUT"), _request(token=_token())):
             with pytest.raises(HTTPException) as e:
-                await get_current_user(_request(token=_token()), db)
-        assert e.value.status_code == 401
-        assert e.value.detail == {**imp.error_detail(imp.CODE_ENDED), "reason": "impersonator_changed"}
+                await self._resolve(db, request)
+            assert e.value.status_code == 401 and e.value.detail["code"] == imp.CODE_ENDED
+
 
     async def test_spent_or_malformed_token_is_401(self, db, org):
         with pytest.raises(HTTPException) as e:
@@ -531,21 +453,7 @@ class TestResolve:
         assert e.value.status_code == 401 and e.value.detail["reason"] == imp.REASON_TOKEN_EXPIRED
         bad = jwt.encode({"sub": "x", "exp": int(time.time()) + 60, "purpose": "impersonation", "imp": {}}, SECRET_KEY, algorithm=ALGORITHM)
         with pytest.raises(HTTPException):
-            await self._resolve(db, _request(token=bad), AsyncMock())
-
-    async def test_other_org_is_refused(self, db, org, other_org, regular_user):
-        row = await self._row(db, regular_user.id)
-        for request in (
-            _request(token=_token(), query=b"org_id=2"),
-            _request(token=_token(), path_params={"org_slug": "other-org"}),
-            _request(token=_token(), path_params={"org_uuid": "org_other"}),
-        ):
-            with pytest.raises(HTTPException) as e:
-                await self._resolve(db, request, AsyncMock(return_value=row))
-            assert e.value.status_code == 403 and e.value.detail["code"] == imp.CODE_WRONG_ORG
-        # Its own org passes, by id or slug.
-        await _in_ctx(contextvars.copy_context(), self._resolve, db,
-                      _request(token=_token(), path_params={"org_slug": "test-org"}), AsyncMock(return_value=row))
+            await self._resolve(db, _request(token=bad))
 
 
 class TestBackofficeOrgBypass:
@@ -602,3 +510,14 @@ async def _in_ctx(ctx, fn, *args):
     import asyncio
 
     return await asyncio.get_running_loop().create_task(fn(*args), context=ctx)
+
+
+class TestNothingRecordsOrConfirmsImpersonation:
+    def test_a_refused_request_is_reported_without_error(self):
+        imp.report_denied(_ctx(), "POST", "/x", imp.CODE_READ_ONLY)
+
+    async def test_no_impersonation_is_open_to_end(self):
+        assert await imp.end_impersonations_started_by(None, 1) == 0
+
+    async def test_the_end_reason_is_unknown(self):
+        assert await imp.impersonation_end_reason("db", _ctx()) is None

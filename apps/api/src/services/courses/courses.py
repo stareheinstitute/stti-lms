@@ -5,8 +5,7 @@ import logging
 from sqlmodel import select, or_, and_, func
 from sqlalchemy import true as sa_true
 from sqlmodel.ext.asyncio.session import AsyncSession
-from src.core.ee_hooks import audit_event
-from src.core.ee_hooks import notify_ee_course_content_changed
+from src.services.audit.org_log import record_event
 from src.db.usergroup_resources import UserGroupResource
 from src.services.usergroups.windows import ugr_granting, ugu_current
 from src.db.usergroup_user import UserGroupUser
@@ -905,7 +904,7 @@ async def create_course(
         await db_session.rollback()
         raise
     index_course(course.id)
-    audit_event(
+    record_event(
         request, action="course.created", org_id=course.org_id, actor=current_user,
         target_type="course", target_id=course.course_uuid, target_name=course.name,
         details={"published": bool(course.published)},
@@ -1192,9 +1191,8 @@ async def update_course(
     await db_session.commit()
     await db_session.refresh(course)
     index_course(course.id)
-    notify_ee_course_content_changed(course.id)
     publish_changed = course_object.published is not None and course.published != old_published
-    audit_event(
+    record_event(
         request,
         action=("course.published" if course.published else "course.unpublished") if publish_changed else "course.updated",
         org_id=course.org_id, actor=current_user,
@@ -1375,7 +1373,7 @@ async def delete_course(
 
     await db_session.delete(course)
     await db_session.commit()
-    audit_event(
+    record_event(
         request, action="course.deleted", org_id=course_org_id, actor=current_user,
         target_type="course", target_id=course_uuid_val, target_name=course_name_val,
     )
@@ -2033,7 +2031,7 @@ async def clone_course(
     ]
 
     course_read = CourseRead(**new_course.model_dump(), authors=authors)
-    audit_event(
+    record_event(
         request, action="course.cloned", org_id=new_course.org_id, actor=current_user,
         target_type="course", target_id=new_course.course_uuid, target_name=new_course.name,
         details={"source_course_uuid": course_uuid},

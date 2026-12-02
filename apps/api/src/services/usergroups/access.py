@@ -58,26 +58,12 @@ def _model(kind: str):
     if kind == "podcast":
         from src.db.podcasts.podcasts import Podcast
         return Podcast, Podcast.podcast_uuid, "name"
-    if kind == "board":
-        from src.core.ee_hooks import get_ee_module
-
-        boards = get_ee_module("ee.db.boards")  # Boards are EE-only
-        if boards is None:
-            return None
-        return boards.Board, boards.Board.board_uuid, "name"
     if kind == "folder":
         from src.db.folders.folders import Folder
         return Folder, Folder.folder_uuid, "name"
     if kind == "media":
         from src.db.media.media import Media
         return Media, Media.media_uuid, "name"
-    if kind == "live_session":
-        from src.core.ee_hooks import get_ee_module
-
-        mod = get_ee_module("ee.db.live_sessions")
-        if mod is None:
-            return None
-        return mod.LiveSession, mod.LiveSession.live_session_uuid, "title"
     return None  # pragma: no cover
 
 

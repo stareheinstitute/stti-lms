@@ -9,13 +9,13 @@ from src.services.audit import org_log
 
 def test_account_event_goes_to_the_session_org_or_every_member_org():
     user = SimpleNamespace(id=3, user_uuid="user_3", username="maya")
-    with patch.object(org_log, "audit_event") as audit, \
+    with patch.object(org_log, "record_event") as audit, \
          patch("src.security.session_context.held_org_id", return_value=7):
         org_log.audit_account_event("req", "security.mfa.enabled", user, details={"a": 1})
     args, kwargs = audit.call_args
     assert args == ("req",) and kwargs["org_id"] == 7 and kwargs["member_orgs"] is True
     assert kwargs["actor"] is user and kwargs["target_id"] == "user_3" and kwargs["target_name"] == "maya"
-    with patch.object(org_log, "audit_event") as audit, \
+    with patch.object(org_log, "record_event") as audit, \
          patch("src.security.session_context.held_org_id", return_value=None):
         org_log.audit_account_event(None, "security.password.changed", user, actor=3, org_id=None)
     assert audit.call_args.kwargs["org_id"] is None and audit.call_args.kwargs["actor"] == 3
@@ -54,8 +54,8 @@ async def test_user_label_without_full_name(db, org):
 async def test_analytics_events_that_are_audited():
     from src.services.analytics import analytics
 
-    with patch("src.core.ee_hooks.audit_event") as audit, \
-         patch.object(analytics, "track_ee_analytics_event", AsyncMock()):
+    with patch("src.services.audit.org_log.record_event") as audit, \
+         patch.object(analytics, "store_event", AsyncMock()):
         await analytics.track("course_enrolled", 1, 5, properties={"course_uuid": "course_a", "source": "dashboard"})
         await analytics.track("user_joined_org", 1, 5, properties={"join_method": "open"})
         await analytics.track("payment_refunded", 1, 0)

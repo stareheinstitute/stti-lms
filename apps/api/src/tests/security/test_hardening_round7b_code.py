@@ -95,13 +95,6 @@ def _fresh_request():
     return Request({"type": "http", "method": "GET", "path": "/", "headers": [], "query_string": b""})
 
 
-def _unpaid():
-    return patch(
-        "src.services.courses.activities.access.check_ee_activity_paid_access",
-        new_callable=AsyncMock, return_value=False,
-    )
-
-
 # ---------------------------------------------------------------------------
 # Reader gate: editors pass paywall and locks
 # ---------------------------------------------------------------------------
@@ -124,25 +117,6 @@ class TestReaderGateEditors:
         assert read.is_locked is False
         assert read.content == {"type": "doc", "content": []}
 
-    async def test_author_reads_an_unpaid_activity(
-        self, db, org, course, chapter, activity, regular_user, mock_request
-    ):
-        with _unpaid():
-            with pytest.raises(HTTPException) as exc:
-                await access.verify_activity_reader_access(mock_request, activity, course, regular_user, db)
-            assert exc.value.status_code == 402
-
-            await _make_author(db, course, regular_user)
-            await access.verify_activity_reader_access(_fresh_request(), activity, course, regular_user, db)
-
-    async def test_admin_editor_bootstrap_keeps_paid_content(
-        self, db, org, course, chapter, activity, admin_user, mock_request
-    ):
-        with _unpaid():
-            read = await access.redact_activity_for_reader(
-                mock_request, ActivityRead.model_validate(activity), activity, course, admin_user, db
-            )
-        assert read.content == {"type": "doc", "content": []}
 
     async def test_ungated_read_skips_the_editor_check(
         self, db, org, course, chapter, activity, regular_user, mock_request
@@ -229,14 +203,6 @@ async def test_author_runs_code_in_a_locked_activity(
     await _lock(db, activity)
     await _make_author(db, course, regular_user)
     submit = await _run_real_gate(db, mock_request, regular_user, activity, monkeypatch)
-    submit.assert_awaited_once()
-
-
-async def test_admin_runs_code_on_an_unpaid_activity(
-    db, org, course, chapter, activity, admin_user, mock_request, monkeypatch
-):
-    with _unpaid():
-        submit = await _run_real_gate(db, mock_request, admin_user, activity, monkeypatch)
     submit.assert_awaited_once()
 
 
@@ -652,7 +618,6 @@ def test_playlist_cannot_pull_in_another_local_file(tmp_path):
         capture_output=True, timeout=60,
     )
     assert ok.returncode == 0
-
 
 
 async def test_update_keeps_pipeline_state(db, org, course, chapter, activity, admin_user, mock_request):

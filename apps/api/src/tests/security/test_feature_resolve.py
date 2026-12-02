@@ -75,7 +75,7 @@ class TestFeatureResolve:
                 "upgrade_plan": None,
             }
 
-        for mode in ("ee", "oss"):
+        for mode in ("oss",):
             with patch(
                 "src.security.features_utils.resolve.get_deployment_mode",
                 return_value=mode,
@@ -102,9 +102,6 @@ class TestFeatureResolve:
             standard = resolve_feature("usergroups", {"config_version": "2.0", "plan": "standard"}, 0)
             assert standard["available"] is True
             assert standard["enabled"] is True
-
-        with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="ee"):
-            assert resolve_feature("usergroups", {}, 0)["enabled"] is True
 
     def test_saas_resolution_covers_overrides_limits_and_admin_toggles(self):
         config = {
@@ -200,7 +197,7 @@ class TestFeatureResolve:
             "upgrade_plan": None,
         }
 
-    def test_ee_and_oss_mode_shortcuts_cover_admin_toggle_and_ee_only_blocks(self):
+    def test_oss_mode_covers_admin_toggle_and_unavailable_features(self):
         config = {
             "config_version": "2.0",
             "admin_toggles": {
@@ -215,15 +212,13 @@ class TestFeatureResolve:
             },
         }
 
-        with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="ee"):
-            ee_disabled = resolve_feature("analytics", config, org_id=0)
-
         with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="oss"):
+            oss_disabled = resolve_feature("analytics", config, org_id=0)
             oss_blocked = resolve_feature("sso", config, org_id=0)
             oss_allowed = resolve_feature("analytics", config_allowed, org_id=0)
 
-        # EE: available (everything is), but the admin toggle still turned it off.
-        assert ee_disabled == {
+        # Available (everything with code here is), but the admin toggle still turned it off.
+        assert oss_disabled == {
             "enabled": False,
             "available": True,
             "limit": 0,
@@ -231,7 +226,7 @@ class TestFeatureResolve:
             "disabled_by": "platform",
             "upgrade_plan": None,
         }
-        # OSS: an EE-only feature is unavailable.
+        # A feature without code in this app is unavailable.
         assert oss_blocked == {
             "enabled": False,
             "available": False,
@@ -307,7 +302,7 @@ class TestFeatureResolve:
 
     def test_org_toggle_in_self_hosted_modes(self):
         config = {"config_version": "2.0", "admin_toggles": {"podcasts": {"org_disabled": True}}}
-        for mode in ("ee", "oss"):
+        for mode in ("oss",):
             with patch("src.security.features_utils.resolve.get_deployment_mode", return_value=mode):
                 podcasts = resolve_feature("podcasts", config, org_id=0)
             assert podcasts["enabled"] is False

@@ -47,10 +47,8 @@ def test_record_outside_a_loop_only_logs(caplog):
 
 
 async def test_record_hands_executed_calls_to_the_org_log():
-    hook = SimpleNamespace(record_agent_audit=lambda **kw: calls.append(kw))
     calls: list = []
-    with patch("src.core.ee_hooks.is_ee_available", return_value=True), \
-            patch("src.core.ee_hooks.get_ee_hooks", return_value=hook):
+    with patch("src.services.audit.org_log.record_agent_action", side_effect=lambda **kw: calls.append(kw)):
         audit.record(_principal(), 1, _spec(), {"course_uuid": "course_1"}, "executed", approval="form")
         audit.record(_principal(), 1, _spec(), {}, "denied")
         await asyncio.gather(*list(audit._tasks))
@@ -63,17 +61,12 @@ async def test_record_hands_executed_calls_to_the_org_log():
 
 
 async def test_org_log_failures_never_raise():
-    with patch("src.core.ee_hooks.is_ee_available", return_value=False):
-        await audit._to_org_log(_principal(), 1, _spec(), {})
-
     def boom(**_kw):
         raise RuntimeError("down")
 
-    with patch("src.core.ee_hooks.is_ee_available", return_value=True), \
-            patch("src.core.ee_hooks.get_ee_hooks", return_value=SimpleNamespace(record_agent_audit=boom)):
+    with patch("src.services.audit.org_log.record_agent_action", side_effect=boom):
         await audit._to_org_log(_principal(), 1, _spec(), {})
-    with patch("src.core.ee_hooks.is_ee_available", return_value=True), \
-            patch("src.security.auth.resolve_acting_user_id", side_effect=RuntimeError):
+    with patch("src.security.auth.resolve_acting_user_id", side_effect=RuntimeError):
         await audit._to_org_log(_principal(), 1, _spec(), {})
 
 

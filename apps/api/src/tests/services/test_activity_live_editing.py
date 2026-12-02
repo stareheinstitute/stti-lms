@@ -51,7 +51,7 @@ def kicks():
 
 @pytest.fixture(autouse=True)
 def no_audit_or_cache():
-    with patch("src.services.courses.activities.collab_settings.audit_event") as audit, patch(
+    with patch("src.services.courses.activities.collab_settings.record_event") as audit, patch(
         "src.services.orgs.cache.invalidate_org_config_cache"
     ):
         yield audit

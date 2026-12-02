@@ -22,7 +22,7 @@ from sqlalchemy import func, or_, update
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.db.courses.courses import Course
 from src.db.org_invitations import InvitationStatus, OrgInvitation
 from src.db.organization_config import OrganizationConfig
@@ -558,7 +558,7 @@ async def create_invitations(request: Request, db_session: AsyncSession, org_id:
             user_id=sender.id,
             properties={"invite_method": "email", "count": len(invited)},
         )
-        audit_event(
+        record_event(
             request, action="members.invited", org_id=org.id, actor=current_user,
             target_type="organization", target_id=org.id,
             details={
@@ -765,7 +765,7 @@ async def update_invitation(
     db_session.add(inv)
     await db_session.commit()
     if changes:
-        audit_event(
+        record_event(
             request, action="members.invitation.updated", org_id=org.id, actor=current_user,
             target_type="invitation", target_id=inv.invitation_uuid, target_name=inv.email,
             changes=changes,
@@ -820,7 +820,7 @@ async def _rotate_and_send(
     _record_send(inv, sent)
     db_session.add(inv)
     await db_session.commit()
-    audit_event(
+    record_event(
         request, action="members.invitation.resent", org_id=org.id, actor=current_user,
         target_type="invitation", target_id=inv.invitation_uuid, target_name=inv.email,
         details={"email_sent": sent},
@@ -863,7 +863,7 @@ async def invitation_link(request: Request, db_session: AsyncSession, org_id: in
     inv.updated_at = utcnow()
     db_session.add(inv)
     await db_session.commit()
-    audit_event(
+    record_event(
         request, action="members.invitation.link_copied", org_id=org.id, actor=current_user,
         target_type="invitation", target_id=inv.invitation_uuid, target_name=inv.email,
     )
@@ -882,7 +882,7 @@ async def _revoke(request: Request, db_session: AsyncSession, org: Organization,
         status=InvitationStatus.REVOKED.value, updated_at=utcnow(),
     )
     await db_session.commit()
-    audit_event(
+    record_event(
         request, action="members.invitation.revoked", org_id=org.id, actor=current_user,
         target_type="invitation", target_id=inv.invitation_uuid, target_name=inv.email,
     )

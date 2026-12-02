@@ -574,20 +574,18 @@ def no_legacy_link_markers():
 
 @pytest.fixture(autouse=True)
 def analytics_queue():
-    """Collect the events ``track()`` sends instead of handing them to EE.
+    """Collect the events ``track()`` sends to ``store_event``.
 
-    ``track()`` forwards every event to the Enterprise Edition, which stores
-    it. Here each call is kept as a dict of its arguments (``event_name``,
+    Each call is kept as a dict of its arguments (``event_name``,
     ``org_id``, ``user_id``, ``properties``...), in order, for tests that want
-    to look at them; nothing reaches EE even when it is installed. The EE
-    suite overrides this fixture with one that yields its writer's queue.
+    to look at them.
     """
     queue: list[dict] = []
 
     async def record(**event) -> None:
         queue.append(event)
 
-    with patch("src.services.analytics.analytics.track_ee_analytics_event", new=record):
+    with patch("src.services.analytics.analytics.store_event", new=record):
         yield queue
 
 

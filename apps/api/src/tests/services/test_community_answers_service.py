@@ -203,8 +203,6 @@ class TestDiscussionPaging:
 
         with patch(
             "src.services.communities.discussions.check_resource_access", new_callable=AsyncMock
-        ), patch(
-            "src.services.communities.discussions.require_ee_resource_paid_access", new_callable=AsyncMock
         ):
             page1 = await get_discussions_by_community(
                 mock_request, "community_paging", regular_user, db, DiscussionSortBy.RECENT, 1, 3
@@ -242,8 +240,6 @@ class TestDiscussionPaging:
 
         with patch(
             "src.services.communities.discussions.check_resource_access", new_callable=AsyncMock
-        ), patch(
-            "src.services.communities.discussions.require_ee_resource_paid_access", new_callable=AsyncMock
         ):
             page1 = await get_discussions_by_community(
                 mock_request, "community_labels", regular_user, db, DiscussionSortBy.RECENT, 1, 3, "question"

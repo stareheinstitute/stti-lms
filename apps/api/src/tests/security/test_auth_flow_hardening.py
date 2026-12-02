@@ -114,12 +114,6 @@ class TestVerificationTokenBoundToEmail:
         verified, _ = await self._verify(db, mock_request, user, "mixed@test.com ")
         assert verified.email_verified is True
 
-    async def test_verifying_drops_idp_links_made_while_unproven(self, db, mock_request):
-        user = await _make_user(db, 52, "owner@test.com", email_verified=False)
-        drop = AsyncMock()
-        with patch("src.services.auth.utils._drop_unverified_sso_links", drop):
-            await self._verify(db, mock_request, user, "owner@test.com")
-        drop.assert_awaited_once()
 
     async def test_invalidate_without_org_clears_every_org(self):
         from src.services.users.email_verification import invalidate_verification_tokens
@@ -433,14 +427,11 @@ class TestGooglePreHijack:
         user = User(username="u", first_name="", last_name="", email="new@test.com",
                     password="hash", email_verified=False)
         session = MagicMock(commit=AsyncMock(), refresh=AsyncMock())
-        with patch("src.security.auth.revoke_user_sessions_before") as revoke_mock, patch(
-            "src.services.auth.utils._drop_unverified_sso_links", new=AsyncMock()
-        ) as drop_mock:
+        with patch("src.security.auth.revoke_user_sessions_before") as revoke_mock:
             await claim_account_on_inbox_proof(user, session)
         assert user.password == ""
         session.commit.assert_awaited_once()
         revoke_mock.assert_not_called()
-        drop_mock.assert_not_awaited()
 
 
 class TestSignupInboxMarker:
@@ -765,7 +756,6 @@ class TestMfaSessionRevocation:
                 resp = await c.post(f"/api/v1/auth/mfa/org-reset/{org.id}/{regular_user.id}")
         assert resp.status_code == 200
         revoke_mock.assert_called_once_with(regular_user.id)
-
 
 
 # ── Member-aware credential link host ────────────────────────────────────────

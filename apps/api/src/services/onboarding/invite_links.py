@@ -361,13 +361,10 @@ async def _prove_inbox(db_session: AsyncSession, user: User) -> None:
 
     if inbox_proven(user):
         return
-    from src.services.auth.utils import _drop_unverified_sso_links
-
     user.email_verified = True
     user.email_verified_at = datetime.now(timezone.utc).isoformat()
     db_session.add(user)
     await db_session.commit()
-    await _drop_unverified_sso_links(user.id, db_session)
 
 
 @contextmanager

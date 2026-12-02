@@ -11,7 +11,6 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlmodel import select
 
-from src.core import ee_hooks
 from src.core.events.database import get_db_session
 from src.db.org_member_profile import OrgMemberProfile
 from src.db.organization_config import OrganizationConfig
@@ -78,48 +77,6 @@ class TestMappingSave:
         assert (await _save(client, org, [field("a", "manager_email", "select", options=["x"])])).status_code == 400
         assert (await _save(client, org, [field("a", "title", "checkbox")])).status_code == 400
         assert (await _save(client, org, [field("a", "title", "date")])).status_code == 400
-
-
-class TestSignupHandsAnswersToEE:
-    async def test_create_user_calls_the_hook_with_answers(self, mock_request, db, admin_user, org):
-        await _set_signup_fields(db, org, [field("team", "department")])
-        with _signup_patches(), patch("src.core.ee_hooks.sync_ee_signup_answers", new_callable=AsyncMock) as hook:
-            created = await create_user(mock_request, db, admin_user, UserCreate(
-                username="mapped", first_name="M", last_name="U", email="mapped@test.com",
-                password="Password123!", custom_fields={"team": "Sales"}), org.id)
-            assert hook.await_args.args == (org.id, created.id, db)
-            hook.reset_mock()
-            await create_user(mock_request, db, admin_user, UserCreate(
-                username="unanswered", first_name="M", last_name="U", email="unanswered@test.com",
-                password="Password123!"), org.id)
-            hook.assert_not_awaited()
-
-    async def test_completion_calls_the_hook(self, db, org, admin_user):
-        await _set_signup_fields(db, org, [field("team", "department")])
-        from src.services.orgs.signup_fields import complete_signup_fields_for_user
-
-        with patch("src.core.ee_hooks.sync_ee_signup_answers", new_callable=AsyncMock) as hook:
-            await complete_signup_fields_for_user(org.id, admin_user.id, {"team": "Sales"}, db)
-        assert hook.await_args.args == (org.id, admin_user.id, db)
-
-
-class TestCoreHook:
-    async def test_without_ee_does_nothing(self):
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=None):
-            assert await ee_hooks.sync_ee_signup_answers(1, 2, None) is None
-
-    async def test_returns_what_ee_did(self):
-        hooks = MagicMock()
-        hooks.on_signup_answers = AsyncMock(return_value={"changed": ["department"]})
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=hooks):
-            assert await ee_hooks.sync_ee_signup_answers(1, 2, "db", actor="a") == {"changed": ["department"]}
-        hooks.on_signup_answers.assert_awaited_once_with(1, 2, "db", actor="a", request=None)
-
-    async def test_never_raises(self):
-        hooks = MagicMock()
-        hooks.on_signup_answers = AsyncMock(side_effect=RuntimeError("boom"))
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=hooks):
-            assert await ee_hooks.sync_ee_signup_answers(1, 2, None) is None
 
 
 class TestMembersList:

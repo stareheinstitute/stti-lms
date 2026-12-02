@@ -343,9 +343,9 @@ async def put_settings(
     await enforce_org_mfa(user.id, org_id, db_session)
     was_enabled = await mcp_enabled_for_org(org_id, db_session)
     await set_mcp_enabled_for_org(org_id, body.enabled, db_session)
-    from src.core.ee_hooks import audit_event
+    from src.services.audit.org_log import record_event
 
-    audit_event(
+    record_event(
         None, action="integrations.mcp.settings_updated", org_id=org_id, actor=user,
         target_type="organization", target_id=org_id,
         before={"enabled": was_enabled}, after={"enabled": body.enabled}, via="ui",

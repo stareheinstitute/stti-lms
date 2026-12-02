@@ -51,7 +51,7 @@ API_DIR = Path(__file__).resolve().parents[2]
 # Arbitrary, fixed: every STTI Hub process agrees on it. ("LHMIGR")
 ADVISORY_LOCK_KEY = 0x4C484D494752
 
-_MODEL_PACKAGES = (("src/db", "src.db"), ("ee/db", "ee.db"))
+_MODEL_PACKAGES = (("src/db", "src.db"),)
 
 # Key in the Alembic config attributes under which migrations defer index builds.
 DEFERRED_INDEXES = "deferred_indexes"

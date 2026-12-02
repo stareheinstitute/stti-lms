@@ -149,7 +149,7 @@ class TestGradeNotifiesEE:
             student_answer="5", stored_grade=100, manually_graded=True,
         )
         with patch(_PATCH_DISPATCH, new_callable=AsyncMock), patch(
-            "src.services.courses.activities.assignments.notify_ee_learner_progress"
+            "src.services.courses.activities.assignments.on_course_progress"
         ) as notify:
             await _apply_grade_and_finalize(
                 assignment=assignment,
@@ -161,7 +161,7 @@ class TestGradeNotifiesEE:
                 auto_graded=False,
                 dispatch_webhook=False,
             )
-        notify.assert_called_once_with(regular_user.id, course.id)
+        notify.assert_called_once_with(course.id)
 
 
 class TestAutoGradeStillReverifies:

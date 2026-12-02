@@ -12,7 +12,7 @@ from sqlalchemy.orm import aliased
 from sqlmodel import select, func
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.services.audit.org_log import role_name, user_label
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization, OrganizationUser
@@ -178,7 +178,6 @@ async def _revoke_org_grants(
         return
     from sqlalchemy import delete, update, union_all
 
-    from src.core.ee_hooks import get_ee_module
     from src.db.api_tokens import APIToken
     from src.db.courses.courses import Course
     from src.db.folders.folders import Folder
@@ -187,12 +186,9 @@ async def _revoke_org_grants(
     from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipStatusEnum
 
     now = str(datetime.now())
-    # Boards are EE-only: without EE there are no boards or board members.
-    boards = get_ee_module("ee.db.boards")
     org_resource_uuids = union_all(
         select(Course.course_uuid).where(Course.org_id == org.id),
         select(Podcast.podcast_uuid).where(Podcast.org_id == org.id),
-        *([select(boards.Board.board_uuid).where(boards.Board.org_id == org.id)] if boards is not None else []),
         select(Folder.folder_uuid).where(Folder.org_id == org.id),
         select(Media.media_uuid).where(Media.org_id == org.id),
     )
@@ -216,14 +212,6 @@ async def _revoke_org_grants(
             ),
         )
     )
-    if boards is not None:
-        Board, BoardMember = boards.Board, boards.BoardMember
-        await db_session.execute(
-            delete(BoardMember).where(
-                BoardMember.user_id.in_(user_ids),
-                BoardMember.board_id.in_(select(Board.id).where(Board.org_id == org.id)),
-            )
-        )
     await db_session.execute(
         update(APIToken)
         .where(
@@ -768,7 +756,7 @@ async def export_organization_users_csv(
             ] + custom_values)
 
     output.seek(0)
-    audit_event(
+    record_event(
         request, action="data.exported", org_id=org_id, actor=current_user,
         target_type="users", target_name="Members",
         details={
@@ -847,7 +835,7 @@ async def remove_user_from_org(
     await db_session.commit()
     await _drop_accepted_invites(db_session, org, [user_id])
     target_uuid, target_name = await user_label(db_session, user_id)
-    audit_event(
+    record_event(
         request, action="members.removed", org_id=org_id, actor=current_user,
         target_type="user", target_id=target_uuid or user_id, target_name=target_name,
         details={"role": removed_role},
@@ -914,7 +902,7 @@ async def leave_org(
     await _disconnect_ai_apps(db_session, user_id, org.id)
     await db_session.commit()
     await _drop_accepted_invites(db_session, org, [user_id])
-    audit_event(
+    record_event(
         request, action="members.left", org_id=org_id, actor=current_user,
         target_type="user", target_id=current_user.user_uuid, target_name=current_user.username,
     )
@@ -1000,7 +988,7 @@ async def remove_batch_users_from_org(
     await _revoke_org_grants(db_session, org, removed_user_ids)
     await db_session.commit()
     await _drop_accepted_invites(db_session, org, removed_user_ids)
-    audit_event(
+    record_event(
         request, action="members.removed", org_id=org_id, actor=current_user,
         target_type="organization", target_id=org.org_uuid, target_name=org.name,
         details={"count": removed_count, "user_ids": removed_user_ids[:100]},
@@ -1066,7 +1054,7 @@ async def remove_all_users_from_org(
     await _revoke_org_grants(db_session, org, removed_user_ids)
     await db_session.commit()
     await _drop_accepted_invites(db_session, org, removed_user_ids)
-    audit_event(
+    record_event(
         request, action="members.removed", org_id=org_id, actor=current_user,
         target_type="organization", target_id=org.org_uuid, target_name=org.name,
         details={"count": len(removed_user_ids), "all_members": True},
@@ -1208,7 +1196,7 @@ async def update_user_role(
     await db_session.commit()
     await db_session.refresh(user_org)
     target_uuid, target_name = await user_label(db_session, user_id)
-    audit_event(
+    record_event(
         request, action="members.role_changed", org_id=org.id, actor=current_user,
         target_type="user", target_id=target_uuid or user_id, target_name=target_name,
         changes={"role": {"from": await role_name(db_session, previous_role_id), "to": role.name}},
@@ -1468,7 +1456,7 @@ async def remove_invited_user(
         )
 
     r.delete(key)
-    audit_event(
+    record_event(
         request, action="members.invite.cancelled", org_id=org_id, actor=current_user,
         target_type="invite", target_name=email,
     )

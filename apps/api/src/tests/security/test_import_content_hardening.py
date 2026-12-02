@@ -371,7 +371,6 @@ class TestImportExtensionAllowlist:
         "mode, plan, expected",
         [
             ("oss", "enterprise", False),
-            ("ee", "free", True),
             ("saas", "enterprise", True),
             ("saas", "pro", False),
         ],

@@ -847,11 +847,11 @@ async def api_export_course(
     from datetime import datetime
 
     zip_path = await export_course(request, course_uuid, current_user, db_session)
-    from src.core.ee_hooks import audit_event
+    from src.services.audit.org_log import record_event
     from src.services.audit.org_log import course_ref
 
     course_org_id, course_name = await course_ref(db_session, course_uuid)
-    audit_event(
+    record_event(
         request, action="data.exported", org_id=course_org_id, actor=current_user,
         target_type="course", target_id=course_uuid, target_name=course_name,
         details={"export": "course", "format": "zip"},

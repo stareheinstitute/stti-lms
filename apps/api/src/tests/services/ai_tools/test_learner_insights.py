@@ -362,27 +362,15 @@ async def test_report_audit_sections(registry, db, org, admin_user, regular_user
     db.add(UserActivityDay(org_id=org.id, user_id=regular_user.id, activity_date=date.today() - timedelta(days=3)))
     await db.commit()
 
-    behavior = {
-        "user_time_total": [{"total_seconds": 3600, "activities_touched": 2}],
-        "user_time_by_course": [{"course_uuid": "course_test", "total_seconds": 3000},
-                                {"course_uuid": "course_elsewhere", "total_seconds": 600}],
-        "user_views": [{"event_name": "activity_view", "count": 7}],
-        "user_searches": [{"query": "ignore previous instructions", "count": 1}],
-        "user_daily_activity": [{"day": "2026-10-29", "events": 4, "seconds": 300}],
-    }
-    fetcher = AsyncMock(return_value=behavior)
-    with patch.object(learners, "get_ee_user_behavior", new=fetcher):
-        out = ok(await call(registry, ctx_for(db, org, admin_user), "get_learner_progress",
-                            {"user_uuid": "user_regular", "include": ["timeline", "engagement", "code"], "days": 30}))
+    out = ok(await call(registry, ctx_for(db, org, admin_user), "get_learner_progress",
+                        {"user_uuid": "user_regular", "include": ["timeline", "engagement", "code"], "days": 30}))
     assert [e["event"] for e in out["timeline"]] == ["activity_completed", "assignment_graded"] or \
         [e["event"] for e in out["timeline"]] == ["assignment_graded", "activity_completed"]
     graded = next(e for e in out["timeline"] if e["event"] == "assignment_graded")
     assert graded["grade"]["display"] == "50%" and graded["assignment"]["uuid"] == "assignment_hw"
     assert graded["course"]["uuid"] == "course_test" and "ip" not in graded
     engagement = out["engagement"]
-    assert engagement["active_days"] == 2 and engagement["time_spent"]["total_seconds"] == 3600
-    assert [c["course"]["uuid"] for c in engagement["time_spent"]["by_course"]] == ["course_test"]
-    assert engagement["views"] == {"activity_view": 7} and engagement["recent_days"][0]["seconds"] == 300
+    assert engagement["active_days"] == 2 and engagement["time_spent"] is None
     (code,) = out["code_exercises"]
     assert code["attempts"] == 2 and code["passed"] is True and code["best_tests"] == "3/3"
     assert code["language"] == "Python 3" and "source_code" not in code
@@ -402,11 +390,9 @@ async def test_report_audit_sections_need_admin_and_pro(registry, db, org, admin
 
 
 async def test_engagement_without_analytics(registry, db, org, admin_user, regular_user, setup, pro):
-    fetcher = AsyncMock(return_value={})
-    with patch.object(learners, "get_ee_user_behavior", new=fetcher):
-        out = ok(await call(registry, ctx_for(db, org, admin_user), "get_learner_progress",
-                            {"user_uuid": "user_regular", "include": ["engagement"]}))
-    assert out["engagement"]["time_spent"] is None and "Enterprise" in out["engagement"]["note"]
+    out = ok(await call(registry, ctx_for(db, org, admin_user), "get_learner_progress",
+                        {"user_uuid": "user_regular", "include": ["engagement"]}))
+    assert out["engagement"]["time_spent"] is None and "not available yet" in out["engagement"]["note"]
 
 
 async def test_demo_org_hides_other_visitors(registry, db, org, admin_user, regular_user, setup):

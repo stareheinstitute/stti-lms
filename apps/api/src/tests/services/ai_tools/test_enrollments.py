@@ -31,9 +31,7 @@ from src.tests.services.ai_tools.test_people_org import (  # noqa: F401
 
 @pytest.fixture(autouse=True)
 def quiet():
-    with patch("src.services.orgs.member_enrollments.track", new=AsyncMock()), patch(
-        "src.services.orgs.member_enrollments.notify_ee_learner_progress"
-    ):
+    with patch("src.services.orgs.member_enrollments.track", new=AsyncMock()):
         yield
 
 

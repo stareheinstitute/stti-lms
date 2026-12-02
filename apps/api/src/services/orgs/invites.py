@@ -9,7 +9,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from config.config import get_sttihub_config
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization, OrganizationRead
 from src.db.users import AnonymousUser, PublicUser, UserRead
@@ -166,7 +166,7 @@ async def delete_invite_code(
             status_code=404,
             detail="Invite code not found",
         )
-    audit_event(
+    record_event(
         request, action="members.invite_code.deleted", org_id=org_id, actor=current_user,
         target_type="invite_code", target_id=invite_code_uuid,
     )

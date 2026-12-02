@@ -10,7 +10,7 @@ from fastapi import Depends, HTTPException, Request
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.deployment_mode import get_deployment_mode, EE_ONLY_FEATURES, is_ee_feature_licensed
+from src.core.deployment_mode import get_deployment_mode, UNAVAILABLE_FEATURES
 from src.core.events.database import get_db_session
 from src.db.communities.communities import Community
 from src.security.features_utils.plans import PlanLevel, plan_meets_requirement
@@ -27,23 +27,15 @@ def _check_mode_bypass(feature_name: str) -> bool | None:
         None if normal plan check should proceed (SaaS mode)
 
     Raises:
-        HTTPException 403 if access is blocked (OSS + EE-only feature)
+        HTTPException 403 if access is blocked (OSS + feature without code here)
     """
     mode = get_deployment_mode()
-    if mode == 'ee':
-        feature_key = feature_name.lower().replace(' ', '_')
-        if feature_key in EE_ONLY_FEATURES and not is_ee_feature_licensed(feature_key):
-            raise HTTPException(
-                status_code=403,
-                detail=f"{feature_name} is not included in your STTI Hub license.",
-            )
-        return True
     if mode == 'oss':
         feature_key = feature_name.lower().replace(' ', '_')
-        if feature_key in EE_ONLY_FEATURES:
+        if feature_key in UNAVAILABLE_FEATURES:
             raise HTTPException(
                 status_code=403,
-                detail=f"{feature_name} is not available in OSS mode. Enterprise Edition is required.",
+                detail=f"{feature_name} is not available in this app.",
             )
         return True
     return None  # SaaS: proceed with plan check

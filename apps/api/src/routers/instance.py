@@ -26,7 +26,7 @@ def _live_fields(tenancy: str) -> dict:
     return {
         "mode": mode,
         # Deprecated: prefer `tenancy`. Will be removed in a future release.
-        "multi_org_enabled": tenancy == "multi" and mode in ("ee", "saas"),
+        "multi_org_enabled": tenancy == "multi" and mode == "saas",
     }
 
 

@@ -237,11 +237,7 @@ class TestReaderRedaction:
     async def _read(self, mock_request, db, course, activity, user):
         activity.content = DYNAMIC_DOC
         read = ActivityRead.model_validate(activity)
-        with patch(
-            "src.services.courses.activities.access.check_ee_activity_paid_access",
-            new_callable=AsyncMock, return_value=True,
-        ):
-            return await redact_activity_for_reader(mock_request, read, activity, course, user, db)
+        return await redact_activity_for_reader(mock_request, read, activity, course, user, db)
 
     @pytest.mark.asyncio
     async def test_learner_gets_rendered_content(self, mock_request, db, org, course, activity, regular_user):

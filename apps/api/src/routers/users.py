@@ -153,10 +153,7 @@ async def api_get_current_user_session(
         # Never cached: the same user's own session must not pick this up, and
         # the org scope of an impersonation already narrows the roles here.
         session = await get_user_session(request, db_session, current_user)
-        from src.core.ee_hooks import get_ee_hooks
-
-        describe = getattr(get_ee_hooks(), "describe_impersonation", None)
-        session.impersonation = await describe(db_session, impersonation) if describe else None
+        session.impersonation = None
         return session
 
     if not isinstance(current_user, AnonymousUser):

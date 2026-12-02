@@ -62,11 +62,11 @@ class TestFeaturesUtils:
 
     @pytest.mark.asyncio
     async def test_check_limits_with_usage_success(self, mock_db_session, mock_org_config):
-        """Test successful feature limit check (EE mode: all features enabled & unlimited)"""
+        """Test successful feature limit check (OSS mode: all features enabled & unlimited)"""
         mock_db_session.execute.return_value.scalar_one_or_none.return_value = mock_org_config
 
-        with patch('src.security.features_utils.resolve.get_deployment_mode', return_value='ee'), \
-             patch('src.security.features_utils.usage.get_deployment_mode', return_value='ee'), \
+        with patch('src.security.features_utils.resolve.get_deployment_mode', return_value='oss'), \
+             patch('src.security.features_utils.usage.get_deployment_mode', return_value='oss'), \
              patch('src.security.features_utils.usage._get_redis_client') as mock_redis_client, \
              patch('src.services.orgs.cache.get_cached_org_config', return_value=None), \
              patch('src.services.orgs.cache.set_cached_org_config'):
@@ -81,7 +81,7 @@ class TestFeaturesUtils:
                 db_session=mock_db_session
             )
 
-            # In EE mode, limit=0 (unlimited) so returns True immediately
+            # In OSS mode, limit=0 (unlimited) so returns True immediately
             assert result is True
 
     @pytest.mark.asyncio
@@ -298,16 +298,16 @@ class TestFeaturesUtils:
 
     @pytest.mark.asyncio
     async def test_all_features_covered(self, mock_db_session, mock_org_config):
-        """Test that all features in FeatureSet are covered (EE mode: all enabled)"""
+        """Test that all features in FeatureSet are covered (OSS mode: all available features enabled)"""
         features = [
             "ai", "analytics", "api", "assignments", "collaboration",
-            "courses", "members", "payments", "storage", "usergroups"
+            "courses", "members", "storage", "usergroups"
         ]
 
         mock_db_session.execute.return_value.scalar_one_or_none.return_value = mock_org_config
 
-        with patch('src.security.features_utils.resolve.get_deployment_mode', return_value='ee'), \
-             patch('src.security.features_utils.usage.get_deployment_mode', return_value='ee'), \
+        with patch('src.security.features_utils.resolve.get_deployment_mode', return_value='oss'), \
+             patch('src.security.features_utils.usage.get_deployment_mode', return_value='oss'), \
              patch('src.security.features_utils.usage._get_redis_client') as mock_redis_client, \
              patch('src.services.orgs.cache.get_cached_org_config', return_value=None), \
              patch('src.services.orgs.cache.set_cached_org_config'):
@@ -323,5 +323,5 @@ class TestFeaturesUtils:
                     org_id=1,
                     db_session=mock_db_session
                 )
-                # In EE mode, all features are enabled and unlimited
+                # In OSS mode, all features are enabled and unlimited
                 assert result is True

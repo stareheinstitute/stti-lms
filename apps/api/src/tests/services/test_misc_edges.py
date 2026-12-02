@@ -139,7 +139,7 @@ async def test_library_search_caps_content_results(db, org, folder, mock_request
     db.add(FolderContent(folder_id=folder.id, resource_uuid="course_two", org_id=org.id, position=1, creation_date=now, update_date=now))
     await db.commit()
     monkeypatch.setattr(folders_service, "LIBRARY_SEARCH_MAX_RESULTS", 1)
-    with patch.object(folders_service, "_can_read_item", new=AsyncMock(return_value=True)):
+    with patch.object(folders_service, "_can_read", new=AsyncMock(return_value=True)):
         result = await folders_service.search_library(mock_request, str(org.id), "test course", AnonymousUser(), db)
     assert len(result["items"]) == 1
 

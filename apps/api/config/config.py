@@ -441,35 +441,16 @@ def _build_sttihub_config(yaml_config: dict) -> SttiHubConfig:
     if tenancy_explicit:
         tenancy_raw = tenancy_explicit
     else:
-        # Inference picks "multi" only when there's a clear signal the
-        # operator intends subdomain-based tenancy. Two signals qualify:
-        #   1. SaaS mode is on (STTIHUB_SAAS=true). SaaS deployments are
-        #      always multi-tenant by definition.
-        #   2. EE is available AND a shared-subdomain cookie was configured
-        #      (STTIHUB_COOKIE_DOMAIN starts with "."). The dotted cookie
-        #      domain is the strong signal; operators only set it when they
-        #      want subdomains to share auth.
-        # Plain EE on a VPS without a dotted cookie domain falls through to
-        # "single", which is the right default for the EE-self-host case
-        # (one org on a custom domain, EE features available locally).
-        try:
-            from src.core.ee_hooks import is_ee_available as _is_ee_available
-            _ee_available = _is_ee_available()
-        except Exception:
-            _ee_available = False
+        # Inference picks "multi" only when SaaS mode is on (STTIHUB_SAAS=true):
+        # SaaS deployments are always multi-tenant by definition. Removed
+        # together with SaaS mode in plan step 00.04.
         _dev_for_tenancy = (
             env_development_mode if env_development_mode is not None
             else yaml_config.get("general", {}).get("development_mode")
         )
         _has_real_domain = bool(domain) and "localhost" not in str(domain).lower()
         _is_self_or_dev = bool(self_hosted) or bool(_dev_for_tenancy)
-        # `cookies_domain` is computed below; resolve it inline here so the
-        # inference can run before that block.
-        _ck_for_inf = env_cookie_domain or (
-            yaml_config.get("hosting_config", {}).get("cookies_config", {}).get("domain")
-        )
-        _has_shared_cookie_domain = bool(_ck_for_inf) and str(_ck_for_inf).startswith(".")
-        _multi_intent = bool(saas_mode) or (_ee_available and _has_shared_cookie_domain)
+        _multi_intent = bool(saas_mode)
         tenancy_raw = "multi" if (_multi_intent and _has_real_domain and not _is_self_or_dev) else "single"
 
     tenancy = str(tenancy_raw).strip().lower()
@@ -710,20 +691,13 @@ def _build_sttihub_config(yaml_config: dict) -> SttiHubConfig:
         _t_logger = _t_log.getLogger(__name__)
 
         if tenancy == "multi":
-            # Multi mode requires EE (or SaaS, which implies EE features) and
-            # an explicit base domain. Localhost is not a routable subdomain
-            # parent for browsers in production, so `STTIHUB_DOMAIN=localhost`
-            # is rejected here.
-            try:
-                from src.core.ee_hooks import is_ee_available
-                ee_available = is_ee_available()
-            except Exception:
-                ee_available = False
-            if not (ee_available or saas_mode):
+            # Multi mode requires SaaS and an explicit base domain. Localhost
+            # is not a routable subdomain parent for browsers in production,
+            # so `STTIHUB_DOMAIN=localhost` is rejected here.
+            if not saas_mode:
                 raise ValueError(
-                    "STTIHUB_TENANCY=multi requires the Enterprise Edition "
-                    "or STTIHUB_SAAS=true. Either install the `ee/` folder, "
-                    "unset STTIHUB_DISABLE_EE, or use STTIHUB_TENANCY=single."
+                    "STTIHUB_TENANCY=multi requires STTIHUB_SAAS=true. "
+                    "Use STTIHUB_TENANCY=single."
                 )
             if not domain or "localhost" in str(domain).lower():
                 raise ValueError(

@@ -15,7 +15,6 @@ import pytest
 from fastapi import APIRouter, FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from src.core.ee_hooks import get_ee_hooks, get_ee_module
 from src.core.events.database import get_db_session
 from src.db.users import APITokenUser
 from src.routers import tools_api
@@ -33,8 +32,7 @@ def _boardless(names) -> bool:
     return not any("board" in str(n).lower().replace("onboarding", "") for n in names)
 
 
-def test_no_ee_package_and_no_board_tools():
-    assert get_ee_hooks() is None and get_ee_module("ee.db.boards") is None
+def test_no_board_tools():
     for registry in (get_registry(), get_mcp_registry()):
         specs = registry.specs()
         assert specs, "the built-in tools are registered"

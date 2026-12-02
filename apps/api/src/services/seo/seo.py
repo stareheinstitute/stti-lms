@@ -291,9 +291,8 @@ async def sitemap_data(db_session: AsyncSession, org_slug: str, request: Optiona
     a paywall (lessons of sold courses, threads of sold communities). Threads
     nobody answered past the org's thin-thread age are left out too.
     """
-    from src.core.ee_hooks import get_ee_paid_locked_activity_ids, get_ee_paid_locked_activity_ids_many
     from src.services.seo.indexnow import thread_segment
-    from src.services.seo.public import _anon_locked, _comment_counts, feature_indexable, is_thin_thread
+    from src.services.seo.public import _comment_counts, feature_indexable, is_thin_thread
 
     if request is None:
         request = Request({"type": "http", "method": "GET", "path": "/", "headers": [], "query_string": b""})
@@ -346,20 +345,6 @@ async def sitemap_data(db_session: AsyncSession, org_slug: str, request: Optiona
                 .limit(SITEMAP_MAX_ITEMS * 2)
             )
         ).all()
-        # Lessons sold behind a paywall show the offer, not the lesson: skip them.
-        locked_by_course: dict[int, Any] = {}
-        course_ids = sorted({row[2] for row in activities})
-        # One call for every course when the EE can answer in bulk (an org
-        # that sells nothing then costs one query, not one per course).
-        bulk = await get_ee_paid_locked_activity_ids_many(request, course_ids, AnonymousUser(), db_session)
-        for course_id in course_ids:
-            if bulk is not None:
-                locked = bulk.get(course_id)
-            else:
-                locked = await get_ee_paid_locked_activity_ids(request, course_id, AnonymousUser(), db_session)
-            if locked is None:
-                locked = "all" if await _anon_locked(request, db_session, listed[course_id].course_uuid) else set()
-            locked_by_course[course_id] = locked
         result["activities"] = [
             {
                 "course_key": public_key("course", listed[course_id]),
@@ -369,7 +354,6 @@ async def sitemap_data(db_session: AsyncSession, org_slug: str, request: Optiona
                 "available_locales": locales.get(course_id, []),
             }
             for activity_id, activity_uuid, course_id, update_date, creation_date in activities
-            if locked_by_course[course_id] != "all" and activity_id not in locked_by_course[course_id]
         ]
 
     paths = (
@@ -403,16 +387,12 @@ async def sitemap_data(db_session: AsyncSession, org_slug: str, request: Optiona
         ).scalars().all()
         listed_communities = {c.id: c for c in communities if not _noindexed(c.seo)}
         result["communities"] = [_entry("community", c, c.thumbnail_image) for c in listed_communities.values()]
-        # Threads of sold communities are behind the paywall: not listed.
-        open_communities = {
-            cid: c for cid, c in listed_communities.items() if not await _anon_locked(request, db_session, c.community_uuid)
-        }
-        if open_communities:
+        if listed_communities:
             discussions = (
                 await db_session.execute(
                     select(Discussion.id, Discussion.community_id, Discussion.title,
                            Discussion.update_date, Discussion.creation_date)
-                    .where(Discussion.community_id.in_(list(open_communities)))
+                    .where(Discussion.community_id.in_(list(listed_communities)))
                     .order_by(Discussion.id.desc())
                     .limit(SITEMAP_MAX_ITEMS)
                 )
@@ -420,7 +400,7 @@ async def sitemap_data(db_session: AsyncSession, org_slug: str, request: Optiona
             counts = await _comment_counts(db_session, [row[0] for row in discussions])
             result["discussions"] = [
                 {
-                    "community_key": public_key("community", open_communities[community_id]),
+                    "community_key": public_key("community", listed_communities[community_id]),
                     "key": thread_segment(discussion_id, title),
                     "name": title,
                     "replies": counts.get(discussion_id, 0),

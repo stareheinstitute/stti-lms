@@ -22,35 +22,6 @@ from src.core.session_memo import session_memo
 logger = logging.getLogger(__name__)
 
 
-async def _get_offer_for_usergroup(usergroup_id: int, db_session: AsyncSession) -> dict | None:
-    """
-    Return offer metadata if a usergroup is the access-control group for a PaymentsOffer.
-    Returns None if the usergroup is not tied to any offer.
-    """
-    try:
-        from ee.db.payments.payments_groups import PaymentsGroupSync
-        from ee.db.payments.payments_offers import PaymentsOffer
-        # A usergroup is an offer's access group when the offer's payments
-        # group syncs its buyers into it.
-        stmt = select(PaymentsOffer).join(
-            PaymentsGroupSync,
-            PaymentsGroupSync.payments_group_id == PaymentsOffer.payments_group_id,
-        ).where(
-            PaymentsGroupSync.usergroup_id == usergroup_id,
-        )
-        offer = (await db_session.execute(stmt)).scalars().first()
-        if offer:
-            return {
-                "offer_id": offer.id,
-                "offer_name": offer.name,
-                "amount": offer.amount,
-                "currency": offer.currency,
-            }
-    except Exception:
-        pass
-    return None
-
-
 async def check_usergroup_access(
     resource_uuid: str,
     user_id: int,
@@ -62,10 +33,6 @@ async def check_usergroup_access(
     This checks if:
     1. The resource is linked to any UserGroups
     2. If yes, whether the user is a member of any of those UserGroups
-
-    When access is denied because the resource belongs to a paid offer's UserGroup,
-    raises HTTP 402 Payment Required instead of returning False.
-
     Args:
         resource_uuid: UUID of the resource (course, podcast, community, etc.)
         user_id: ID of the user to check
@@ -118,23 +85,6 @@ async def check_usergroup_access(
         logger.debug("[USERGROUP_ACCESS] User %s IS a member of UserGroup %s, granting access", user_id, membership.usergroup_id)
     else:
         logger.debug("[USERGROUP_ACCESS] User %s is NOT a member of any linked UserGroups %s, denying access", user_id, usergroup_ids)
-
-        # Check if any of the blocking UserGroups is tied to a paid offer
-        # If so, return HTTP 402 Payment Required (semantically distinct from 403 Forbidden)
-        for ugid in usergroup_ids:
-            offer_meta = await _get_offer_for_usergroup(ugid, db_session)
-            if offer_meta:
-                logger.debug("[USERGROUP_ACCESS] Resource is behind paid offer %s, returning 402", offer_meta["offer_id"])
-                raise HTTPException(
-                    status_code=status.HTTP_402_PAYMENT_REQUIRED,
-                    detail={
-                        "code": "PAYMENT_REQUIRED",
-                        "offer_id": offer_meta["offer_id"],
-                        "offer_name": offer_meta["offer_name"],
-                        "amount": offer_meta["amount"],
-                        "currency": offer_meta["currency"],
-                    },
-                )
 
     return membership is not None
 
@@ -555,11 +505,8 @@ async def authorization_verify_based_on_roles_and_authorship(
     )
     logger.debug("[RBAC] isRole=%s", isRole)
 
-    # Authors and role-holders (e.g. course admins/maintainers) must never be
-    # blocked by the paywall on a resource they own or manage. Grant access
-    # immediately so the UserGroup/paid-offer check below cannot raise a 402
-    # against them (check_usergroup_access raises HTTP 402 for paid offers, which
-    # would otherwise lock the author/admin out of their own paid resource).
+    # Authors and role-holders (e.g. course admins/maintainers) are never
+    # blocked by the UserGroup check on a resource they own or manage.
     if isAuthor or isRole:
         logger.debug("[RBAC] Access GRANTED via author/role before usergroup check")
         return True
@@ -573,22 +520,11 @@ async def authorization_verify_based_on_roles_and_authorship(
         )
     logger.debug("[RBAC] hasUserGroupAccess=%s", hasUserGroupAccess)
 
-    # Enrollment-based access: users who have paid for this resource always get access,
-    # regardless of UserGroup membership state (e.g. if an admin removes them from the group).
-    hasPaidEnrollmentAccess = False
-    if action == "read":
-        try:
-            from ee.services.payments.payments_access import check_enrollment_access
-            hasPaidEnrollmentAccess = await check_enrollment_access(element_uuid, user_id, db_session)
-        except Exception:
-            pass  # payments module not available (community edition), skip silently
-    logger.debug("[RBAC] hasPaidEnrollmentAccess=%s", hasPaidEnrollmentAccess)
-
-    if isAuthor or isRole or hasUserGroupAccess or hasPaidEnrollmentAccess:
-        logger.debug("[RBAC] Access GRANTED (isAuthor=%s, isRole=%s, hasUserGroupAccess=%s, hasPaidEnrollmentAccess=%s)", isAuthor, isRole, hasUserGroupAccess, hasPaidEnrollmentAccess)
+    if isAuthor or isRole or hasUserGroupAccess:
+        logger.debug("[RBAC] Access GRANTED (isAuthor=%s, isRole=%s, hasUserGroupAccess=%s)", isAuthor, isRole, hasUserGroupAccess)
         return True
     else:
-        logger.debug("[RBAC] Access DENIED (isAuthor=%s, isRole=%s, hasUserGroupAccess=%s, hasPaidEnrollmentAccess=%s)", isAuthor, isRole, hasUserGroupAccess, hasPaidEnrollmentAccess)
+        logger.debug("[RBAC] Access DENIED (isAuthor=%s, isRole=%s, hasUserGroupAccess=%s)", isAuthor, isRole, hasUserGroupAccess)
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="User rights (roles & authorship) : You don't have the right to perform this action",

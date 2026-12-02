@@ -163,30 +163,6 @@ class TestRegistry:
         )
         assert registry.get_template("test.dict_sample").samples[0].values == {"a": 1}
 
-    def test_ee_templates_load_when_available(self, monkeypatch):
-        monkeypatch.setattr(registry, "_loaded", False)
-        imported = []
-        monkeypatch.setattr(registry.importlib, "import_module", lambda m: imported.append(m))
-        import src.core.ee_hooks as hooks
-
-        monkeypatch.setattr(hooks, "is_ee_available", lambda: True)
-        registry.load_templates()
-        assert imported[-1] == registry.EE_TEMPLATE_MODULE
-
-    def test_missing_ee_package_is_tolerated(self, monkeypatch):
-        monkeypatch.setattr(registry, "_loaded", False)
-
-        def fake(module):
-            if module == registry.EE_TEMPLATE_MODULE:
-                raise ImportError(module)
-
-        monkeypatch.setattr(registry.importlib, "import_module", fake)
-        import src.core.ee_hooks as hooks
-
-        monkeypatch.setattr(hooks, "is_ee_available", lambda: True)
-        registry.load_templates()
-        assert registry._loaded is True
-
 
 ALL_SAMPLES = [
     pytest.param(tpl, sample, id=f"{tpl.name}-{i}")

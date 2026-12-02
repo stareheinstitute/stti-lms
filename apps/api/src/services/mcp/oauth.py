@@ -41,7 +41,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from starlette.requests import Request
 
 from config.config import get_sttihub_config
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.db.mcp_oauth import MCPOAuthClient, MCPOAuthCode, MCPOAuthGrant, MCPOAuthToken
 from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
@@ -615,7 +615,7 @@ async def decide_authorization(
 
     if not approve:
         if org_id is not None:
-            audit_event(
+            record_event(
                 None, action="integrations.mcp.grant_denied", org_id=org_id, actor=user,
                 target_type="mcp_app", target_id=client.client_id, target_name=client.client_name,
                 outcome="denied", reason="declined_by_member", via="ui", require_member=True,
@@ -693,7 +693,7 @@ async def decide_authorization(
         )
     )
     await db_session.commit()
-    audit_event(
+    record_event(
         None, action="integrations.mcp.grant_approved", org_id=org_id, actor=user,
         target_type="mcp_app", target_id=grant.grant_uuid, target_name=client.client_name,
         details={"scope": grant.scope, "replaced_connections": len(previous)}, via="ui",
@@ -855,7 +855,7 @@ async def _exchange_refresh(
         logger.warning("mcp-oauth: refresh token replay, revoking grant %s", grant.grant_uuid)
         await _revoke_grant(grant.id, db_session)
         await db_session.commit()
-        audit_event(
+        record_event(
             request, action="integrations.mcp.refresh_replay", org_id=grant.org_id, actor=grant.user_id,
             target_type="mcp_app", target_id=grant.grant_uuid, target_name=client.client_name,
             outcome="denied", reason="refresh_token_reused", details={"connection_revoked": True},
@@ -1083,7 +1083,7 @@ async def revoke_grant_by_uuid(
     await _revoke_grant(grant.id, db_session)
     await db_session.commit()
     client = await get_client(grant.client_id, db_session)
-    audit_event(
+    record_event(
         None, action="integrations.mcp.grant_revoked", org_id=org_id, actor=actor,
         target_type="mcp_app", target_id=grant.grant_uuid,
         target_name=getattr(client, "client_name", None),

@@ -7,7 +7,6 @@ from src.core.events.autoinstall import auto_install
 from src.core.events.content import check_content_directory
 from src.core.events.database import close_database, connect_to_db
 from src.core.events.logs import create_logs_dir, init_logging
-from src.core.ee_hooks import run_ee_shutdown, run_ee_startup
 
 logger = logging.getLogger(__name__)
 
@@ -151,9 +150,6 @@ def startup_app(app: FastAPI) -> Callable:
                 await _mcp_lifespan_stack.enter_async_context(manager.run())
             logger.info("Embedded MCP server started (%d session manager(s))", len(mcp_managers))
 
-        # Start Enterprise Edition Startup tasks if available
-        run_ee_startup(app)
-
     return start_app
 
 
@@ -197,9 +193,6 @@ def shutdown_app(app: FastAPI) -> Callable:
         await stop_notifications()
         from src.services.plans.scheduler import stop_scheduler as stop_trial_job
         await stop_trial_job()
-        # Let EE stop its background work and write what it still holds
-        # (queued analytics events). Never raises.
-        await run_ee_shutdown(app)
         # Close the embedded MCP session manager (started in startup_app).
         global _mcp_lifespan_stack
         if _mcp_lifespan_stack is not None:

@@ -501,12 +501,7 @@ async def test_web_base_falls_back_to_configured_host(db, org, admin_user):
 # ─── targets ─────────────────────────────────────────────────────────────────
 
 
-async def test_targets_for_unprefixed_and_unknown_args(db, org, admin_user):
-    # Plays are EE-only: without EE a playground target carries no name.
-    bare = "0b0e1a52-1111-4c3e-9a55-000000000001"
-    assert await describe_target("update_playground", {"playground_uuid": bare}, "playground_uuid", org.id, db) == {
-        "kind": "playground", "uuid": bare,
-    }
+async def test_targets_for_unknown_args(db, org, admin_user):
     assert await describe_target("poke_widget", {"widget_uuid": "w1", "name": "W"}, "widget_uuid", org.id, db) == {
         "kind": "widget", "name": "W",
     }

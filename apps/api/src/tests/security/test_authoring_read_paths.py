@@ -160,9 +160,6 @@ class TestScenarioGroundingRequiresUpdate:
 # ---------------------------------------------------------------------------
 
 
-PAID = "src.services.courses.activities.access.check_ee_activity_paid_access"
-
-
 class TestGetActivityByIdGating:
     async def test_locked_activity_scrubbed_for_regular_user(
         self, mock_request, db, activity, regular_user
@@ -172,23 +169,17 @@ class TestGetActivityByIdGating:
         db.add(activity)
         await db.commit()
 
-        with patch(PAID, new=AsyncMock(return_value=True)):
-            result = await get_activityby_id(mock_request, activity.id, regular_user, db)
+        result = await get_activityby_id(mock_request, activity.id, regular_user, db)
         assert result.is_locked is True
         assert result.content == {}
 
-    async def test_unpaid_content_hidden(self, mock_request, db, activity, regular_user):
-        with patch(PAID, new=AsyncMock(return_value=False)):
-            result = await get_activityby_id(mock_request, activity.id, regular_user, db)
-        assert result.content == {"paid_access": False}
 
     async def test_admin_sees_locked_content(self, mock_request, db, activity, admin_user):
         activity.lock_type = "restricted"
         db.add(activity)
         await db.commit()
 
-        with patch(PAID, new=AsyncMock(return_value=True)):
-            result = await get_activityby_id(mock_request, activity.id, admin_user, db)
+        result = await get_activityby_id(mock_request, activity.id, admin_user, db)
         assert not result.is_locked
         assert result.content == activity.content
 

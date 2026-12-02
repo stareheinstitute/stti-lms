@@ -265,17 +265,9 @@ async def condition_set(db: AsyncSession, org_id: int, c: dict, members: set[int
         if kind == "path_enrolled":
             return set((await db.execute(select(PathEnrollment.user_id).where(PathEnrollment.path_id == path.id))).scalars().all())
         return set((await db.execute(select(PathCertificate.user_id).where(PathCertificate.path_id == path.id))).scalars().all())
-    if kind == "company":
-        from src.core.ee_hooks import get_ee_module
-
-        mod = get_ee_module("ee.db.payments.payments_company_seats")
-        if mod is None:
-            return set()
-        return {u for u in (await db.execute(
-            select(mod.CompanySeat.user_id).join(mod.CompanyAccount, mod.CompanyAccount.id == mod.CompanySeat.company_id)
-            .where(mod.CompanyAccount.company_uuid == c["company_uuid"], mod.CompanySeat.org_id == org_id,
-                   mod.CompanySeat.status == "active")
-        )).scalars().all() if u}
+    if kind in ("company", "scim_group"):
+        # Their data sources are not part of this app: such a rule matches nobody.
+        return set()
     if kind in ("joined_after", "joined_before", "joined_within_days"):
         joined = await _joined(db, org_id)
         if kind == "joined_within_days":
@@ -288,21 +280,6 @@ async def condition_set(db: AsyncSession, org_id: int, c: dict, members: set[int
         cutoff = today - timedelta(days=int(c["days"]))
         active = {u for u, d in last.items() if (_to_date(d) or date.min) >= cutoff}
         return active if kind == "active_within_days" else members - active
-    if kind == "scim_group":
-        from src.core.ee_hooks import get_ee_module
-
-        mod = get_ee_module("ee.db.scim")
-        if mod is None:
-            return set()
-        local = (await db.execute(select(mod.ScimResource.local_id).where(
-            mod.ScimResource.org_id == org_id, mod.ScimResource.resource_type == "Group",
-            mod.ScimResource.scim_id == c["scim_id"],
-        ))).scalars().first()
-        if local is None or local == self_group_id:
-            return set()
-        from src.db.usergroup_user import UserGroupUser
-
-        return set((await db.execute(select(UserGroupUser.user_id).where(UserGroupUser.usergroup_id == local))).scalars().all())
     if kind == "in_group":
         from src.db.usergroup_user import UserGroupUser
         from src.db.usergroups import UserGroup

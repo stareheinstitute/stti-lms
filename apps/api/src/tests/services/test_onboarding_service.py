@@ -104,18 +104,6 @@ class TestSlugs:
         assert slugs.slug_problem("admin") == "reserved"
         assert slugs.slug_problem("acme") is None
 
-    def test_demo_slug_is_reserved_when_the_demo_runs(self):
-        from types import SimpleNamespace
-
-        running = SimpleNamespace(demo_enabled=lambda: True, demo_slug=lambda: "demo")
-        stopped = SimpleNamespace(demo_enabled=lambda: False, demo_slug=lambda: "demo")
-        with patch("src.core.ee_hooks.get_ee_module", return_value=running):
-            assert slugs.slug_problem("demo") == "reserved"
-        with patch("src.core.ee_hooks.get_ee_module", return_value=stopped):
-            assert slugs.slug_problem("demo") is None
-        with patch("src.core.ee_hooks.get_ee_module", return_value=None):
-            assert slugs.slug_problem("demo") is None
-
     async def test_suggest(self, db, org):
         assert await slugs.suggest_slug("Acme", db) == "acme"
         assert await slugs.suggest_slug("Test Org", db) == "test-org-2"
@@ -474,12 +462,11 @@ class TestHub:
         db.add(custom)
         await db.commit()
         await add_member(db, custom.id, admin_user.id, role_id=99)
-        extras = {"lifecycle": "poc", "poc": {"state": "active", "ends_at": "2026-12-01T00:00:00+00:00"}, "usage": {}, "license": None}
-        with saas(), redis(), patch("src.services.onboarding.hub._ee_extras", new=AsyncMock(return_value=extras)):
+        with saas(), redis():
             out = await hub.hub_summary(db, admin_user.id)
         by_id = {o["org_id"]: o for o in out["orgs"]}
-        assert by_id[org.id]["role"] == "admin" and by_id[org.id]["status"] == "poc"
-        assert by_id[org.id]["poc_ends_at"] == "2026-12-01T00:00:00+00:00"
+        assert by_id[org.id]["role"] == "admin" and by_id[org.id]["status"] == "free"
+        assert by_id[org.id]["poc_ends_at"] is None
         assert by_id[org.id]["setup"] == {"done": 0, "total": 6, "goal": None}
         assert by_id[other_org.id]["role"] == "member" and by_id[other_org.id]["setup"] is None
         assert by_id[custom.id]["role"] == "custom"
@@ -489,8 +476,7 @@ class TestHub:
         with redis():
             out = await hub.hub_summary(db, admin_user.id)
         assert out["orgs"][0]["plan"] is None and out["orgs"][0]["status"] is None
-        extras = {"lifecycle": None, "poc": {"state": "ended"}, "usage": {}, "license": None}
-        with saas(), redis(), patch("src.services.onboarding.hub._ee_extras", new=AsyncMock(return_value=extras)):
+        with saas(), redis():
             out = await hub.hub_summary(db, admin_user.id)
         assert out["orgs"][0]["poc_ends_at"] is None and out["orgs"][0]["status"] == "free"
 
@@ -503,8 +489,7 @@ class TestHub:
         now = datetime.now(timezone.utc)
         db.add(OrgTrial(org_id=org.id, plan="pro", status=TrialStatus.ACTIVE, started_at=now, ends_at=now + timedelta(days=14)))
         await db.commit()
-        extras = {"lifecycle": None, "poc": None, "usage": {}, "license": None}
-        with saas(), redis(), patch("src.services.onboarding.hub._ee_extras", new=AsyncMock(return_value=extras)):
+        with saas(), redis():
             out = await hub.hub_summary(db, admin_user.id)
         assert out["orgs"][0]["status"] == "trial"
 

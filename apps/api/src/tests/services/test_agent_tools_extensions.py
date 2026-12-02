@@ -1,5 +1,5 @@
 """Tools from outside the built-in modules (src/services/ai/tools/__init__.py):
-registered modules, installed entry points and EE hooks, and how their
+registered modules and installed entry points, and how their
 toolsets reach the MCP tool filter."""
 
 from __future__ import annotations
@@ -17,7 +17,6 @@ from src.services.mcp import server as srv
 
 # The real lookups, kept before the autouse fixture stubs them out.
 REAL_ENTRY_POINT_MODULES = tools_pkg._entry_point_modules
-REAL_EE_MODULES = tools_pkg._ee_modules
 
 
 class _Params(BaseModel):
@@ -40,10 +39,7 @@ def clean_extensions():
     saved = list(tools_pkg._extensions)
     tools_pkg._extensions.clear()
     tools_pkg._registry = None
-    with (
-        patch.object(tools_pkg, "_entry_point_modules", return_value=[]),
-        patch.object(tools_pkg, "_ee_modules", return_value=[]),
-    ):
+    with patch.object(tools_pkg, "_entry_point_modules", return_value=[]):
         yield
     tools_pkg._extensions[:] = saved
     tools_pkg._registry = None
@@ -136,25 +132,6 @@ def test_entry_points_load_modules_and_tool_modules(caplog):
         registry = tools_pkg.build_registry()
     assert registry.get("acme_from_module").feature == "playgrounds"
     assert registry.get("bare_tool").toolset == "bare"
-
-
-def test_ee_hook_registers_tools(caplog):
-    hooks = ModuleType("ee.hooks")
-    hooks.register_ai_tools = lambda register: register(ToolModule("ee.tools", "enterprise", specs=(_spec("ee_tool"),)))
-    with patch("src.core.ee_hooks.get_ee_hooks", return_value=hooks):
-        assert [m.module for m in REAL_EE_MODULES()] == ["ee.tools"]
-
-    def broken(register):
-        raise RuntimeError("boom")
-
-    hooks.register_ai_tools = broken
-    with patch("src.core.ee_hooks.get_ee_hooks", return_value=hooks):
-        assert REAL_EE_MODULES() == []
-    assert "register_ai_tools failed" in caplog.text
-    with patch("src.core.ee_hooks.get_ee_hooks", return_value=None):
-        assert REAL_EE_MODULES() == []
-    with patch("src.core.ee_hooks.get_ee_hooks", return_value=ModuleType("ee.hooks")):
-        assert REAL_EE_MODULES() == []
 
 
 def test_as_tool_module_rejects_other_objects():

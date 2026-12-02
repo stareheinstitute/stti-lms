@@ -60,9 +60,9 @@ class TestPlanCheck:
     def test_check_mode_bypass(self):
         with patch(
             "src.security.features_utils.plan_check.get_deployment_mode",
-            return_value="ee",
+            return_value="oss",
         ):
-            assert _check_mode_bypass("Boards") is True
+            assert _check_mode_bypass("Analytics") is True
 
         with patch(
             "src.security.features_utils.plan_check.get_deployment_mode",
@@ -74,7 +74,7 @@ class TestPlanCheck:
             "src.security.features_utils.plan_check.get_deployment_mode",
             return_value="oss",
         ), patch(
-            "src.security.features_utils.plan_check.EE_ONLY_FEATURES",
+            "src.security.features_utils.plan_check.UNAVAILABLE_FEATURES",
             {"boards"},
         ):
             with pytest.raises(HTTPException) as exc:
@@ -86,7 +86,7 @@ class TestPlanCheck:
             "src.security.features_utils.plan_check.get_deployment_mode",
             return_value="oss",
         ), patch(
-            "src.security.features_utils.plan_check.EE_ONLY_FEATURES",
+            "src.security.features_utils.plan_check.UNAVAILABLE_FEATURES",
             {"boards"},
         ):
             assert _check_mode_bypass("Analytics") is True
@@ -147,7 +147,7 @@ class TestPlanCheck:
     async def test_require_plan_mode_bypass_allows_request(self, db, feature_name, dependency):
         with patch(
             "src.security.features_utils.plan_check.get_deployment_mode",
-            return_value="ee",
+            return_value="oss",
         ):
             assert await dependency(_request(), db) is True
 

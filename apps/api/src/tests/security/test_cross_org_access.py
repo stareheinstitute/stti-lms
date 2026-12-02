@@ -157,22 +157,7 @@ async def _outsider(db, other_org, role):
     )
 
 
-class TestReaderPathsRespectThePaywall:
-    async def test_activity_by_id_strips_unpaid_content(
-        self, db, course, activity, regular_user, mock_request
-    ):
-        from src.services.courses.activities.activities import get_activityby_id
-
-        with patch(
-            "src.services.courses.activities.activities.check_resource_access",
-            new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.activities.access.check_ee_activity_paid_access",
-            new_callable=AsyncMock, return_value=False,
-        ):
-            result = await get_activityby_id(mock_request, activity.id, regular_user, db)
-
-        assert result.content == {"paid_access": False}
+class TestExportAuthorization:
 
     async def test_export_needs_edit_rights(self, db, course, regular_user, mock_request):
         from src.services.courses.transfer.export_service import export_courses_batch
@@ -180,29 +165,6 @@ class TestReaderPathsRespectThePaywall:
         with pytest.raises(HTTPException) as exc:
             await export_courses_batch(mock_request, [course.course_uuid], regular_user, db)
         assert exc.value.status_code == 403
-
-
-class TestMediaRespectsThePaywall:
-    async def test_stream_refuses_unpaid_reader(self, db, course, activity, regular_user, mock_request):
-        from src.routers.stream import _verify_course_activity_access
-        from src.security.rbac.resource_access import AccessAction, AccessDecision
-
-        async def read_only(_request, _db, _user, _uuid, action, *_args, **_kwargs):
-            # A reader, not an editor: course editors bypass the paywall.
-            return AccessDecision(allowed=action == AccessAction.READ, reason="ok")
-
-        with patch(
-            "src.services.courses.activities.access.check_resource_access",
-            side_effect=read_only,
-        ), patch(
-            "src.services.courses.activities.access.check_ee_activity_paid_access",
-            new_callable=AsyncMock, return_value=False,
-        ):
-            with pytest.raises(HTTPException) as exc:
-                await _verify_course_activity_access(
-                    mock_request, course.course_uuid, activity.activity_uuid, regular_user, db
-                )
-        assert exc.value.status_code == 402
 
 
 class TestAccountsAreNotAnyOrgsToRewrite:

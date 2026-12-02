@@ -360,8 +360,7 @@ class TestUpdateAssignmentImmutableParents:
         """Even if a payload carries course_id, the assignment is never reparented."""
         payload = SimpleNamespace(title="Renamed", course_id=MISSING_ID, published=None)
         with patch(f"{_SVC}.authorize_assignment_access", new_callable=AsyncMock), \
-             patch(f"{_SVC}.index_activity"), \
-             patch(f"{_SVC}.notify_ee_course_content_changed"):
+             patch(f"{_SVC}.index_activity"):
             result = await svc.update_assignment(
                 mock_request, assignment.assignment_uuid, payload, admin_user, db
             )
@@ -789,8 +788,7 @@ class TestDeleteAssignmentSubmissionResetsTrail:
 
         with patch(f"{_SVC}.check_resource_access", new_callable=AsyncMock), \
              patch(f"{_SVC}.revoke_user_certificate", new_callable=AsyncMock) as revoke, \
-             patch(f"{_SVC}.sync_trailrun_status", new_callable=AsyncMock), \
-             patch(f"{_SVC}.notify_ee_learner_progress"):
+             patch(f"{_SVC}.sync_trailrun_status", new_callable=AsyncMock):
             result = await svc.delete_assignment_submission(
                 mock_request, regular_user.id, assignment.assignment_uuid, admin_user, db
             )

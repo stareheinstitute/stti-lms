@@ -272,7 +272,7 @@ class TestTransitions:
             await transitions.on_plan_changed(db, org.id, "pro", "free")
 
     async def test_on_plan_changed_records_one_transition(self, db, org):
-        with saas(), patch("src.core.ee_hooks.audit_event") as audit, patch.object(
+        with saas(), patch("src.services.audit.org_log.record_event") as audit, patch.object(
             trial, "settle_on_plan_change", AsyncMock()
         ), patch.object(downgrade, "restore_after_upgrade", AsyncMock(return_value=([], 0))):
             await transitions.on_plan_changed(db, org.id, "free", "pro", reason="billing")
@@ -285,14 +285,14 @@ class TestTransitions:
     async def test_on_plan_changed_flags_a_running_trial(self, db, org):
         db.add(OrgTrial(org_id=org.id, plan="pro", started_at=NOW, ends_at=NOW + timedelta(days=14)))
         await db.commit()
-        with saas(), patch("src.core.ee_hooks.audit_event") as audit, patch.object(
+        with saas(), patch("src.services.audit.org_log.record_event") as audit, patch.object(
             trial, "settle_on_plan_change", AsyncMock()
         ):
             await transitions.on_plan_changed(db, org.id, "pro", "standard", reason="billing")
         assert audit.call_args.kwargs["details"] == {"reason": "billing", "trial": True}
 
     async def test_transition_audit_failure_never_raises(self, db, org):
-        with saas(), patch("src.core.ee_hooks.audit_event", side_effect=RuntimeError), patch.object(
+        with saas(), patch("src.services.audit.org_log.record_event", side_effect=RuntimeError), patch.object(
             trial, "settle_on_plan_change", AsyncMock()
         ) as settle, patch.object(downgrade, "restore_after_upgrade", AsyncMock(return_value=([], 0))):
             await transitions.on_plan_changed(db, org.id, "free", "pro")
@@ -765,7 +765,7 @@ class TestPlanOverview:
         await set_plan(db, org.id, "pro")
         await add_course(db, org.id, 1)
         await trial.begin_trial(db, org.id)
-        with saas(), patch("src.services.orgs.plan_overview.get_ee_hooks", return_value=None):
+        with saas():
             data = await get_plan_overview(org.id, db)
             assert data["status"] == "trial" and data["billing"] == "none"
             assert data["trial"]["active"] is True

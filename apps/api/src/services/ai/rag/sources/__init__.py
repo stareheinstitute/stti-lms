@@ -194,6 +194,3 @@ from src.services.ai.rag.sources import (  # noqa: E402,F401
     dynamic,
     video,
 )
-from src.core.ee_hooks import register_ee_rag_sources  # noqa: E402
-
-register_ee_rag_sources()

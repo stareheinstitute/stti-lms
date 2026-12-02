@@ -3,7 +3,7 @@ from uuid import uuid4
 from sqlmodel import select, text
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlalchemy.exc import IntegrityError
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.services.audit.org_log import snapshot
 from src.security.rbac.rbac import (
     authorization_verify_based_on_roles_and_authorship,
@@ -160,7 +160,7 @@ async def create_role(
             # Re-raise the original exception if it's not the sequence issue
             raise e
 
-    audit_event(
+    record_event(
         request, action="roles.created", org_id=role.org_id, actor=current_user,
         target_type="role", target_id=role.role_uuid, target_name=role.name,
         before={}, after=snapshot(role, _ROLE_AUDIT_FIELDS),
@@ -371,7 +371,7 @@ async def update_role(
     db_session.add(role)
     await db_session.commit()
     await db_session.refresh(role)
-    audit_event(
+    record_event(
         request, action="roles.updated", org_id=role.org_id, actor=current_user,
         target_type="role", target_id=role.role_uuid, target_name=role.name,
         before=role_before, after=snapshot(role, _ROLE_AUDIT_FIELDS),
@@ -431,7 +431,7 @@ async def delete_role(
     deleted = (role.org_id, role.role_uuid, role.name)
     await db_session.delete(role)
     await db_session.commit()
-    audit_event(
+    record_event(
         request, action="roles.deleted", org_id=deleted[0], actor=current_user,
         target_type="role", target_id=deleted[1], target_name=deleted[2],
         details={"members_affected": len(affected_users)},

@@ -299,9 +299,4 @@ async def complete_signup_fields_for_user(
     await db_session.commit()
     await db_session.refresh(user)
 
-    # Mapped answers also go to the member's people data (EE).
-    from src.core.ee_hooks import sync_ee_signup_answers
-
-    await sync_ee_signup_answers(org_id, user_id, db_session, actor=user)
-
     return merged

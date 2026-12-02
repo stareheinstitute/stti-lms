@@ -12,7 +12,6 @@ the request that triggered it.
 
 import logging
 
-from src.core.ee_hooks import track_ee_analytics_event
 
 logger = logging.getLogger(__name__)
 
@@ -39,9 +38,9 @@ def _audit_bridge(event_name: str, org_id: int, user_id: int, properties: dict |
     action, target_type, id_key = spec
     props = dict(properties or {})
     target_id = props.pop(id_key, None) if id_key else (user_id if target_type == "user" else None)
-    from src.core.ee_hooks import audit_event
+    from src.services.audit.org_log import record_event
 
-    audit_event(
+    record_event(
         None,
         action=action,
         org_id=org_id,
@@ -50,6 +49,11 @@ def _audit_bridge(event_name: str, org_id: int, user_id: int, properties: dict |
         details={**({"learner_id": user_id} if user_id and target_type != "user" else {}), **props},
         fallback_actor=user_id or None,
     )
+
+
+async def store_event(**event) -> None:
+    """Persist one analytics event (the arguments of ``track``). Stores nothing
+    until the analytics rebuild (plan phase 08) fills this in."""
 
 
 async def track(
@@ -63,7 +67,8 @@ async def track(
     country: str | None = None,
     device: str | None = None,
 ) -> None:
-    """Record an analytics event with EE. A no-op without EE; never raises."""
+    """Record an analytics event: the audit bridge, then ``store_event``.
+    Never raises."""
     _audit_bridge(event_name, org_id, user_id, properties)
     from src.security.impersonation import is_impersonating
 
@@ -73,7 +78,7 @@ async def track(
         # still records what happened, attributed to support).
         return
     try:
-        await track_ee_analytics_event(
+        await store_event(
             event_name=event_name,
             org_id=org_id,
             user_id=user_id,

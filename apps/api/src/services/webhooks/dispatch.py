@@ -176,9 +176,7 @@ async def dispatch_webhooks(
     validate_event_data(event_name, data)
     if not webhook_ids:
         # Same events feed EE integrations (CRM sync); test pings don't.
-        from src.core.ee_hooks import notify_ee_event
 
-        notify_ee_event(event_name, org_id, data)
         # Publish events also ping IndexNow for orgs that opted in (no-op otherwise).
         from src.services.seo.indexnow import notify_event as notify_indexnow
 

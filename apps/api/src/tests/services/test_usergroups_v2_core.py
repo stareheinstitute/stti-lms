@@ -166,7 +166,7 @@ async def test_conditions_on_learning(db, people, course, activity):
     assert await rules.evaluate(db, 2, {"conditions": [{"type": "enrolled", "course_uuid": "course_test"}]}) == set()
 
 
-async def test_conditions_on_groups_and_ee_sources(db, people):
+async def test_conditions_on_groups_and_unsupported_sources(db, people):
     await mkgroup(db, 10, "A")
     await mkgroup(db, 11, "Other org", org_id=2)
     db.add(UserGroupUser(usergroup_id=10, user_id=3, org_id=1))
@@ -177,60 +177,9 @@ async def test_conditions_on_groups_and_ee_sources(db, people):
     assert await ev({"type": "in_group", "usergroup_uuid": "usergroup_10"}, self_group_id=10) == set()
     # Cross-org group uuid: skipped, never resolved.
     assert await ev({"type": "in_group", "usergroup_uuid": "usergroup_11"}) == set()
-    # Without EE the company and SCIM sources match nobody.
-    with patch("src.core.ee_hooks.get_ee_module", return_value=None):
-        assert await ev({"type": "company", "company_uuid": "company_x"}) == set()
-        assert await ev({"type": "scim_group", "scim_id": "s1"}) == set()
-
-
-async def test_scim_and_company_sources_with_fake_ee(db, people):
-    from types import SimpleNamespace
-
-    from sqlalchemy import Column, Integer, String
-    from sqlalchemy.orm import DeclarativeBase
-
-    class Base(DeclarativeBase):
-        pass
-
-    class FakeScim(Base):
-        __tablename__ = "fake_scim"
-        id = Column(Integer, primary_key=True)
-        org_id = Column(Integer)
-        resource_type = Column(String)
-        scim_id = Column(String)
-        local_id = Column(Integer)
-
-    class FakeSeat(Base):
-        __tablename__ = "fake_seat"
-        id = Column(Integer, primary_key=True)
-        user_id = Column(Integer)
-        company_id = Column(Integer)
-        org_id = Column(Integer)
-        status = Column(String)
-
-    class FakeAcct(Base):
-        __tablename__ = "fake_acct"
-        id = Column(Integer, primary_key=True)
-        company_uuid = Column(String)
-
-    async with db.bind.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    db.add_all([FakeScim(org_id=1, resource_type="Group", scim_id="s1", local_id=10),
-                FakeScim(org_id=1, resource_type="Group", scim_id="self", local_id=12),
-                FakeAcct(id=1, company_uuid="company_x"),
-                FakeSeat(user_id=5, company_id=1, org_id=1, status="active"),
-                FakeSeat(user_id=None, company_id=1, org_id=1, status="active")])
-    await db.commit()
-    await mkgroup(db, 10, "Synced")
-    db.add(UserGroupUser(usergroup_id=10, user_id=4, org_id=1))
-    await db.commit()
-    mods = {"ee.db.scim": SimpleNamespace(ScimResource=FakeScim),
-            "ee.db.payments.payments_company_seats": SimpleNamespace(CompanySeat=FakeSeat, CompanyAccount=FakeAcct)}
-    with patch("src.core.ee_hooks.get_ee_module", side_effect=lambda n: mods[n]):
-        assert await rules.evaluate(db, 1, {"conditions": [{"type": "scim_group", "scim_id": "s1"}]}) == {4}
-        assert await rules.evaluate(db, 1, {"conditions": [{"type": "scim_group", "scim_id": "self"}]}, self_group_id=12) == set()
-        assert await rules.evaluate(db, 1, {"conditions": [{"type": "scim_group", "scim_id": "nope"}]}) == set()
-        assert await rules.evaluate(db, 1, {"conditions": [{"type": "company", "company_uuid": "company_x"}]}) == {5}
+    # The company and SCIM sources have no data here: they match nobody.
+    assert await ev({"type": "company", "company_uuid": "company_x"}) == set()
+    assert await ev({"type": "scim_group", "scim_id": "s1"}) == set()
 
 
 async def test_empty_rules_match_nobody_and_preview(db, people):
@@ -649,9 +598,8 @@ async def test_access_windows_paths_and_cross_org(db, people, course):
     assert await access.granting_uuids(db, []) == []
     assert access.status_of(None, utcnow() - timedelta(days=1), utcnow()) == "expired"
     assert access.kind_of("livesession_x") == "live_session"
-    with patch("src.core.ee_hooks.get_ee_module", return_value=None):
-        assert access._model("live_session") is None
-        assert await access.describe_resources(db, 1, ["livesession_x"]) == {}
+    assert access._model("live_session") is None
+    assert await access.describe_resources(db, 1, ["livesession_x"]) == {}
 
 
 async def test_windows_gate_access_checks(db, people, course):

@@ -64,12 +64,10 @@ class TestCreateActivity:
         with patch(
             "src.services.courses.activities.activities.check_resource_access",
             new_callable=AsyncMock,
-        ), patch("src.services.courses.activities.activities.notify_ee_course_content_changed") as notify, patch(
+        ), patch(
             "src.services.courses.activities.utils.track", new_callable=AsyncMock
         ) as mock_track:
             result = await create_activity(mock_request, activity_obj, admin_user, db)
-        # A new activity changes course progress percentages (LTI).
-        notify.assert_called_once()
         mock_track.assert_awaited_once_with(
             event_name="activity_created",
             org_id=course.org_id,
@@ -94,10 +92,6 @@ class TestGetEditorBootstrap:
             "src.services.courses.activities.activities.check_resource_access",
             new_callable=AsyncMock,
         ), patch(
-            "src.services.courses.activities.access.check_ee_activity_paid_access",
-            new_callable=AsyncMock,
-            return_value=True,
-        ), patch(
             "src.services.courses.activities.access.apply_activity_lock",
             new_callable=AsyncMock,
         ):
@@ -114,10 +108,6 @@ class TestGetEditorBootstrap:
         with patch(
             "src.services.courses.activities.activities.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.activities.access.check_ee_activity_paid_access",
-            new_callable=AsyncMock,
-            return_value=True,
         ), patch(
             "src.services.courses.activities.access.apply_activity_lock",
             new_callable=AsyncMock,
@@ -136,38 +126,6 @@ class TestGetEditorBootstrap:
         assert isinstance(result, EditorBootstrapResponse)
         assert result.activity.name == activity.name
         assert result.course.org_uuid == org.org_uuid
-
-    @pytest.mark.asyncio
-    async def test_scrubs_content_when_no_paid_access(
-        self, mock_request, db, org, course, chapter, activity, regular_user
-    ):
-        # Course editors bypass the paywall scrub, so let a non-editor through
-        # the bootstrap gate (patched) and assert the reader-side scrub still runs.
-        fake_org_read = MagicMock(spec=OrganizationRead)
-
-        with patch(
-            "src.services.courses.activities.activities.check_resource_access",
-            new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.activities.access.check_ee_activity_paid_access",
-            new_callable=AsyncMock,
-            return_value=False,
-        ), patch(
-            "src.services.courses.activities.access.apply_activity_lock",
-            new_callable=AsyncMock,
-        ), patch(
-            "src.services.orgs.orgs._build_org_read_with_resolved",
-            return_value=fake_org_read,
-        ), patch(
-            "src.services.orgs.orgs._redact_org_email_unless_manager",
-            new_callable=AsyncMock,
-            return_value=fake_org_read,
-        ):
-            result = await get_editor_bootstrap(
-                mock_request, activity.activity_uuid, regular_user, db
-            )
-
-        assert result.activity.content == {"paid_access": False}
 
 
 class TestEditorBootstrapGates:
@@ -204,10 +162,6 @@ class TestGetActivity:
             "src.services.courses.activities.activities.check_resource_access",
             new_callable=AsyncMock,
         ), patch(
-            "src.services.courses.activities.access.check_ee_activity_paid_access",
-            new_callable=AsyncMock,
-            return_value=True,
-        ), patch(
             "src.services.courses.activities.access.apply_activity_lock",
             new_callable=AsyncMock,
         ):
@@ -222,10 +176,6 @@ class TestGetActivity:
         with patch(
             "src.services.courses.activities.activities.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.activities.access.check_ee_activity_paid_access",
-            new_callable=AsyncMock,
-            return_value=True,
         ), patch(
             "src.services.courses.activities.access.apply_activity_lock",
             new_callable=AsyncMock,

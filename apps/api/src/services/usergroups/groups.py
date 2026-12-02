@@ -322,7 +322,6 @@ async def preview_rules(request: Request, db: AsyncSession, user: Any, org_id: i
 async def rule_options(request: Request, db: AsyncSession, user: Any, org_id: int) -> dict:
     """What the rule builder offers: courses, paths, roles, companies, SCIM
     groups, people fields with their values, signup fields, other groups."""
-    from src.core.ee_hooks import get_ee_module
     from src.db.courses.courses import Course
     from src.db.org_member_profile import OrgMemberProfile
     from src.db.paths import Path
@@ -338,19 +337,9 @@ async def rule_options(request: Request, db: AsyncSession, user: Any, org_id: in
         col = getattr(OrgMemberProfile, field)
         vals = (await db.execute(select(col).where(OrgMemberProfile.org_id == org_id, col.is_not(None)).distinct().limit(100))).scalars().all()
         people[field] = sorted({str(v) for v in vals if v})
-    companies, scim_groups = [], []
-    seats = get_ee_module("ee.db.payments.payments_company_seats")
-    if seats is not None:
-        companies = [{"uuid": u, "name": n} for u, n in (await db.execute(
-            select(seats.CompanyAccount.company_uuid, seats.CompanyAccount.name).where(seats.CompanyAccount.org_id == org_id)
-        )).all()]
-    scim = get_ee_module("ee.db.scim")
-    if scim is not None:
-        names = {g.id: g.name for g in groups}
-        scim_groups = [{"scim_id": s, "name": names.get(local, s)} for s, local in (await db.execute(
-            select(scim.ScimResource.scim_id, scim.ScimResource.local_id).where(
-                scim.ScimResource.org_id == org_id, scim.ScimResource.resource_type == "Group")
-        )).all()]
+    # Company seats and SCIM groups are not part of this app: the rule builder offers none.
+    companies: list = []
+    scim_groups: list = []
     from src.services.orgs.signup_fields import get_org_signup_fields
 
     signup_keys = [{"key": f.key, "label": getattr(f, "label", None) or f.key}

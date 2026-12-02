@@ -22,7 +22,7 @@ from src.db.users import User
 from src.security.features_utils.resolve import _get_plan_from_config
 from src.services.onboarding.invites import list_pending_invites
 from src.services.onboarding.state import _now, data_signals, visible_step_ids
-from src.services.orgs.plan_overview import _ee_extras, _status
+from src.services.orgs.plan_overview import _status
 from src.services.security.account_age import parse_creation_date
 
 ROLES = {1: "admin", 2: "maintainer", 3: "instructor", 4: "member"}
@@ -87,12 +87,8 @@ async def hub_summary(db_session: AsyncSession, user_id: int) -> dict:
         }
         if manages and not org.is_demo:
             if mode == "saas":
-                extras = await _ee_extras(org.id, db_session, mode, False)
-                lifecycle = "trial" if org.id in trialing else extras["lifecycle"]
+                lifecycle = "trial" if org.id in trialing else None
                 entry["status"] = _status(mode, plan or "free", lifecycle)
-                poc = extras.get("poc")
-                if poc and poc.get("state") == "active":
-                    entry["poc_ends_at"] = poc.get("ends_at")
             entry["setup"] = await _setup(db_session, org, onboarding.get(org.id), config)
         orgs.append(entry)
     # Invitations are only shown to the verified owner of the address; the

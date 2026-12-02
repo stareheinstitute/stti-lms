@@ -1,7 +1,7 @@
-"""Play activities (TYPE_PLAY) in core: the stored link, its checks on create
-and update, the trail refusing a self-marked play, the AI tools' type name,
-and course copies keeping the link. The play side (EE) is mocked here; the
-EE tests cover it (ee/tests/test_play_course_activity.py)."""
+"""Play activities (TYPE_PLAY) in core: plays are not part of this app, so no
+play activity can be created or linked, none is ever available to learners, a
+learner marks a leftover one complete themselves, and course copies keep the
+stored link of an imported one."""
 
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -18,7 +18,6 @@ from src.db.courses.activities import (
 )
 from src.db.trail_steps import TrailStep
 from src.services.ai.tools.chapters import activity_type
-from src.services.courses.activities import play_link
 from src.services.courses.activities.activities import create_activity, get_activity, update_activity
 from src.services.courses.activities.play_link import is_play_type, play_activity_content, play_is_available
 from src.services.trail.trail import add_activity_to_trail
@@ -26,23 +25,10 @@ from src.services.trail.trail import add_activity_to_trail
 LINK = {"playground_uuid": "pg-1"}
 
 
-def _ee(resolve=None):
-    """A stand-in for ee.services.playgrounds.course_activity."""
-    resolve = resolve or AsyncMock(return_value=SimpleNamespace(playground_uuid="pg-1"))
-    return SimpleNamespace(resolve_play_for_course=resolve)
-
-
 @pytest.fixture
 def rbac():
     with patch("src.services.courses.activities.activities.check_resource_access", new_callable=AsyncMock) as mock:
         yield mock
-
-
-@pytest.fixture
-def ee_module():
-    module = _ee()
-    with patch.object(play_link, "get_ee_module", return_value=module) as getter:
-        yield module, getter
 
 
 async def _play_activity(db, org, course, *, uuid="activity_play", content=None, published=True):
@@ -65,110 +51,54 @@ class TestPlayLink:
         assert not is_play_type(None)
 
     @pytest.mark.asyncio
-    async def test_needs_enterprise(self, mock_request, db, admin_user):
-        with patch.object(play_link, "get_ee_module", return_value=None):
-            with pytest.raises(HTTPException) as exc:
-                await play_activity_content(mock_request, LINK, 1, admin_user, db)
-        assert exc.value.status_code == 403
-
-    @pytest.mark.asyncio
-    @pytest.mark.parametrize("content", [None, {}, {"playground_uuid": ""}, {"playground_uuid": "  "}, {"playground_uuid": 5}])
-    async def test_needs_a_play_uuid(self, mock_request, db, admin_user, ee_module, content):
+    async def test_linking_a_play_is_always_refused(self, mock_request, db, admin_user):
         with pytest.raises(HTTPException) as exc:
-            await play_activity_content(mock_request, content, 1, admin_user, db)
-        assert exc.value.status_code == 400
-        ee_module[0].resolve_play_for_course.assert_not_awaited()
-
-    @pytest.mark.asyncio
-    async def test_stores_only_the_checked_link(self, mock_request, db, admin_user, ee_module):
-        module, getter = ee_module
-        out = await play_activity_content(
-            mock_request, {"playground_uuid": " pg-1 ", "extra": "dropped"}, 7, admin_user, db
-        )
-        assert out == {"playground_uuid": "pg-1"}
-        getter.assert_called_once_with("ee.services.playgrounds.course_activity")
-        module.resolve_play_for_course.assert_awaited_once_with(mock_request, 7, "pg-1", admin_user, db)
-
-    @pytest.mark.asyncio
-    async def test_ee_refusals_pass_through(self, mock_request, db, admin_user):
-        module = _ee(AsyncMock(side_effect=HTTPException(status_code=404, detail="Play not found")))
-        with patch.object(play_link, "get_ee_module", return_value=module):
-            with pytest.raises(HTTPException) as exc:
-                await play_activity_content(mock_request, LINK, 1, admin_user, db)
-        assert exc.value.status_code == 404
+            await play_activity_content(mock_request, LINK, 1, admin_user, db)
+        assert exc.value.status_code == 403
 
 
 class TestCreateAndUpdate:
     @pytest.mark.asyncio
-    async def test_create_play_activity(self, mock_request, db, org, course, chapter, admin_user, ee_module, rbac):
-        obj = ActivityCreate(
-            name="Practice", chapter_id=chapter.id, activity_type=ActivityTypeEnum.TYPE_PLAY,
-            # A wrong subtype is corrected: a play activity is always SUBTYPE_PLAY.
-            activity_sub_type=ActivitySubTypeEnum.SUBTYPE_CUSTOM, content={"playground_uuid": "pg-1", "x": 1},
-        )
-        with patch("src.services.courses.activities.utils.track", new_callable=AsyncMock):
-            created = await create_activity(mock_request, obj, admin_user, db)
-        assert created.activity_type == ActivityTypeEnum.TYPE_PLAY
-        assert created.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_PLAY
-        assert created.content == {"playground_uuid": "pg-1"}
-        ee_module[0].resolve_play_for_course.assert_awaited_once()
-        assert ee_module[0].resolve_play_for_course.await_args.args[1] == org.id
-
-    @pytest.mark.asyncio
-    async def test_create_refused_without_enterprise(self, mock_request, db, chapter, admin_user, rbac):
+    async def test_create_play_activity_is_refused(self, mock_request, db, chapter, admin_user, rbac):
         obj = ActivityCreate(name="P", chapter_id=chapter.id, activity_type=ActivityTypeEnum.TYPE_PLAY, content=LINK)
-        with patch.object(play_link, "get_ee_module", return_value=None):
-            with pytest.raises(HTTPException) as exc:
-                await create_activity(mock_request, obj, admin_user, db)
+        with pytest.raises(HTTPException) as exc:
+            await create_activity(mock_request, obj, admin_user, db)
         assert exc.value.status_code == 403
         assert (await db.execute(Activity.__table__.select())).all() == []
 
     @pytest.mark.asyncio
-    async def test_other_types_skip_the_check(self, mock_request, db, chapter, admin_user, rbac):
+    async def test_other_types_are_created_normally(self, mock_request, db, chapter, admin_user, rbac):
         obj = ActivityCreate(
             name="Page", chapter_id=chapter.id, activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
             activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE, content={"type": "doc"},
         )
-        with patch.object(play_link, "get_ee_module") as getter, patch(
-            "src.services.courses.activities.utils.track", new_callable=AsyncMock
-        ):
-            await create_activity(mock_request, obj, admin_user, db)
-        getter.assert_not_called()
+        with patch("src.services.courses.activities.utils.track", new_callable=AsyncMock):
+            created = await create_activity(mock_request, obj, admin_user, db)
+        assert created.activity_type == ActivityTypeEnum.TYPE_DYNAMIC
 
     @pytest.mark.asyncio
-    async def test_relink_checks_the_new_play(self, mock_request, db, org, course, admin_user, rbac):
+    async def test_relinking_an_existing_play_is_refused(self, mock_request, db, org, course, admin_user, rbac):
         act = await _play_activity(db, org, course)
-        module = _ee(AsyncMock(return_value=SimpleNamespace(playground_uuid="pg-2")))
-        with patch.object(play_link, "get_ee_module", return_value=module):
-            updated = await update_activity(
+        with pytest.raises(HTTPException) as exc:
+            await update_activity(
                 mock_request, ActivityUpdate(content={"playground_uuid": "pg-2"}), act.activity_uuid, admin_user, db
             )
-        assert updated.content == {"playground_uuid": "pg-2"}
-        assert updated.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_PLAY
-        assert updated.current_version == 2
+        assert exc.value.status_code == 403
 
     @pytest.mark.asyncio
-    async def test_rename_does_not_recheck(self, mock_request, db, org, course, admin_user, rbac):
+    async def test_rename_keeps_the_stored_link(self, mock_request, db, org, course, admin_user, rbac):
         act = await _play_activity(db, org, course)
-        with patch.object(play_link, "get_ee_module") as getter:
-            updated = await update_activity(mock_request, ActivityUpdate(name="Renamed"), act.activity_uuid, admin_user, db)
-        getter.assert_not_called()
+        updated = await update_activity(mock_request, ActivityUpdate(name="Renamed"), act.activity_uuid, admin_user, db)
         assert updated.name == "Renamed" and updated.content == LINK
 
     @pytest.mark.asyncio
-    async def test_turning_into_a_play_checks_the_link(self, mock_request, db, org, course, activity, admin_user, ee_module, rbac):
+    async def test_turning_a_page_into_a_play_is_refused(self, mock_request, db, activity, admin_user, rbac):
         with pytest.raises(HTTPException) as exc:
-            # The page's own content has no play uuid.
             await update_activity(
-                mock_request, ActivityUpdate(activity_type=ActivityTypeEnum.TYPE_PLAY), activity.activity_uuid, admin_user, db
+                mock_request, ActivityUpdate(activity_type=ActivityTypeEnum.TYPE_PLAY, content=LINK),
+                activity.activity_uuid, admin_user, db,
             )
-        assert exc.value.status_code == 400
-        updated = await update_activity(
-            mock_request, ActivityUpdate(activity_type=ActivityTypeEnum.TYPE_PLAY, content=LINK),
-            activity.activity_uuid, admin_user, db,
-        )
-        assert updated.activity_type == ActivityTypeEnum.TYPE_PLAY
-        assert updated.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_PLAY
+        assert exc.value.status_code == 403
 
 
 @pytest.fixture
@@ -185,17 +115,8 @@ def quiet_trail():
 
 class TestPlayAvailable:
     @pytest.mark.asyncio
-    async def test_without_enterprise_never(self, db):
-        with patch.object(play_link, "get_ee_module", return_value=None):
-            assert await play_is_available(SimpleNamespace(), db) is False
-
-    @pytest.mark.asyncio
-    async def test_asks_ee(self, db):
-        act = SimpleNamespace()
-        module = SimpleNamespace(play_activity_playable=AsyncMock(return_value=True))
-        with patch.object(play_link, "get_ee_module", return_value=module):
-            assert await play_is_available(act, db) is True
-        module.play_activity_playable.assert_awaited_once_with(act, db)
+    async def test_never_available(self, db):
+        assert await play_is_available(SimpleNamespace(), db) is False
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("available", [True, False])
@@ -225,10 +146,9 @@ class TestTrail:
 
     @pytest.mark.asyncio
     async def test_an_unplayable_play_is_self_marked(self, mock_request, db, org, course, chapter, regular_user, quiet_trail):
-        """No Enterprise here: the play can't run, so it can't block the course."""
+        """Plays can't run in this app, so one can't block the course."""
         act = await _play_activity(db, org, course)
-        with patch.object(play_link, "get_ee_module", return_value=None):
-            trail = await add_activity_to_trail(mock_request, regular_user, act.activity_uuid, db)
+        trail = await add_activity_to_trail(mock_request, regular_user, act.activity_uuid, db)
         assert [s.activity_id for s in trail.runs[0].steps] == [act.id]
 
     @pytest.mark.asyncio

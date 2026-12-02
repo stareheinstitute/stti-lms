@@ -75,19 +75,17 @@ def record(
 async def _to_org_log(
     principal: MCPPrincipal, org_id: int, spec: ToolSpec, arguments: dict[str, Any], approval: str | None = None
 ) -> None:
-    """Hand the call to the audit log (EE): the typed events the tool's
+    """Hand the call to the audit log: the typed events the tool's
     services recorded get the app and approval merged in, or one entry is
     written for the tool. Actor is the member behind the connection; via is
     ``mcp``."""
-    from src.core.ee_hooks import audit_agent_action, is_ee_available
+    from src.services.audit.org_log import record_agent_action
 
-    if not is_ee_available():
-        return
     try:
         from src.security.auth import resolve_acting_user_id
 
         target = arguments.get(spec.target_param) if spec.target_param else None
-        audit_agent_action(
+        record_agent_action(
             via="mcp",
             user_id=resolve_acting_user_id(principal.user),
             org_id=org_id,

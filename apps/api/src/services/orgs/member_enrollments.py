@@ -14,7 +14,7 @@ from sqlalchemy import delete as sql_delete
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import notify_ee_learner_progress
+from src.services.usergroups.sync import on_course_progress
 from src.db.courses.courses import Course
 from src.db.trail_runs import TrailRun
 from src.db.trail_steps import TrailStep
@@ -156,7 +156,7 @@ async def unenroll_org_member(
         )
     )
     await db_session.commit()
-    notify_ee_learner_progress(user_id, course.id)
+    on_course_progress(course.id)
 
     await track(
         event_name=analytics_events.COURSE_LEFT,

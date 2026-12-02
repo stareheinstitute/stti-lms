@@ -166,21 +166,14 @@ async def list_announcements(request: Request, db: AsyncSession, user: Any, grou
 
 async def email_group(request: Request, db: AsyncSession, user: Any, group: UserGroup, subject: str, text: str,
                       *, role: str = "admin") -> dict:
-    """Queue an email to every member through the newsletter (EE). Managers
-    who are not admins can post but not email."""
-    from src.core.ee_hooks import send_ee_usergroup_email
-
+    """Emailing a group is not available yet (501). Managers who are not
+    admins can post but not email."""
     if role != "admin":
         raise HTTPException(status_code=403, detail="Only admins who can send newsletters can email a group")
     ids = sorted(await member_ids(db, group.id))
     if not ids:
         return {"queued": 0, "skipped": []}
-    result = await send_ee_usergroup_email(db, group.org_id, user, ids, subject, text)
-    if result is None:
-        raise HTTPException(status_code=501, detail="Emailing a group needs the newsletter (Enterprise)")
-    record(db, request, group, "group_emailed", user, details={"subject": subject[:120], "queued": result.get("queued", 0)})
-    await db.commit()
-    return result
+    raise HTTPException(status_code=501, detail="Emailing a group is not available yet")
 
 
 class MessageBody(BaseModel):
@@ -196,15 +189,8 @@ async def message_group(request: Request, db: AsyncSession, user: Any, group_id:
 
 
 async def send_digest(request: Request, db: AsyncSession, user: Any, group_id: int) -> dict:
-    """Email this group's progress digest to its managers who opted in (EE)."""
-    from src.core.ee_hooks import send_ee_usergroup_digest
-
+    """Manager digests are not available yet (501)."""
     group = await load_group(db, group_id)
     await require_group_access(request, db, user, group, "progress")
     await require_advanced(db, group.org_id, "Manager digests")
-    result = await send_ee_usergroup_digest(db, group)
-    if result is None:
-        raise HTTPException(status_code=501, detail="Manager digests need the Enterprise edition")
-    record(db, request, group, "digest_sent", user, details={"sent": result.get("sent", 0)})
-    await db.commit()
-    return result
+    raise HTTPException(status_code=501, detail="Manager digests are not available yet")

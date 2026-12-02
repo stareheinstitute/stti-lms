@@ -4,7 +4,7 @@ from uuid import uuid4
 from sqlalchemy import func
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.db.users import AnonymousUser, APITokenUser, PublicUser
 from src.security.auth import resolve_acting_user_id
 from src.db.courses.course_chapters import CourseChapter
@@ -20,11 +20,6 @@ from src.db.courses.chapters import (
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from fastapi import HTTPException, status, Request
-from src.core.ee_hooks import (
-    check_ee_activity_paid_access,
-    get_ee_paid_locked_activity_ids,
-    notify_ee_course_content_changed,
-)
 from src.security.rbac import check_resource_access, AccessAction
 from src.services.ai.rag.queue import enqueue_course, index_course
 from src.services.courses.drip import apply_drip_to_chapters
@@ -98,7 +93,7 @@ async def create_chapter(
     db_session.add(course_chapter)
     await db_session.commit()
     index_course(course.id)
-    audit_event(
+    record_event(
         request, action="chapter.created", org_id=chapter.org_id, actor=current_user,
         target_type="chapter", target_id=chapter.chapter_uuid, target_name=chapter.name,
         details={"course_uuid": course.course_uuid, "course_name": course.name},
@@ -210,7 +205,7 @@ async def update_chapter(
 
     await db_session.commit()
     await db_session.refresh(chapter)
-    audit_event(
+    record_event(
         request, action="chapter.updated", org_id=chapter.org_id, actor=current_user,
         target_type="chapter", target_id=chapter.chapter_uuid, target_name=chapter.name,
         before=chapter_before, after={k: getattr(chapter, k, None) for k in chapter_fields},
@@ -291,13 +286,12 @@ async def delete_chapter(
     deleted_chapter = (chapter.org_id, chapter.chapter_uuid, chapter.name)
     await db_session.delete(chapter)
     await db_session.commit()
-    audit_event(
+    record_event(
         request, action="chapter.deleted", org_id=deleted_chapter[0], actor=current_user,
         target_type="chapter", target_id=deleted_chapter[1], target_name=deleted_chapter[2],
         details={"course_uuid": course.course_uuid, "course_name": course.name},
     )
     await enqueue_course(course.id, db_session)
-    notify_ee_course_content_changed(course.id)
 
     return {"detail": "chapter deleted"}
 
@@ -490,23 +484,6 @@ async def _apply_locks_to_chapters(
     # Admins see everything, no stripping.
     if admin:
         return
-
-    # Paywall: the tree carries activity content, so sold lessons must not be
-    # handed to someone who hasn't bought them. A course, a chapter or a single
-    # lesson can be sold, and some lessons can be free previews; EE says which
-    # lessons stay locked (and lets authors and admins through).
-    locked_ids = await get_ee_paid_locked_activity_ids(request, course.id, current_user, db_session)
-    if locked_ids is None:
-        first_activity = next((a for c in chapters for a in c.activities), None)
-        locked_all = first_activity is not None and not await check_ee_activity_paid_access(
-            request, first_activity.id, current_user, db_session
-        )
-        locked_ids = {a.id for c in chapters for a in c.activities} if locked_all else set()
-    for chapter in chapters:
-        for activity in chapter.activities:
-            if activity.id in locked_ids:
-                activity.content = {"paid_access": False}
-                activity.details = None
 
     # Collect the uuids we need to check access on, in a single batch query:
     # course_uuid (parent grant) + every restricted chapter_uuid + activity_uuid.
@@ -823,7 +800,7 @@ async def reorder_chapters_and_activities(
         if (ca.chapter_id, ca.activity_id) not in activities_to_keep:
             await db_session.delete(ca)
     await db_session.commit()
-    audit_event(
+    record_event(
         request, action="content.reordered", org_id=course.org_id, actor=current_user,
         target_type="course", target_id=course.course_uuid, target_name=course.name,
         details={"chapters": len(chapters_order.chapter_order_by_ids)},

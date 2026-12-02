@@ -493,25 +493,11 @@ def refuse_writes_under_read_only() -> None:
         raise HTTPException(status_code=403, detail=error_detail(CODE_READ_ONLY))
 
 
-# ── hooks into EE ───────────────────────────────────────────────────────
-
-
-def _ee_hook(name: str):
-    from src.core.ee_hooks import get_ee_hooks
-
-    hooks = get_ee_hooks()
-    return getattr(hooks, name, None) if hooks else None
+# ── nothing records or confirms impersonation in this app ──────────────
 
 
 def report_denied(ctx: ImpersonationContext, method: str, path: str, code: str) -> None:
-    """Hand a refused request to the platform audit trail. Never raises."""
-    hook = _ee_hook("record_impersonation_denied")
-    if hook is None:
-        return
-    try:
-        hook(ctx, method, path, code)
-    except Exception:
-        logger.exception("impersonation: could not record a refused request")
+    """Hand a refused request to the audit log (nothing is stored yet)."""
 
 
 def report_misplaced(credential: "SessionCredential", method: str, path: str) -> None:
@@ -522,30 +508,13 @@ def report_misplaced(credential: "SessionCredential", method: str, path: str) ->
 
 
 async def impersonation_end_reason(db_session, ctx: ImpersonationContext) -> Optional[str]:
-    """Why the session ``ctx`` names is over (its record's end reason), for
-    the badge. None when unknown; never raises."""
-    hook = _ee_hook("impersonation_end_reason")
-    if hook is None:
-        return None
-    try:
-        reason = await hook(db_session, ctx)
-    except Exception:
-        logger.exception("impersonation: could not read why a session ended")
-        return None
-    return reason if isinstance(reason, str) and reason else None
+    """Why the session ``ctx`` names is over. Unknown here: always None."""
+    return None
 
 
 async def end_impersonations_started_by(db_session, user_id: int, reason: str = "logout") -> int:
-    """End every open impersonation ``user_id`` started (they signed out, or
-    lost their sessions). Returns how many ended; never raises."""
-    hook = _ee_hook("end_impersonations_started_by")
-    if hook is None:
-        return 0
-    try:
-        return int(await hook(db_session, user_id, reason) or 0)
-    except Exception:
-        logger.exception("impersonation: could not end the sessions of user %s", user_id)
-        return 0
+    """End every open impersonation ``user_id`` started. None exist: always 0."""
+    return 0
 
 
 # ── ORM org scope ───────────────────────────────────────────────────────

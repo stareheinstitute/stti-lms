@@ -100,64 +100,6 @@ class TestSessionRoutes:
                 return await c.request(method, path)
         return await asyncio.get_running_loop().create_task(go(), context=contextvars.copy_context())
 
-    async def test_status_and_end(self, db, org, regular_user):
-        app = _app(db, regular_user)
-        hooks = SimpleNamespace(
-            describe_impersonation=AsyncMock(return_value={"session_uuid": "imp_abc"}),
-            end_impersonation_session=AsyncMock(return_value={"ended": True}),
-        )
-        ctx = _ctx(target_user_id=regular_user.id)
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=hooks):
-            r = await self._call(app, "GET", "/api/v1/auth/impersonation/status", ctx)
-            assert r.status_code == 200 and r.json() == {"session_uuid": "imp_abc"}
-            r = await self._call(app, "POST", "/api/v1/auth/impersonation/end", ctx)
-            assert r.json() == {"ended": True}
-            # Not in a session, or an unconfirmed one.
-            assert (await self._call(app, "GET", "/api/v1/auth/impersonation/status")).status_code == 404
-            unconfirmed = imp.context_from_claims(imp.decode_impersonation_token(
-                imp.mint_impersonation_token(session_id="s", jti="j", impersonator_id=1, org_id=1, target_user_id=2,
-                                             target_email="x@y.z", mode="read_only", kind="user", role_id=None,
-                                             allow_messaging=False, expires_at=int(time.time()) + 60))[1])
-            assert (await self._call(app, "POST", "/api/v1/auth/impersonation/end", unconfirmed)).status_code == 404
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=None):
-            assert (await self._call(app, "GET", "/api/v1/auth/impersonation/status", ctx)).status_code == 404
-
-    async def test_switch_and_targets(self, db, org, regular_user):
-        app = _app(db, regular_user)
-        switch = AsyncMock(return_value={"session": {"session_uuid": "imp_next"}, "token": "t"})
-        targets = AsyncMock(return_value={"members": []})
-        hooks = SimpleNamespace(switch_impersonation=switch, impersonation_targets=targets)
-        ctx = _ctx(target_user_id=regular_user.id)
-
-        async def call(method, path, **kw):
-            async def go():
-                imp.set_impersonation(ctx)
-                async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
-                    return await c.request(method, path, **kw)
-            return await asyncio.get_running_loop().create_task(go(), context=contextvars.copy_context())
-
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=hooks):
-            r = await call("POST", "/api/v1/auth/impersonation/switch", json={"user_id": 7, "mode": "read_only"})
-            assert r.status_code == 200 and r.json()["token"] == "t"
-            assert switch.await_args.args[2] == {"user_id": 7, "role_id": None, "mode": "read_only", "allow_messaging": None}
-            r = await call("GET", "/api/v1/auth/impersonation/targets?q=lea")
-            assert r.json() == {"members": []} and targets.await_args.args[2] == "lea"
-
-    async def test_user_session_carries_the_session_and_skips_the_cache(self, db, org, regular_user):
-        app = _app(db, regular_user)
-        hooks = SimpleNamespace(describe_impersonation=AsyncMock(return_value={"mode": "read_only"}))
-        ctx = _ctx(target_user_id=regular_user.id)
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=hooks), \
-             patch("src.routers.users._get_session_cache") as cache_get, \
-             patch("src.routers.users._set_session_cache") as cache_set:
-            r = await self._call(app, "GET", "/api/v1/users/session", ctx)
-        assert r.status_code == 200 and r.json()["impersonation"] == {"mode": "read_only"}
-        cache_get.assert_not_called()
-        cache_set.assert_not_called()
-        with patch("src.core.ee_hooks.get_ee_hooks", return_value=None):
-            r = await self._call(app, "GET", "/api/v1/users/session", ctx)
-        assert r.json()["impersonation"] is None
-
 
 class TestLogout:
     @pytest.fixture
@@ -193,7 +135,7 @@ class TestExclusions:
     async def test_analytics_skips_support_sessions_but_keeps_the_audit(self):
         from src.services.analytics import analytics
 
-        with patch.object(analytics, "track_ee_analytics_event", new_callable=AsyncMock) as ee, \
+        with patch.object(analytics, "store_event", new_callable=AsyncMock) as ee, \
              patch.object(analytics, "_audit_bridge") as bridge:
             await _as(_ctx(), analytics.track, "page_view", 1, 2)
             ee.assert_not_called()
@@ -201,20 +143,6 @@ class TestExclusions:
             await analytics.track("page_view", 1, 2)
             ee.assert_awaited_once()
 
-    def test_crm_hooks_skip_support_sessions(self):
-        from src.core import ee_hooks
-
-        on_event, on_user_changed = MagicMock(), MagicMock()
-        hooks = SimpleNamespace(on_event=on_event, on_user_changed=on_user_changed)
-        with patch.object(ee_hooks, "get_ee_hooks", return_value=hooks):
-            _sync_as(_ctx(), ee_hooks.notify_ee_event, "course.updated", 1, {})
-            _sync_as(_ctx(), ee_hooks.notify_ee_user_changed, 2)
-            on_event.assert_not_called()
-            on_user_changed.assert_not_called()
-            ee_hooks.notify_ee_event("course.updated", 1, {})
-            ee_hooks.notify_ee_user_changed(2)
-        on_event.assert_called_once()
-        on_user_changed.assert_called_once()
 
     def test_shadow_members_never_get_mail(self):
         from src.services.email import transport as utils
@@ -265,3 +193,21 @@ class TestCollab:
         full = _ctx(target_user_id=admin_user.id, mode=imp.MODE_FULL)
         result = await _as(full, get_collab_access, mock_request, activity.activity_uuid, admin_user, db)
         assert result.role == "editor" and imp.SUPPORT_LABEL in result.user.display_name
+
+
+class TestSessionRoutesWithoutAnImpersonationService:
+    async def test_every_impersonation_route_answers_404(self, db, org, regular_user):
+        app = _app(db, regular_user)
+        ctx = _ctx(target_user_id=regular_user.id)
+
+        async def call(method, path, **kw):
+            async def go():
+                imp.set_impersonation(ctx)
+                async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+                    return await c.request(method, path, **kw)
+            return await asyncio.get_running_loop().create_task(go(), context=contextvars.copy_context())
+
+        assert (await call("GET", "/api/v1/auth/impersonation/status")).status_code == 404
+        assert (await call("POST", "/api/v1/auth/impersonation/end")).status_code == 404
+        assert (await call("POST", "/api/v1/auth/impersonation/switch", json={"user_id": 7})).status_code == 404
+        assert (await call("GET", "/api/v1/auth/impersonation/targets?q=lea")).status_code == 404

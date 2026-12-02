@@ -170,9 +170,9 @@ async def track_login(user_id: Optional[int], amr: Optional[str], org_id: Option
     """
     if not org_id or not user_id:
         return
-    from src.core.ee_hooks import audit_event
+    from src.services.audit.org_log import record_event
 
-    audit_event(
+    record_event(
         None,
         action="auth.login.succeeded",
         org_id=org_id,

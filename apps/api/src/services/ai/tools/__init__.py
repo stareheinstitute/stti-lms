@@ -187,27 +187,12 @@ def _as_tool_module(loaded: object, name: str) -> ToolModule:
     raise TypeError(f"entry point {name} must load a module with SPECS or a ToolModule")
 
 
-def _ee_modules() -> list[ToolModule]:
-    from src.core.ee_hooks import get_ee_hooks
-
-    hooks = get_ee_hooks()
-    hook = getattr(hooks, "register_ai_tools", None) if hooks else None
-    if hook is None:
-        return []
-    found: list[ToolModule] = []
-    try:
-        hook(found.append)
-    except Exception:
-        logger.exception("agent-tools: EE register_ai_tools failed")
-    return found
-
-
 def build_registry(extra: Iterable[ToolModule] | None = None, *, mcp: bool = False) -> ToolRegistry:
     """Assemble the full tool registry (fresh instance): built-in modules,
-    then registered extensions, EE and installed plugins, then `extra`.
+    then registered extensions and installed plugins, then `extra`.
     MCP-only modules are left out unless `mcp`."""
     registry = ToolRegistry()
-    modules = [*TOOL_MODULES, *_extensions, *_ee_modules(), *_entry_point_modules(), *(extra or ())]
+    modules = [*TOOL_MODULES, *_extensions, *_entry_point_modules(), *(extra or ())]
     for module in modules:
         if module.mcp_only and not mcp:
             continue

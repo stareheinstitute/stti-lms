@@ -17,7 +17,6 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core import deployment_mode
-from src.core.ee_hooks import get_ee_hooks
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
 from src.security.features_utils.plans import (
@@ -137,8 +136,6 @@ def build_feature_matrix(config: dict, org_id: int, mode: str, plan: str, poc_ba
 def _status(mode: str, plan: str, lifecycle: Optional[str]) -> str:
     if mode == "oss":
         return "community"
-    if mode == "ee":
-        return "licensed"
     if lifecycle in _LIFECYCLE_STATUSES:
         return lifecycle
     return "free" if plan == "free" else "active"
@@ -151,20 +148,6 @@ def _billing(mode: str, plan: str, status: str) -> str:
     return "contract" if plan == "enterprise" else "stripe"
 
 
-async def _ee_extras(org_id: int, db_session: AsyncSession, mode: str, newsletter: bool) -> dict:
-    empty: dict = {"lifecycle": None, "poc": None, "usage": {}, "license": None}
-    hooks = get_ee_hooks()
-    hook = getattr(hooks, "plan_overview_extras", None) if hooks else None
-    if hook is None:
-        return empty
-    try:
-        return {**empty, **(await hook(org_id, db_session, mode=mode, newsletter=newsletter))}
-    except Exception:
-        # The page still has the plan and features without the platform facts.
-        logger.exception("EE plan overview extras failed for org %s", org_id)
-        return empty
-
-
 async def get_plan_overview(org_id: int, db_session: AsyncSession) -> dict:
     org = (await db_session.execute(select(Organization).where(Organization.id == org_id))).scalars().first()
     if org is None:
@@ -175,9 +158,9 @@ async def get_plan_overview(org_id: int, db_session: AsyncSession) -> dict:
     config = (row.config if row else None) or {}
 
     mode = deployment_mode.get_deployment_mode()
-    plan = _get_plan_from_config(config) if mode == "saas" else ("enterprise" if mode == "ee" else "oss")
-    newsletter = bool(resolve_feature("newsletter", config, org_id)["available"])
-    extras = await _ee_extras(org_id, db_session, mode, newsletter)
+    plan = _get_plan_from_config(config) if mode == "saas" else "oss"
+    # Platform facts (lifecycle, proof of concept, usage, licence) have no source in this app.
+    extras: dict = {"lifecycle": None, "poc": None, "usage": {}, "license": None}
 
     poc = extras["poc"]
     lifecycle = extras["lifecycle"]

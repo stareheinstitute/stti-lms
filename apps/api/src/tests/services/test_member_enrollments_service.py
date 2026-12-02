@@ -28,9 +28,7 @@ def _public(user) -> PublicUser:
 
 @pytest.fixture(autouse=True)
 def _no_analytics():
-    with patch("src.services.orgs.member_enrollments.track", new=AsyncMock()) as mocked, patch(
-        "src.services.orgs.member_enrollments.notify_ee_learner_progress"
-    ):
+    with patch("src.services.orgs.member_enrollments.track", new=AsyncMock()) as mocked:
         yield mocked
 
 

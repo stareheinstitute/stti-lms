@@ -118,7 +118,6 @@ async def test_manual_submission_notifies_graders(db, org, admin_user, regular_u
          patch.object(svc, "track", AsyncMock()), patch.object(svc, "record_audit_event", AsyncMock()), \
          patch.object(svc, "dispatch_webhooks", AsyncMock()), \
          patch.object(svc, "check_course_completion_and_create_certificate", AsyncMock()), \
-         patch.object(svc, "notify_ee_learner_progress", MagicMock()), \
          patch("src.services.feature_notifications.notify_submission_to_grade", AsyncMock()) as hook:
         await svc.create_assignment_submission(request, "assignment_rep", regular_user, db)
     hook.assert_awaited_once()
@@ -261,7 +260,6 @@ async def test_create_comment_and_discussion_call_hooks(db, org, admin_user, reg
 
     request = MagicMock()
     with patch.object(discussions_svc, "check_resource_access", AsyncMock()), \
-         patch.object(discussions_svc, "require_ee_resource_paid_access", AsyncMock()), \
          patch.object(discussions_svc, "require_community_participant", AsyncMock(return_value=admin_user.id)), \
          patch.object(discussions_svc, "enforce_posting_limits", AsyncMock()), \
          patch.object(discussions_svc, "validate_discussion_content", AsyncMock()), \
@@ -270,7 +268,6 @@ async def test_create_comment_and_discussion_call_hooks(db, org, admin_user, reg
         d = await discussions_svc.create_discussion(request, "community_c", "Hi", "yo @regular", "general",
                                                     admin_user, db)
     with patch.object(comments_svc, "check_resource_access", AsyncMock()), \
-         patch.object(comments_svc, "require_ee_resource_paid_access", AsyncMock()), \
          patch.object(comments_svc, "require_community_participant", AsyncMock(return_value=regular_user.id)), \
          patch.object(comments_svc, "validate_comment_content", AsyncMock()), \
          patch.object(comments_svc, "enforce_auto_lock", AsyncMock()), \

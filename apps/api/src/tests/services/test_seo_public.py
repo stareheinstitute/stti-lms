@@ -105,13 +105,6 @@ async def _forum(db, org):
     return SimpleNamespace(club=club, private=private, question=question, thin=thin, secret=secret, answer=answer, author=author)
 
 
-def _locked(*uuids):
-    """Patch the paywall check: these resources are sold (anonymous gets 402)."""
-    async def fake(request, db, user, uuid):
-        return uuid in uuids
-    return patch("src.services.seo.public.is_ee_resource_locked", side_effect=fake)
-
-
 def _dump(payload) -> str:
     return json.dumps(payload, default=str)
 
@@ -141,11 +134,6 @@ def test_author_name_fallbacks():
     assert public._author_name(SimpleNamespace(first_name="", last_name="", username="neo")) == "neo"
 
 
-async def test_anon_locked_treats_errors_as_locked(db, mock_request):
-    with patch("src.services.seo.public.is_ee_resource_locked", AsyncMock(side_effect=HTTPException(status_code=403))):
-        assert await public._anon_locked(mock_request, db, "x") is True
-
-
 # ─── threads ────────────────────────────────────────────────────────────────
 
 
@@ -171,16 +159,6 @@ async def test_thread_lookup_never_reveals_private_threads(db, org, mock_request
         await public.thread_lookup(mock_request, db, AnonymousUser(), org.slug, "club", str(f.secret.id))
     with pytest.raises(HTTPException):
         await public.thread_lookup(mock_request, db, AnonymousUser(), org.slug, "nope", "1")
-
-
-async def test_thread_lookup_sold_community_returns_no_thread_facts(db, org, mock_request):
-    f = await _forum(db, org)
-    with _locked("community_club"):
-        info = await public.thread_lookup(mock_request, db, AnonymousUser(), org.slug, "club", str(f.question.id))
-    assert info == {"locked": True, "restricted": False, "indexable": False, "community_uuid": "community_club", "community_key": "club"}
-    with patch("src.services.seo.public.is_ee_resource_locked", AsyncMock(side_effect=HTTPException(status_code=500))):
-        info = await public.thread_lookup(mock_request, db, AnonymousUser(), org.slug, "club", str(f.question.id))
-    assert info["locked"] is True and "title" not in info
 
 
 async def test_thread_lookup_indexable_switches(db, org, mock_request):
@@ -215,8 +193,6 @@ async def test_thread_jsonld_data(db, org, mock_request):
             await public.thread_jsonld_data(mock_request, db, org.slug, "club", ref)
     with pytest.raises(HTTPException):
         await public.thread_jsonld_data(mock_request, db, org.slug, "staff", str(f.secret.id))
-    with _locked("community_club"), pytest.raises(HTTPException):
-        await public.thread_jsonld_data(mock_request, db, org.slug, "club", str(f.question.id))
 
 
 async def test_thread_jsonld_includes_accepted_answer_outside_top_replies(db, org, mock_request):
@@ -306,9 +282,6 @@ async def test_feed_podcast_and_course_updates(db, org, mock_request, tmp_path, 
     data = await public.feed_data(mock_request, db, org.slug, "podcast", "pod")
     assert [e["title"] for e in data["items"]] == ["Ep 1"]
     assert data["items"][0]["audio"] == "a.mp3" and data["items"][0]["duration_seconds"] == 90
-    with _locked("podcast_1"):
-        data = await public.feed_data(mock_request, db, org.slug, "podcast", "pod")
-    assert data["items"][0]["audio"] == "" and data["items"][0]["audio_length"] == 0
     with pytest.raises(HTTPException):
         await public.feed_data(mock_request, db, org.slug, "podcast", "podcast-2")
     updates = await public.feed_data(mock_request, db, org.slug, "course_updates", "intro-to-python")
@@ -328,10 +301,6 @@ async def test_feed_communities_and_community(db, org, mock_request):
     for key in ("staff", "missing"):
         with pytest.raises(HTTPException):
             await public.feed_data(mock_request, db, org.slug, "community", key)
-    with _locked("community_club"):
-        assert (await public.feed_data(mock_request, db, org.slug, "communities"))["items"] == []
-        with pytest.raises(HTTPException):
-            await public.feed_data(mock_request, db, org.slug, "community", "club")
 
 
 async def test_threads_limit_and_include_thin(db, org):
@@ -372,17 +341,6 @@ async def test_llms_data_respects_policy_and_features(db, org, mock_request):
         await _seo(db, org, **seo)
         with pytest.raises(HTTPException):
             await public.llms_data(mock_request, db, org.slug)
-
-
-async def test_sold_course_has_no_public_lessons(db, org, mock_request):
-    await _catalog(db, org)
-    with _locked("course_c1"):
-        full = await public.llms_data(mock_request, db, org.slug, full=True)
-    assert full["courses"][0]["outline"] == []
-    open_id = (await db.execute(select(Activity).where(Activity.activity_uuid == "activity_open"))).scalars().first().id
-    with patch("src.services.seo.public.get_ee_paid_locked_activity_ids", AsyncMock(return_value={open_id})):
-        full = await public.llms_data(mock_request, db, org.slug, full=True)
-    assert [a["name"] for a in full["courses"][0]["outline"]] == ["Video lesson"]
 
 
 # ─── Markdown alternates ────────────────────────────────────────────────────
@@ -474,8 +432,6 @@ async def test_markdown_community_and_thread(db, org, mock_request):
             await public.markdown_data(mock_request, db, org.slug, "thread", "club", sub)
     with pytest.raises(HTTPException):
         await public.markdown_data(mock_request, db, org.slug, "thread", "staff", str(f.secret.id))
-    with _locked("community_club"), pytest.raises(HTTPException):
-        await public.markdown_data(mock_request, db, org.slug, "community", "club")
 
 
 # ─── enclosure sizes ────────────────────────────────────────────────────────
@@ -506,7 +462,7 @@ async def test_content_size_filesystem_and_s3(monkeypatch, tmp_path):
 # ─── sitemap data ───────────────────────────────────────────────────────────
 
 
-async def test_sitemap_threads_pages_switches_and_paywalls(db, org, mock_request):
+async def test_sitemap_threads_pages_and_switches(db, org, mock_request):
     f = await _forum(db, org)
     await _catalog(db, org)
     await _add(db,
@@ -520,22 +476,6 @@ async def test_sitemap_threads_pages_switches_and_paywalls(db, org, mock_request
     assert [a["key"] for a in data["activities"]] == ["open", "video"]
     assert data["org"]["features"] == {"live": True, "newsletters": True, "pages": True, "store": True}
     assert SECRET not in _dump(data)
-
-    with _locked("community_club", "course_c1"):
-        data = await seo_service.sitemap_data(db, org.slug, mock_request)
-    assert data["discussions"] == [] and data["activities"] == [] and [c["key"] for c in data["communities"]] == ["club"]
-    open_id = (await db.execute(select(Activity).where(Activity.activity_uuid == "activity_open"))).scalars().first().id
-    with patch("src.core.ee_hooks.get_ee_paid_locked_activity_ids_many", AsyncMock(return_value=None)), \
-            patch("src.core.ee_hooks.get_ee_paid_locked_activity_ids", AsyncMock(return_value={open_id})):
-        data = await seo_service.sitemap_data(db, org.slug)
-    assert [a["key"] for a in data["activities"]] == ["video"]
-    # An EE that answers for every course at once: one call, same result
-    course_id = (await db.execute(select(Activity).where(Activity.activity_uuid == "activity_open"))).scalars().first().course_id
-    per_course = AsyncMock(side_effect=AssertionError("asked course by course"))
-    with patch("src.core.ee_hooks.get_ee_paid_locked_activity_ids_many", AsyncMock(return_value={course_id: {open_id}})), \
-            patch("src.core.ee_hooks.get_ee_paid_locked_activity_ids", per_course):
-        data = await seo_service.sitemap_data(db, org.slug)
-    assert [a["key"] for a in data["activities"]] == ["video"]
 
     await _seo(db, org, indexable_features={k: False for k in ("courses", "paths", "podcasts", "library", "pages")})
     data = await seo_service.sitemap_data(db, org.slug)
@@ -727,7 +667,7 @@ def test_dispatch_webhooks_feeds_indexnow():
 
     seen = []
     with patch("src.services.seo.indexnow.notify_event", side_effect=lambda *a: seen.append(a[0])), \
-         patch("src.core.ee_hooks.notify_ee_event"), patch.object(dispatch, "_active_cache_get", return_value=False):
+         patch.object(dispatch, "_active_cache_get", return_value=False):
         asyncio.run(dispatch.dispatch_webhooks("course_published", 1, {"course_uuid": "c", "name": "n", "published": True}))
     assert seen == ["course_published"]
 

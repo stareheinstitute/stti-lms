@@ -5,7 +5,7 @@ from uuid import uuid4
 from fastapi import HTTPException, Request
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.security.features_utils.usage import (
     check_limits_with_usage,
     increase_feature_usage,
@@ -77,13 +77,6 @@ async def _validate_resource_exists_and_belongs_to_org(
         from src.db.media.media import Media
         statement = select(Media).where(Media.media_uuid == resource_uuid)
         resource = (await db_session.execute(statement)).scalars().first()
-    elif config.resource_type == "boards":
-        from src.core.ee_hooks import get_ee_module
-        boards = get_ee_module("ee.db.boards")  # Boards are EE-only: unknown without it
-        resource = None
-        if boards is not None:
-            statement = select(boards.Board).where(boards.Board.board_uuid == resource_uuid)
-            resource = (await db_session.execute(statement)).scalars().first()
     else:
         raise HTTPException(
             status_code=400,
@@ -186,7 +179,7 @@ async def create_usergroup(
     db_session.add(usergroup)
     await db_session.commit()
     await db_session.refresh(usergroup)
-    audit_event(
+    record_event(
         request, action="groups.created", org_id=usergroup.org_id, actor=current_user,
         target_type="usergroup", target_id=usergroup.usergroup_uuid, target_name=usergroup.name,
     )
@@ -469,7 +462,7 @@ async def update_usergroup_by_id(
     usergroup.update_date = str(datetime.now())
     db_session.add(usergroup)
     await db_session.commit()
-    audit_event(
+    record_event(
         request, action="groups.updated", org_id=usergroup.org_id, actor=current_user,
         target_type="usergroup", target_id=usergroup.usergroup_uuid, target_name=usergroup.name,
         before=group_before, after={"name": usergroup.name, "description": usergroup.description},
@@ -525,7 +518,7 @@ async def delete_usergroup_by_id(
         if parent is not None:
             await recompute_inherited(db_session, parent)
             await refresh_ancestors(db_session, parent)
-    audit_event(
+    record_event(
         request, action="groups.deleted", org_id=usergroup_org_id, actor=current_user,
         target_type="usergroup", target_id=usergroup_uuid_val, target_name=usergroup_name_val,
     )
@@ -625,7 +618,7 @@ async def add_users_to_usergroup(
             logging.error(f"User with id {user_id} not found")
 
     await db_session.commit()
-    audit_event(
+    record_event(
         request, action="groups.members_added", org_id=usergroup.org_id, actor=current_user,
         target_type="usergroup", target_id=usergroup.usergroup_uuid, target_name=usergroup.name,
         details={"user_ids": user_ids_array[:100], "count": len(user_ids_array)},
@@ -694,7 +687,7 @@ async def remove_users_from_usergroup(
 
     await db_session.commit()
     removed_ids = [u for u in user_ids.split(",") if u.strip()]
-    audit_event(
+    record_event(
         request, action="groups.members_removed", org_id=usergroup.org_id, actor=current_user,
         target_type="usergroup", target_id=usergroup.usergroup_uuid, target_name=usergroup.name,
         details={"user_ids": removed_ids[:100], "count": len(removed_ids)},

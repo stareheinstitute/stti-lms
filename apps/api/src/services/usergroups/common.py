@@ -27,7 +27,7 @@ from fastapi import HTTPException, Request
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.db.usergroup_extras import UserGroupEvent, UserGroupManager
 from src.db.usergroups import UserGroup
 from src.security.features_utils.plans import FEATURE_PLAN_REQUIREMENTS
@@ -300,7 +300,7 @@ def record(
         usergroup_id=group.id, org_id=group.org_id, action=action[:48], actor_id=actor_id(actor),
         via=via[:24], details=details or None,
     ))
-    audit_event(
+    record_event(
         request, action=f"groups.{action}", org_id=group.org_id,
         **({"actor": actor} if actor is not None else {}),
         target_type="usergroup", target_id=group.usergroup_uuid, target_name=group.name,

@@ -51,12 +51,6 @@ async def tick(now: Optional[datetime] = None) -> None:
             stats = await sync_all(db, now)
             if stats.added or stats.removed or stats.expired or stats.scheduled_started:
                 logger.info("User group sync: %s", stats.as_dict())
-            # Monday 7:00-7:15 UTC: weekly manager digests (EE).
-            if now.weekday() == 0 and now.hour == 7 and now.minute < 15:
-                if await _claim(f"sttihub:usergroups:digest:{now.strftime('%Y-%W')}", 7 * 24 * 3600):
-                    from src.core.ee_hooks import run_ee_usergroup_digests
-
-                    await run_ee_usergroup_digests(db, now)
     except asyncio.CancelledError:  # pragma: no cover
         raise
     except Exception as exc:

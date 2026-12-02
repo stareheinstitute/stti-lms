@@ -145,7 +145,6 @@ def _resource_registry():
     from src.db.podcasts.podcasts import Podcast
     from src.db.communities.communities import Community
     from src.db.media.media import Media
-    from src.core.ee_hooks import get_ee_module
 
     registry = {
         "course_": ("courses", Course, "course_uuid"),
@@ -153,14 +152,6 @@ def _resource_registry():
         "community_": ("communities", Community, "community_uuid"),
         "media_": ("media", Media, "media_uuid"),
     }
-    # Boards are an EE feature: without EE a board_ uuid is unknown.
-    boards = get_ee_module("ee.db.boards")
-    if boards is not None:
-        registry["board_"] = ("boards", boards.Board, "board_uuid")
-    # Plays are an EE feature: without EE a playground_ uuid is unknown.
-    playgrounds = get_ee_module("ee.db.playgrounds")
-    if playgrounds is not None:
-        registry["playground_"] = ("playgrounds", playgrounds.Playground, "playground_uuid")
     return registry
 
 
@@ -172,17 +163,12 @@ def _public_resource_dump(resource) -> dict:
     key is that the client can never derive a storage path (bytes are only
     reachable via GET /media/{uuid}/file).
     """
-    from src.core.ee_hooks import get_ee_module
     from src.db.communities.communities import Community
     from src.db.media.media import Media, MediaRead
     from src.services.communities.communities import community_read
 
     if isinstance(resource, Media):
         return MediaRead.model_validate(resource, from_attributes=True).model_dump()
-    boards = get_ee_module("ee.db.boards")  # only an EE install has boards
-    if boards is not None and isinstance(resource, boards.Board):
-        # The table row carries the raw collaborative document (ydoc_state).
-        return boards.BoardRead.model_validate(resource, from_attributes=True).model_dump()
     if isinstance(resource, Community):
         # The moderators' word list is not for readers.
         return community_read(resource).model_dump()
@@ -191,7 +177,7 @@ def _public_resource_dump(resource) -> dict:
 
 # Resource types gated by their own RBAC rules (usergroup links, folder-aware
 # media privacy); filtered per item through check_resource_access.
-_RBAC_GATED_RESOURCE_TYPES = ("boards", "communities", "media")
+_RBAC_GATED_RESOURCE_TYPES = ("communities", "media")
 
 
 async def _can_read(request, current_user, db_session: AsyncSession, resource_uuid: str) -> bool:
@@ -205,27 +191,6 @@ async def _can_read(request, current_user, db_session: AsyncSession, resource_uu
         # in a listing that just means the item is not shown.
         return False
     return bool(decision.allowed)
-
-
-async def _can_read_item(
-    request, current_user, db_session: AsyncSession, resource_type: str, resource, resource_uuid: str
-) -> bool:
-    """Per-item read for the RBAC-gated types. Boards go through the boards
-    service's own rule, which also keeps private boards with no linked
-    UserGroup to their members."""
-    if resource_type == "boards":
-        from src.core.ee_hooks import get_ee_module
-
-        # Boards only resolve with EE (see _resource_registry), so its
-        # boards service is there whenever a board reaches this point.
-        board_service = get_ee_module("ee.services.boards.boards")
-        try:
-            return await board_service._check_board_read(
-                request, resource, current_user, db_session, raise_on_deny=False
-            )
-        except HTTPException:
-            return False
-    return await _can_read(request, current_user, db_session, resource_uuid)
 
 
 # Resource types whose rows carry draft / usergroup restrictions of their own.
@@ -357,9 +322,7 @@ async def _resolve_items(
                 current_user is not None
                 and viewer_id is not None
                 and resource_type in _RBAC_GATED_RESOURCE_TYPES
-                and not await _can_read_item(
-                    request, current_user, db_session, resource_type, resource, r_uuid
-                )
+                and not await _can_read(request, current_user, db_session, r_uuid)
             ):
                 continue
             items.append(
@@ -1247,9 +1210,7 @@ async def search_library(
                 continue
             if (
                 rtype in _RBAC_GATED_RESOURCE_TYPES
-                and not await _can_read_item(
-                    request, current_user, db_session, rtype, res, r.resource_uuid
-                )
+                and not await _can_read(request, current_user, db_session, r.resource_uuid)
             ):
                 continue
             seen.add(r.resource_uuid)

@@ -1,8 +1,7 @@
 from sqlalchemy import func
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
-from src.core.ee_hooks import audit_event
-from src.core.ee_hooks import notify_ee_course_content_changed
+from src.services.audit.org_log import record_event
 from src.services.courses.activities.collab_notify import notify_collab_content_changed
 from src.db.courses.courses import Course
 from src.db.courses.chapters import Chapter
@@ -148,13 +147,12 @@ async def create_activity(
     await db_session.commit()
     await db_session.refresh(activity)
     index_activity(activity.id)
-    audit_event(
+    record_event(
         request, action="activity.created", org_id=activity.org_id, actor=current_user,
         target_type="activity", target_id=activity.activity_uuid, target_name=activity.name,
         details={"type": str(getattr(activity.activity_type, "value", activity.activity_type)),
                  "course_uuid": course.course_uuid, "course_name": course.name},
     )
-    notify_ee_course_content_changed(chapter.course_id)
     await track_activity_created(activity, course, current_user)
 
     return ActivityRead.model_validate(activity)
@@ -595,7 +593,7 @@ async def update_activity(
     await db_session.commit()
     await db_session.refresh(activity)
     publish_changed = "published" in update_data and activity.published != was_published
-    audit_event(
+    record_event(
         request,
         action=("activity.published" if activity.published else "activity.unpublished") if publish_changed else "activity.updated",
         org_id=activity.org_id, actor=current_user,
@@ -605,8 +603,6 @@ async def update_activity(
         details={"course_uuid": course.course_uuid, "course_name": course.name,
                  **({"content_changed": True, "version": activity.current_version} if "content" in update_data else {})},
     )
-    if update_data.keys() & {"name", "published"}:
-        notify_ee_course_content_changed(activity.course_id)
     if "content" in update_data:
         notify_collab_content_changed(activity, current_user)
 
@@ -669,12 +665,11 @@ async def delete_activity(
     await db_session.delete(activity_chapter)
     await db_session.delete(activity)
     await db_session.commit()
-    audit_event(
+    record_event(
         request, action="activity.deleted", org_id=deleted_activity[0], actor=current_user,
         target_type="activity", target_id=deleted_activity[1], target_name=deleted_activity[2],
         details={"course_uuid": course.course_uuid, "course_name": course.name},
     )
-    notify_ee_course_content_changed(course.id)
 
     return {"detail": "Activity deleted"}
 

@@ -90,8 +90,6 @@ class TestCommunityDiscussionsActivity:
     async def test_community_without_discussions_is_empty(self, db, seeded, admin_user, mock_request):
         with patch(
             "src.services.communities.activity.check_resource_access", new_callable=AsyncMock
-        ), patch(
-            "src.services.communities.activity.require_ee_resource_paid_access", new_callable=AsyncMock
         ):
             result = await get_community_discussions_activity(
                 mock_request, "community_quiet", admin_user, db
@@ -102,9 +100,7 @@ class TestCommunityDiscussionsActivity:
     async def test_counts_replies_per_discussion(self, db, seeded, admin_user, mock_request):
         with patch(
             "src.services.communities.activity.check_resource_access", new_callable=AsyncMock
-        ) as access, patch(
-            "src.services.communities.activity.require_ee_resource_paid_access", new_callable=AsyncMock
-        ):
+        ) as access:
             result = await get_community_discussions_activity(
                 mock_request, "community_busy", admin_user, db
             )
@@ -130,8 +126,6 @@ class TestCommunityDiscussionsActivity:
     async def test_unknown_community_is_404(self, db, org, admin_user, mock_request):
         with patch(
             "src.services.communities.activity.check_resource_access", new_callable=AsyncMock
-        ), patch(
-            "src.services.communities.activity.require_ee_resource_paid_access", new_callable=AsyncMock
         ):
             with pytest.raises(HTTPException) as exc:
                 await get_community_discussions_activity(mock_request, "community_missing", admin_user, db)

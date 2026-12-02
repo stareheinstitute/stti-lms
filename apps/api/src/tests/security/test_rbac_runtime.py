@@ -1,16 +1,13 @@
-import sys
-from types import ModuleType, SimpleNamespace
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import pytest
 from fastapi import HTTPException, Request
-from sqlmodel import Field, SQLModel
 
 from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipEnum, ResourceAuthorshipStatusEnum
 from src.db.roles import DashboardPermission, Permission, PermissionsWithOwn, Rights, Role
 from src.db.users import APITokenUser
 from src.security.rbac.rbac import (
-    _get_offer_for_usergroup,
     authorization_verify_api_token_permissions,
     authorization_verify_based_on_org_admin_status,
     authorization_verify_based_on_roles,
@@ -40,30 +37,6 @@ def _session_with_results(*results):
 
 def _request():
     return Mock(spec=Request)
-
-
-class _FakePaymentsOffer(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    name: str = ""
-    amount: float = 0.0
-    currency: str = "USD"
-    payments_group_id: int = 0
-
-
-class _FakePaymentsGroupSync(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    payments_group_id: int = 0
-    usergroup_id: int = 0
-
-
-_fake_payments_module = ModuleType("ee.db.payments.payments_offers")
-_fake_payments_module.PaymentsOffer = _FakePaymentsOffer
-_fake_groups_module = ModuleType("ee.db.payments.payments_groups")
-_fake_groups_module.PaymentsGroupSync = _FakePaymentsGroupSync
-_fake_ee_modules = {
-    "ee.db.payments.payments_offers": _fake_payments_module,
-    "ee.db.payments.payments_groups": _fake_groups_module,
-}
 
 
 def _role_with_dict_rights() -> Role:
@@ -170,29 +143,7 @@ def _role_with_object_rights() -> Role:
 
 
 class TestRBACRuntime:
-    @pytest.mark.asyncio
-    async def test_get_offer_for_usergroup_returns_offer_metadata(self):
-        offer = SimpleNamespace(id=12, name="Pro", amount=19.0, currency="USD")
-        session = _session_with_results(_result(first=offer))
 
-        with patch.dict(sys.modules, _fake_ee_modules):
-            result = await _get_offer_for_usergroup(7, session)
-
-        assert result == {
-            "offer_id": 12,
-            "offer_name": "Pro",
-            "amount": 19.0,
-            "currency": "USD",
-        }
-
-    @pytest.mark.asyncio
-    async def test_get_offer_for_usergroup_returns_none_on_exception(self):
-        session = AsyncMock()
-        session.execute.side_effect = RuntimeError("db failure")
-
-        result = await _get_offer_for_usergroup(7, session)
-
-        assert result is None
 
     @pytest.mark.asyncio
     async def test_check_usergroup_access_allows_open_resource(self):
@@ -210,35 +161,14 @@ class TestRBACRuntime:
         assert await check_usergroup_access("course_1", 99, session) is True
 
     @pytest.mark.asyncio
-    async def test_check_usergroup_access_denies_non_member_without_offer(self):
+    async def test_check_usergroup_access_denies_non_member(self):
         session = _session_with_results(
             _result(all=[SimpleNamespace(usergroup_id=1)]),
-            _result(first=None),
             _result(first=None),
         )
 
         assert await check_usergroup_access("course_1", 99, session) is False
 
-    @pytest.mark.asyncio
-    async def test_check_usergroup_access_raises_payment_required_for_paid_group(self):
-        session = _session_with_results(
-            _result(all=[SimpleNamespace(usergroup_id=1)]),
-            _result(first=None),
-            _result(first=SimpleNamespace(id=77, name="VIP", amount=49.0, currency="EUR")),
-        )
-
-        with patch.dict(sys.modules, _fake_ee_modules):
-            with pytest.raises(HTTPException) as exc_info:
-                await check_usergroup_access("course_1", 99, session)
-
-        assert exc_info.value.status_code == 402
-        assert exc_info.value.detail == {
-            "code": "PAYMENT_REQUIRED",
-            "offer_id": 77,
-            "offer_name": "VIP",
-            "amount": 49.0,
-            "currency": "EUR",
-        }
 
     @pytest.mark.asyncio
     async def test_authorization_verify_if_element_is_public_covers_podcast_and_folder_failures(self):

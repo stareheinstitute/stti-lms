@@ -41,11 +41,3 @@ async def test_connect_to_db_retries_even_when_dispose_fails(monkeypatch):
     assert app.db_engine is engine
 
 
-def test_force_ee_in_development_skips_the_license(monkeypatch):
-    config = SimpleNamespace(general_config=SimpleNamespace(saas_mode=False, development_mode=True))
-    monkeypatch.setenv("STTIHUB_FORCE_EE", "1")
-    with patch("src.core.deployment_mode.get_sttihub_config", return_value=config), \
-         patch("src.core.deployment_mode.is_ee_available", return_value=True), \
-         patch("src.core.deployment_mode.get_ee_hooks") as hooks:
-        assert get_deployment_mode() == "ee"
-    hooks.assert_not_called()

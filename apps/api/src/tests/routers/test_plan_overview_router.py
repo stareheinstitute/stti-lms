@@ -7,7 +7,6 @@ trial states from the EE platform hook, and the self-hosted paths.
 
 from contextlib import contextmanager
 from datetime import datetime
-from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -38,13 +37,6 @@ def mode(value: str):
         "src.security.features_utils.resolve.get_deployment_mode", return_value=value
     ):
         yield
-
-
-@contextmanager
-def ee_hook(result=None, exc: Exception | None = None):
-    hook = AsyncMock(return_value=result or {}, side_effect=exc)
-    with patch("src.services.orgs.plan_overview.get_ee_hooks", return_value=SimpleNamespace(plan_overview_extras=hook)):
-        yield hook
 
 
 async def set_config(db, org_id: int, config: dict):
@@ -213,82 +205,3 @@ POC = {
 }
 
 
-class TestPlatformStates:
-    async def test_active_poc_marks_what_it_unlocks(self, db, org):
-        await set_config(db, org.id, {"config_version": "2.0", "plan": "pro"})
-        extras = {"lifecycle": "poc", "poc": POC, "usage": {"newsletter_emails": 120}}
-        with mode("saas"), ee_hook(extras) as hook:
-            data = await po.get_plan_overview(org.id, db)
-        hook.assert_awaited_once()
-        assert hook.await_args.kwargs == {"mode": "saas", "newsletter": True}
-        f = by_key(data)
-        assert data["status"] == "poc" and data["billing"] == "none"
-        assert f["boards"]["state"] == "poc"            # pro has it, free doesn't
-        assert f["courses"]["state"] == "included"      # always on
-        assert f["messaging"]["state"] == "included"    # free has it too
-        assert f["sso"]["state"] == "locked"            # not even in pro
-        assert data["poc"]["unlocks"] == [k for k, v in f.items() if v["state"] == "poc"]
-        assert "remove_watermark" in data["poc"]["unlocks"] and "custom_domain" in data["poc"]["unlocks"]
-        assert data["usage"] == {"newsletter_emails": {"usage": 120, "limit": 50000}}
-
-    async def test_ended_poc_unlocks_nothing(self, db, org):
-        await set_config(db, org.id, {"config_version": "2.0", "plan": "free"})
-        ended = {**POC, "state": "ended", "outcome": "expired", "days_left": None, "ended_at": "2026-11-10T00:00:00+00:00"}
-        with mode("saas"), ee_hook({"lifecycle": None, "poc": ended}):
-            data = await po.get_plan_overview(org.id, db)
-        assert data["status"] == "free"
-        assert data["poc"]["unlocks"] == [] and data["poc"]["state"] == "ended"
-        assert not any(f["state"] == "poc" for f in data["features"])
-        assert data["usage"] == {}
-
-    @pytest.mark.parametrize("lifecycle,plan,status,billing", [
-        ("trial", "standard", "trial", "none"),
-        ("suspended", "pro", "suspended", "stripe"),
-        ("closed", "pro", "active", "stripe"),
-    ])
-    async def test_lifecycles(self, db, org, lifecycle, plan, status, billing):
-        await set_config(db, org.id, {"config_version": "2.0", "plan": plan})
-        with mode("saas"), ee_hook({"lifecycle": lifecycle}):
-            data = await po.get_plan_overview(org.id, db)
-        assert (data["status"], data["billing"]) == (status, billing)
-
-    async def test_hook_failure_keeps_the_page(self, db, org):
-        await set_config(db, org.id, {"config_version": "2.0", "plan": "pro"})
-        with mode("saas"), ee_hook(exc=RuntimeError("boom")):
-            data = await po.get_plan_overview(org.id, db)
-        assert data["poc"] is None and data["status"] == "active" and data["usage"] == {}
-
-    async def test_hooks_without_the_function(self, db, org):
-        await set_config(db, org.id, {"config_version": "2.0", "plan": "pro"})
-        with mode("saas"), patch("src.services.orgs.plan_overview.get_ee_hooks", return_value=SimpleNamespace()):
-            data = await po.get_plan_overview(org.id, db)
-        assert data["poc"] is None and data["license"] is None
-
-
-# ── self-hosted ──────────────────────────────────────────────────────────
-
-
-class TestSelfHosted:
-    async def test_community_edition(self, db, org):
-        await set_config(db, org.id, {"config_version": "2.0", "plan": "free"})
-        with mode("oss"):
-            data = await po.get_plan_overview(org.id, db)
-        f = by_key(data)
-        assert (data["plan"], data["status"], data["billing"], data["next_plan"]) == ("oss", "community", "none", None)
-        assert data["poc"] is None and data["license"] is None
-        assert f["sso"]["state"] == "edition" and f["sso"]["upgrade_plan"] is None
-        assert f["boards"]["state"] == "edition"
-        assert f["podcasts"]["state"] == "included" and f["podcasts"]["limit"] == 0
-        assert f["custom_domain"]["state"] == "included" and f["remove_watermark"]["state"] == "included"
-        assert f["courses"]["limit"] == 0
-
-    async def test_enterprise_edition_with_license(self, db, org):
-        await set_config(db, org.id, {"config_version": "2.0", "plan": "free"})
-        lic = {"active": True, "tier": "enterprise", "expires_at": 1893456000, "reason": None}
-        with mode("ee"), ee_hook({"license": lic, "usage": {"newsletter_emails": 3}}) as hook:
-            data = await po.get_plan_overview(org.id, db)
-        assert hook.await_args.kwargs["mode"] == "ee"
-        assert (data["plan"], data["status"], data["billing"]) == ("enterprise", "licensed", "none")
-        assert data["license"] == lic
-        assert all(f["state"] == "included" for f in data["features"])
-        assert data["usage"]["newsletter_emails"] == {"usage": 3, "limit": "unlimited"}

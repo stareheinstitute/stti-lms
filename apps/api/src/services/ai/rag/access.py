@@ -16,7 +16,6 @@ from fastapi import Request
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import check_ee_activity_paid_access
 from src.db.course_embeddings import CourseEmbedding
 from src.db.courses.activities import Activity
 from src.db.courses.chapter_activities import ChapterActivity
@@ -256,9 +255,4 @@ async def _activity_readable(
             if drip is not None and drip.locked:
                 return False
 
-    return await check_ee_activity_paid_access(
-        request=scope.request,
-        activity_id=activity.id,
-        user=scope.current_user,
-        db_session=db_session,
-    )
+    return True

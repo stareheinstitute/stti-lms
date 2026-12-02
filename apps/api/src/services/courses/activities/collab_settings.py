@@ -20,7 +20,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
 from src.db.courses.courses import Course
 from src.db.organization_config import OrganizationConfig
@@ -119,7 +119,7 @@ async def set_org_live_editing(
     from src.services.orgs.cache import invalidate_org_config_cache
     invalidate_org_config_cache(org_id)
 
-    audit_event(
+    record_event(
         request, action="org.settings.updated", org_id=org_id, actor=current_user,
         target_type="organization", target_id=org.org_uuid, target_name=org.name,
         before={"features.collaboration.live_editing": before},
@@ -193,7 +193,7 @@ async def set_activity_live_editing(
     await db_session.commit()
 
     effective = resolve_live_editing(body.mode, org_default)
-    audit_event(
+    record_event(
         request, action="activity.updated", org_id=org_id, actor=current_user,
         target_type="activity", target_id=uuid, target_name=name,
         before={"live_editing": before_mode}, after={"live_editing": body.mode},

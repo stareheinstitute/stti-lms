@@ -27,9 +27,8 @@ EE_BACKOFFICE_REQUIRED_DETAIL = {
 def ensure_ee_backoffice_surface() -> None:
     """Block the backoffice surface on OSS deployments.
 
-    Denies only when the mode is definitively 'oss'. Both 'saas' and 'ee' pass
-    through untouched. Never invert this to ``!= 'ee'``, which would 403 the
-    live SaaS deployment.
+    Denies only when the mode is definitively 'oss'; 'saas' passes through
+    untouched.
 
     The import is lazy so the mode is resolved per request rather than frozen
     when the dependency is constructed, and to stay clear of the

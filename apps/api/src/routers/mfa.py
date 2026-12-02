@@ -515,9 +515,9 @@ async def api_login_mfa(
                 accepted = await consume_backup_code(db_session, user.id, form.code)
 
         if not accepted:
-            from src.core.ee_hooks import audit_event
+            from src.services.audit.org_log import record_event
 
-            audit_event(
+            record_event(
                 request,
                 action="auth.mfa_challenge.failed",
                 org_id=pending_org_id,
@@ -798,9 +798,9 @@ async def api_set_org_mfa_policy(
     db_session.add(row)
     await db_session.commit()
 
-    from src.core.ee_hooks import audit_event
+    from src.services.audit.org_log import record_event
 
-    audit_event(
+    record_event(
         None,
         action="security.policy.updated",
         org_id=org_id,
@@ -977,11 +977,11 @@ async def api_org_reset_member_mfa(
     # signs in again and re-enrolls.
     revoke_user_sessions_before(user_id)
     await _disconnect_ai_apps(db_session, user_id)
-    from src.core.ee_hooks import audit_event
+    from src.services.audit.org_log import record_event
     from src.db.users import User as _User
 
     target = await db_session.get(_User, user_id)
-    audit_event(
+    record_event(
         None,
         action="security.mfa.reset_by_admin",
         org_id=org_id,

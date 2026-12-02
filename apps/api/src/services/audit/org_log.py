@@ -1,11 +1,32 @@
-"""Helpers for the organization audit log (an EE feature, see
-``src.core.ee_hooks.audit_event``) shared by core call sites."""
+"""The organization audit log: the single entry point for recording what
+happened (``record_event``) and helpers shared by core call sites.
+
+Recording is a no-op until the audit log is rebuilt (plan phase 07). Every
+emit point already calls ``record_event`` so that phase only has to fill in
+its body.
+"""
 
 from __future__ import annotations
 
 from typing import Any, Optional
 
-from src.core.ee_hooks import audit_event
+
+def record_event(request: Any = None, *, action: str, org_id: Optional[int], **event: Any) -> None:
+    """Record a typed entry in the organization's audit log: who did what to
+    which target, with what outcome.
+
+    ``action`` is a dotted verb (``course.updated``, ``auth.login.failed``).
+    Accepted keywords: ``actor``, ``target_type``/``target_id``/``target_name``,
+    ``outcome`` (success, denied, failed), ``reason``, ``before``/``after``
+    (dict snapshots), ``fields``, ``details``, ``member_orgs``.
+
+    Fire-and-forget: it never raises and never waits. Currently stores nothing.
+    """
+
+
+def record_agent_action(**event: Any) -> None:
+    """Record one executed MCP tool call, to be merged with the typed events
+    its services recorded. Currently stores nothing."""
 
 
 def audit_account_event(request: Any, action: str, user: Any, **event: Any) -> None:
@@ -19,7 +40,7 @@ def audit_account_event(request: Any, action: str, user: Any, **event: Any) -> N
     event.setdefault("target_type", "user")
     event.setdefault("target_id", getattr(user, "user_uuid", None))
     event.setdefault("target_name", getattr(user, "username", None))
-    audit_event(request, action=action, org_id=org_id, member_orgs=True, **event)
+    record_event(request, action=action, org_id=org_id, member_orgs=True, **event)
 
 
 def snapshot(obj: Any, fields: tuple[str, ...]) -> dict:

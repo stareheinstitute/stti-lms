@@ -11,7 +11,6 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from config.config import SttiHubConfig, get_sttihub_config
 from src.core.version import get_sttihub_version
-from src.core.ee_hooks import register_ee_middlewares
 from src.core.events.events import shutdown_app, startup_app
 from src.core.middleware.body_size import RequestBodySizeLimitMiddleware
 from src.core.middleware.bearer_cors import BearerCORSMiddleware, bearer_cors_enabled
@@ -184,7 +183,6 @@ if bearer_cors_enabled():
 # compresslevel 9 costs several times the CPU of 6 for a couple of percent on
 # JSON; 6 is gzip's own default.
 app.add_middleware(SelectiveGZipMiddleware, minimum_size=1000, compresslevel=6)
-register_ee_middlewares(app)
 
 # MCP server for external AI apps, plus the OAuth server MCP clients sign in
 # through. Mounted on the root app so v1 router dependencies don't interfere.
@@ -204,10 +202,6 @@ if sttihub_config.mcp_config.enabled:
     app.add_route("/mcp", _mcp_app, methods=["GET", "POST", "DELETE", "OPTIONS"])
     app.add_route("/mcp/", _mcp_app, methods=["GET", "POST", "DELETE", "OPTIONS"])
     app.include_router(mcp_oauth_public_router)
-    # The platform (backoffice) MCP server at /mcp/platform, EE only.
-    from src.core.ee_hooks import register_ee_platform_mcp
-
-    register_ee_platform_mcp(app)
     # Outermost: answers CORS for these public paths before the API's own CORS.
     app.add_middleware(PublicCORSMiddleware)
 

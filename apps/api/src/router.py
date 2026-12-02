@@ -48,7 +48,6 @@ from src.routers import learner_notes as learner_notes_router_module
 from src.routers.courses import translations as course_translations_router_module
 from src.routers.podcasts import podcasts as podcasts_router_module
 from src.routers.podcasts import episodes as episodes_router_module
-from src.core.ee_hooks import register_ee_routers
 from src.core.deployment_mode import get_deployment_mode
 from src.services.dev.dev import isDevModeEnabledOrRaise
 from src.routers.utils import router as utils_router
@@ -494,9 +493,6 @@ v1_router.include_router(
     tags=["onboarding"],
     dependencies=[Depends(get_non_api_token_user)],
 )
-
-# Register EE Routers if available
-register_ee_routers(v1_router)
 
 # Tools API: every token-callable agent tool (EE ones included, so after the
 # EE routers) as POST /api/v1/tools/{name}, in the API token OpenAPI spec.

@@ -42,7 +42,7 @@ from src.db.users import (
     UserRead,
 )
 from src.services.trail.trail import _build_trail_read, get_or_create_trail
-from src.core.ee_hooks import notify_ee_learner_progress
+from src.services.usergroups.sync import on_course_progress
 from src.services.courses.certifications import (
     check_course_completion_and_create_certificate,
     is_course_fully_completed,
@@ -639,7 +639,7 @@ async def unenroll_user(
 
     await db_session.delete(trail_run)
     await db_session.commit()
-    notify_ee_learner_progress(user_id, course.id)
+    on_course_progress(course.id)
 
     await track(
         event_name=analytics_events.COURSE_LEFT,
@@ -845,7 +845,7 @@ async def complete_activity(
         if is_new:
             await _dispatch_learner_event(analytics_events.COURSE_COMPLETED, user, course)
 
-    notify_ee_learner_progress(user_id, course.id)
+    on_course_progress(course.id)
 
     return {
         "activity_uuid": activity_uuid,
@@ -892,7 +892,7 @@ async def uncomplete_activity(
         # stop counting it as completed.
         if course.id:
             await sync_trailrun_status(user_id, course.id, db_session)
-        notify_ee_learner_progress(user_id, course.id)
+        on_course_progress(course.id)
 
     return {
         "activity_uuid": activity_uuid,
@@ -1016,7 +1016,7 @@ async def complete_course(
         if new_count:
             await _dispatch_learner_event(analytics_events.COURSE_COMPLETED, user, course)
 
-    notify_ee_learner_progress(user_id, course.id)
+    on_course_progress(course.id)
 
     return {
         "course_uuid": course_uuid,
@@ -2078,7 +2078,7 @@ async def reset_user_progress(
         db_session.add(trail_run)
 
     await db_session.commit()
-    notify_ee_learner_progress(user_id, course.id)
+    on_course_progress(course.id)
 
     return {
         "course_uuid": course_uuid,
@@ -2840,7 +2840,7 @@ async def bulk_unenroll_users(
         )
         await db_session.commit()
         for uid in unenrolled:
-            notify_ee_learner_progress(uid, course.id)
+            on_course_progress(course.id)
             await track(
                 event_name=analytics_events.COURSE_LEFT,
                 org_id=token_user.org_id,

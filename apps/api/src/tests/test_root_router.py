@@ -272,12 +272,6 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
     ]
 
     install(
-        "src.core.ee_hooks",
-        register_ee_routers=lambda _router: None,
-        # The AI tool registry asks for EE hooks while routes register.
-        get_ee_hooks=lambda: None,
-    )
-    install(
         "src.services.dev.dev",
         isDevModeEnabledOrRaise=_dependency("isDevModeEnabledOrRaise"),
     )

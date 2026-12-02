@@ -424,24 +424,3 @@ def test_built_in_assignment_source_is_registered():
     assert "assignments" in calendar_sources.registered_sources()
 
 
-class TestEERegistration:
-    def test_ee_hook_is_called_when_present(self):
-        from src.core import ee_hooks
-
-        calls: list[int] = []
-        hooks = type("Hooks", (), {"register_calendar_sources": staticmethod(lambda: calls.append(1))})
-        with patch.object(ee_hooks, "get_ee_hooks", return_value=hooks):
-            ee_hooks.register_ee_calendar_sources()
-        assert calls == [1]
-
-    def test_ee_failure_never_breaks_core(self):
-        from src.core import ee_hooks
-
-        def boom():
-            raise RuntimeError("bad ee")
-
-        hooks = type("Hooks", (), {"register_calendar_sources": staticmethod(boom)})
-        with patch.object(ee_hooks, "get_ee_hooks", return_value=hooks):
-            ee_hooks.register_ee_calendar_sources()  # logged, not raised
-        with patch.object(ee_hooks, "get_ee_hooks", return_value=None):
-            ee_hooks.register_ee_calendar_sources()

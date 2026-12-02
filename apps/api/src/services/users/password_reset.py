@@ -5,7 +5,7 @@ import logging
 import redis
 import string
 from fastapi import HTTPException, Request
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.services.audit.org_log import audit_account_event
 from pydantic import EmailStr
 from sqlmodel import select
@@ -13,7 +13,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization, OrganizationRead
 from src.security.security import security_hash_password
-from src.services.users.users import _session_epoch_now, clear_inbox_unproven, inbox_unproven
+from src.services.users.users import _session_epoch_now, clear_inbox_unproven
 from config.config import get_sttihub_config
 from src.services.users.emails import (
     send_password_reset_email,
@@ -28,7 +28,6 @@ from src.db.users import (
     UserRead,
 )
 from src.services.security.password_validation import validate_password_complexity
-from src.services.auth.utils import _drop_unverified_sso_links
 
 
 def _get_redis_connection():
@@ -241,7 +240,7 @@ async def send_reset_password_code(
         )
 
     logging.info(f"Password reset code sent to user: {user.user_uuid}")
-    audit_event(
+    record_event(
         request,
         action="security.password_reset.requested",
         org_id=org.id,
@@ -343,11 +342,6 @@ async def change_password_with_reset_code(
             detail="Invalid or expired reset code",
         )
 
-    # The reset code proved the inbox: identity-provider links made before
-    # that (an org's IdP or LMS asserting this unclaimed address) go.
-    if not user.email_verified or inbox_unproven(user):
-        await _drop_unverified_sso_links(user.id, db_session)
-
     # Change password
     user.password = security_hash_password(new_password)
     user.password_changed_at = _session_epoch_now()
@@ -362,7 +356,7 @@ async def change_password_with_reset_code(
     _invalidate_reset_codes(r, user.user_uuid)
 
     logging.info(f"Password successfully changed for user: {user.user_uuid}")
-    audit_event(
+    record_event(
         request,
         action="security.password_reset.completed",
         org_id=org.id,
@@ -509,9 +503,6 @@ async def change_password_with_reset_code_platform(
             status_code=400,
             detail="Invalid or expired reset code",
         )
-
-    if not user.email_verified or inbox_unproven(user):
-        await _drop_unverified_sso_links(user.id, db_session)
 
     user.password = security_hash_password(new_password)
     user.password_changed_at = _session_epoch_now()

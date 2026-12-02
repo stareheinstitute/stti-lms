@@ -356,15 +356,12 @@ async def get_member_summary(
     ]
 
     idle_days = _days_since(last_active, today)
-    from src.core.ee_hooks import get_ee_member_risk_reasons
-
     risk_reasons = assess_risk(
         today=today,
         joined=_day(membership.creation_date),
         last_active=last_active,
         courses=courses,
         overdue=await _overdue_assignments(db_session, user_id, org_id, today),
-        extra=await get_ee_member_risk_reasons(org_id, user_id, db_session),
     )
 
     from src.services.orgs.mfa_policy import get_org_mfa_policy

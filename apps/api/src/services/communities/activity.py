@@ -14,7 +14,6 @@ from sqlalchemy import func
 from sqlmodel import SQLModel, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import require_ee_resource_paid_access
 from src.db.communities.communities import Community
 from src.db.communities.discussion_comments import DiscussionComment
 from src.db.communities.discussions import Discussion
@@ -105,7 +104,6 @@ async def get_community_discussions_activity(
     await check_resource_access(
         request, db_session, current_user, community_uuid, AccessAction.READ
     )
-    await require_ee_resource_paid_access(request, db_session, current_user, community_uuid)
 
     community = (
         await db_session.execute(

@@ -451,44 +451,17 @@ async def search_across_org(
 
     user_reads = [UserReadPublic.model_validate(u) for u in users]
     community_reads = [community_read(c) for c in communities]
-    # Content sold through a product stays out of search for people who have
-    # not bought it: discussions of a sold community, a sold playground's HTML.
-    from src.core.ee_hooks import is_ee_resource_locked
-
-    locked: dict[str, bool] = {}
-
-    async def _locked(resource_uuid: str) -> bool:
-        if resource_uuid not in locked:
-            locked[resource_uuid] = await is_ee_resource_locked(request, db_session, current_user, resource_uuid)
-        return locked[resource_uuid]
-
     discussion_reads = [
         SearchDiscussionRead(
             **discussion.model_dump(),
             community_uuid=community_uuid or "",
         )
         for discussion, community_uuid in discussions
-        if not (community_uuid and await _locked(community_uuid))
     ]
 
-    # Plays are an EE feature; without EE there are none to search.
-    from src.core.ee_hooks import get_ee_module
-
-    playground_search = get_ee_module("ee.services.playgrounds.search")
+    # Plays are not part of this app: there are none to search.
     playground_reads: list = []
     total_playgrounds = 0
-    if playground_search is not None:
-        playground_reads, total_playgrounds = await playground_search.search_playgrounds(
-            db_session,
-            org,
-            patterns,
-            current_user=current_user,
-            only_public=only_public,
-            is_token=is_token,
-            page=page,
-            limit=limit,
-            is_locked=_locked,
-        )
 
     podcast_reads = [PodcastRead(**p.model_dump(), authors=[]) for p in podcasts]
 

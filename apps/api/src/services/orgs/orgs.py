@@ -35,7 +35,7 @@ from fastapi import HTTPException, UploadFile, status, Request
 
 from src.services.orgs.uploads import upload_org_logo, upload_org_preview, upload_org_thumbnail, upload_org_landing_content, upload_org_auth_background, upload_org_og_image, upload_org_favicon, upload_org_square_logo
 from src.db.organization_config import AuthBrandingConfig, SeoOrgConfig
-from src.core.ee_hooks import is_multi_org_allowed
+from src.core.deployment_mode import is_multi_org_allowed
 from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.orgs.name_check import reject_throwaway_org_name
 
@@ -313,7 +313,7 @@ async def create_org(
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,
 ):
-    # EE gating: only allow multiple orgs with Enterprise Edition
+    # Only SaaS allows more than one organization (removed in plan step 00.04).
     if not is_multi_org_allowed():
         existing_org = (await db_session.execute(select(Organization).limit(1))).scalars().first()
         if existing_org is not None:
@@ -421,7 +421,7 @@ async def create_org_with_config(
     db_session: AsyncSession,
     submitted_config: dict | OrganizationConfigBase,
 ):
-    # EE gating: only allow multiple orgs with Enterprise Edition
+    # Only SaaS allows more than one organization (removed in plan step 00.04).
     if not is_multi_org_allowed():
         existing_org = (await db_session.execute(select(Organization).limit(1))).scalars().first()
         if existing_org is not None:
@@ -616,9 +616,9 @@ async def update_org(
     await db_session.refresh(org)
 
     org = OrganizationRead.model_validate(org)
-    from src.core.ee_hooks import audit_event
+    from src.services.audit.org_log import record_event
 
-    audit_event(
+    record_event(
         request, action="org.updated", org_id=org.id, actor=current_user,
         target_type="organization", target_id=org.org_uuid, target_name=org.name,
         before=org_before, after=org.model_dump(mode="json"),
@@ -1032,9 +1032,9 @@ async def wipe_org_content(
     # Decrement usage AFTER the rows are gone, mirroring delete_course().
     for _ in range(deleted_count):
         await decrease_feature_usage("courses", org_id, db_session)
-    from src.core.ee_hooks import audit_event
+    from src.services.audit.org_log import record_event
 
-    audit_event(
+    record_event(
         request, action="org.content_wiped", org_id=org_id, actor=current_user,
         target_type="organization", target_id=org.org_uuid, target_name=org.name,
         details={"deleted_courses": deleted_count},
@@ -1161,7 +1161,7 @@ async def get_orgs_by_user(
 def _audit_config_change(request, action: str, org_id, current_user, before, after) -> None:
     """Audit log entry for an org config save: the settings that changed,
     compared section by section (``customization.color`` ...)."""
-    from src.core.ee_hooks import audit_event
+    from src.services.audit.org_log import record_event
 
     before, after = before or {}, after or {}
     changes = {}
@@ -1177,7 +1177,7 @@ def _audit_config_change(request, action: str, org_id, current_user, before, aft
             changes[str(section)] = (old, new)
     if not changes:
         return
-    audit_event(
+    record_event(
         request, action=action, org_id=org_id, actor=current_user,
         target_type="organization", target_id=org_id,
         before={k: v[0] for k, v in changes.items()},

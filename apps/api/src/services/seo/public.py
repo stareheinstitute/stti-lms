@@ -16,7 +16,6 @@ from fastapi import HTTPException, Request
 from sqlalchemy import func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import get_ee_paid_locked_activity_ids, is_ee_resource_locked
 from src.db.communities.communities import Community
 from src.db.communities.discussion_comments import DiscussionComment
 from src.db.communities.discussions import Discussion
@@ -87,14 +86,6 @@ async def _org(db_session: AsyncSession, org_slug: str) -> tuple[Organization, d
     return org, await org_seo_config(db_session, org.id)
 
 
-async def _anon_locked(request: Request, db_session: AsyncSession, resource_uuid: str) -> bool:
-    """Whether the resource's content is sold (an anonymous visitor gets a 402)."""
-    try:
-        return await is_ee_resource_locked(request, db_session, AnonymousUser(), resource_uuid)
-    except HTTPException:
-        return True
-
-
 def _author_name(user: Optional[User]) -> str:
     if not user:
         return ""
@@ -157,20 +148,6 @@ async def thread_lookup(
         # Never confirm a thread (let alone its title) to someone who can't
         # read the community: same 404 as a thread that doesn't exist.
         raise HTTPException(status_code=404, detail="Not found")
-    # A sold community the caller hasn't bought: the page shows the offer, so
-    # it gets the community but nothing about the thread.
-    try:
-        locked_for_caller = await is_ee_resource_locked(request, db_session, current_user, community.community_uuid)
-    except HTTPException:
-        locked_for_caller = True
-    if locked_for_caller:
-        return {
-            "locked": True,
-            "restricted": False,
-            "indexable": False,
-            "community_uuid": community.community_uuid,
-            "community_key": public_key("community", community),
-        }
     ref = (ref or "").strip()
     head = ref.split("-", 1)[0]
     statement = select(Discussion).where(Discussion.community_id == community.id)
@@ -183,10 +160,8 @@ async def thread_lookup(
     if discussion is None:
         raise HTTPException(status_code=404, detail="Not found")
     replies = (await _comment_counts(db_session, [discussion.id])).get(discussion.id, 0)
-    locked = await _anon_locked(request, db_session, community.community_uuid)
     indexable = (
         community.public
-        and not locked
         and feature_indexable(seo, "communities")
         and not _noindexed(community.seo)
         and not is_thin_thread(seo, replies, discussion.creation_date)
@@ -301,16 +276,12 @@ async def _public_activities(request, db_session, course: Course, limit: int = L
     from src.services.courses.locks import is_locked_for_user
 
     anonymous = AnonymousUser()
-    locked = await get_ee_paid_locked_activity_ids(request, course.id, anonymous, db_session)
-    course_locked = locked is None and await _anon_locked(request, db_session, course.course_uuid)
     unreleased = await _unreleased_chapter_ids(course, db_session)
     out: list[dict] = []
     for chapter, activity, _, _ in rows:
         public = (
             activity.published
             and activity.lock_type == ActivityLockType.PUBLIC
-            and not course_locked
-            and not (locked and activity.id in locked)
             # The lesson page applies its chapter's lock and release date too.
             and chapter.id not in unreleased
             and not await is_locked_for_user(chapter.lock_type, chapter.chapter_uuid, course.org_id, anonymous, db_session)
@@ -343,15 +314,6 @@ async def _listed_communities(db_session, org_id: int, seo: dict) -> list[Commun
         )
     ).scalars().all()
     return [c for c in rows if not _noindexed(c.seo)]
-
-
-async def _open_communities(request, db_session, org_id: int, seo: dict) -> list[Community]:
-    """Listed communities whose threads anyone can read (not sold)."""
-    out = []
-    for community in await _listed_communities(db_session, org_id, seo):
-        if not await _anon_locked(request, db_session, community.community_uuid):
-            out.append(community)
-    return out
 
 
 async def _threads(
@@ -448,11 +410,9 @@ async def _episodes(request, db_session, org: Organization, podcast: Podcast, li
             .limit(limit)
         )
     ).scalars().all()
-    # A sold podcast still lists its episodes (that's what's for sale), without audio.
-    locked = await _anon_locked(request, db_session, podcast.podcast_uuid)
     out = []
     for e in rows:
-        audio = "" if locked else (e.audio_file or "")
+        audio = e.audio_file or ""
         directory = f"podcasts/{podcast.podcast_uuid}/episodes/{e.episode_uuid}/audio"
         out.append(
             {
@@ -564,7 +524,7 @@ async def feed_data(
         return result
 
     if kind == "communities":
-        communities = await _open_communities(request, db_session, org.id, seo)
+        communities = await _listed_communities(db_session, org.id, seo)
         result["items"] = await _threads(db_session, seo, communities, sort, label=label)
         return result
 
@@ -575,7 +535,6 @@ async def feed_data(
             or not community.public
             or _noindexed(community.seo)
             or not feature_indexable(seo, "communities")
-            or await _anon_locked(request, db_session, community.community_uuid)
         ):
             raise HTTPException(status_code=404, detail="Not found")
         result["resource"] = {
@@ -683,7 +642,7 @@ async def llms_data(request: Request, db_session: AsyncSession, org_slug: str, f
             podcasts.append(entry)
 
     communities = []
-    for c in await _open_communities(request, db_session, org.id, seo):
+    for c in await _listed_communities(db_session, org.id, seo):
         entry = {"key": public_key("community", c), "name": c.name, "description": (c.seo or {}).get("description") or c.description or ""}
         if full:
             threads = await _threads(db_session, seo, [c], "top", limit=20)
@@ -806,7 +765,6 @@ async def markdown_data(
         or not community.public
         or _noindexed(community.seo)
         or not feature_indexable(seo, "communities")
-        or await _anon_locked(request, db_session, community.community_uuid)
     ):
         raise HTTPException(status_code=404, detail="Not found")
     base["community"] = {"key": public_key("community", community), "name": community.name, "description": community.description or ""}

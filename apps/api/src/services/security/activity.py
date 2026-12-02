@@ -30,12 +30,12 @@ logger = logging.getLogger(__name__)
 def _activity_tracking_enabled() -> bool:
     """True on deployments where something actually consumes the activity rows.
 
-    SaaS uses them for overage billing; enterprise reports them as its own
-    usage. Plain OSS has no consumer, so it skips the write entirely.
+    SaaS uses them for overage billing. Plain OSS has no consumer, so it skips
+    the write entirely.
     """
     from src.core.deployment_mode import get_deployment_mode
 
-    return get_deployment_mode() in ('saas', 'ee')
+    return get_deployment_mode() == 'saas'
 
 # Cache org slug/uuid -> id for a day; org identity is effectively immutable.
 _ORG_ID_CACHE_TTL = 86400

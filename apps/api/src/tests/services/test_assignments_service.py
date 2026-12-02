@@ -345,9 +345,7 @@ class TestUpdateAssignment:
     async def test_updates_assignment_title(
         self, mock_request, db, assignment, admin_user
     ):
-        with patch(_PATCH_RBAC, new_callable=AsyncMock), patch(
-            "src.services.courses.activities.assignments.notify_ee_course_content_changed"
-        ) as notify:
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
             result = await update_assignment(
                 mock_request,
                 assignment.assignment_uuid,
@@ -356,8 +354,6 @@ class TestUpdateAssignment:
                 db,
             )
         assert result.title == "Updated Title"
-        # Title and due date follow to LMS gradebook columns (LTI).
-        notify.assert_called_once_with(assignment.course_id)
 
     async def test_explicit_null_due_date_removes_the_deadline(
         self, mock_request, db, assignment, admin_user
@@ -889,7 +885,7 @@ class TestUpdateAssignmentSubmission:
         )
         with patch(_PATCH_RBAC, new_callable=AsyncMock), \
              patch(_PATCH_AUTH_ROLES, new_callable=AsyncMock, return_value=True), \
-             patch("src.services.courses.activities.assignments.notify_ee_learner_progress") as notify:
+             patch("src.services.courses.activities.assignments.on_course_progress") as notify:
             result = await update_assignment_submission(
                 mock_request,
                 regular_user.id,
@@ -900,7 +896,7 @@ class TestUpdateAssignmentSubmission:
             )
         assert isinstance(result, AssignmentUserSubmissionRead)
         # An instructor-set grade/status must reach external gradebooks (LTI).
-        notify.assert_called_once_with(regular_user.id, assignment.course_id)
+        notify.assert_called_once_with(assignment.course_id)
 
 
 # ---------------------------------------------------------------------------
@@ -938,7 +934,7 @@ class TestDeleteAssignmentSubmission:
     ):
         with patch(_PATCH_RBAC, new_callable=AsyncMock), \
              patch(_PATCH_AUTH_ROLES, new_callable=AsyncMock, return_value=True), \
-             patch("src.services.courses.activities.assignments.notify_ee_learner_progress") as notify:
+             patch("src.services.courses.activities.assignments.on_course_progress") as notify:
             result = await delete_assignment_submission(
                 mock_request,
                 regular_user.id,
@@ -947,7 +943,7 @@ class TestDeleteAssignmentSubmission:
                 db,
             )
         assert result["message"] == "Assignment User Submission deleted"
-        notify.assert_called_once_with(regular_user.id, assignment.course_id)
+        notify.assert_called_once_with(assignment.course_id)
 
 
 # ---------------------------------------------------------------------------
@@ -1259,7 +1255,7 @@ class TestMarkActivityAsDoneForUser:
         )
         with patch(_PATCH_RBAC, new_callable=AsyncMock), \
              patch(_PATCH_CERT, new_callable=AsyncMock), \
-             patch("src.services.courses.activities.assignments.notify_ee_learner_progress") as notify:
+             patch("src.services.courses.activities.assignments.on_course_progress") as notify:
             result = await mark_activity_as_done_for_user(
                 mock_request,
                 regular_user.id,
@@ -1270,7 +1266,7 @@ class TestMarkActivityAsDoneForUser:
         assert result["message"] == "Activity marked as done for user"
         await db.refresh(step)
         assert step.complete is True
-        notify.assert_called_once_with(regular_user.id, course.id)
+        notify.assert_called_once_with(course.id)
 
 
 # ---------------------------------------------------------------------------

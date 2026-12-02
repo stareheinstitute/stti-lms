@@ -327,12 +327,10 @@ class TestAccept:
     async def test_the_link_verifies_an_unverified_address(self, make_app, db, org, user_role, fake_redis):
         me = await add_user(db, verified=False)
         token, _ = invite(fake_redis, org)
-        drop = AsyncMock()
-        with join_side_effects(), patch("src.services.auth.utils._drop_unverified_sso_links", new=drop):
+        with join_side_effects():
             assert (await call(make_app(me), "/accept", {"token": token})).status_code == 200
         user = (await db.execute(select(User).where(User.id == me.id))).scalars().one()
         assert user.email_verified is True and user.email_verified_at
-        drop.assert_awaited_once()
 
     async def test_already_member_just_uses_up_the_link(self, make_app, db, org, user_role, fake_redis):
         me = await add_user(db)

@@ -35,19 +35,11 @@ def slugify(value: str) -> str:
     return text[:MAX_SLUG_LENGTH].strip("-")
 
 
-def _demo_slug() -> Optional[str]:
-    """The shared demo's slug while it runs (EE), so no org can claim it."""
-    from src.core.ee_hooks import get_ee_module
-
-    flags = get_ee_module("ee.services.demo.flags")
-    return flags.demo_slug() if flags is not None and flags.demo_enabled() else None
-
-
 def slug_problem(slug: str) -> Optional[str]:
     """Why a slug can't be used regardless of who holds it, or None."""
     if not slug or len(slug) > MAX_SLUG_LENGTH or not ORG_SLUG_LABEL.fullmatch(slug):
         return "invalid"
-    if slug in RESERVED_SLUGS or slug == _demo_slug():
+    if slug in RESERVED_SLUGS:
         return "reserved"
     return None
 

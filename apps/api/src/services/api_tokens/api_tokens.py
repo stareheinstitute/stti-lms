@@ -6,7 +6,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from fastapi import HTTPException, Request, status
 
-from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import record_event
 from src.db.api_tokens import (
     APIToken,
     APITokenCreate,
@@ -224,7 +224,7 @@ async def create_api_token(
     db_session.add(api_token)
     await db_session.commit()
     await db_session.refresh(api_token)
-    audit_event(
+    record_event(
         request, action="security.api_token.created", org_id=org_id, actor=current_user,
         target_type="api_token", target_id=api_token.token_uuid, target_name=api_token.name,
         before={}, after=_audit_fields(api_token),
@@ -403,7 +403,7 @@ async def update_api_token(
     db_session.add(token)
     await db_session.commit()
     await db_session.refresh(token)
-    audit_event(
+    record_event(
         request, action="security.api_token.updated", org_id=org_id, actor=current_user,
         target_type="api_token", target_id=token.token_uuid, target_name=token.name,
         before=before, after=_audit_fields(token),
@@ -446,7 +446,7 @@ async def revoke_api_token(
 
     db_session.add(token)
     await db_session.commit()
-    audit_event(
+    record_event(
         request, action="security.api_token.revoked", org_id=org_id, actor=current_user,
         target_type="api_token", target_id=token.token_uuid, target_name=token.name,
     )
@@ -514,7 +514,7 @@ async def regenerate_api_token(
     db_session.add(token)
     await db_session.commit()
     await db_session.refresh(token)
-    audit_event(
+    record_event(
         request, action="security.api_token.regenerated", org_id=org_id, actor=current_user,
         target_type="api_token", target_id=token.token_uuid, target_name=token.name,
     )
