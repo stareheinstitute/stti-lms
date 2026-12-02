@@ -3,10 +3,8 @@ import type React from 'react'
 /**
  * Video providers: the extension point external video services plug into.
  *
- * YouTube, Vimeo and Loom are built in. Other providers register through
- * `@ee/components/Video/videoProviders` (an empty list in the open-source
- * build), so a link from a service nobody registered keeps today's behaviour:
- * a plain embed, or a "can't play here" hint.
+ * YouTube, Vimeo and Loom are built in. A link from any other service keeps
+ * today's behaviour: a plain embed, or a "can't play here" hint.
  */
 
 /** A link recognised as a video from a known service. */

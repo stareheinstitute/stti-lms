@@ -17,7 +17,6 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrgMembership } from '@components/Contexts/OrgContext'
 import { useShortcut } from '@/lib/shortcuts/ShortcutsContext'
 import ListShortcuts from '@components/Objects/Shortcuts/ListShortcuts'
-import ResourcePaywall, { useResourcePaywall } from '@ee/components/Payments/ResourcePaywall'
 
 // The editor (tiptap) behind it only matters once someone starts a discussion.
 const CreateDiscussionModal = dynamic(
@@ -43,11 +42,9 @@ const CommunityClient = ({ community, initialDiscussions, orgslug, org_id, initi
   // Mounted on first open and kept, so closing still animates out.
   const [createModalMounted, setCreateModalMounted] = useState(false)
   if (isCreateDiscussionModalOpen && !createModalMounted) setCreateModalMounted(true)
-  // People who have not bought a sold community can't post in it.
-  const { locked } = useResourcePaywall(org_id, community.community_uuid)
   const { canCreateDiscussion } = useCommunityRights(community.community_uuid)
   const { isUserPartOfTheOrg } = useOrgMembership()
-  const canPost = !!canCreateDiscussion && isUserPartOfTheOrg && !locked
+  const canPost = !!canCreateDiscussion && isUserPartOfTheOrg
   const openCreateDiscussion = canPost ? () => setIsCreateDiscussionModalOpen(true) : undefined
   useShortcut(
     {
@@ -89,13 +86,7 @@ const CommunityClient = ({ community, initialDiscussions, orgslug, org_id, initi
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
-            {/* Feed, or what unlocks it when the community is sold */}
-            <ResourcePaywall
-              orgId={org_id}
-              orgslug={orgslug}
-              resourceUuid={community.community_uuid}
-              resourceName={community.name}
-            >
+            {/* Feed */}
               <DiscussionList
                 communityUuid={community.community_uuid}
                 orgslug={orgslug}
@@ -106,7 +97,7 @@ const CommunityClient = ({ community, initialDiscussions, orgslug, org_id, initi
                 initialLabel={initialLabel}
                 initialPage={initialPage}
               />
-            </ResourcePaywall>
+            
             <aside className="lg:sticky lg:top-[calc(6rem+var(--lh-company-bar-h,0px))]">
               <CommunityAbout community={community} orgslug={orgslug} />
             </aside>

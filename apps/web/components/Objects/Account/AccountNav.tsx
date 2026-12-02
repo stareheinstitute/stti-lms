@@ -7,7 +7,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import UserAvatar from '@components/Objects/UserAvatar'
 import { getUriWithOrg } from '@services/config/config'
 
-export type AccountSection = 'general' | 'security' | 'notifications' | 'appearance' | 'notes' | 'purchases' | 'ai-apps'
+export type AccountSection = 'general' | 'security' | 'notifications' | 'appearance' | 'notes' | 'ai-apps'
 
 export const ACCOUNT_SECTIONS: { id: AccountSection; icon: React.ElementType; labelKey: string }[] = [
   { id: 'general', icon: UserCircle, labelKey: 'account.profile' },
@@ -15,7 +15,6 @@ export const ACCOUNT_SECTIONS: { id: AccountSection; icon: React.ElementType; la
   { id: 'notifications', icon: Bell, labelKey: 'notifications.title' },
   { id: 'appearance', icon: CircleHalf, labelKey: 'account.appearance' },
   { id: 'notes', icon: Notepad, labelKey: 'notes.title' },
-  { id: 'purchases', icon: Receipt, labelKey: 'account.purchases' },
   { id: 'ai-apps', icon: Plugs, labelKey: 'account.ai_apps' },
 ]
 

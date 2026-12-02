@@ -3633,6 +3633,7 @@
     "select_user_group": "Select user group"
   },
   "activities": {
+    "unavailable_type": "This kind of lesson is not available.",
     "video_chapters": "Chapters",
     "video": "Video",
     "document": "Document",

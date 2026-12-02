@@ -31,7 +31,6 @@
 
 /* EE components (apps/web/ee) are gitignored, so automatic source detection
    skips them. Scan them explicitly. */
-@source '../ee';
 
 
 /* `dark:` follows the user's manual choice, never prefers-color-scheme. */

@@ -4,13 +4,9 @@ import { revalidateTags, asArray } from '@services/utils/ts/requests'
 import { useRouter } from 'next/navigation'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
-import { getOffersByResource } from '@ee/services/payments/offers'
-import { getResourcePaywall } from '@ee/services/payments/access'
 import { ArrowRight, BookOpen, CheckCircle, Hourglass, Medal, PencilSimpleLine, Play, SignOut, UserPlus } from '@phosphor-icons/react'
 import { Button, buttonClass, Chip } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useCourseCertification } from '@components/Hooks/useCourseCertification'
-import { OfferCard } from '@ee/components/Payments/OfferCard'
-import CourseTeamOffer, { useTeamSeatOffers } from '@ee/components/Companies/CourseTeamOffer'
 import { useShortcut } from '@/lib/shortcuts/ShortcutsContext'
 import { Keys } from '@components/Objects/Shortcuts/Kbd'
 import { applyForContributor } from '@services/courses/courses'
@@ -147,30 +143,6 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
     !!session.data?.user && isUserPartOfTheOrg && !!course?.chapters,
   )
 
-  // Public endpoint: no auth needed, works for unauthenticated visitors too
-  const { data: offersResult, isLoading } = useQuery({
-    queryKey: ['offers', 'by-resource', org?.id, resourceUuid],
-    queryFn: () => getOffersByResource(org.id, resourceUuid!),
-    enabled: !!org && !!resourceUuid,
-    staleTime: 60_000,
-  });
-  const linkedOffers: any[] = asArray(offersResult);
-  // Team plans (EE company seats) that sell this course: a course sold only to
-  // teams has no listed offer but is still paid.
-  const teamOffers = useTeamSeatOffers(org?.id, resourceUuid ?? undefined)
-  const isSold = linkedOffers.length > 0 || teamOffers.length > 0
-
-  // Whether this viewer already has paid access (bought it, was granted it, or
-  // manages it). Starting the course is a separate step from buying it.
-  const accessToken = session.data?.tokens?.access_token
-  const { data: paywallResult } = useQuery({
-    queryKey: ['payments', org?.id, 'paywall', resourceUuid, !!accessToken],
-    queryFn: () => getResourcePaywall(org.id, resourceUuid!, accessToken),
-    enabled: !!org && !!resourceUuid && !!accessToken && isSold,
-    staleTime: 30_000,
-  });
-  const hasPaidAccess = !!paywallResult?.success && paywallResult.data?.locked === false;
-
   const handleCourseAction = async () => {
     if (!session.data?.user) {
       track(AnalyticsEvent.CourseSignupPrompted, {
@@ -206,7 +178,6 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
         track(AnalyticsEvent.CourseStarted, {
           course_uuid: cleanCourseUuid,
           total_activities: course.chapters?.reduce((acc: number, chapter: any) => acc + chapter.activities.length, 0) || 0,
-          has_offers: linkedOffers.length > 0,
         })
         toast.success(t('courses.start_course_success'), { id: loadingToast })
 
@@ -375,10 +346,6 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
     </Button>
   )
 
-  if (isLoading) {
-    return <div className="animate-pulse h-40 bg-white rounded-2xl nice-shadow" />
-  }
-
   // Show join organization prompt for authenticated users who are not part of the org
   if (session.data?.user && !isUserPartOfTheOrg) {
     return (
@@ -396,45 +363,6 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
           <UserPlus size={15} />
           {t('courses.join_organization')}
         </a>
-      </div>
-    )
-  }
-
-  if (isSold && !(hasPaidAccess && !isStarted)) {
-    // User already enrolled / started: show "you own this" notice + continue
-    // (not for someone who started it before it was sold and has no access).
-    if (isStarted && (hasPaidAccess || !accessToken || !paywallResult?.success)) {
-      return (
-        <div className={CARD}>
-          <Chip tone="emerald" icon={<CheckCircle size={12} weight="fill" />}>{t('courses.you_own_this_course')}</Chip>
-          <p className="mt-2 text-xs text-neutral-500">{t('courses.you_own_this_course_description')}</p>
-          <div className="mt-4">{renderProgress()}</div>
-          <Button variant="primary" size="lg" className="w-full mt-4" onClick={resumeCourse} icon={<Play size={14} weight="fill" />}>
-            {t('shortcuts.continue_course')}
-            <Keys keys="s" tone="onDark" className="max-sm:hidden ms-1" />
-          </Button>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            {renderContributor()}
-            {leaveButton}
-          </div>
-          <CourseProgress course={course} orgslug={orgslug} isOpen={isProgressOpen} onClose={() => setIsProgressOpen(false)} trailData={trailData} />
-        </div>
-      )
-    }
-
-    // Not enrolled: show all available offers
-    return (
-      <div className="space-y-3">
-        {linkedOffers.length > 1 && (
-          <p className="text-xs text-neutral-400 font-medium px-1">
-            {t('learner.course.offer_count', { defaultValue: '{{count}} options available', count: linkedOffers.length })}
-          </p>
-        )}
-        {linkedOffers.map((offer: any) => (
-          <OfferCard key={offer.offer_id} offer={offer} orgslug={orgslug} />
-        ))}
-        {resourceUuid && <CourseTeamOffer orgId={org.id} orgslug={orgslug} resourceUuid={resourceUuid} alone={linkedOffers.length === 0} />}
-        <div className="flex flex-wrap gap-2">{renderContributor()}</div>
       </div>
     )
   }

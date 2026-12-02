@@ -13,7 +13,6 @@ import {
 import { ArrowSquareOut, Books, CalendarPlus, CaretDown, CaretRight, Check, CheckCircle, Circle, ClockCounterClockwise, Diamond, Eye, ImageSquare, LockSimple, Stack, VideoCamera } from '@phosphor-icons/react'
 import { buttonClass, Chip, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { ActivityTypeGlyph } from '@components/Pages/Courses/CourseOutlineList'
-import { getMyCourseAccess } from '@ee/services/payments/access'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { CourseProvider } from '@components/Contexts/CourseContext'
 import CoursesActions from '@components/Objects/Courses/CourseActions/CoursesActions'
@@ -57,16 +56,6 @@ const CourseClient = (props: any) => {
   const session = useLHSession() as any;
   const access_token = session?.data?.tokens?.access_token;
   const queryClient = useQueryClient()
-  // Which lessons are sold and not bought yet, and which are free previews.
-  const { data: paidAccessRes } = useQuery({
-    queryKey: [...queryKeys.payments.myCourseAccess(org?.id, `course_${courseuuid}`), !!access_token],
-    queryFn: () => getMyCourseAccess(org.id, `course_${courseuuid}`, access_token),
-    enabled: !!(org?.id && courseuuid),
-    staleTime: 30_000,
-    retry: false,
-  })
-  const paidState: Record<string, string> = paidAccessRes?.success && paidAccessRes.data?.sold ? paidAccessRes.data.activities : {}
-
   // Content language: ?lang=, remembered choice, UI language, browser. The
   // API serves the first published translation and falls back to the default.
   const contentLang = useContentLanguage()
@@ -612,12 +601,6 @@ const CourseClient = (props: any) => {
                                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                         <span className={`text-sm font-medium ${locked ? 'text-neutral-400' : 'text-neutral-800'}`} lang={activity.locale || contentAttrs.lang} dir="auto">{activity.name}</span>
                                         {locked && !dripped && <Chip tone="rose" icon={<LockSimple size={11} />}>{t('course.locked', 'Locked')}</Chip>}
-                                        {!locked && paidState[activity.activity_uuid] === 'locked' && (
-                                          <Chip tone="amber" icon={<Diamond size={11} />}>{t('payments.paid_lesson', 'Paid')}</Chip>
-                                        )}
-                                        {!locked && paidState[activity.activity_uuid] === 'free_preview' && (
-                                          <Chip tone="emerald" icon={<Eye size={11} />}>{t('payments.free_preview', 'Free preview')}</Chip>
-                                        )}
                                         {!locked && current && <Chip tone="sky">{t('activities.current')}</Chip>}
                                       </span>
                                       <span className="mt-0.5 flex items-center gap-1 text-xs text-neutral-400">

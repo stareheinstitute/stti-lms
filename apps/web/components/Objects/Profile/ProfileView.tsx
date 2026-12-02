@@ -29,7 +29,6 @@ import { summarizeRuns, type RunSummary } from '@components/Pages/Trail/trailSta
 import { resourcePath } from '@/lib/seo/paths'
 import { formatDate } from '@/lib/format'
 import { Button, EmptyState, Skeleton, StatusPill, SubTabPanel, SubTabs, buttonClass, useSubTab } from '@/design'
-import { useUserBadges, UserBadgesGrid, UserBadgesSkeleton, UserBadgesStrip } from '@ee/components/Plays/UserBadges'
 import { layoutSections, type DetailItem, type ProfileDoc, type ProfileSection } from '@/lib/profile/profile'
 import { SECTION_META } from './profileIcons'
 import RichText from './RichText'
@@ -98,9 +97,6 @@ export default function ProfileView({
   const wantsCourses = !!coursesSection || featuredItems.some((i) => i.kind === 'course')
 
   const courses = useAuthoredCourses(user.id, token, wantsCourses)
-  const { data: badgesData, isLoading: badgesLoading } = useUserBadges(user.id, token, org?.id)
-  const badges: any[] = Array.isArray(badgesData) ? badgesData : []
-
   // Viewer-only blocks: the learner's own progress and certificates.
   const ownBlocks = isSelf && !preview
   const { data: trail, isLoading: trailLoading } = useTrail(ownBlocks ? org?.id : undefined)
@@ -111,11 +107,11 @@ export default function ProfileView({
   const hasAuthored = courses.isLoading || (courses.data?.length ?? 0) > 0
   const showAuthored = !!coursesSection && (isSelf || hasAuthored)
   const showCoursesTab = !preview && (showAuthored || ownBlocks)
-  const showAchievementsTab = !preview && (badges.length > 0 || ownBlocks)
+  const showAchievementsTab = !preview && ownBlocks
   const [tab, setTab] = useSubTab<Tab>('overview', TABS, { rememberAs: false })
 
   const hasAbout = !!doc.about.trim() || !!user.bio?.trim()
-  const isEmpty = !hasAbout && main.length === 0 && side.length === 0 && badges.length === 0
+  const isEmpty = !hasAbout && main.length === 0 && side.length === 0
 
   const renderMain = (s: ProfileSection) => {
     const meta = SECTION_META[s.type]
@@ -141,7 +137,6 @@ export default function ProfileView({
             orgslug={orgslug}
             courses={courses.data ?? []}
             coursesLoading={courses.isLoading}
-            badges={badges}
           />
         )
       case 'courses':
@@ -200,29 +195,6 @@ export default function ProfileView({
     </ProfileCard>
   )
 
-  const badgesCard =
-    badgesLoading && !!token && !preview ? (
-      <ProfileCard title={t('plays.badges.title')} icon={<Medal weight="duotone" />}>
-        <div className="flex gap-1.5">
-          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="w-6 h-6 !rounded-full" />)}
-        </div>
-      </ProfileCard>
-    ) : badges.length > 0 ? (
-      <ProfileCard
-        title={t('plays.badges.title')}
-        icon={<Medal weight="duotone" />}
-        action={
-          showAchievementsTab ? (
-            <button type="button" onClick={() => setTab('achievements')} className="text-xs font-semibold text-neutral-500 hover:text-neutral-900">
-              {t('common.view_all', { defaultValue: 'View all' })}
-            </button>
-          ) : undefined
-        }
-      >
-        <UserBadgesStrip badges={badges} max={preview ? 6 : 10} />
-      </ProfileCard>
-    ) : null
-
   const overview = (
     <div className={preview ? 'flex flex-col gap-4' : 'grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] gap-5 items-start'}>
       <div className="flex flex-col gap-5 min-w-0">
@@ -267,12 +239,10 @@ export default function ProfileView({
             <ArrowRight size={14} className="shrink-0 rtl:rotate-180" />
           </Link>
         )}
-        {preview ? badgesCard : badgesCard && <div className="lg:hidden">{badgesCard}</div>}
       </div>
-      {!preview && (side.length > 0 || badgesCard) && (
+      {!preview && side.length > 0 && (
         <aside className="hidden lg:flex flex-col gap-5 min-w-0 lg:sticky lg:top-[calc(6rem+var(--lh-company-bar-h,0px))]">
           {side.map(renderSide)}
-          {badgesCard}
         </aside>
       )}
     </div>
@@ -317,11 +287,6 @@ export default function ProfileView({
           )}
           {showAchievementsTab && (
             <SubTabPanel tab="achievements">
-              {(badges.length > 0 || badgesLoading) && (
-                <ProfileCard title={t('plays.badges.title')} icon={<Medal weight="duotone" />}>
-                  {badgesLoading ? <UserBadgesSkeleton count={4} /> : <UserBadgesGrid badges={badges} />}
-                </ProfileCard>
-              )}
               {ownBlocks && (
                 <OwnCertificates
                   query={ownCertificates}
@@ -604,7 +569,6 @@ function FeaturedSection({
   orgslug,
   courses,
   coursesLoading,
-  badges,
 }: {
   section: ProfileSection
   title: string
@@ -613,7 +577,6 @@ function FeaturedSection({
   orgslug: string
   courses: any[]
   coursesLoading: boolean
-  badges: any[]
 }) {
   const { t, i18n } = useTranslation()
   const org = useOrg() as any
@@ -621,19 +584,15 @@ function FeaturedSection({
   const certIds = items.filter((i) => i.kind === 'certificate').map((i) => i.id)
   const certs = useFeaturedCertificates(certIds, org?.id, user.user_uuid)
   // Only what the viewer can already see: courses from the visibility-filtered
-  // authored list, certificates verified against this user, badges from the
-  // badge list. Anything else is skipped silently.
+  // authored list, certificates verified against this user. Anything else is
+  // skipped silently.
   const pickedCourses = items
     .filter((i) => i.kind === 'course')
     .map((i) => courses.find((c) => c.course_uuid === i.id))
     .filter(Boolean)
   const pickedCerts = certIds.map((id) => certs.certificates.find((c: any) => c.certificate_user.user_certification_uuid === id)).filter(Boolean)
-  const pickedBadges = items
-    .filter((i) => i.kind === 'badge')
-    .map((i) => badges.find((b) => b.playground_uuid === i.id))
-    .filter(Boolean)
   const loading = coursesLoading || certs.isLoading
-  if (!loading && !pickedCourses.length && !pickedCerts.length && !pickedBadges.length) return null
+  if (!loading && !pickedCourses.length && !pickedCerts.length) return null
   return (
     <ProfileCard title={title} icon={icon}>
       {loading ? (
@@ -660,7 +619,6 @@ function FeaturedSection({
               })}
             </div>
           )}
-          {pickedBadges.length > 0 && <UserBadgesGrid badges={pickedBadges} />}
         </div>
       )}
     </ProfileCard>

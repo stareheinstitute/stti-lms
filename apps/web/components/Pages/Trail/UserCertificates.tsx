@@ -7,8 +7,6 @@ import { getUriWithOrg } from '@services/config/config'
 import Link from 'next/link'
 import { ArrowRight, Medal, Trophy } from '@phosphor-icons/react'
 import { buttonClass, SegmentedControl } from '@components/Dashboard/Shared/DashKit/DashKit'
-// Play badges (EE): the OSS stub returns none and renders nothing.
-import { PlayBadgeGrids, usePlayBadgesToEarn, type TrailBadge } from '@ee/components/Plays/Trail/PlayTrail'
 import { TrailEmpty, TrailSection } from './trailUi'
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
@@ -22,8 +20,6 @@ import { formatDate } from '@/lib/format'
 
 interface UserCertificatesProps {
   orgslug: string
-  /** Play badges, when the org has Plays and the API answered. */
-  badges?: TrailBadge[] | null
 }
 
 type Filter = 'all' | 'certificates' | 'badges'
@@ -39,7 +35,7 @@ type Entry = {
 
 /** Every certificate the learner earned in this org, course and path
  * certificates together, newest first. */
-const UserCertificates: React.FC<UserCertificatesProps> = ({ orgslug, badges }) => {
+const UserCertificates: React.FC<UserCertificatesProps> = ({ orgslug }) => {
   const { t, i18n } = useTranslation()
   const session = useLHSession() as any
   const access_token = session?.data?.tokens?.access_token
@@ -105,9 +101,9 @@ const UserCertificates: React.FC<UserCertificatesProps> = ({ orgslug, badges }) 
       }),
   ].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
 
-  const badgeList = (Array.isArray(badges) ? [...badges] : []).sort((a, b) => (a.awarded_at < b.awarded_at ? 1 : -1))
-  // The org's plays, only to list the badges still up for grabs.
-  const toEarn = usePlayBadgesToEarn({ orgId: org?.id, accessToken: access_token, earned: badges })
+// DEBT(prudent-deliberate): Play badges do not exist here — placeholder removed in phase 00 step 00.02, the code that reads it is removed in the follow-up recorded in plan/phase-00-safe-base/overview.md
+  const badgeList: any[] = []
+  const toEarn: any[] = []
   const total = entries.length + badgeList.length
   const showFilter = entries.length > 0 && (badgeList.length > 0 || toEarn.length > 0)
   const showCertificates = filter !== 'badges' && entries.length > 0
@@ -191,7 +187,6 @@ const UserCertificates: React.FC<UserCertificatesProps> = ({ orgslug, badges }) 
           ))}
         </div>
       )}
-      {showBadges && <PlayBadgeGrids orgslug={orgslug} badges={badgeList} toEarn={toEarn} />}
     </div>
   )
 }

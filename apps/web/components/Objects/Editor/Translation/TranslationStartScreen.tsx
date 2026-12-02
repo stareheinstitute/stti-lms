@@ -7,7 +7,6 @@ import { ArrowLeft, Copy, FileDashed, Translate } from '@phosphor-icons/react'
 import { useAuth } from '@components/Contexts/AuthContext'
 import { localeName, localeNativeName, seedActivityTranslation, type ActivityTranslation } from '@services/courses/translations'
 import { Button, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
-import AtlasTranslateButton from '@ee/components/Atlas/Translations/AtlasTranslateButton'
 import { useAISettings } from '@components/Hooks/useAIFeature'
 import EditorPreview from '../EditorPreview'
 
@@ -136,15 +135,6 @@ export default function TranslationStartScreen({
                 </p>
               </div>
               <div className="mt-auto">
-                <AtlasTranslateButton
-                  courseUuid={course?.course_uuid}
-                  locales={[locale]}
-                  scope="activities"
-                  activityUuids={[activity.activity_uuid]}
-                  size="sm"
-                  waitForCompletion
-                  onDone={onAtlasDone}
-                />
               </div>
             </div>
             )}

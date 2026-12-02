@@ -39,7 +39,6 @@ import {
   DropdownMenuTrigger,
 } from '@components/ui/dropdown-menu'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
-import AtlasTranslateButton from '@ee/components/Atlas/Translations/AtlasTranslateButton'
 import { EditorPage, EditorSkeleton, ErrorNotice } from '../courseEditorUi'
 import { LanguagePicker } from './LanguagePicker'
 import { GlossaryEditor } from './GlossaryEditor'
@@ -196,16 +195,6 @@ export default function EditCourseLanguages({ orgslug }: { orgslug: string }) {
         )}
         actions={
           <>
-            {data.languages.length > 0 && (
-              <AtlasTranslateButton
-                courseUuid={courseUuid}
-                locales={data.languages.map((l) => l.locale)}
-                scope="course"
-                size="sm"
-                label={t('dashboard.courses.languages.atlas.translate_all', 'Translate all with Atlas')}
-                onStarted={() => refresh()}
-              />
-            )}
             <LanguagePicker
               exclude={existing}
               onPick={add}
@@ -388,14 +377,6 @@ function LanguageRow({
           <PencilSimple size={13} />
           {t('dashboard.courses.languages.edit', 'Edit')}
         </Link>
-        <AtlasTranslateButton
-          courseUuid={courseUuid}
-          locales={[lang.locale]}
-          scope="course"
-          size="sm"
-          disabled={!!job}
-          onStarted={onAtlasStarted}
-        />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button size="sm" aria-label={t('dashboard.courses.languages.more', 'More actions')} className="px-2">

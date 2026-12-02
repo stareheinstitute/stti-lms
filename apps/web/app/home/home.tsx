@@ -3,7 +3,6 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { canManageOrgFromSession, seesPlatformHubFromSession } from '@components/Hooks/useAdminStatus'
 import { useLHAnalytics } from '@services/analytics/useLHAnalytics'
 import { AnalyticsEvent } from '@services/analytics/events'
-import DemoEntryCard from '@ee/components/Demo/DemoEntryCard'
 import UserAvatar from '@components/Objects/UserAvatar'
 import { getAPIUrl, getUriWithOrg, getSTTIHUB_PLATFORM_URL_VAL } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
@@ -255,7 +254,6 @@ function HomeClient() {
               )}
 
               {/* Renders nothing when this instance has no demo. */}
-              {isAuthenticated && managesAnyOrg && <DemoEntryCard className="mt-1" />}
 
               {/* Members can still start their own, without it competing with
                   the schools they came for. */}

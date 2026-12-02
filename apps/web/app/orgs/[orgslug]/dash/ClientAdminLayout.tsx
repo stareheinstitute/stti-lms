@@ -2,13 +2,11 @@
 import DashLeftMenu from '@components/Dashboard/Menus/DashLeftMenu';
 import DashMobileMenu from '@components/Dashboard/Menus/DashMobileMenu';
 import OnboardingTracker from '@components/Dashboard/Onboarding/OnboardingTracker';
-import DemoBanner from '@ee/components/Demo/DemoBanner';
 import AdminAuthorization from '@components/Security/AdminAuthorization'
 import { SessionGate } from '@components/Contexts/LHSessionContext'
 import { CommandPaletteProvider } from '@components/Dashboard/CommandPalette/CommandPaletteContext'
 import CommandPalette from '@components/Dashboard/CommandPalette/CommandPalette'
 import { UpgradeModalProvider } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
-import { AtlasMiniProvider } from '@ee/components/Atlas/AtlasMiniContext'
 import React from 'react'
 import { usePathname } from 'next/navigation'
 import { useMediaQuery } from 'usehooks-ts';
@@ -46,7 +44,6 @@ function ClientAdminLayout({
             <AdminAuthorization authorizationMode="page">
                 <CommandPaletteProvider>
                     <UpgradeModalProvider>
-                        <AtlasMiniProvider>
                             {isMobile && <DashMobileMenu />}
                             {/* Built-in page translation (Chrome/Edge/Firefox) swaps text
                                 nodes out from under React. On the editor, where nodes are
@@ -60,13 +57,11 @@ function ClientAdminLayout({
                                 {/* Bottom padding = the mobile tab bar's height (0 on desktop). */}
                                 <div className="lh-dash-main flex flex-col w-full min-w-0 relative isolate pb-[var(--lh-mobile-nav-h)] lg:pb-0">
                                     {/* Renders nothing outside the demo organization. */}
-                                    <DemoBanner />
                                     {children}
                                     <OnboardingTracker />
                                 </div>
                                 <CommandPalette />
                             </div>
-                        </AtlasMiniProvider>
                     </UpgradeModalProvider>
                 </CommandPaletteProvider>
             </AdminAuthorization>

@@ -30,7 +30,6 @@ import { usePodcastPlayer } from '@components/Contexts/PodcastPlayerContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useTrackView, useLHAnalytics, AnalyticsEvent } from '@services/analytics'
-import ResourcePaywall, { useResourcePaywall } from '@ee/components/Payments/ResourcePaywall'
 import { listenedFraction, useListening } from '@components/Objects/Podcasts/listeningProgress'
 import { formatLength, latestEpisode, newestFirst, podcastCover } from '@components/Objects/Podcasts/podcastUi'
 
@@ -142,8 +141,7 @@ export default function PodcastClient({
               )}
             </div>
 
-            {/* Episodes List, or what unlocks it when the podcast is sold */}
-            <ResourcePaywall orgId={org_id} orgslug={orgslug} resourceUuid={podcast.podcast_uuid} resourceName={podcast.name}>
+            {/* Episodes List */}
               {shown.length > 0 ? (
                 <div className={`${CARD} overflow-hidden divide-y divide-neutral-100`}>
                   {shown.map((episode) => (
@@ -164,7 +162,7 @@ export default function PodcastClient({
                   />
                 </div>
               )}
-            </ResourcePaywall>
+            
           </section>
 
           <aside className="lg:sticky lg:top-[calc(6rem+var(--lh-company-bar-h,0px))]">
@@ -195,7 +193,6 @@ function PodcastHero({
   const org = useOrg() as any
   const { state, playEpisode, togglePlay } = usePodcastPlayer()
   const { track } = useLHAnalytics('learner')
-  const { locked } = useResourcePaywall(orgId, podcast.podcast_uuid)
 
   const cover = podcastCover(org?.org_uuid, podcast)
   const hosts = (podcast.authors ?? []).filter((a) => a?.authorship_status === 'ACTIVE' && a.user)
@@ -260,7 +257,7 @@ function PodcastHero({
     <>
       {podcast.description && <ExpandableText text={podcast.description} />}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {!locked && (isThisPodcast || target) && (
+        {(isThisPodcast || target) && (
           <Button variant="primary" size="md" onClick={onPrimary} icon={primaryIcon} title={nowTitle}>
             {primaryLabel}
           </Button>
@@ -278,7 +275,7 @@ function PodcastHero({
           </Link>
         </AuthenticatedClientElement>
       </div>
-      {!locked && nowTitle && (
+      {nowTitle && (
         <p className="mt-2 text-xs text-neutral-500 truncate" dir="auto">
           <span className="font-semibold uppercase tracking-wider text-[10px] text-neutral-400 me-1.5">
             {isThisPodcast ? t('podcasts.listen.now_playing') : resume ? t('podcasts.listen.up_next') : t('podcasts.listen.latest')}

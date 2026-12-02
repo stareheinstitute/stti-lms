@@ -25,14 +25,12 @@ export default function LearningTab({
   name,
   summary,
   canManage,
-  analytics,
   onEnroll,
 }: {
   userId: number
   name: string
   summary?: MemberSummary
   canManage: boolean
-  analytics: boolean
   onEnroll: () => void
 }) {
   const { t, i18n } = useTranslation()
@@ -86,7 +84,6 @@ export default function LearningTab({
                 course={c}
                 certified={summary.certificates.some((cert) => cert.course_uuid === c.course_uuid)}
                 canManage={canManage}
-                analytics={analytics}
                 onUnenroll={() => setLeaving(c)}
               />
             ))}
@@ -132,20 +129,18 @@ function CourseRow({
   course,
   certified,
   canManage,
-  analytics,
   onUnenroll,
 }: {
   course: MemberCourse
   certified: boolean
   canManage: boolean
-  analytics: boolean
   onUnenroll: () => void
 }) {
   const { t, i18n } = useTranslation()
   const org = useOrg() as any
   const params = useParams() as any
   const clean = course.course_uuid.replace('course_', '')
-  const courseHref = getUriWithOrg(params?.orgslug, `/dash/courses/course/${clean}/${analytics ? 'analytics' : 'general'}`)
+  const courseHref = getUriWithOrg(params?.orgslug, `/dash/courses/course/${clean}/general`)
   const publicHref = getUriWithOrg(params?.orgslug, `/course/${clean}`)
   const thumb =
     course.thumbnail_image && org?.org_uuid
@@ -207,7 +202,7 @@ function CourseRow({
         <DropdownMenuContent align="end" className="w-52 rounded-xl p-1.5">
           <DropdownMenuItem asChild>
             <Link href={courseHref} className="flex items-center gap-2 cursor-pointer">
-              <ChartLineUp size={15} className="text-sky-600" /> {t(analytics ? `${P}.learning.course_analytics` : `${P}.learning.open_course`)}
+              <ChartLineUp size={15} className="text-sky-600" /> {t(`${P}.learning.open_course`)}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>

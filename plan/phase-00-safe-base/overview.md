@@ -6,8 +6,8 @@ Fill this in after the Definition of Done is met. Every section is mandatory; wr
 
 | Step | State | Date | Notes |
 |---|---|---|---|
-| 00.01 Close the old system and start version control | Not started |  |  |
-| 00.02 Remove website references to missing modules | Not started |  |  |
+| 00.01 Close the old system and start version control | Done except the owner's decision | 2026-12-02 | Git started on `main`, repository test added. The decision to fix or pause the old live system is still open. |
+| 00.02 Remove website references to missing modules | Done | 2026-12-02 | No website file refers to `@ee/`; the placeholder folder is gone. Type check clean; no web test fails that did not already fail on the untouched copy; smoke test 14/14; screenshots show no page errors. |
 | 00.03 Remove backend references to the missing package | Not started |  |  |
 | 00.04 Remove sales and multi-organisation features | Not started |  |  |
 | 00.05 Green test baseline and CI | Not started |  |  |
@@ -51,7 +51,14 @@ ____
 
 ## Known debt
 
-_Each `DEBT(prudent-deliberate)` comment with file:line and remedy, or "None"._
+Recorded during 00.02 (fill in file:line when the phase closes):
+
+- `PEOPLE_DATA_OFF` constant in the members list: per-person data is hidden until phase 08 rebuilds analytics.
+- Empty badge lists in the certificates tab and profile builder: remove when certificates are rebuilt (phase 07).
+- Landing-page builder blocks for live sessions and pricing offers return nothing; remove or replace in phase 05.
+- Translations for removed features remain in 22 locale files.
+- Payment query keys remain in the shared query helpers.
+- Multi-organisation code remains in `proxy.ts` and `orgResolution.ts` until 00.04.
 
 ## Handoff notes for phase 01
 

@@ -11,11 +11,9 @@ import useAIFeature from '@components/Hooks/useAIFeature'
 import { getUriWithOrg } from '@services/config/config'
 import { createFirstCourse } from '@services/onboarding/onboarding'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
-import { COURSE_BUILDER_AVAILABLE } from '@ee/components/Atlas/CourseBuilder/availability'
 
 // Same AI creators as the courses page: the Atlas course builder with EE, the
 // classic AI creator otherwise. Loaded only when opened.
-const CourseBuilderModal = dynamic(() => import('@ee/components/Atlas/CourseBuilder/CourseBuilderModal'), { ssr: false })
 const AICourseCreationModal = dynamic(
   () => import('@components/Objects/Modals/Course/Create/AICourse/AICourseCreationModal'),
   { ssr: false }
@@ -70,11 +68,7 @@ export function useFirstCourse(surface: 'home_hero' | 'launch_plan') {
   }
   const aiModal =
     aiOpen && org?.id ? (
-      COURSE_BUILDER_AVAILABLE ? (
-        <CourseBuilderModal isOpen onClose={close} orgId={org.id} orgslug={org.slug} accessToken={token as string} />
-      ) : (
-        <AICourseCreationModal isOpen onClose={close} orgId={org.id} orgslug={org.slug} accessToken={token as string} />
-      )
+      <AICourseCreationModal isOpen onClose={close} orgId={org.id} orgslug={org.slug} accessToken={token as string} />
     ) : null
 
   return { canUseAI, busy, startTemplate, startAI, aiModal }

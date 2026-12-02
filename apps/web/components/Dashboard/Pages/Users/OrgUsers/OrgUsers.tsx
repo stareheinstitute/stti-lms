@@ -59,10 +59,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@components/ui/dropdown-menu'
-import UsersComparisonTable from '@ee/components/Analytics/Users/UsersComparisonTable'
-import UserAuditExport from '@ee/components/Analytics/Users/UserAuditExport'
-import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
-import { BulkPeopleActions, PeopleImportDialog, usePeopleData } from '@ee/components/HR/People/UsersPeopleTools'
 import BulkGroupActions from '@components/Dashboard/Pages/Users/OrgUserGroups/BulkGroupActions'
 import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import { getAPIUrl, getUriWithOrg, getUpgradeUrl } from '@services/config/config'
@@ -115,6 +111,8 @@ type Member = {
 const PEOPLE_COLUMNS = ['title', 'department', 'manager'] as const
 const MAPPABLE_COLUMNS = ['employee_id', 'location', 'cost_center'] as const
 type PeopleColumn = string
+// DEBT(prudent-deliberate): people data (department, manager, title) has no code in this app — placeholder removed in phase 00 step 00.02, the code that reads it is removed in the follow-up recorded in plan/phase-00-safe-base/overview.md
+const PEOPLE_DATA_OFF = { enabled: false, departments: [] as string[], managers: [] as { id: number; name: string }[], isManager: false }
 const COLUMNS_KEY = 'lh:users:people-columns'
 // The caret ToolbarSelect draws, for the filter popover's full-width selects.
 const SELECT_CARET =
@@ -172,7 +170,7 @@ function OrgUsers() {
   const [filterStatus, setFilterStatus] = useState('')
   const [filterGroupId, setFilterGroupId] = useState('')
   // People data filters (EE): department, manager ('none' = no manager, 'me' = my reports).
-  const people = usePeopleData()
+  const people = PEOPLE_DATA_OFF
   const [filterDepartment, setFilterDepartment] = useState('')
   const [filterManager, setFilterManager] = useState('')
   // Dropdown signup answers saved as custom attributes: {field key: option}.
@@ -196,9 +194,6 @@ function OrgUsers() {
 
   // ---- dialogs ----
   const [inviteOpen, setInviteOpen] = useState(false)
-  const [comparing, setComparing] = useState(false)
-  // Per-student analytics ship with Enterprise Edition.
-  const showAnalytics = isOrgAnalyticsAvailable()
   const [removing, setRemoving] = useState<Member | null>(null)
   const [bulkRemove, setBulkRemove] = useState(false)
   const [roleChange, setRoleChange] = useState<{ member: Member; role: any } | null>(null)
@@ -1043,25 +1038,11 @@ function OrgUsers() {
                         })}
 
                         <div className="flex items-center justify-end gap-1 shrink-0">
-                          {showAnalytics && (
-                            <span className="hidden sm:inline-flex">
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                icon={<ChartBar size={13} />}
-                                onClick={() => openMember(user.id, 'analytics')}
-                                title={t('dashboard.users.analytics.view_analytics')}
-                              >
-                                {t('dashboard.users.analytics.button')}
-                              </Button>
-                            </span>
-                          )}
                           <MemberMenu
                             member={member}
                             orgslug={params.orgslug}
                             canManage={!!canManageOrg && !isSelf}
                             onOpen={() => openMember(user.id)}
-                            onAnalytics={showAnalytics ? () => openMember(user.id, 'analytics') : undefined}
                             onCopyEmail={() => user.email && copyEmail(user.email)}
                             onRemove={() => setRemoving(member)}
                           />
@@ -1090,20 +1071,8 @@ function OrgUsers() {
         label={t('dashboard.users.active_users.selection.selected', { count: selectedCount })}
         onClear={() => setSelectedUserIds(new Set())}
       >
-        {showAnalytics && (
-          <>
-            <BulkActionButton icon={<GitDiff size={14} />} label={t('dashboard.users.analytics.compare')} onClick={() => setComparing(true)} />
-            <UserAuditExport
-              userIds={Array.from(selectedUserIds)}
-              label={t('dashboard.users.analytics.export_selected', { count: selectedCount })}
-            />
-          </>
-        )}
         {canManageOrg && (
           <BulkGroupActions userIds={Array.from(selectedUserIds)} onDone={() => setSelectedUserIds(new Set())} />
-        )}
-        {canManageOrg && (
-          <BulkPeopleActions userIds={Array.from(selectedUserIds)} onDone={() => setSelectedUserIds(new Set())} />
         )}
         {canManageOrg && (
           <BulkActionButton
@@ -1116,7 +1085,6 @@ function OrgUsers() {
       </BulkActionBar>
 
       <InviteMembersModal open={inviteOpen} onOpenChange={setInviteOpen} />
-      <PeopleImportDialog open={importOpen} onClose={() => setImportOpen(false)} />
 
       <ConfirmDialog
         open={!!roleChange}
@@ -1165,28 +1133,9 @@ function OrgUsers() {
         onConfirm={handleBatchRemove}
       />
 
-      {/* The member panel (`?user=`), analytics merged in as a tab */}
+      {/* The member panel (`?user=`) */}
       {/* listQuery: the same filters/sort, so j/k also works for a member off this page */}
       <UserPanel members={view === 'members' ? members : []} listQuery={view === 'members' ? filterParams().toString() : null} />
-      <Modal
-        isDialogOpen={showAnalytics && comparing}
-        onOpenChange={setComparing}
-        size="xl"
-        icon={<GitDiff size={16} />}
-        dialogTitle={t('dashboard.users.analytics.compare_students')}
-        dialogDescription={t('dashboard.users.dash.members.compare_description', { count: selectedCount })}
-        dialogContent={
-          comparing ? (
-            <UsersComparisonTable
-              userIds={Array.from(selectedUserIds)}
-              onOpenUser={(id) => {
-                setComparing(false)
-                openMember(id, 'analytics')
-              }}
-            />
-          ) : null
-        }
-      />
     </div>
   )
 }
@@ -1272,7 +1221,6 @@ function MemberMenu({
   orgslug,
   canManage,
   onOpen,
-  onAnalytics,
   onCopyEmail,
   onRemove,
 }: {
@@ -1280,7 +1228,6 @@ function MemberMenu({
   orgslug: string
   canManage: boolean
   onOpen: () => void
-  onAnalytics?: () => void
   onCopyEmail: () => void
   onRemove: () => void
 }) {
@@ -1301,18 +1248,6 @@ function MemberMenu({
         <DropdownMenuItem onSelect={onOpen} className={ITEM}>
           <SidebarSimple size={15} className="-scale-x-100 rtl:scale-x-100" /> {t('dashboard.users.panel.open')}
         </DropdownMenuItem>
-        {onAnalytics && (
-          <>
-            <DropdownMenuItem onSelect={onAnalytics} className={ITEM}>
-              <ChartBar size={15} /> {t('dashboard.users.analytics.view_analytics')}
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href={getUriWithOrg(orgslug, '') + `/dash/users/analytics/${member.user.id}`} className={ITEM}>
-                <ArrowSquareOut size={15} /> {t('dashboard.users.analytics.open_full_page')}
-              </Link>
-            </DropdownMenuItem>
-          </>
-        )}
         {member.user.email && (
           <DropdownMenuItem onSelect={onCopyEmail} className={ITEM}>
             <Copy size={15} /> {t('dashboard.users.dash.members.copy_email')}

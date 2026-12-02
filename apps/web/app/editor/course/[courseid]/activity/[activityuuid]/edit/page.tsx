@@ -4,7 +4,6 @@ import { Metadata } from 'next'
 import EditorOptionsProvider from '@components/Contexts/Editor/EditorContext'
 import AIEditorProvider from '@components/Contexts/AI/AIEditorContext'
 import EditorLoader from '@components/Objects/Editor/EditorLoader'
-import { AtlasMiniProvider } from '@ee/components/Atlas/AtlasMiniContext'
 
 type MetadataProps = {
   params: Promise<{ orgslug: string; courseid: string; activityuuid: string }>
@@ -25,9 +24,7 @@ const EditActivity = async (params: any) => {
   return (
     <EditorOptionsProvider options={{ isEditable: true }}>
       <AIEditorProvider>
-        <AtlasMiniProvider>
-          <EditorLoader courseid={courseid} activityuuid={activityuuid} />
-        </AtlasMiniProvider>
+        <EditorLoader courseid={courseid} activityuuid={activityuuid} />
       </AIEditorProvider>
     </EditorOptionsProvider>
   )

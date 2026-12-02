@@ -15,9 +15,7 @@ const AssignmentStudentActivity = lazy(() => import('@components/Objects/Activit
 const MarkdownActivity = lazy(() => import('@components/Objects/Activities/Markdown/MarkdownActivity'))
 const EmbedActivity = lazy(() => import('@components/Objects/Activities/Embed/EmbedActivity'))
 const ResourceActivity = lazy(() => import('@components/Objects/Activities/Resource/ResourceActivity'))
-const ScormActivity = lazy(() => import('@ee/components/Activities/ScormActivity'))
-const LiveSessionActivity = lazy(() => import('@ee/components/LiveSessions/LiveSessionActivity'))
-const PlayActivity = lazy(() => import('@ee/components/Plays/course/PlayActivity'))
+const UnavailableActivity = lazy(() => import('@components/Objects/Activities/Unavailable/UnavailableActivity'))
 
 export function SessionSkeleton() {
   return (
@@ -69,11 +67,9 @@ export default function SessionContent({ activity, course, orgslug, orgUuid, ass
           <SessionSkeleton />
         )
       case 'TYPE_SCORM':
-        return <ScormActivity course={course} activity={activity} />
       case 'TYPE_LIVE_SESSION':
-        return <LiveSessionActivity activity={activity} orgslug={orgslug} />
       case 'TYPE_PLAY':
-        return <PlayActivity activity={activity} course={course} orgslug={orgslug} />
+        return <UnavailableActivity />
       default:
         return null
     }

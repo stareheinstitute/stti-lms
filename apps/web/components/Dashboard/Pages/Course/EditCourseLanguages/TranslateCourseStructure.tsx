@@ -18,7 +18,6 @@ import {
   type TranslationOutline,
 } from '@services/courses/translations'
 import { Button, buttonClass, Chip, INPUT, SectionCard } from '@components/Dashboard/Shared/DashKit/DashKit'
-import AtlasTranslateButton from '@ee/components/Atlas/Translations/AtlasTranslateButton'
 import { EditorPage, EditorSkeleton, ErrorNotice } from '../courseEditorUi'
 import { itemTranslationState, type ItemTranslationState } from './courseLanguagesModel'
 import { courseLanguagesKey, translationOutlineKey, useAccessToken } from './useCourseLanguages'
@@ -81,7 +80,6 @@ export default function TranslateCourseStructure({ locale, orgslug }: { locale: 
           {t('dashboard.courses.languages.outline.missing', { count: counts.missing, defaultValue: '{{count}} not translated' })}
         </Chip>
         <div className="ms-auto">
-          <AtlasTranslateButton courseUuid={courseUuid} locales={[locale]} scope="course" size="sm" onStarted={refresh} />
         </div>
       </div>
 
@@ -163,15 +161,6 @@ function ChapterCard({
           </span>
           <StateChip state={itemTranslationState(chapter.translation)} />
           <div className="ms-auto">
-            <AtlasTranslateButton
-              courseUuid={courseUuid}
-              locales={[locale]}
-              scope="chapters"
-              chapterUuids={[chapter.chapter_uuid]}
-              size="sm"
-              label={t('dashboard.courses.languages.atlas.translate_chapter', 'Translate chapter')}
-              onStarted={onChanged}
-            />
           </div>
         </div>
         <div className="grid md:grid-cols-2 gap-2 md:gap-4 items-center">
@@ -277,15 +266,6 @@ function ActivityRow({
                   : t('dashboard.courses.languages.status.draft', 'Draft')}
               </button>
             )}
-            <AtlasTranslateButton
-              courseUuid={courseUuid}
-              locales={[locale]}
-              scope="activities"
-              activityUuids={[activity.activity_uuid]}
-              variant="icon"
-              size="sm"
-              onStarted={onChanged}
-            />
             {editable ? (
               <Link href={href} className={buttonClass('secondary', 'sm')} data-testid="translate-activity-edit">
                 {tr ? <PencilSimple size={12} /> : <ArrowSquareOut size={12} />}

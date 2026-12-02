@@ -29,6 +29,24 @@ describe('removed features', () => {
     expect(orphans).toEqual([])
   })
 
+  test('no source file refers to placeholder modules, and none exist', () => {
+    const skipped = new Set(['node_modules', '.next', 'tests', 'public', 'locales'])
+    const sources = []
+    const walk = (dir) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (skipped.has(entry.name) || entry.name.startsWith('.')) continue
+        const full = path.join(dir, entry.name)
+        if (entry.isDirectory()) walk(full)
+        else if (/\.(tsx?|js|mjs)$/.test(entry.name)) sources.push(full)
+      }
+    }
+    walk(web)
+    const referring = sources.filter((file) => /from '@ee\/|import\('@ee\//.test(readFileSync(file, 'utf8')))
+
+    expect(existsSync(path.join(web, 'ee-stub'))).toBe(false)
+    expect(referring).toEqual([])
+  }, 60_000)
+
   test('only features with code can be switched on', () => {
     const offered = OPTIONAL_FEATURES.map((feature) => feature.key)
 

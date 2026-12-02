@@ -2,11 +2,10 @@ import { headers } from 'next/headers'
 import { SeoScripts } from '@components/SEO/SeoScripts'
 import { getCourseMetadata } from '@services/courses/courses'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'
-import { getResourcePaywall } from '@ee/services/payments/access'
 import { getServerSession } from '@/lib/auth/server'
 import { getSeoContext } from '@/lib/seo/context.server'
 import { resolvePublicKey } from '@/lib/seo/resolve.server'
-import { breadcrumbJsonLd, courseJsonLd, faqJsonLd, type OfferInput } from '@/lib/seo/jsonld'
+import { breadcrumbJsonLd, courseJsonLd, faqJsonLd } from '@/lib/seo/jsonld'
 import { parseLearnings, seoImageUrl } from '@/lib/seo/meta'
 import { courseLanguageSeo } from '@/lib/seo/alternates'
 import { parseLangParam } from '@/lib/contentLanguage'
@@ -63,14 +62,6 @@ export default async function CourseSeo({
     available: course.available_locales,
   })
   const url = lang.canonical
-  const paywall = await getResourcePaywall(ctx.org?.id, course.course_uuid, null).catch(() => null)
-  const offers: OfferInput[] = (paywall?.data?.offers || []).map((o: any) => ({
-    price: Number(o.amount) || 0,
-    currency: o.currency || 'USD',
-    name: o.offer_name,
-    recurring: o.offer_type === 'subscription',
-  }))
-  const isPaid = !!paywall?.data?.is_paid && offers.some((o) => o.price > 0)
 
   return (
     <>
@@ -102,8 +93,7 @@ export default async function CourseSeo({
           workloadMinutes: seo.workload_minutes,
           prerequisites: seo.prerequisites,
           audience: seo.audience,
-          offers: isPaid ? offers : undefined,
-          isFree: !isPaid,
+          isFree: true,
         }),
         breadcrumbJsonLd([
           { name: ctx.org?.name || 'Home', url: ctx.base },

@@ -15,7 +15,6 @@ import {
   type SignupPeopleField,
 } from '@services/settings/org'
 import { useResolvedFeature } from '@components/Hooks/useResolvedFeature'
-import SignupBackfill from '@ee/components/HR/People/SignupBackfill'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { ArrowBendDownRight, CaretDown, CaretUp, Eye, Plus, ShieldCheck, Textbox, Trash, Warning } from '@phosphor-icons/react'
@@ -308,7 +307,6 @@ export default function OrgSignupFields() {
                 <ShieldCheck size={14} className="mt-0.5 shrink-0 text-sky-600" />
                 <p>{t('hr.signup_mapping.notice')}</p>
               </div>
-              {savedHasMapping && <SignupBackfill blocked={dirty} />}
             </div>
           )}
 

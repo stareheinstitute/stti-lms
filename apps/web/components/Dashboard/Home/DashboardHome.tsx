@@ -12,8 +12,6 @@ import OnboardingHomeCard from '@components/Dashboard/Onboarding/OnboardingHomeC
 import WelcomeTourCard from '@components/Dashboard/Onboarding/WelcomeTourCard'
 import FirstCourseHero from '@components/Dashboard/Onboarding/FirstCourseHero'
 import { useHomeCourses } from './homeData'
-import QuickStats from '@ee/components/Analytics/Home/QuickStats'
-import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
 import RecentCourses from './RecentCourses'
 import RecentMembers from './RecentMembers'
 import WebsiteCard from './WebsiteCard'
@@ -71,12 +69,6 @@ export default function DashboardHome() {
           }
           actions={
             <>
-              {!firstRun && isOrgAnalyticsAvailable() && (
-                <Link href="/dash/analytics" className={BTN_GHOST}>
-                  <ChartBar size={16} />
-                  {t('dashboard.home.analytics')}
-                </Link>
-              )}
               {!firstRun && (
                 <>
                   <Link href="/dash/users/settings/users" className={BTN_GHOST}>
@@ -118,7 +110,6 @@ export default function DashboardHome() {
               <div className="flex flex-col gap-5 min-w-0">
                 <WebsiteCard />
                 <UsageOverview />
-                {isOrgAnalyticsAvailable() && <QuickStats />}
                 <FeaturesCard />
               </div>
             </div>

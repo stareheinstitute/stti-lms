@@ -20,7 +20,6 @@ import dynamic from 'next/dynamic';
 import AssignmentEditorSubPage from './subpages/AssignmentEditorSubPage';
 import { useTranslation } from 'react-i18next';
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics';
-import { useRegisterAtlasPageContext } from '@ee/components/Atlas/AtlasMiniContext';
 import { Chip, formatShortDate, gradingMetaFor, isPastDate } from '../_components/assignmentUi';
 import { Button, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit';
 import { copyAssignmentLink } from '../_components/assignmentLinks';
@@ -77,7 +76,6 @@ function AssignmentEdit() {
         // flows and scrolls as a whole instead.
         <div className='flex w-full flex-col lg:h-screen'>
             <AssignmentProvider assignment_uuid={'assignment_' + params.assignmentuuid}>
-                <AtlasContextBridge />
                 <header className='flex-none bg-white nice-shadow relative z-10'>
                     <div className='px-4 sm:px-6 lg:px-10 pt-4 sm:pt-6'>
                         <BrdCmpx />
@@ -126,28 +124,6 @@ function AssignmentEdit() {
 }
 
 export default AssignmentEdit
-
-// Surfaces the active assignment's course + activity to the Atlas mini panel
-// so terse follow-ups like "grade this" or "rewrite the prompt" resolve to
-// the assignment the user is looking at without a round trip. Must live
-// inside <AssignmentProvider> so it can read the loaded context.
-function AtlasContextBridge() {
-    const assignment = useAssignments() as any
-    const courseUuid = assignment?.course_object?.course_uuid
-    const activityUuid = assignment?.activity_object?.activity_uuid
-    const activityName = assignment?.assignment_object?.title
-
-    useRegisterAtlasPageContext(
-        courseUuid && activityUuid
-            ? {
-                  course_uuid: courseUuid,
-                  activity_uuid: activityUuid,
-                  activity_name: activityName,
-              }
-            : null,
-    )
-    return null
-}
 
 function BrdCmpx() {
     const { t } = useTranslation()

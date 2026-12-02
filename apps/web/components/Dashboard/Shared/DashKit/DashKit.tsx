@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { Warning, CaretDown, CaretRight, Info, SquaresFour, ListBullets, CircleNotch, MagnifyingGlass, X } from '@phosphor-icons/react'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
-import AskAtlasButton from '@ee/components/Atlas/AskAtlasButton'
 
 // The dashboard look first built for assignments, shared so every dashboard
 // page reads as one set: soft white cards, neutral greys, rounded-xl
@@ -100,16 +99,12 @@ export function DashPageHeader({
   title,
   subtitle,
   actions,
-  atlas = true,
 }: {
   breadcrumbs: { label: string; href: string; icon?: React.ReactNode }[]
   title: React.ReactNode
   subtitle?: React.ReactNode
   actions?: React.ReactNode
-  /** Show "Ask Atlas" with questions for this page (EE, Pro plan). */
-  atlas?: boolean
 }) {
-  const ask = atlas ? <AskAtlasButton pageTitle={typeof title === 'string' ? title : undefined} /> : null
   return (
     <div className="flex flex-col gap-4 pt-4 sm:pt-6">
       <Breadcrumbs items={breadcrumbs} />
@@ -118,9 +113,8 @@ export function DashPageHeader({
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-neutral-500">{subtitle}</p>}
         </div>
-        {(actions || ask) && (
+        {actions && (
           <div className="flex flex-wrap items-center gap-2">
-            {ask}
             {actions}
           </div>
         )}

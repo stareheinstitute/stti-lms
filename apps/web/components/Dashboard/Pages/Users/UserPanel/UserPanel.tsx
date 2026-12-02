@@ -57,10 +57,6 @@ import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { useResolvedFeature } from '@components/Hooks/useResolvedFeature'
 import { useMessaging, useMessagingEnabled } from '@components/Messaging/MessagingProvider'
 import { openInDock } from '@components/Messaging/Dock/dockBus'
-import { useAtlasMini } from '@ee/components/Atlas/AtlasMiniContext'
-import { useAuditExport } from '@ee/components/Analytics/Users/UserAuditExport'
-import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
-import SendEmailButton from '@ee/components/Newsletter/Individual/SendEmailButton'
 import { planMeetsRequirement } from '@services/plans/plans'
 import { getAPIUrl, getDeploymentMode, getUriWithOrg } from '@services/config/config'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
@@ -103,7 +99,6 @@ const tabLoading = () => (
 const LearningTab = dynamic(() => import('./tabs/LearningTab'), { loading: tabLoading })
 const AssignmentsTab = dynamic(() => import('./tabs/AssignmentsTab'), { loading: tabLoading })
 const ActivityTab = dynamic(() => import('./tabs/ActivityTab'), { loading: tabLoading })
-const AnalyticsTab = dynamic(() => import('./tabs/AnalyticsTab'), { loading: tabLoading })
 const SecurityTab = dynamic(() => import('./tabs/SecurityTab'), { loading: tabLoading })
 
 // Under --z-dropdown (100) so menus inside the panel open above it, and under
@@ -117,7 +112,6 @@ const TAB_META: Record<PanelTab, { icon: React.ReactNode; tone: string }> = {
   learning: { icon: <BookOpen size={15} weight="duotone" />, tone: 'text-sky-600' },
   assignments: { icon: <Exam size={15} weight="duotone" />, tone: 'text-amber-600' },
   activity: { icon: <Pulse size={15} weight="duotone" />, tone: 'text-emerald-600' },
-  analytics: { icon: <ChartBar size={15} weight="duotone" />, tone: 'text-sky-600' },
   security: { icon: <ShieldCheck size={15} weight="duotone" />, tone: 'text-rose-600' },
 }
 
@@ -185,7 +179,6 @@ function PanelShell({
   const { canManageOrg } = useAdminStatus()
   const plan = usePlan()
   const auditFeature = useResolvedFeature('audit_logs')
-  const atlas = useAtlasMini()
   const messagingEnabled = useMessagingEnabled()
   const messaging = useMessaging()
 
@@ -234,10 +227,7 @@ function PanelShell({
     }
   }
 
-  const analyticsEdition = isOrgAnalyticsAvailable()
-  const analyticsAvailable = analyticsEdition && planMeetsRequirement(plan, 'pro')
   const auditLog = getDeploymentMode() !== 'oss' && auditFeature.enabled && !!canManageOrg
-  const atlasAvailable = atlas.available && planMeetsRequirement(plan, 'pro')
 
   const neighbours = useMemberNeighbours(userId, memberIds, listQuery)
   const found = neighbours?.status === 'found' ? neighbours : null
@@ -390,11 +380,6 @@ function PanelShell({
     } catch {
       window.location.href = messageHref
     }
-  }
-
-  const askAtlas = () => {
-    if (!user) return
-    atlas.ask(t(`${P}.atlas.prompt`, { name }), { type: 'user', uuid: user.user_uuid, name })
   }
 
   const profileUrl = user?.username
@@ -714,7 +699,6 @@ function PanelShell({
                   <span className="hidden @[560px]:inline">{t(`${P}.actions.enroll`)}</span>
                 </Button>
               </ToolTip>
-              <SendEmailButton user={user} name={name} />
             </>
           )}
           {user && (
@@ -724,9 +708,6 @@ function PanelShell({
               canManage={canManage}
               canMessage={canMessage}
               onMessage={() => openMessage()}
-              analytics={analyticsAvailable}
-              atlas={atlasAvailable}
-              onAskAtlas={askAtlas}
               onCopyEmail={() => user.email && copy(user.email, t('dashboard.users.dash.members.email_copied'))}
               onCopyProfile={profileUrl ? () => copy(profileUrl, t(`${P}.more.profile_copied`)) : undefined}
               onRemove={() => setRemoving(true)}
@@ -787,13 +768,11 @@ function PanelShell({
         ) : tab === 'overview' ? (
           <OverviewTab userId={userId} summary={summary} canManage={canManage} onTab={setUserPanelTab} />
         ) : tab === 'learning' ? (
-          <LearningTab userId={userId} name={name} summary={summary} canManage={canManage} analytics={analyticsAvailable} onEnroll={() => setEnrollOpen(true)} />
+          <LearningTab userId={userId} name={name} summary={summary} canManage={canManage} onEnroll={() => setEnrollOpen(true)} />
         ) : tab === 'assignments' ? (
           <AssignmentsTab userId={userId} />
         ) : tab === 'activity' ? (
           <ActivityTab userId={userId} userUuid={user?.user_uuid} name={name} auditLog={auditLog} />
-        ) : tab === 'analytics' ? (
-          <AnalyticsTab userId={userId} available={analyticsAvailable} editionOnly={!analyticsEdition} />
         ) : (
           <SecurityTab
             userId={userId}
@@ -870,9 +849,6 @@ function MoreMenu({
   canManage,
   canMessage,
   onMessage,
-  analytics,
-  atlas,
-  onAskAtlas,
   onCopyEmail,
   onCopyProfile,
   onRemove,
@@ -883,9 +859,6 @@ function MoreMenu({
   canManage: boolean
   canMessage: boolean
   onMessage: () => void
-  analytics: boolean
-  atlas: boolean
-  onAskAtlas: () => void
   onCopyEmail: () => void
   onCopyProfile?: () => void
   onRemove: () => void
@@ -893,13 +866,7 @@ function MoreMenu({
 }) {
   const { t } = useTranslation()
   const params = useParams() as any
-  const exporter = useAuditExport({ userIds: [user.id] })
   const ITEM = 'flex items-center gap-2 cursor-pointer'
-  const runExport = (fmt: 'pdf' | 'csv' | 'json') =>
-    exporter.run(fmt).then(
-      () => toast.success(t(`${P}.more.export_done`)),
-      () => toast.error(t(`${P}.more.export_error`))
-    )
 
   return (
     <DropdownMenu modal={false}>
@@ -914,39 +881,12 @@ function MoreMenu({
             <ChatCircleText size={15} className="text-sky-600" /> {t(`${P}.more.message`, { name })}
           </DropdownMenuItem>
         )}
-        {atlas && (
-          <DropdownMenuItem onSelect={onAskAtlas} className={ITEM}>
-            <AIMark size={15} alt="" className="rounded-[4px]" /> {t(`${P}.more.ask_atlas`)}
-          </DropdownMenuItem>
-        )}
-        {analytics && (
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger className={ITEM} disabled={exporter.busy}>
-              <DownloadSimple size={15} className="text-emerald-600" /> {t(`${P}.more.export`)}
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="w-44 rounded-xl p-1.5">
-              {(['pdf', 'csv', 'json'] as const).map((fmt) => (
-                <DropdownMenuItem key={fmt} onSelect={() => runExport(fmt)} className={ITEM}>
-                  <span className="w-9 text-[10px] font-bold uppercase tracking-wide text-neutral-500">{fmt}</span>
-                  {t(`${P}.more.export_${fmt}`)}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        )}
-        {analytics && (
-          <DropdownMenuItem asChild>
-            <Link href={getUriWithOrg(params?.orgslug, '') + `/dash/users/analytics/${user.id}`} className={ITEM}>
-              <ArrowSquareOut size={15} className="text-neutral-500" /> {t('dashboard.users.analytics.open_full_page')}
-            </Link>
-          </DropdownMenuItem>
-        )}
         {onViewAs && (
           <DropdownMenuItem onSelect={onViewAs} className={ITEM}>
             <Eye size={15} className="text-amber-600" /> {t(`${P}.more.view_as`, { name })}
           </DropdownMenuItem>
         )}
-        {(canMessage || atlas || analytics || onViewAs) && <DropdownMenuSeparator />}
+        {(canMessage || onViewAs) && <DropdownMenuSeparator />}
         {user.email && (
           <DropdownMenuItem onSelect={onCopyEmail} className={ITEM}>
             <Copy size={15} className="text-neutral-500" /> {t('dashboard.users.dash.members.copy_email')}

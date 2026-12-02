@@ -29,8 +29,6 @@ import { asArray } from '@services/utils/ts/requests'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { courseLocales } from '@/lib/contentLanguage'
 import { localeNativeName } from '@services/courses/translations'
-import RequiredTrainingSection from '@ee/components/HR/Training/RequiredTrainingSection'
-import RequiredTrainingBadge, { useRequiredTrainingMap } from '@ee/components/HR/Training/RequiredTrainingBadge'
 
 interface CourseProps {
   orgslug: string
@@ -51,8 +49,6 @@ function Courses(props: CourseProps) {
   // Names and descriptions in the learner's content language (published
   // translations), plus an optional "available in" language filter.
   const contentLang = useContentLanguage()
-  // The member's required training per course (EE; empty otherwise).
-  const required = useRequiredTrainingMap()
   const [languageFilter, setLanguageFilter] = useState('')
   const { data: coursesData, isLoading: coursesQueryLoading } = useCourses(orgslug, {
     lang: contentLang.lang || undefined,
@@ -231,7 +227,6 @@ function Courses(props: CourseProps) {
           hasNextPage={currentPage < totalPages}
           hasPrevPage={currentPage > 1}
         />
-        <RequiredTrainingSection orgslug={orgslug} variant="compact" />
         <div className="flex flex-col space-y-2 mb-2">
           <div className="flex items-center justify-between">
             <TypeOfContentTitle title={t('courses.courses')} type="cou" />
@@ -354,11 +349,6 @@ function Courses(props: CourseProps) {
             {paginatedCourses.map((course: any, index: number) => (
               <div key={course.course_uuid} className="relative">
                 <CourseThumbnail course={course} orgslug={orgslug} isPriority={currentPage === 1 && index < 3} />
-                {required.has(course.course_uuid) && (
-                  <div className="absolute top-2 start-2 z-10 pointer-events-none">
-                    <RequiredTrainingBadge row={required.get(course.course_uuid)} />
-                  </div>
-                )}
               </div>
             ))}
             {filteredCourses.length === 0 && (searchQuery || languageFilter) && baseCourses.length > 0 && (

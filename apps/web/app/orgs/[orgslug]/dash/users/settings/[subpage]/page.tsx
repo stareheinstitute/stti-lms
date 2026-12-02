@@ -45,7 +45,6 @@ const OrgRoles = dynamic(() => import('@components/Dashboard/Pages/Users/OrgRole
 const OrgAuditLogs = dynamic(() => import('@components/Dashboard/Pages/Org/OrgAuditLogs/OrgAuditLogs'), { loading })
 const OrgTwoFactorPolicy = dynamic(() => import('@components/Dashboard/Pages/Users/Security/OrgTwoFactorPolicy'), { loading })
 const OrgSignInMethods = dynamic(() => import('@components/Dashboard/Pages/Users/Security/OrgSignInMethods'), { loading })
-const ScimProvisioningPage = dynamic(() => import('@ee/components/HR/Provisioning/ScimProvisioningPage'), { loading })
 
 // The other tabs' code, fetched while the browser is idle (see usePreloadOnIdle).
 const TAB_CHUNKS = [
@@ -71,7 +70,6 @@ const PAGES: Record<string, React.ComponentType> = {
   'audit-logs': OrgAuditLogs,
   'sign-in': OrgSignInMethods,
   'two-factor': OrgTwoFactorPolicy,
-  provisioning: ScimProvisioningPage,
 }
 
 function UsersSettingsPage(props: { params: Promise<SettingsParams> }) {

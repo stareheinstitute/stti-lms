@@ -2,7 +2,6 @@ import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import EditVideoActivityModal from '@components/Objects/Modals/Activities/Edit/EditVideoActivityModal'
 import EditDocumentActivityModal from '@components/Objects/Modals/Activities/Edit/EditDocumentActivityModal'
-import EditScormActivityModal from '@components/Objects/Modals/Activities/Edit/EditScormActivityModal'
 import { getUriWithOrg } from '@services/config/config'
 import {
   addUserGroupToActivity,
@@ -36,7 +35,6 @@ import {
   DropdownMenuTrigger,
 } from '@components/ui/dropdown-menu'
 import { ActivityPreviewHoverCard } from '@components/Objects/Activities/ActivityPreview/ActivityPreview'
-import { AtlasItemMenu } from '@ee/components/Atlas/CourseAtlas'
 import { SelectBox } from '../../courseEditorUi'
 import { ConfirmDialog } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useRenameDraft } from '../useRenameDraft'
@@ -44,8 +42,6 @@ import { InlineNameEditor } from './InlineNameEditor'
 import { useModalFormHost } from '@components/Objects/Modals/Activities/activityFormKit'
 import dynamic from 'next/dynamic'
 
-// Play activities link an EE play (`@ee` is a stub in open-source builds).
-const PlayActivityEditModal = dynamic(() => import('@ee/components/Plays/course/PlayActivityEditModal'), { ssr: false })
 
 type ActivitiyElementProps = {
   orgslug: string
@@ -72,8 +68,6 @@ function ActivityElement(props: ActivitiyElementProps) {
   const [deleteModalOpen, setDeleteModalOpen] = React.useState(false)
   const [editVideoModalOpen, setEditVideoModalOpen] = React.useState(false)
   const [editDocumentModalOpen, setEditDocumentModalOpen] = React.useState(false)
-  const [editScormModalOpen, setEditScormModalOpen] = React.useState(false)
-  const [editPlayModalOpen, setEditPlayModalOpen] = React.useState(false)
   const activityUUID = props.activity.activity_uuid
   const isMobile = useMediaQuery('(max-width: 767px)')
   const org = useOrg() as any;
@@ -193,9 +187,6 @@ function ActivityElement(props: ActivitiyElementProps) {
       `/course/${course?.courseStructure.course_uuid.replace('course_', '')}/activity/${props.activity.activity_uuid.replace('activity_', '')}/edit`
     : props.activity.activity_type === 'TYPE_ASSIGNMENT'
     ? getUriWithOrg(org?.slug || props.orgslug, '') + `/dash/assignments/${assignmentUUID}`
-    : props.activity.activity_type === 'TYPE_LIVE_SESSION' && props.activity.content?.live_session_uuid
-    ? getUriWithOrg(org?.slug || props.orgslug, '') +
-      `/dash/live-sessions/session/${String(props.activity.content.live_session_uuid).replace(/^livesession_/, '')}/general`
     : null
 
   const previewHref = getUriWithOrg(props.orgslug, '') +
@@ -306,14 +297,6 @@ function ActivityElement(props: ActivitiyElementProps) {
               </button>
               <div className="hidden sm:block w-px h-5 bg-neutral-200 mx-0.5" />
               <div className="flex items-center gap-0.5 sm:gap-1">
-              <AtlasItemMenu
-                activity={{
-                  uuid: props.activity.activity_uuid,
-                  name: activityName,
-                  type: props.activity.activity_type,
-                  chapter: props.chapter_name ? { name: props.chapter_name, id: props.chapter_id } : undefined,
-                }}
-              />
               {props.activity.activity_type === 'TYPE_VIDEO' ? (
                 <Modal
                   isDialogOpen={editVideoModalOpen}
@@ -368,66 +351,10 @@ function ActivityElement(props: ActivitiyElementProps) {
                     </button>
                   }
                 />
-              ) : props.activity.activity_type === 'TYPE_SCORM' ? (
-                <Modal
-                  isDialogOpen={editScormModalOpen}
-                  onOpenChange={() => setEditScormModalOpen(!editScormModalOpen)}
-                  size="md"
-                  icon={<Package size={16} />}
-                  dialogTitle={t('dashboard.courses.structure.activity.edit_modals.scorm_title')}
-                  dialogDescription={t('dashboard.courses.structure.activity.edit_modals.scorm_description')}
-                  preventClose={editHost.submitting}
-                  footer={editHost.footer(() => setEditScormModalOpen(false), t('common.cancel'))}
-                  dialogContent={editHost.wrap(
-                    <EditScormActivityModal
-                      activity={props.activity}
-                      courseUuid={props.course_uuid}
-                      orgSlug={props.orgslug}
-                      onClose={() => setEditScormModalOpen(false)}
-                    />
-                  )}
-                  dialogTrigger={
-                    <button
-                      className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors"
-                      title={t('dashboard.courses.structure.activity.edit_modals.scorm_button')}
-                    >
-                      <PencilSimpleLine size={15} />
-                    </button>
-                  }
-                />
-              ) : props.activity.activity_type === 'TYPE_PLAY' ? (
-                <Modal
-                  isDialogOpen={editPlayModalOpen}
-                  onOpenChange={() => setEditPlayModalOpen(!editPlayModalOpen)}
-                  size="lg"
-                  icon={<Lightning size={16} />}
-                  dialogTitle={t('play_activity.edit_title', 'Play activity')}
-                  dialogDescription={t('play_activity.edit_description', 'The play learners run in this lesson. Passing it completes the activity.')}
-                  preventClose={editHost.submitting}
-                  footer={editHost.footer(() => setEditPlayModalOpen(false), t('common.cancel'))}
-                  dialogContent={editHost.wrap(
-                    <PlayActivityEditModal
-                      activity={props.activity}
-                      courseUuid={props.course_uuid}
-                      orgSlug={props.orgslug}
-                      onClose={() => setEditPlayModalOpen(false)}
-                    />
-                  )}
-                  dialogTrigger={
-                    <button
-                      className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors"
-                      title={t('play_activity.edit_button', 'Edit play activity')}
-                    >
-                      <PencilSimpleLine size={15} />
-                    </button>
-                  }
-                />
               ) : editHref ? (
                 <ToolTip
                   content={props.activity.activity_type === 'TYPE_ASSIGNMENT'
                     ? t('dashboard.courses.structure.actions.edit_assignment')
-                    : props.activity.activity_type === 'TYPE_LIVE_SESSION'
-                    ? t('dashboard.courses.structure.actions.manage_live_session')
                     : t('dashboard.courses.structure.actions.edit_page')}
                   side="top"
                 >
@@ -459,7 +386,6 @@ function ActivityElement(props: ActivitiyElementProps) {
                 addUserGroup={addActivityUserGroup}
                 removeUserGroup={removeActivityUserGroup}
                 resourceNoun="activity"
-                paid={{ courseUuid: props.course_uuid, resourceUuid: props.activity.activity_uuid, resourceName: props.activity.name }}
               />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

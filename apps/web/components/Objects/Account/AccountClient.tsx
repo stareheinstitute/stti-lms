@@ -10,7 +10,6 @@ import AccountGeneral from '@components/Objects/Account/subpages/AccountGeneral'
 import AccountSecurity from '@components/Objects/Account/subpages/AccountSecurity'
 import AccountNotes from '@components/Objects/Account/subpages/AccountNotes'
 import UserProfileBuilder from '@components/Dashboard/Pages/UserAccount/UserProfile/UserProfileBuilder'
-import AccountPurchases from '@ee/components/Payments/AccountPurchases'
 import OrgEditMCP from '@components/Dashboard/Pages/Org/OrgEditMCP/OrgEditMCP'
 import { Panel, SubTabPanel, SubTabs, useSubTab } from '@/design'
 import { ThemeChoice } from '@components/Objects/Theme/ThemeSwitch'
@@ -96,7 +95,7 @@ const AccountClient = ({ orgslug, org_id, subpage }: AccountClientProps) => {
   }, [subpage])
 
   const section: AccountSection =
-    subpage === 'security' || subpage === 'notifications' || subpage === 'appearance' || subpage === 'notes' || subpage === 'purchases' || subpage === 'ai-apps' ? subpage : 'general'
+    subpage === 'security' || subpage === 'notifications' || subpage === 'appearance' || subpage === 'notes' || subpage === 'ai-apps' ? subpage : 'general'
 
   const renderSection = () => {
     switch (section) {
@@ -139,9 +138,6 @@ const AccountClient = ({ orgslug, org_id, subpage }: AccountClientProps) => {
       case 'notes':
         // Private notes: renders its own section header.
         return <AccountNotes />
-      case 'purchases':
-        // Renders its own section header (with the store link).
-        return <AccountPurchases orgId={org_id} orgslug={orgslug} />
       case 'ai-apps':
         return (
           <>

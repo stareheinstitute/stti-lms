@@ -13,8 +13,6 @@ import { assertOrgExists, isOrgNotFound } from '@/lib/org.server'
 import { notFound } from 'next/navigation'
 import { getOrgFaviconMediaDirectory, getOrgSquareLogoMediaDirectory } from '@services/media/media'
 import { orgScriptsAllowedOnRequest } from '@/lib/orgScripts'
-import AffiliateRefCapture from '@ee/components/Payments/Affiliates/AffiliateRefCapture'
-import DemoInstanceBar from '@ee/components/DemoInstance/DemoInstanceBar'
 
 export async function generateMetadata({
   params,
@@ -69,11 +67,9 @@ export default async function RootLayout(props: {
         <CompleteSignupFields />
         {/* ?ref=CODE visits: counted and kept for the affiliate program (EE). */}
         <Suspense fallback={null}>
-          <AffiliateRefCapture />
         </Suspense>
         {props.children}
         {/* Demo instances only (EE): days left, checklist, usage tracking. */}
-        <DemoInstanceBar />
         <Footer allowOrgScripts={allowOrgScripts} />
       </OrgProvider>
     </div>

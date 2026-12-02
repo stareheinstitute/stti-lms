@@ -4,7 +4,6 @@ import { getServerSession } from '@/lib/auth/server'
 import { getOrgOr404 } from '@/lib/org.server'
 import { getCommunity } from '@services/communities/communities'
 import { getDiscussion } from '@services/communities/discussions'
-import ResourcePaywall from '@ee/components/Payments/ResourcePaywall'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import DiscussionPageClient from '../discussion/[discussionuuid]/discussion'
 
@@ -47,19 +46,6 @@ export default async function ThreadView({
         })
       : Promise.resolve(null),
   ])
-
-  // A sold community: show what unlocks it instead of a dead end.
-  if (community && !discussion && discussionStatus === 402) {
-    return (
-      <GeneralWrapperStyled>
-        <div className="max-w-2xl mx-auto pt-6">
-          <ResourcePaywall orgId={org.id} orgslug={orgslug} resourceUuid={community.community_uuid} resourceName={community.name}>
-            {null}
-          </ResourcePaywall>
-        </div>
-      </GeneralWrapperStyled>
-    )
-  }
 
   // Missing or denied-to-anon: 404 so non-public discussions aren't enumerable.
   if ((!community || !discussion) && (!fetchErrored || !access_token)) {

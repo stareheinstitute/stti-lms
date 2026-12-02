@@ -5,7 +5,6 @@ import toast from 'react-hot-toast'
 import { MagnifyingGlass, Plus, Question, ShareNetwork, X } from '@phosphor-icons/react'
 import { useCourse } from '@components/Contexts/CourseContext'
 import { Button, SectionCard, StickySaveBar } from '@components/Dashboard/Shared/DashKit/DashKit'
-import { AtlasLocalizeSeoButton } from '@ee/components/Atlas/Translations/AtlasTranslateButton'
 import { EditorPage, EditorSkeleton, ErrorNotice } from '../courseEditorUi'
 import { SideBySideField, SideBySideHeader } from './SideBySide'
 import { cleanTranslatedSeo, type TranslatableSeoKey } from './courseLanguagesModel'
@@ -134,7 +133,6 @@ export default function TranslateCourseSEO({ locale }: { locale: string }) {
           'dashboard.courses.languages.seo.description',
           'How this language version shows in search results. Robots, images and structured data settings are shared with the source.',
         )}
-        actions={courseUuid ? <AtlasLocalizeSeoButton courseUuid={courseUuid} locale={locale} size="sm" onDone={() => refetch()} /> : undefined}
       >
         <div className="space-y-5" data-testid="translate-seo">
           <SideBySideHeader source={sourceLocale} locale={locale} />

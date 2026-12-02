@@ -30,7 +30,6 @@ const EditCourseLanguages = dynamic(() => import('@components/Dashboard/Pages/Co
 const TranslateCourseGeneral = dynamic(() => import('@components/Dashboard/Pages/Course/EditCourseLanguages/TranslateCourseGeneral'), { loading: tabLoading })
 const TranslateCourseStructure = dynamic(() => import('@components/Dashboard/Pages/Course/EditCourseLanguages/TranslateCourseStructure'), { loading: tabLoading })
 const TranslateCourseSEO = dynamic(() => import('@components/Dashboard/Pages/Course/EditCourseLanguages/TranslateCourseSEO'), { loading: tabLoading })
-const CourseAnalyticsTab = dynamic(() => import('@ee/components/Analytics/Dashboard/Course/CourseAnalyticsTab'), { loading: tabLoading })
 
 // The other tabs' code, fetched while the browser is idle (see
 // usePreloadOnIdle). Not analytics: its charts are heavy and rarely opened.
@@ -99,15 +98,6 @@ function CourseEditorTabPage(props: { params: Promise<CourseOverviewParams> }) {
     case 'certification':
       // Plan-gates only the certificate part; the completion screen is open to all.
       return hasPermission('create_certifications') ? <EditCourseCertification orgslug={params.orgslug} /> : null
-    case 'analytics':
-      return hasPermission('update') ? (
-        // The analytics tab pads itself by p-6; this brings it to the page gutter.
-        <div className="sm:px-4 pt-2">
-          <FeatureGate feature="course_analytics">
-            <CourseAnalyticsTab courseUUID={courseuuid} />
-          </FeatureGate>
-        </div>
-      ) : null
     default:
       return null
   }

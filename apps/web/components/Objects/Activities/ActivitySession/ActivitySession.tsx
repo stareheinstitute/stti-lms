@@ -118,7 +118,6 @@ function SessionInner({ activityUuid, courseUuid, orgslug, token: tokenProp, den
     activity.activity_type === 'TYPE_VIDEO'
       ? density === 'compact' ? 'p-2' : 'p-4'
       : density === 'compact' ? 'px-4 py-4' : 'px-5 py-6 sm:px-8'
-  const isPlay = activity.activity_type === 'TYPE_PLAY' && activity.play_available !== false
   const orgId: number | undefined = summary.org?.id
 
   let control: React.ReactNode = null
@@ -128,8 +127,6 @@ function SessionInner({ activityUuid, courseUuid, orgslug, token: tokenProp, den
         <AssignmentStatus assignment={assignment} lessonHref={summary.activityHref} onSubmitted={() => onProgressChange?.(true)} />
       </AssignmentSubmissionProvider>
     ) : null
-  } else if (isPlay) {
-    control = <PlayStatus completed={completed} />
   } else if (orgId) {
     control = (
       <CompletionToggle activity={activity} course={course} orgId={orgId} orgslug={orgslug} completed={completed} onChange={onProgressChange} />

@@ -20,7 +20,6 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { AIButton } from '@components/Objects/AI/AIBrand'
 import useAIFeature from '@components/Hooks/useAIFeature'
-import LandingAskAtlas from '@ee/components/Atlas/LandingAskAtlas'
 import { getUriWithOrg } from '@services/config/config'
 import {
   LandingApiError, applyLandingTemplate, createLandingPage, generateLandingWithAI, getLandingPage, getLandingSite,
@@ -548,7 +547,6 @@ function Editor({ page, site, onReload }: { page: LandingPageDetail; site: NonNu
         </div>
         <div className="hidden items-center gap-1.5 lg:flex">
           {landingAI && <AIButton size="sm" variant="soft" onClick={() => setDialog('ai')}>{t('landingBuilder.toolbar.ai')}</AIButton>}
-          <LandingAskAtlas pageUuid={page.page_uuid} pageTitle={pageName} />
         </div>
         <Button variant="primary" size="sm" icon={<Rocket size={13} />} onClick={async () => { await flush(); setDialog('publish') }} data-testid="open-publish">
           <span className="hidden sm:inline">{t('landingBuilder.toolbar.publish')}</span>

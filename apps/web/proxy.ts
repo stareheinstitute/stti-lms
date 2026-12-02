@@ -13,11 +13,7 @@ import { seoRouteFor } from './lib/seo/publicRoutes'
 //
 // Three runtime behaviors selected by `instance.tenancy`:
 //
-//   1. multi (EE-only):   slug.{STTIHUB_DOMAIN} subdomain detection +
-//                         per-org custom domains. The detection logic lives in
-//                         `@ee/services/tenancy/...` and is dynamic-imported
-//                         here, so OSS proxy.ts never references subdomain or
-//                         custom-domain helpers directly.
+//   1. multi: not supported; the app serves one institute.
 //   2. single (localhost): always serves the default org. Host-only cookies.
 //   3. single (VPS):       any domain on a self-hosted VPS. Same as #2: we
 //                         trust the incoming Host header.
@@ -120,38 +116,15 @@ interface ResolvedTenant {
  * fall back to the default org so the site stays up.
  */
 async function resolveTenant(req: NextRequest, instance: InstanceInfo): Promise<ResolvedTenant> {
-  if (instance.tenancy === 'single') {
-    return { slug: instance.default_org_slug, source: 'default' }
-  }
-
-  try {
-    const mod = await import('@ee/services/tenancy/resolveMulti.middleware')
-    return await mod.resolveMultiFromRequest(req, instance)
-  } catch (err) {
-    // A custom domain whose org lookup failed: never guess another org for it.
-    if (isTenantUnavailable(err)) throw err
-    console.warn('[proxy] EE multi-tenant resolver unavailable; falling back to default org', err)
-    return { slug: instance.default_org_slug, source: 'default' }
-  }
-}
-
-/** The EE resolver's TenantUnavailableError (matched by name: EE is optional). */
-function isTenantUnavailable(err: unknown): boolean {
-  return (err as { name?: string } | null)?.name === 'TenantUnavailableError'
+  return { slug: instance.default_org_slug, source: 'default' }
 }
 
 /**
  * In `multi` tenancy, ask the EE module whether this Host is a custom domain
  * (used by the `/redirect_from_auth` handler). Always false in `single`.
  */
-async function hostIsCustomDomain(host: string | null, instance: InstanceInfo): Promise<boolean> {
-  if (instance.tenancy === 'single' || !host) return false
-  try {
-    const mod = await import('@ee/services/tenancy/resolveMulti.middleware')
-    return mod.isCustomDomain(host, instance.frontend_domain)
-  } catch {
-    return false
-  }
+async function hostIsCustomDomain(_host: string | null, _instance: InstanceInfo): Promise<boolean> {
+  return false
 }
 
 /** STTI Hub Backoffice (the platform console) lives under /backoffice. */
@@ -170,17 +143,8 @@ function legacyBackofficeRest(pathname: string): string | null {
  * Detect the Backoffice subdomain, admin.{domain} (multi tenancy only). In
  * single mode there is no such subdomain; operators use the /backoffice path.
  */
-async function isAdminSubdomain(host: string | null, instance: InstanceInfo): Promise<boolean> {
-  if (instance.tenancy === 'single' || !host) return false
-  try {
-    const mod = await import('@ee/services/tenancy/resolveMulti.middleware')
-    return mod.extractOrgSubdomain(host, instance.frontend_domain) === 'admin'
-      // The EE helper filters out reserved subdomains; check raw too:
-      || host.split(':')[0] === `admin.${instance.frontend_domain.split(':')[0]}`
-      || host.startsWith('admin.')
-  } catch {
-    return host.startsWith('admin.')
-  }
+async function isAdminSubdomain(_host: string | null, _instance: InstanceInfo): Promise<boolean> {
+  return false
 }
 
 // =============================================================================
@@ -324,18 +288,7 @@ export const config = {
 }
 
 export default async function proxy(req: NextRequest) {
-  let response: Awaited<ReturnType<typeof route>>
-  try {
-    response = await route(req)
-  } catch (err) {
-    if (!isTenantUnavailable(err)) throw err
-    // Custom domain lookup timed out / failed with nothing cached: ask the
-    // visitor (and crawlers) to retry rather than serving the wrong org.
-    return new NextResponse('This site is temporarily unavailable. Please try again in a moment.', {
-      status: 503,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '10', 'Cache-Control': 'no-store' },
-    })
-  }
+  const response = await route(req)
   // Signed in for the server but not for the client: give the client its
   // marker back so it restores the session (see lib/auth/sessionMarker).
   if (response && !isThirdPartyRelayPath(req.nextUrl.pathname)) healSessionMarker(req, response)

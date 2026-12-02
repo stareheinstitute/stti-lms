@@ -1,11 +1,8 @@
 /*
  Which service a video link comes from, and the providers that can play it.
 
- Built in: YouTube, Vimeo and Loom. Anything else comes from the provider list
- in `@ee/components/Video/videoProviders` (empty in the open-source build).
- Pure apart from that list, unit tested.
+ Built in: YouTube, Vimeo and Loom. Unit tested.
 */
-import { EE_VIDEO_PROVIDERS } from '@ee/components/Video/videoProviders'
 import { vimeoHash, vimeoId, youTubeId } from '@/lib/media/embedUrl'
 import type { VideoLinkMatch, VideoProvider } from './types'
 
@@ -15,9 +12,9 @@ export const BUILT_IN_VIDEO_PROVIDERS = ['youtube', 'vimeo', 'loom'] as const
 
 const BUILT_IN_LABELS: Record<string, string> = { youtube: 'YouTube', vimeo: 'Vimeo', loom: 'Loom' }
 
-/** Providers registered on top of the built-in ones. */
+/** Providers registered on top of the built-in ones: none in this app. */
 export function extraVideoProviders(): VideoProvider[] {
-  return Array.isArray(EE_VIDEO_PROVIDERS) ? EE_VIDEO_PROVIDERS : []
+  return []
 }
 
 /** The registered provider with this id, or null (built-ins have no entry). */

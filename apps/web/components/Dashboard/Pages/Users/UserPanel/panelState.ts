@@ -16,7 +16,7 @@ import { neighboursInIds, scanForNeighbours, type MembersPage, type Neighbours }
 // Opening pushes an entry, so Back closes the panel; stepping between members
 // and switching tabs replace it.
 
-export const PANEL_TABS = ['overview', 'learning', 'assignments', 'activity', 'analytics', 'security'] as const
+export const PANEL_TABS = ['overview', 'learning', 'assignments', 'activity', 'security'] as const
 export type PanelTab = (typeof PANEL_TABS)[number]
 export const USER_PARAM = 'user'
 export const TAB_PARAM = 'utab'

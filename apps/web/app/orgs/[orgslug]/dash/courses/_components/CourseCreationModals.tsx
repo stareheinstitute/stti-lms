@@ -19,11 +19,8 @@ const AICourseCreationModal = dynamic(
 // With EE the AI option opens the course builder (the same creator on the
 // Atlas engine: sessions in Atlas history, runs that survive closing it).
 // Open-source builds keep the classic creator above.
-const CourseBuilderModal = dynamic(() => import('@ee/components/Atlas/CourseBuilder/CourseBuilderModal'), { ssr: false })
-import { COURSE_BUILDER_AVAILABLE } from '@ee/components/Atlas/CourseBuilder/availability'
 const SttiHubCourseImport = dynamic(() => import('@components/Objects/Modals/Course/Import/SttiHubCourseImport'))
 const LmsCourseImport = dynamic(() => import('@components/Objects/Modals/Course/Import/LmsCourseImport'))
-const ScormCourseImport = dynamic(() => import('@ee/components/Modals/ScormCourseImport'))
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import { BTN_GHOST } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { usePlan } from '@components/Hooks/usePlan'
@@ -33,7 +30,7 @@ import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 
 type CreationStep = 'select' | 'scratch'
 export type CreationType = 'scratch' | 'ai' | 'migrate'
-type ImportStep = 'select' | 'scorm' | 'sttihub' | 'lms'
+type ImportStep = 'select' | 'sttihub' | 'lms'
 
 // The header actions of the courses page: Import + New course, and every
 // modal those open (pick how to start, the blank form, the AI builder, the
@@ -119,25 +116,17 @@ export default function CourseCreationModals({
 
   const importTitles: Record<ImportStep, string> = {
     select: t('dashboard.courses.import_course'),
-    scorm: t('dashboard.courses.import_scorm'),
     sttihub: t('dashboard.courses.import_sttihub'),
     lms: t('dashboard.courses.import_lms'),
   }
   const importDescriptions: Record<ImportStep, string> = {
     select: t('dashboard.courses.import_select_type'),
-    scorm: t('dashboard.courses.import_scorm_description'),
     sttihub: t('dashboard.courses.import_sttihub_description'),
     lms: t('dashboard.courses.import_lms_description'),
   }
 
   const importContent = () => {
     switch (importStep) {
-      case 'scorm':
-        return (
-          <FeatureGate feature="scorm" orgslug={orgslug} context="dashboard">
-            <ScormCourseImport orgId={orgId} orgslug={orgslug} closeModal={closeImport} />
-          </FeatureGate>
-        )
       case 'sttihub':
         return <SttiHubCourseImport orgId={orgId} orgslug={orgslug} closeModal={closeImport} />
       case 'lms':
@@ -202,31 +191,17 @@ export default function CourseCreationModals({
       />
       {newCourseButton}
 
-      {COURSE_BUILDER_AVAILABLE ? (
-        aiOpen && (
-          <CourseBuilderModal
-            isOpen={aiOpen}
-            onClose={() => {
-              setAiOpen(false)
-              onCreated()
-            }}
-            orgId={orgId}
-            orgslug={orgslug}
-            accessToken={accessToken}
-          />
-        )
-      ) : (
-        <AICourseCreationModal
-          isOpen={aiOpen}
-          onClose={() => {
-            setAiOpen(false)
-            onCreated()
-          }}
-          orgId={orgId}
-          orgslug={orgslug}
-          accessToken={accessToken}
-        />
-      )}
+      <AICourseCreationModal
+        isOpen={aiOpen}
+        onClose={() => {
+          setAiOpen(false)
+          onCreated()
+        }}
+        orgId={orgId}
+        orgslug={orgslug}
+        accessToken={accessToken}
+      />
+
     </>
   )
 }

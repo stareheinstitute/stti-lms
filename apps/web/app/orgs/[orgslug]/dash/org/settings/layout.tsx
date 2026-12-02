@@ -19,8 +19,6 @@ import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
 import type { PlanLevel } from '@services/plans/plans'
 import { DEFAULT_SETTINGS_TAB, isMovedSubpage } from './settingsTabs'
-import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
-import { isCrmAvailable } from '@ee/components/Integrations/availability'
 
 type LayoutParams = { orgslug: string }
 
@@ -90,10 +88,6 @@ export default function OrgSettingsLayout(props: { children: React.ReactNode; pa
       <Image src="/sttihub_ai_simple_colored.png" alt="" width={16} height={16} />,
       'standard'
     ),
-    // Analytics settings ship with Enterprise Edition; the tab is hidden without it.
-    ...(isOrgAnalyticsAvailable() ? [tab('analytics', t(`${T}.analytics`), <ChartLine size={16} />)] : []),
-    // CRM integrations (HubSpot on Pro, Salesforce on Enterprise) ship with EE.
-    ...(isCrmAvailable() ? [tab('integrations', t('crm.page.tab'), <Plugs size={16} />, 'pro')] : []),
     tab('other', t(`${T}.other`), <Code size={16} />),
     tab('danger', t(`${T}.danger`, { defaultValue: 'Danger Zone' }), <Warning size={16} />),
   ]

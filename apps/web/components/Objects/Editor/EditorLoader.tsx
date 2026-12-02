@@ -12,7 +12,6 @@ import MarkdownActivity from '@components/Objects/Activities/Markdown/MarkdownAc
 import EmbedActivity from '@components/Objects/Activities/Embed/EmbedActivity'
 import ResourceActivity from '@components/Objects/Activities/Resource/ResourceActivity'
 import OnboardingTracker from '@components/Dashboard/Onboarding/OnboardingTracker'
-import { useRegisterAtlasPageContext } from '@ee/components/Atlas/AtlasMiniContext'
 import TranslationGate, { useEditorLocaleParam } from './Translation/TranslationGate'
 import { withNextParam } from '@/lib/auth/nextParam'
 import { EDITOR_READY_FALLBACK_MS, LOADER_STALL_MS, editorLoaderView } from './editorLoaderState'
@@ -76,22 +75,6 @@ export default function EditorLoader({ courseid: _courseid, activityuuid }: Edit
     authStatus,
     stalled,
   })
-
-  // Tell Atlas the user is editing this specific activity. Both course
-  // AND activity context flow to the backend, so terse messages like
-  // "translate this" / "make it shorter" resolve to the focused activity
-  // without the agent having to ask which one. Cleared automatically on
-  // unmount (navigating away drops both).
-  useRegisterAtlasPageContext(
-    activity?.activity_uuid && courseInfo?.course_uuid
-      ? {
-          course_uuid: courseInfo.course_uuid,
-          course_name: courseInfo.name,
-          activity_uuid: activity.activity_uuid,
-          activity_name: activity.name,
-        }
-      : null,
-  )
 
   // Only when nothing loaded: a failed background refetch must not unmount an open editor
   if (view === 'error' || view === 'stalled' || view === 'signed_out') {

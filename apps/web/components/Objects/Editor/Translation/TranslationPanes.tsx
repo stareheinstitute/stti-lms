@@ -13,7 +13,6 @@ import {
 } from '@services/courses/translations'
 import { getActivityVersion } from '@services/courses/activities'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
-import AtlasTranslateButton from '@ee/components/Atlas/Translations/AtlasTranslateButton'
 import EditorPreview from '../EditorPreview'
 import { wordDiff } from '../Blocks/bubble/selectionTools'
 import { useEditorLocale } from './EditorLocaleContext'
@@ -163,16 +162,6 @@ export function TranslationBar({ activity, course }: { activity: any; course: an
                 <CheckCircle size={12} />
                 {t('editor.translation.outdated.mark_up_to_date', 'Mark as up to date')}
               </button>
-              <AtlasTranslateButton
-                courseUuid={course?.course_uuid}
-                locales={[locale]}
-                scope="activities"
-                activityUuids={[activity.activity_uuid]}
-                size="sm"
-                label={t('editor.translation.outdated.retranslate', 'Retranslate')}
-                waitForCompletion
-                onDone={() => void ctx.refresh()}
-              />
             </div>
           </div>
         </div>

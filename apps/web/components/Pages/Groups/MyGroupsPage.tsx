@@ -50,7 +50,6 @@ export default function MyGroupsPage({ frame = 'learner' }: { frame?: Frame }) {
             breadcrumbs={[{ label: t('groups.mine.title'), href: getUriWithOrg(org?.slug, '/dash/my-groups') }]}
             title={t('groups.mine.title')}
             subtitle={t('groups.mine.subtitle')}
-            atlas={false}
           />
         )}
         <div className={openId ? 'pt-6' : ''}>{body}</div>

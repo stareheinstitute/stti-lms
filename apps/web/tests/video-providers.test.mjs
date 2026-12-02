@@ -1,24 +1,6 @@
-// Video providers: link detection, the registry extension point, trims, the
+// Video providers: link detection, trims, the
 // resume store and the transcript parser.
 import { beforeEach, describe, expect, mock, test } from "bun:test";
-
-// One registered provider, standing in for whatever @ee adds (the open-source
-// stub registers none). A second one throws, which must never break a paste.
-const Player = () => null;
-mock.module("@ee/components/Video/videoProviders", () => ({
-  EE_VIDEO_PROVIDERS: [
-    {
-      id: "acme",
-      label: "Acme",
-      match: (url) => {
-        const m = String(url).match(/^https:\/\/acme\.test\/v\/(\w+)/);
-        return m ? { provider: "acme", label: "Acme", videoId: m[1], embedUrl: `https://acme.test/embed/${m[1]}`, sourceUrl: url } : null;
-      },
-      Player,
-    },
-    { id: "broken", label: "Broken", match: () => { throw new Error("boom"); }, Player },
-  ],
-}));
 
 const R = await import("../components/Objects/Activities/Video/providers/registry.ts");
 const { parseEmbedUrl } = await import("../components/Objects/Editor/Blocks/embeds/embedProviders.ts");
@@ -43,10 +25,6 @@ describe("detectVideoLink", () => {
     });
   });
 
-  test("registered providers, after the built-ins", () => {
-    expect(R.detectVideoLink("https://acme.test/v/abc123")).toMatchObject({ provider: "acme", videoId: "abc123" });
-  });
-
   test("unknown or invalid links", () => {
     for (const url of ["", "   ", "has spaces in it", "ftp://youtu.be/x", "https://example.com/video", "localhost/x", "https://youtube.com/watch?v=short"]) {
       expect(R.detectVideoLink(url)).toBeNull();
@@ -56,27 +34,20 @@ describe("detectVideoLink", () => {
 
 describe("registry", () => {
   test("lookups", () => {
-    expect(R.findVideoProvider("acme")?.label).toBe("Acme");
     expect(R.findVideoProvider("youtube")).toBeNull();
     expect(R.findVideoProvider(null)).toBeNull();
     expect(R.isVideoProvider("vimeo")).toBe(true);
-    expect(R.isVideoProvider("acme")).toBe(true);
+    expect(R.isVideoProvider("acme")).toBe(false);
     expect(R.isVideoProvider("figma")).toBe(false);
     expect(R.isVideoProvider(null)).toBe(false);
     expect(R.videoProviderLabel("loom")).toBe("Loom");
-    expect(R.videoProviderLabel("acme")).toBe("Acme");
     expect(R.videoProviderLabel("mystery")).toBe("mystery");
     expect(R.videoProviderLabel("")).toBe("");
-    expect(R.videoServiceNames()).toBe("YouTube, Vimeo, Loom, Acme, Broken");
+    expect(R.videoServiceNames()).toBe("YouTube, Vimeo, Loom");
   });
 
-  test("the paste parser knows registered video services", () => {
-    expect(parseEmbedUrl("https://acme.test/v/abc123")).toMatchObject({
-      provider: "acme",
-      label: "Acme",
-      embedUrl: "https://acme.test/embed/abc123",
-      aspect: 16 / 9,
-    });
+  test("the paste parser knows only the built-in video services", () => {
+    expect(parseEmbedUrl("https://acme.test/v/abc123")).toBeNull();
     expect(parseEmbedUrl("https://example.com/page")).toBeNull();
   });
 });

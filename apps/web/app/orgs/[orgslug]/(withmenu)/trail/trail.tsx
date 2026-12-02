@@ -19,7 +19,6 @@ import { queryKeys } from '@/lib/query/keys'
 import { getAllUserCertificates } from '@services/courses/certifications'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { asArray } from '@services/utils/ts/requests'
-import { usePlayTrail } from '@ee/components/Plays/Trail/PlayTrail'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import { useTrackView, AnalyticsEvent } from '@services/analytics'
 
@@ -91,15 +90,6 @@ function Trail(params: any) {
     staleTime: 60_000,
   })
 
-  // Plays (EE) are optional: without them, or on any failure, the Play
-  // numbers stay hidden.
-  const { badges: badgeList, streakDays: playStreakDays } = usePlayTrail({
-    userId: user?.id,
-    orgId: orgID,
-    accessToken: access_token,
-    enabled: playsEnabled,
-  })
-
   const stats: TrailStats | null = trail
     ? {
         inProgress: summaries.filter((s) => !s.completed).length,
@@ -107,8 +97,8 @@ function Trail(params: any) {
         activitiesDone: summaries.reduce((sum, s) => sum + s.done, 0),
         certificates: Array.isArray(certificates) ? certificates.length : null,
         streak,
-        playBadges: badgeList ? badgeList.length : null,
-        playStreak: playStreakDays,
+        playBadges: null,
+        playStreak: null,
         dueThisWeek: showAssignments ? dueThisWeek : null,
       }
     : null
@@ -141,7 +131,7 @@ function Trail(params: any) {
           )}
 
           <UserPaths orgslug={orgslug} />
-          <UserCertificates orgslug={orgslug} badges={badgeList} />
+          <UserCertificates orgslug={orgslug} />
         </div>
       </GeneralWrapperStyled>
     </FeatureGate>

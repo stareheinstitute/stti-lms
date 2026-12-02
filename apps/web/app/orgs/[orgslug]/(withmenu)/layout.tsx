@@ -17,8 +17,6 @@ import AfterLoad from '@components/Utils/AfterLoad'
 const PodcastPlayer = dynamic(() => import('@components/Objects/Podcasts/PodcastPlayer'), { ssr: false })
 const SiteCommandPalette = dynamic(() => import('@components/Objects/Search/SiteCommandPalette'), { ssr: false })
 const ShortcutHelp = dynamic(() => import('@components/Objects/Shortcuts/ShortcutHelp'), { ssr: false })
-const LiveNowBanner = dynamic(() => import('@ee/components/LiveSessions/LiveNowBanner'), { ssr: false })
-const CompanySpaceBar = dynamic(() => import('@ee/components/Companies/CompanySpaceBar'), { ssr: false })
 // The chat dock brings the whole messaging UI (threads, markdown, code
 // highlighting, charts) and only floats over the page, so it loads once the
 // page has loaded instead of in, or alongside, its first download, and only
@@ -131,8 +129,6 @@ function LayoutContent({ children, orgslug }: { children: ReactNode; orgslug: st
       <PageViewTracker />
       {!chromeless && <OrgJoinBanner />}
       {!chromeless && <OrgMenu orgslug={orgslug} />}
-      {/* A company's part of the academy: its bar, under the menu (EE). */}
-      {!chromeless && <CompanySpaceBar orgslug={orgslug} />}
       {/* Org-wide 2FA policy: renders nothing unless this user is non-compliant. */}
       {!chromeless && <OrgMFAPolicyGate />}
       <div className="flex-1 relative" style={{ zIndex: 'var(--z-content)' }}>
@@ -148,7 +144,6 @@ function LayoutContent({ children, orgslug }: { children: ReactNode; orgslug: st
           <SiteCommandPalette />
           <ShortcutHelp />
           <ChatDockGate orgslug={orgslug} />
-          <LiveNowBanner orgslug={orgslug} />
         </AfterLoad>
       )}
     </div>

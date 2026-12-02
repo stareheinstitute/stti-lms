@@ -14,7 +14,6 @@ import { useTranslation } from 'react-i18next'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { Button, Chip, ConfirmDialog, EmptyState, SectionCard } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { ChoiceTile, ChoiceTileSkeleton, EditorPage } from '../courseEditorUi'
-import CourseLinkedCompanies from '@ee/components/Companies/CourseLinkedCompanies'
 
 type EditCourseAccessProps = {
     orgslug: string
@@ -139,7 +138,6 @@ function EditCourseAccess(_props: EditCourseAccessProps) {
 
             {isPublic === false && <UserGroupsSection usergroups={Array.isArray(usergroups) ? usergroups : []} />}
 
-            <CourseLinkedCompanies courseUuid={courseStructure.course_uuid} orgslug={_props.orgslug} />
         </EditorPage>
     );
 }

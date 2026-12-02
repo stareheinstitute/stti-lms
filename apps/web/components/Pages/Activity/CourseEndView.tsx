@@ -36,7 +36,6 @@ import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage';
 import { useMyPaths } from '@/hooks/queries/usePaths';
 import { coursePath } from '@/lib/seo/paths';
 import { Panel, Skeleton, buttonClass } from '@/design';
-import CompanyContextChip from '@ee/components/Companies/CompanyContextChip'
 
 interface CourseEndViewProps {
   courseName: string;
@@ -276,7 +275,6 @@ const CourseEndView: React.FC<CourseEndViewProps> = ({
   const header = (eyebrow: React.ReactNode, meta: React.ReactNode) => (
     <>
     {/* Back to the company space this course was opened from (EE). */}
-    <CompanyContextChip orgslug={orgslug} className="self-start" />
     <header className="flex items-center gap-3 sm:gap-4 min-w-0">
       <ThumbnailImage
         src={thumbnailSrc}

@@ -33,7 +33,6 @@ import ProfileView, { type ProfileUser } from '@components/Objects/Profile/Profi
 import { SECTION_META } from '@components/Objects/Profile/profileIcons'
 import { useSectionTitle } from '@components/Objects/Profile/ProfileSections'
 import { useAuthoredCourses, useOwnCertificates } from '@components/Objects/Profile/useProfileData'
-import { useUserBadges } from '@ee/components/Plays/UserBadges'
 import {
   LIMITS,
   SECTION_TYPES,
@@ -173,7 +172,9 @@ const UserProfileBuilder = ({ onDirtyChange }: { onDirtyChange?: (_dirty: boolea
   const hasFeatured = !!draft?.doc.sections.some((s) => s.type === 'featured')
   const myCourses = useAuthoredCourses(userId, access_token, hasFeatured)
   const myCertificates = useOwnCertificates(org?.id, access_token, hasFeatured)
-  const { data: myBadgesData, isLoading: badgesLoading } = useUserBadges(hasFeatured ? userId : undefined, access_token, org?.id)
+// DEBT(prudent-deliberate): Play badges do not exist here — placeholder removed in phase 00 step 00.02, the code that reads it is removed in the follow-up recorded in plan/phase-00-safe-base/overview.md
+  const myBadgesData: any[] = []
+  const badgesLoading = false
   const featuredOptions: FeaturedOption[] = React.useMemo(() => {
     const badges: any[] = Array.isArray(myBadgesData) ? myBadgesData : []
     return [

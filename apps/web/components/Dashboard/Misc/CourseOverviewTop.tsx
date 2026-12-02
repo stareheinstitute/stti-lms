@@ -8,8 +8,6 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'
 import Link from 'next/link'
 import { ArrowLeft, Books, CheckCircle, Eye, EyeSlash, Globe, GlobeX, Users } from '@phosphor-icons/react'
-import { useRegisterAtlasPageContext } from '@ee/components/Atlas/AtlasMiniContext'
-import AtlasToggleButton from '@ee/components/Atlas/AtlasToggleButton'
 import { useTranslation } from 'react-i18next'
 import { updateCourse } from '@services/courses/courses'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -39,18 +37,6 @@ export function CourseOverviewTop({
 
   const courseStructure = course?.courseStructure
   const isPublished = courseStructure?.published
-
-  // Tell Atlas which course the user is viewing so the agent can pre-focus
-  // it and skip the "which course?" round-trip on terse messages like
-  // "fill this please". Cleared automatically on unmount.
-  useRegisterAtlasPageContext(
-    courseStructure?.course_uuid
-      ? {
-          course_uuid: courseStructure.course_uuid,
-          course_name: courseStructure.name,
-        }
-      : null,
-  )
 
   const isAIEnabled = org?.config?.config?.resolved_features?.ai?.enabled ?? org?.config?.config?.features?.ai?.enabled !== false
 
@@ -217,12 +203,6 @@ export function CourseOverviewTop({
                 ? t('dashboard.courses.ai_index.unpublish_course')
                 : t('dashboard.courses.ai_index.publish_course')}
           </Button>
-          {isAIEnabled && (
-            <AtlasToggleButton
-              course={{ uuid: courseStructure.course_uuid, name: courseStructure.name }}
-              tab={params.subpage}
-            />
-          )}
         </div>
       </div>
     </div>

@@ -125,19 +125,7 @@ async function resolveFromSubdomainViaEE(): Promise<ResolvedOrg | null> {
 }
 
 async function getOrgSlugFromSubdomainViaEE(): Promise<string | null> {
-  try {
-    const mod = await import('@ee/services/tenancy/resolveMulti.server')
-    const cookieStore = await cookies()
-    const frontendDomain =
-      process.env.NEXT_PUBLIC_STTIHUB_DOMAIN
-      || cookieStore.get('LH_frontend_domain')?.value
-      || 'localhost'
-    return await mod.getOrgSlugFromHost(frontendDomain)
-  } catch {
-    // EE module unavailable. Multi tenancy without EE is invalid; the
-    // backend would have refused to boot. Stay quiet here.
-    return null
-  }
+  return null
 }
 
 // =============================================================================

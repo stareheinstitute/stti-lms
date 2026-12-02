@@ -11,8 +11,6 @@ import { landingCoursesQuery } from './blockQueries'
 import { getOrgPaths } from '@services/paths/paths'
 import { getCommunities } from '@services/communities/communities'
 import { getOrgPodcasts } from '@services/podcasts/podcasts'
-import { getPublicOffers } from '@ee/services/payments/offers'
-import { getLiveSessions } from '@ee/services/live_sessions/live_sessions'
 import { getCommunityThumbnailMediaDirectory, getCourseThumbnailMediaDirectory, getPathThumbnailMediaDirectory, getPodcastThumbnailMediaDirectory } from '@services/media/media'
 import { getUriWithOrg } from '@services/config/config'
 import { resourcePath } from '@/lib/seo/paths'
@@ -262,8 +260,7 @@ export function LiveSessionsBlock({ node }: { node: LandingNode }) {
     queryKey: ['landing-block', 'live', org?.id, limit, !!accessToken],
     queryFn: async () => {
       try {
-        const res = await getLiveSessions(org.id, 'upcoming', accessToken, { limit })
-        return Array.isArray(res) ? res : []
+        return []
       } catch {
         return []
       }
@@ -313,8 +310,7 @@ export function PricingBlock({ node }: { node: LandingNode }) {
     queryKey: ['landing-block', 'offers', org?.id],
     queryFn: async (): Promise<LandingOffer[]> => {
       try {
-        const res = await getPublicOffers(org.id)
-        return res?.success && Array.isArray(res.data) ? res.data : []
+        return []
       } catch {
         return []
       }

@@ -12,7 +12,6 @@ import DirectionProvider from '@components/Contexts/DirectionProvider'
 import { BackgroundTasksProvider } from '@components/Contexts/BackgroundTasksContext'
 import BackgroundTasksPanel from '@components/BackgroundTasks/BackgroundTasksPanel'
 import ImpersonationBanner from '@components/Impersonation/ImpersonationBanner'
-import ImpersonationAutoEntry from '@ee/components/Backoffice/Impersonation/ImpersonationAutoEntry'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { makeQueryClient } from '@/lib/query/client'
@@ -37,7 +36,6 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                     {/* Every page: who an impersonation is acting as. */}
                     <ImpersonationBanner />
                     {/* Staff opening an org they don't belong to go straight in, impersonating. */}
-                    <ImpersonationAutoEntry />
                   </BackgroundTasksProvider>
                 </DirectionProvider>
               </I18nProvider>

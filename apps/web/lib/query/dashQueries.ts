@@ -3,7 +3,6 @@ import { queryKeys } from '@/lib/query/keys'
 import { getAllOrgCourses } from '@services/courses/courses'
 import { getAssignmentsFromACourse } from '@services/courses/assignments'
 import { getOrgPaths } from '@services/paths/paths'
-import { getBoards } from '@ee/services/boards/boards'
 import { getCommunities } from '@services/communities/communities'
 import { getOrgPodcasts } from '@services/podcasts/podcasts'
 import { asArray } from '@services/utils/ts/requests'
@@ -46,12 +45,6 @@ export const dashPathsQuery = (orgId: number, token?: string) => ({
   queryKey: queryKeys.paths.list(orgId),
   queryFn: () => getOrgPaths(orgId, token),
   staleTime: 30_000,
-})
-
-export const dashBoardsQuery = (orgslug: string, orgId: number, token: string) => ({
-  queryKey: queryKeys.boards.list(orgslug),
-  queryFn: () => getBoards(orgId, token),
-  staleTime: 60_000,
 })
 
 export const dashCommunitiesQuery = (orgId: number, token?: string) => ({
@@ -107,9 +100,6 @@ export function prefetchDashData(queryClient: QueryClient, href: string, ctx: Da
       break
     case '/dash/paths':
       if (orgId) queryClient.prefetchQuery(dashPathsQuery(orgId, token))
-      break
-    case '/dash/boards':
-      if (orgId) queryClient.prefetchQuery(dashBoardsQuery(orgslug, orgId, token))
       break
     case '/dash/communities':
       if (orgId) queryClient.prefetchQuery(dashCommunitiesQuery(orgId, token))

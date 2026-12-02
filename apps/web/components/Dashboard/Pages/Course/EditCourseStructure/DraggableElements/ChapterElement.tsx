@@ -1,6 +1,5 @@
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import { CalendarCheck, Globe, CircleNotch, Lock, PencilSimple, Trash } from '@phosphor-icons/react'
-import { AtlasItemMenu } from '@ee/components/Atlas/CourseAtlas'
 import React from 'react'
 import { Draggable, Droppable } from '@hello-pangea/dnd'
 import ActivityElement from './ActivityElement'
@@ -281,7 +280,6 @@ function ChapterElement(props: ChapterElementProps) {
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <AtlasItemMenu chapter={{ uuid: props.chapter.chapter_uuid, name: chapterName, id: props.chapter.id }} />
               {dripSummary && (
                 <ToolTip content={t('dashboard.courses.structure.chapter_element.drip_tooltip', 'Release schedule: edit it in the Schedule tab')} side="top">
                   <Link
@@ -301,7 +299,6 @@ function ChapterElement(props: ChapterElementProps) {
                 addUserGroup={addChapterUserGroup}
                 removeUserGroup={removeChapterUserGroup}
                 resourceNoun="chapter"
-                paid={{ courseUuid: props.course_uuid, resourceUuid: props.chapter.chapter_uuid, resourceName: props.chapter.name }}
               />
               <button
                 type="button"

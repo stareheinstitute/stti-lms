@@ -3921,6 +3921,7 @@
     "select_user_group": "اختيار مجموعة مستخدمين"
   },
   "activities": {
+    "unavailable_type": "هذا النوع من الدروس غير متاح.",
     "video_chapters": "الفصول",
     "video": "فيديو",
     "document": "مستند",

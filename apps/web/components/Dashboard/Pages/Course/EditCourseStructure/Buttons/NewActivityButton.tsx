@@ -83,22 +83,6 @@ function NewActivityButton(props: NewActivityButtonProps) {
     router.refresh()
   }
 
-  // The play form creates its activity itself (to surface the API's checks).
-  const onPlayActivityCreated = async () => {
-    track(AnalyticsEvent.ActivityCreated, { activity_type: 'TYPE_PLAY' })
-    setNewActivityModal(false)
-    toast.success(t('dashboard.courses.structure.activity.toasts.create_success'))
-    await refreshStructure()
-  }
-
-  // Live sessions create their own activity server side; just refresh.
-  const onLiveSessionCreated = async () => {
-    track(AnalyticsEvent.ActivityCreated, { activity_type: 'TYPE_LIVE_SESSION' })
-    setNewActivityModal(false)
-    toast.success(t('dashboard.courses.structure.activity.toasts.create_success'))
-    await refreshStructure()
-  }
-
   // Submit File Upload
   const submitFileActivity = async (
     file: any,
@@ -230,8 +214,6 @@ function NewActivityButton(props: NewActivityButtonProps) {
             submitFileActivity={submitFileActivity}
             submitExternalVideo={submitExternalVideo}
             submitActivity={submitActivity}
-            onLiveSessionCreated={onLiveSessionCreated}
-            onPlayActivityCreated={onPlayActivityCreated}
             chapterId={props.chapterId}
             course={course}
             orgslug={props.orgslug}

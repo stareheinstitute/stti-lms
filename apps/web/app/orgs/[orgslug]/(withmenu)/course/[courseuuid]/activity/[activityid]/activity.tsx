@@ -32,7 +32,6 @@ import { courseDefaultLocale, servedLocale, showsTranslationFallback } from '@/l
 import { prefetchRouteFull } from '@/lib/navigation/prefetchRoute'
 import CourseAccessError from '@components/Objects/Courses/CourseAccessError/CourseAccessError'
 import { useMediaQuery } from 'usehooks-ts'
-import PaidCourseActivityDisclaimer from '@ee/components/Payments/PaidCourseActivityDisclaimer'
 import { useContributorStatus } from '../../../../../../../../hooks/useContributorStatus'
 import ActivityChapterDropdown from '@components/Pages/Activity/ActivityChapterDropdown'
 import ActivityShareDropdown from '@components/Pages/Activity/ActivityShareDropdown'
@@ -45,7 +44,6 @@ import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import { BookCopy, ChevronLeft as BackIcon } from 'lucide-react'
 import { ArrowsOut, CheckCircle as PhCheckCircle, CircleNotch, PencilSimple } from '@phosphor-icons/react'
 import { readFocusPref, useFocusPref, writeFocusPref } from '@components/Pages/Activity/focusModePref'
-import CompanyContextChip from '@ee/components/Companies/CompanyContextChip'
 import { FocusTopBar, useChromeIdle, useFocusSwipe } from './FocusChrome'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
@@ -75,12 +73,10 @@ const loadAIActivityAsk = () => import('@components/Objects/Activities/AI/AIActi
 const AIActivityAsk = lazyPreload(loadAIActivityAsk)
 const AISidePanelContentWrapper = lazyPreload(() => loadAIActivityAsk().then(mod => ({ default: mod.AISidePanelContentWrapper })))
 const AISidePanelInline = lazyPreload(() => loadAIActivityAsk().then(mod => ({ default: mod.AISidePanelInline })))
-const ScormActivity = lazyPreload(() => import('@ee/components/Activities/ScormActivity'))
 const MarkdownActivity = lazyPreload(() => import('@components/Objects/Activities/Markdown/MarkdownActivity'))
 const EmbedActivity = lazyPreload(() => import('@components/Objects/Activities/Embed/EmbedActivity'))
 const ResourceActivity = lazyPreload(() => import('@components/Objects/Activities/Resource/ResourceActivity'))
-const LiveSessionActivity = lazyPreload(() => import('@ee/components/LiveSessions/LiveSessionActivity'))
-const PlayActivity = lazyPreload(() => import('@ee/components/Plays/course/PlayActivity'))
+const UnavailableActivity = lazyPreload(() => import('@components/Objects/Activities/Unavailable/UnavailableActivity'))
 
 // Every lesson renders the AI panel wrapper around its whole page: fetch its
 // code with this page's code instead of after the course has loaded.
@@ -106,11 +102,9 @@ function preloadActivityChunk(type?: string, subType?: string) {
       case 'TYPE_ASSIGNMENT':
         return AssignmentStudentActivity.preload
       case 'TYPE_SCORM':
-        return ScormActivity.preload
       case 'TYPE_LIVE_SESSION':
-        return LiveSessionActivity.preload
       case 'TYPE_PLAY':
-        return PlayActivity.preload
+        return UnavailableActivity.preload
       default:
         return null
     }
@@ -559,21 +553,11 @@ function ActivityClient(props: ActivityClientProps) {
           </Suspense>
         ) : null;
       case 'TYPE_SCORM':
-        return (
-          <Suspense fallback={<LoadingFallback />}>
-            <ScormActivity course={course} activity={activity} />
-          </Suspense>
-        );
       case 'TYPE_LIVE_SESSION':
-        return (
-          <Suspense fallback={<LoadingFallback />}>
-            <LiveSessionActivity activity={activity} orgslug={orgslug} />
-          </Suspense>
-        );
       case 'TYPE_PLAY':
         return (
           <Suspense fallback={<LoadingFallback />}>
-            <PlayActivity activity={activity} course={course} orgslug={orgslug} />
+            <UnavailableActivity />
           </Suspense>
         );
       default:
@@ -950,7 +934,6 @@ function ActivityClient(props: ActivityClientProps) {
                       />
                       <span className="truncate text-sm font-semibold text-gray-700" lang={courseContentLang} dir="auto">{course.name}</span>
                     </Link>
-                    <CompanyContextChip orgslug={orgslug} compact />
                     <ContentLanguageSwitcher course={course} onChange={contentLang.setLanguage} size="sm" className="shrink-0" />
                     {activity && activity.published == true && activity.content.paid_access != false && (
                       <AuthenticatedClientElement checkMethod="authentication">
@@ -970,7 +953,6 @@ function ActivityClient(props: ActivityClientProps) {
                     )}
                     </div>
                     <div className="hidden sm:flex items-center gap-3 pt-2 pb-6 min-w-0">
-                      <CompanyContextChip orgslug={orgslug} />
                       <Breadcrumbs items={[
                         { label: t('courses.courses'), href: getUriWithOrg(orgslug, '/courses'), icon: <BookCopy size={14} /> },
                         { label: course.name, href: getUriWithOrg(orgslug, coursePath({ slug: course?.slug, course_uuid: courseuuid })) },
@@ -1093,9 +1075,7 @@ function ActivityClient(props: ActivityClientProps) {
                       ) : activity.published == true ? (
                         <>
                           {fallbackNotice && <TranslationFallbackNotice locale={servedLocale(course)} className="mb-3" />}
-                          {activity.content.paid_access == false ? (
-                            <PaidCourseActivityDisclaimer course={course} activity={activity} />
-                          ) : (
+                          {(
                             // Video activities sit on a dark theater band (theater.css).
                             <div className={activity.activity_type === 'TYPE_VIDEO' ? (isFocusMode ? 'lh-focus-stage relative' : 'lh-theater-band py-8 sm:py-12') : (isFocusMode ? 'lh-focus-stage relative' : '')}>
                             {activity.activity_type === 'TYPE_VIDEO' && !isFocusMode && (
@@ -1436,14 +1416,11 @@ export function MarkStatus(props: {
   }
 
   const completed = !!props.trailData && !!isActivityCompleted()
-  // A play activity is completed by passing the play, never by hand, unless
-  // the API says the play can't run (then it can't block the course).
-  const isPlay = props.activity?.activity_type === 'TYPE_PLAY' && props.activity?.play_available !== false
   // `m` only ever marks; undoing is a deliberate click on the Completed pill.
   useShortcut(
     { id: 'activity.complete', keys: 'm', label: t('shortcuts.mark_complete'), group: 'page',
       run: () => { if (!isLoading) markActivityAsCompleteFront() } },
-    !!props.trailData && isUserPartOfTheOrg && !completed && !isPlay,
+    !!props.trailData && isUserPartOfTheOrg && !completed,
   )
 
   // Don't render until we have trail data
@@ -1454,10 +1431,6 @@ export function MarkStatus(props: {
   // Don't show progress tracking for non-members
   if (!isUserPartOfTheOrg) {
     return null;
-  }
-
-  if (isPlay) {
-    return <PlayCompletionStatus completed={completed} dark={props.dark} compact={props.compact} />
   }
 
   // One clear control: an outline "Mark as complete" (M), then a soft success
@@ -1606,17 +1579,3 @@ function PreviousActivityButton({ course, currentActivityId, orgslug, dark = fal
 export default ActivityClient
 
 /** Read-only status for a play activity: passing the play completes it. */
-function PlayCompletionStatus({ completed, dark, compact }: { completed: boolean; dark?: boolean; compact?: boolean }) {
-  const { t } = useTranslation()
-  const text = completed
-    ? t('common.completed')
-    : compact
-      ? t('play_activity.learner.status_pending_short', 'Pass to complete')
-      : t('play_activity.learner.status_pending', 'Pass the play to complete')
-  return (
-    <span role="status" className={navControlClass(completed ? 'done' : 'neutral', { dark, compact })}>
-      {completed ? <PhCheckCircle size={17} weight="fill" className="lh-t-accent shrink-0" /> : <Circle size={16} className="shrink-0" />}
-      {text}
-    </span>
-  )
-}

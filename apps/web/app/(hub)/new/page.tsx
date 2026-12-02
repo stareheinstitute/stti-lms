@@ -23,7 +23,6 @@ import {
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { signOut } from '@components/Contexts/AuthContext'
 import UserAvatar from '@components/Objects/UserAvatar'
-import DemoEntryCard from '@ee/components/Demo/DemoEntryCard'
 import PendingInvites from '@components/Onboarding/PendingInvites'
 import { INTENTS } from '@components/Dashboard/Onboarding/onboardingCopy'
 import { useLHAnalytics } from '@services/analytics/useLHAnalytics'
@@ -154,7 +153,6 @@ function GoalStep({ goal, onPick, onSkip }: { goal: OnboardingGoal | null; onPic
       <button type="button" onClick={onSkip} className="mx-auto text-xs text-neutral-400 underline-offset-2 hover:text-neutral-600 hover:underline">
         {t('onb2.new.goal_skip')}
       </button>
-      <DemoEntryCard className="mt-2" />
     </div>
   )
 }

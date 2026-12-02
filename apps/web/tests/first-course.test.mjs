@@ -21,8 +21,8 @@ describe('first course after org creation', () => {
     expect(hero).toBeGreaterThan(-1)
     expect(hero).toBeLessThan(home.indexOf('<WelcomeTourCard />'))
     expect(home.indexOf('<WelcomeTourCard />')).toBeLessThan(home.indexOf('<OnboardingHomeCard />'))
-    // Analytics, members and settings step back from the header until then.
-    expect(home).toContain('!firstRun && isOrgAnalyticsAvailable()')
+    // Members and settings step back from the header until then.
+    expect(home).toContain('{!firstRun && (')
   })
 
   test('the panel offers a template draft, the AI builder and a blank course, and opens AI on ?first=ai', () => {

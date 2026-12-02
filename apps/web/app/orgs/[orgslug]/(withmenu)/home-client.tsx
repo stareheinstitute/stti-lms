@@ -8,7 +8,6 @@ import Link from 'next/link'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { useOrg } from '@components/Contexts/OrgContext'
 import ListShortcuts from '@components/Objects/Shortcuts/ListShortcuts'
-import RequiredTrainingSection from '@ee/components/HR/Training/RequiredTrainingSection'
 import { usePublicLandingPage } from '@components/LandingPages/public/publicQuery'
 import { LandingSkeleton } from '@components/LandingPages/public/LandingSkeleton'
 import { useQueryClient } from '@tanstack/react-query'
@@ -94,7 +93,6 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
     <div className="w-full">
       <ListShortcuts />
       {/* The member's required training (EE; renders nothing otherwise). */}
-      <RequiredTrainingSection orgslug={orgslug} />
       {!org ? (
         <LandingSkeleton />
       ) : current.isError ? (

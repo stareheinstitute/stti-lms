@@ -8,7 +8,6 @@ import { getCourseThumbnailMediaDirectory, hasMediaIds } from '@services/media/m
 import { ShortcutHint } from '@components/Objects/Shortcuts/ShortcutHint'
 import { useCourseProgress } from '@components/Pages/Courses/courseProgress'
 import { coursePath } from '@/lib/seo/paths'
-import CompanyContextChip from '@ee/components/Companies/CompanyContextChip'
 
 /**
  * True while a video plays in focus mode and the pointer has been still for a
@@ -150,9 +149,6 @@ export function FocusTopBar({ course, orgUuid, orgslug, courseuuid, activityName
       style={{ zIndex: 'var(--z-modal-content)', paddingTop: 'var(--lh-safe-top)' }}
     >
       <div className="mx-auto flex h-14 max-w-(--breakpoint-2xl) items-center gap-3 px-3 sm:px-6">
-        {/* The company this course belongs to, when opened from its space (EE). */}
-        <span className="contents sm:hidden"><CompanyContextChip orgslug={orgslug} dark={dark} compact /></span>
-        <span className="hidden sm:contents"><CompanyContextChip orgslug={orgslug} dark={dark} /></span>
         <Link
           href={getUriWithOrg(orgslug, coursePath({ slug: course?.slug, course_uuid: courseuuid }))}
           className="lh-press flex min-w-0 flex-1 items-center gap-3 rounded-xl py-1 pe-2"

@@ -9,7 +9,6 @@ import { CourseOverviewTop } from '@components/Dashboard/Misc/CourseOverviewTop'
 import { useCourseRights } from '@components/Hooks/useCourseRights'
 import { getUriWithOrg } from '@services/config/config'
 import { PlanLevel } from '@services/plans/plans'
-import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
 import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
 import { EmptyState, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import {
@@ -103,16 +102,8 @@ export default function CourseEditorLayout(props: {
       // No plan badge: the completion screen settings here are on every plan;
       // the certificate section gates itself.
     },
-    {
-      key: 'analytics',
-      label: t('dashboard.courses.settings.tabs.analytics'),
-      icon: ChartBar,
-      requiredPermission: 'update',
-      requiresPlan: 'pro',
-    },
   ]
-  // Course analytics ship with Enterprise Edition; the tab is hidden without it.
-  const tabs = allTabs.filter((tab) => tab.key !== 'analytics' || isOrgAnalyticsAvailable())
+  const tabs = allTabs
 
   const visibleTabs = tabs.filter((tab) => hasPermission(tab.requiredPermission))
   const currentTab = tabs.find((tab) => tab.key === subpage)

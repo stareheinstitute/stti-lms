@@ -16,7 +16,6 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getOrgCourses } from '@services/courses/courses'
 import { getOrgPaths } from '@services/paths/paths'
-import { getPublicOffers } from '@ee/services/payments/offers'
 import { getAPIUrl } from '@services/config/config'
 import { rewriteLandingCopy } from '@services/landing/landing'
 import { AIButton } from '@components/Objects/AI/AIBrand'
@@ -408,8 +407,7 @@ function OfferPicker({ value, onChange }: { value: string; onChange: (v: string)
     queryKey: ['landing-builder', 'offers', org?.id],
     queryFn: async () => {
       try {
-        const r = await getPublicOffers(org.id)
-        return r?.success && Array.isArray(r.data) ? r.data : []
+        return []
       } catch {
         return []
       }
