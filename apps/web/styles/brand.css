@@ -1,0 +1,106 @@
+/*
+  STTI Hub brand: the one home for the institute's colours and type.
+  Source of truth: STTI Hub's docs/STYLING.md (Starehe Cobalt, Lion Crimson,
+  slate ink on Foundation Gray; Lexend headings, Plus Jakarta Sans text,
+  JetBrains Mono code). Fonts are loaded in app/layout.tsx.
+
+  Imported last, and unlayered, so it wins over Tailwind utilities and the
+  dark palette without !important. An organisation's own theme (theme.css)
+  still beats the defaults here.
+*/
+
+:root {
+  --stti-cobalt: #0056d2;
+  --stti-cobalt-hover: #0047ae;
+  --stti-cobalt-soft: #e5eefb;
+  --stti-cobalt-ink: #0056d2;
+  --stti-crimson: #e63946;
+  --stti-ink: #0f172a;
+  --stti-canvas: #f1f5f9;
+
+  /* shadcn roles (HSL channels, as globals.css expects) */
+  --primary: 215.4 100% 41.2%;
+  --primary-foreground: 0 0% 100%;
+  --foreground: 222.2 47.4% 11.2%;
+  --card-foreground: 222.2 47.4% 11.2%;
+  --popover-foreground: 222.2 47.4% 11.2%;
+  --ring: 215.4 100% 41.2%;
+  --destructive: 355 77.5% 56.3%;
+
+  accent-color: var(--stti-cobalt);
+  caret-color: var(--stti-cobalt);
+}
+
+/* The neutral ramp becomes slate, so ink, hairlines and fills match STTI Hub. */
+@theme {
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+  --color-neutral-950: #020617;
+  --color-gray-50: #f8fafc;
+  --color-gray-100: #f1f5f9;
+  --color-gray-200: #e2e8f0;
+  --color-gray-300: #cbd5e1;
+  --color-gray-400: #94a3b8;
+  --color-gray-500: #64748b;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1e293b;
+  --color-gray-900: #0f172a;
+  --color-gray-950: #020617;
+}
+
+/* Page backgrounds and dark panels that pages hard-code. */
+:where(html:not([data-theme='dark'])) .bg-\[\#f8f8f8\] { background-color: var(--stti-canvas); }
+.bg-\[\#0f0f10\] { background-color: var(--stti-ink); }
+
+/* Primary actions: every solid near-black button and link is cobalt.
+   The :where() keeps specificity low so an organisation's accent still wins. */
+:where(html:not([data-theme='dark'])) :where(button, a, [role='button']):is(.bg-neutral-900, .bg-gray-900, .bg-black, .bg-lh-ink) {
+  background-color: var(--stti-cobalt);
+}
+:where(html:not([data-theme='dark'])) :where(button, a, [role='button']):is(.bg-neutral-900, .bg-gray-900, .bg-black, .bg-lh-ink):hover:not(:disabled) {
+  background-color: var(--stti-cobalt-hover);
+}
+
+::selection {
+  background-color: var(--stti-cobalt);
+  color: #ffffff;
+}
+
+/* Type */
+:where(h1, h2, h3) { font-family: var(--font-stti-heading), var(--font-default), system-ui, sans-serif; }
+:where(code, pre, kbd, samp) { font-family: var(--font-stti-mono), ui-monospace, monospace; }
+
+/* Dark mode: the navy "night" surfaces from STTI Hub. */
+html[data-theme='dark'] {
+  --stti-cobalt-soft: rgb(59 130 246 / 0.16);
+  --stti-cobalt-ink: #7fb0fa;
+  --primary: 217.2 91.2% 59.8%;
+  --ring: 217.2 91.2% 59.8%;
+  --destructive: 0 84.2% 60.2%;
+
+  --lhd-canvas: #090e17;
+  --lhd-canvas-reading: #0b111c;
+  --lhd-surface: #111827;
+  --lhd-raised: #172033;
+  --lhd-raised-2: #1e293b;
+  --lhd-n50: #131c2c;
+  --lhd-n100: #182235;
+  --lhd-n200: #1e293b;
+  --lhd-n300: #334155;
+  --lhd-n400: #8493ac;
+  --lhd-n500: #94a3b8;
+  --lhd-n600: #aebbcd;
+  --lhd-n700: #cbd5e1;
+  --lhd-n800: #e2e8f0;
+  --lhd-n900: #f1f5f9;
+  --lhd-n950: #f8fafc;
+}
