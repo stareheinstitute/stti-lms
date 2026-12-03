@@ -77,3 +77,6 @@ dist/
 
 # Playwright MCP session artifacts
 .playwright-mcp/
+
+# Deployment settings filled in by the owner
+.env.*.local
