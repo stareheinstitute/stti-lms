@@ -34,13 +34,6 @@ export type OnboardingState = {
   milestones: Record<string, string>
 }
 
-export type SlugCheck = {
-  slug: string
-  available: boolean
-  reason: 'taken' | 'reserved' | 'invalid' | null
-  suggestion: string
-}
-
 export type PickerPlan = {
   id: string
   limits: { courses: number; members: number; admin_seats: number; ai_credits: number }
@@ -122,26 +115,6 @@ async function request<T>(path: string, token: string | undefined, init: Request
   })
   return errorHandling(res)
 }
-
-export const checkSlug = (token: string | undefined, name: string, slug?: string) => {
-  const q = new URLSearchParams({ name })
-  if (slug) q.set('slug', slug)
-  return request<SlugCheck>(`/slug?${q.toString()}`, token)
-}
-
-// ``idempotencyKey``: one per attempt (see createAttempt.ts). A retry with the
-// same key, or the same name moments later, returns the org already made
-// (``reused: true``) instead of creating another.
-export const createOrgWithOnboarding = (
-  token: string | undefined,
-  body: { name: string; slug?: string; goal?: OnboardingGoal | null },
-  idempotencyKey?: string,
-) =>
-  request<{ org: any; onboarding: OnboardingState; reused?: boolean }>('/orgs', token, {
-    method: 'POST',
-    body: JSON.stringify(body),
-    headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
-  })
 
 export const applyStarter = (token: string | undefined, orgId: number, body: { website?: boolean; course?: boolean } = {}) =>
   request<{ template: string | null; page_uuid: string | null; course_uuid: string | null }>(`/orgs/${orgId}/starter`, token, {

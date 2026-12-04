@@ -29,7 +29,6 @@ const expand = (key) => {
 
 const sources = [
   'app/orgs/[orgslug]/dash/onboarding/page.tsx',
-  'app/(hub)/new/page.tsx',
   ...readdirSync(join(root, 'components/Onboarding'))
     .filter((f) => /\.tsx?$/.test(f))
     .map((f) => `components/Onboarding/${f}`),

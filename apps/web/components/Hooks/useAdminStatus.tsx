@@ -118,17 +118,6 @@ export function managesAnyOrgFromSession(session: any): boolean {
     );
 }
 
-/**
- * Should the platform entry points (hub, create organization, demo) show? Yes
- * for people who run an organization, and for prospects whose only
- * organization is the demo. No for members of schools.
- */
-export function seesPlatformHubFromSession(session: any): boolean {
-    if (managesAnyOrgFromSession(session)) return true;
-    const roles: Role[] = session?.data?.roles || [];
-    return roles.length > 0 && roles.every((r) => r?.org?.is_demo === true);
-}
-
 /** Does the user hold an org-managing role in this org (backoffice aside)? */
 export function hasManagingRoleFromSession(session: any, orgId?: number): boolean {
     const roles: Role[] = session?.data?.roles || [];

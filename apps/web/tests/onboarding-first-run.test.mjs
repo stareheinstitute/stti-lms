@@ -11,8 +11,7 @@ const dir = (p) => readdirSync(join(root, p)).filter((f) => /\.tsx?$/.test(f)).m
 
 const onboardingFiles = [
   ...dir('components/Dashboard/Onboarding'),
-  ...dir('components/Onboarding').filter((f) => !f.endsWith('PlanPicker.tsx')),
-  'app/(hub)/new/page.tsx',
+  ...dir('components/Onboarding'),
 ]
 
 describe('first run', () => {
@@ -24,10 +23,6 @@ describe('first run', () => {
     const tour = read('components/Dashboard/Onboarding/WelcomeTourCard.tsx')
     expect(tour).toContain('WELCOME_VIDEO')
     expect(tour).toContain('autoPlayMuted')
-  })
-
-  test('/new no longer skips the tour', () => {
-    expect(read('app/(hub)/new/page.tsx')).not.toContain('welcome_seen')
   })
 
   test('the launch plan card offers Watch and Do it with the step video', () => {
@@ -46,16 +41,11 @@ describe('first run', () => {
   test('no plan picker, upgrade or plan badges anywhere in onboarding', () => {
     for (const f of onboardingFiles) {
       const src = read(f)
-      // /new keeps one getUpgradeUrl: a plan already chosen on the pricing page
-      // (?plan=) goes to checkout after the org exists. Nothing is offered there.
-      const banned = ['PlanPicker', 'openPlanPicker', 'billing.catalog', 'requiredPlan', 'see_plans', ...(f.endsWith('new/page.tsx') ? [] : ['getUpgradeUrl'])]
+      const banned = ['PlanPicker', 'openPlanPicker', 'billing.catalog', 'requiredPlan', 'see_plans', 'getUpgradeUrl']
       for (const bad of banned) {
         expect(`${f}: ${src.includes(bad) ? bad : ''}`).toBe(`${f}: `)
       }
     }
   })
 
-  test('the plan picker lives on Settings → Overview', () => {
-    expect(read('components/Dashboard/Pages/Org/OrgEditPlanUsage/OrgEditPlanUsage.tsx')).toContain('ComparePlansButton')
-  })
 })

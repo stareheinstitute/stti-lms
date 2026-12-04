@@ -9,12 +9,6 @@ const root = join(import.meta.dir, '..')
 const read = (p) => readFileSync(join(root, p), 'utf8')
 
 describe('first course after org creation', () => {
-  test('"Go to organization" lands on the first course (AI builder for sell / teach goals)', () => {
-    const page = read('app/(hub)/new/page.tsx')
-    expect(page).toContain("goal === 'sell' || goal === 'school' ? 'ai' : 'course'")
-    expect(page).toContain('`/dash?first=${first}`')
-  })
-
   test('the dashboard leads with the first course, before the tour and launch plan', () => {
     const home = read('components/Dashboard/Home/DashboardHome.tsx')
     const hero = home.indexOf('<FirstCourseHero />')

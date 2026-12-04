@@ -5,9 +5,7 @@
 // table, X-AI-Credits-Used, stream `credits`); this file never invents them.
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowSquareOut, Lightning, Warning } from '@phosphor-icons/react'
-import { useOrg } from '@components/Contexts/OrgContext'
-import { getDeploymentMode, getMainDomainUri, getUpgradeUrl } from '@services/config/config'
+import { Lightning, Warning } from '@phosphor-icons/react'
 import { useAICredits } from '@components/Hooks/useAICredits'
 import type { AIBalanceState } from '@services/ai/credits'
 
@@ -59,20 +57,9 @@ export function CreditCost({
   )
 }
 
-function useCreditLinks() {
-  const org = useOrg() as any
-  const slug = org?.slug ?? ''
-  const saas = getDeploymentMode() === 'saas'
-  return {
-    buyUrl: saas ? getMainDomainUri(`/billing?org=${slug}`) : null,
-    upgradeUrl: saas ? getUpgradeUrl(slug) : null,
-  }
-}
-
-/** "Out of credits": what happened and where to get more. */
+/** "Out of credits": what happened. */
 export function OutOfCreditsNotice({ tone = 'light', className = '' }: { tone?: Tone; className?: string }) {
   const { t } = useTranslation()
-  const { buyUrl, upgradeUrl } = useCreditLinks()
   const dark = tone === 'dark'
   return (
     <div
@@ -88,21 +75,6 @@ export function OutOfCreditsNotice({ tone = 'light', className = '' }: { tone?: 
         <p className={dark ? 'text-rose-100/70' : 'text-rose-700/90'}>
           {t('ai_credits.out.body', { defaultValue: 'AI features are paused until you add credits or move to a plan with more.' })}
         </p>
-        {(buyUrl || upgradeUrl) && (
-          <div className="mt-2 flex flex-wrap gap-3">
-            {buyUrl && (
-              <a href={buyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline">
-                {t('ai_credits.buy_more', { defaultValue: 'Buy more credits' })}
-                <ArrowSquareOut size={12} />
-              </a>
-            )}
-            {upgradeUrl && (
-              <a href={upgradeUrl} className="inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline">
-                {t('ai_credits.upgrade', { defaultValue: 'Upgrade your plan' })}
-              </a>
-            )}
-          </div>
-        )}
       </div>
     </div>
   )
@@ -123,7 +95,6 @@ export function AICreditsBalanceNotice({
 }) {
   const { t } = useTranslation()
   const { credits, state: fetched } = useAICredits()
-  const { buyUrl } = useCreditLinks()
   const state = stateOverride ?? fetched
   if (state === 'empty') return <OutOfCreditsNotice tone={tone} className={className} />
   if (state !== 'low' && state !== 'critical') return null
@@ -145,12 +116,6 @@ export function AICreditsBalanceNotice({
           ? t('ai_credits.low.critical', { count: remaining ?? 0, defaultValue: 'Almost out of AI credits: {{count}} left.' })
           : t('ai_credits.low.warning', { count: remaining ?? 0, defaultValue: 'AI credits are running low: {{count}} left.' })}
       </span>
-      {buyUrl && (
-        <a href={buyUrl} target="_blank" rel="noopener noreferrer" className="flex-none inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline">
-          {t('ai_credits.buy_more', { defaultValue: 'Buy more credits' })}
-          <ArrowSquareOut size={12} />
-        </a>
-      )}
     </div>
   )
 }

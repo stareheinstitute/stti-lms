@@ -312,7 +312,7 @@ async function route(req: NextRequest) {
   // (org slugs, course/activity UUIDs, media paths).
   const CANONICAL_LOWER = new Set([
     '/login', '/signup', '/forgot', '/reset', '/verify-email',
-    '/home', '/billing', '/new', '/account', '/organizations', '/subscriptions',
+    '/home',
   ])
   if (pathname !== pathname.toLowerCase() && CANONICAL_LOWER.has(pathname.toLowerCase())) {
     return NextResponse.redirect(new URL(`${pathname.toLowerCase()}${search}`, req.url), 308)
@@ -348,100 +348,11 @@ async function route(req: NextRequest) {
   }
 
   // -------------------------------------------------------------------------
-  // 1b. Legacy /dashboard/* → hub redirects
-  //
-  //    The old platform (sttihub-app.example) used /dashboard/{slug}/plan, /dashboard/
-  //    new, /dashboard/account, etc. Those paths do NOT exist on .io and would
-  //    404. Old bookmarks, emails, and (critically) URLs Stripe has already
-  //    stored on live checkout sessions can still point here, so permanently map
-  //    them onto the hub instead of dead-ending. SaaS/multi only.
+  // 2. /home: sign-in, signup and verify paths default to it; the institute's
+  //    home page is `/`.
   // -------------------------------------------------------------------------
-  if (instance.tenancy === 'multi' && pathname.startsWith('/dashboard')) {
-    let dest = '/home'
-    const planMatch = pathname.match(/^\/dashboard\/([^/]+)\/plan\/?$/)
-    if (planMatch && planMatch[1] !== 'new') {
-      dest = `/billing?org=${planMatch[1]}`
-    } else if (pathname === '/dashboard/new' || pathname.startsWith('/dashboard/new/')) {
-      dest = '/new'
-    } else if (pathname === '/dashboard/subscriptions') {
-      dest = '/subscriptions'
-    } else if (pathname === '/dashboard/account' || pathname.startsWith('/dashboard/account/')) {
-      dest = '/account'
-    }
-    // Preserve query markers (checkout=cancelled, session_id, …). /billing?org=
-    // already carries a query, so merge with & in that case.
-    const extraQuery = search ? (dest.includes('?') ? `&${search.slice(1)}` : search) : ''
-    return NextResponse.redirect(new URL(`${dest}${extraQuery}`, req.url), 308)
-  }
-
-  // -------------------------------------------------------------------------
-  // 2. Standard out-of-org paths (root hub)
-  //
-  //    These render at the apex/root and must NEVER fall into the tenant
-  //    catch-all (which would rewrite them to /orgs/{slug}/...). `/home` is the
-  //    org picker in multi tenancy (single tenancy redirects it to `/`). The rest form the central
-  //    account + org-management hub (create / upgrade / delete an org, billing,
-  //    account) and only exist in `multi` tenancy (SaaS); the (hub) route-group
-  //    layout additionally enforces SaaS gating. We set instance cookies so the
-  //    hub's client components can read tenancy/mode/top-domain.
-  // -------------------------------------------------------------------------
-  // A single-tenancy instance serves exactly one org at `/`, and every card on
-  // the picker links back there, so the picker is a dead step. Every sign-in,
-  // signup and verify path defaults to /home; send them all to the org instead.
-  if (instance.tenancy === 'single' && pathname === '/home') {
+  if (pathname === '/home' || pathname === '/home/') {
     return NextResponse.redirect(new URL(`/${search}`, req.url))
-  }
-
-  // app.{domain} is the platform's own address, not a school: there is no
-  // "app" org, so its root and /home would resolve to a 404 (and /home on an
-  // org host bounces to /). People still type it, so send them to the hub on
-  // the apex: the picker when signed in, the login page otherwise.
-  if (instance.tenancy === 'multi' && (pathname === '/' || pathname === '/home' || pathname === '/home/')) {
-    const apexHost = instance.frontend_domain.split(':')[0].toLowerCase()
-    const host = (req.headers.get('host') || '').split(':')[0].toLowerCase()
-    if (host === `app.${apexHost}`) {
-      const dest = req.cookies.get('LH_session')?.value ? '/home' : '/login'
-      return NextResponse.redirect(
-        new URL(`${dest}${search}`, `${req.nextUrl.protocol}//${instance.frontend_domain}`),
-      )
-    }
-  }
-
-  const HUB_ROOT_PATHS = ['/home', '/organizations', '/account', '/billing', '/subscriptions', '/new']
-  const isHubRoot = HUB_ROOT_PATHS.some(
-    (p) => pathname === p || pathname.startsWith(`${p}/`),
-  )
-  if (pathname === '/home' || (instance.tenancy === 'multi' && isHubRoot)) {
-    let onOrgHost = false
-    let sharesApexSession = false
-    if (instance.tenancy === 'multi') {
-      const resolved = await resolveTenant(req, instance)
-      onOrgHost = resolved.source === 'subdomain' || resolved.source === 'custom-domain'
-      // Same rule as cookieDomainFor: only a real subdomain shares the apex's
-      // session cookie (custom domains and *.localhost are host-only).
-      sharesApexSession = resolved.source === 'subdomain' && instance.top_domain !== 'localhost'
-    }
-    const isAccount = pathname === '/account' || pathname.startsWith('/account/')
-    // The hub belongs to the platform, not to a school. Someone who signed up
-    // on acme.sttihub.example (or learn.acme.org) is a member of that school and
-    // every auth flow there ends on /home, so on an org host /home is the
-    // school's own home page. The rest of the hub moves to the apex where the
-    // session follows; elsewhere it keeps rendering on this host as before.
-    // `/account/*` is the exception: it also exists as an org-scoped route
-    // (/orgs/{slug}/account/[subpage]) and falls through to the catch-all.
-    if (onOrgHost && (pathname === '/home' || pathname === '/home/')) {
-      return NextResponse.redirect(new URL(`/${search}`, req.url))
-    }
-    if (sharesApexSession && !isAccount) {
-      const apex = new URL(`${pathname}${search}`, `${req.nextUrl.protocol}//${instance.frontend_domain}`)
-      return NextResponse.redirect(apex)
-    }
-    if (!onOrgHost || !isAccount) {
-      const response = NextResponse.rewrite(new URL(`${pathname}${search}`, req.url))
-      setInstanceCookies(req, response, instance)
-      return response
-    }
-    // account on an org host → fall through to the tenant-scoped rewrite below.
   }
 
   // -------------------------------------------------------------------------
@@ -451,24 +362,20 @@ async function route(req: NextRequest) {
   if (authPaths.includes(pathname)) {
     const hasSession = !!req.cookies.get('LH_session')?.value
 
-    // A logged-in user has no business on /login, so bounce them to the hub (the
+    // A logged-in user has no business on /login, so bounce them home (the
     // page itself re-verifies, so this is a best-effort UX shortcut). Not when
     // they arrive with a pending second factor: a sign-in link for another
     // account hands its 2FA step over here, and bouncing would drop it.
     if (pathname === '/login' && hasSession && !req.nextUrl.searchParams.has('mfa_token')) {
-      // Single tenancy redirects /home on to / anyway; skip the extra hop.
-      return NextResponse.redirect(new URL(instance.tenancy === 'single' ? '/' : '/home', req.url))
+      return NextResponse.redirect(new URL('/', req.url))
     }
 
     const resolved = await resolveTenant(req, instance)
 
     // `/signup` is NOT only a signup page: for a signed-in user on an org host
     // it is the JOIN screen (the "Join this organization" banner and every
-    // invite link point at it). Bouncing them to /home dropped them on the org
-    // picker instead, and silently threw away any ?inviteCode. So only redirect
-    // a signed-in visitor when there is genuinely no org to join here: the
-    // org-less apex, with no invite code in hand. Signing up on the apex means
-    // "I want my own STTI Hub", so they go to create an organization.
+    // invite link point at it), so only redirect a signed-in visitor when there
+    // is genuinely nothing to join: the org-less apex with no invite in hand.
     if (pathname === '/signup' && hasSession) {
       const onOrgHost =
         instance.tenancy === 'single'
@@ -477,8 +384,7 @@ async function route(req: NextRequest) {
       // An invitation email's personal link (?invite=) is also a join.
       const hasInviteCode = !!req.nextUrl.searchParams.get('inviteCode') || !!req.nextUrl.searchParams.get('invite')
       if (!onOrgHost && !hasInviteCode) {
-        // /new is part of the SaaS-only hub; elsewhere the picker is the hub.
-        return NextResponse.redirect(new URL(instance.mode === 'saas' ? '/new' : '/home', req.url))
+        return NextResponse.redirect(new URL('/', req.url))
       }
     }
 

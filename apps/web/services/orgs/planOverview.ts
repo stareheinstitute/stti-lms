@@ -97,7 +97,7 @@ export interface PlanOverview {
   areas: string[]
 }
 
-/** The Stripe subscription fields the summary reads (see /api/billing/subscription). */
+/** The subscription fields the summary reads. */
 export interface SubscriptionLike {
   status: string
   cancelAtPeriodEnd: boolean

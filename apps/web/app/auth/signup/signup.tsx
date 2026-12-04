@@ -11,7 +11,7 @@ import { inviteTokenFrom, isMalformedInviteParam } from '@/lib/auth/signup'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { validateInviteCode } from '@services/organizations/invites'
 import { joinOrg } from '@services/organizations/orgs'
-import { getDeploymentMode, getUriWithOrg } from '@services/config/config'
+import { getUriWithOrg } from '@services/config/config'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { useTranslation } from 'react-i18next'
 import AuthLayout from '@components/Auth/AuthLayout'
@@ -48,9 +48,7 @@ function SignUpClient(props: SignUpClientProps) {
 
   useEffect(() => {
     if (isAuthenticated && !hasOrgToJoin && !inviteLinkToken && !brokenInviteLink) {
-      // /new only exists in SaaS; an invite code means they came to join, and
-      // the hub forwards them to their school.
-      router.replace(getDeploymentMode() === 'saas' && !inviteCodeParam ? '/new' : '/home')
+      router.replace('/home')
     }
   }, [isAuthenticated, hasOrgToJoin, inviteCodeParam, inviteLinkToken, brokenInviteLink, router])
 

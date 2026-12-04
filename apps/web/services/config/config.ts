@@ -190,14 +190,11 @@ export const getServerBackendUrl = (fallback = 'http://localhost/'): string =>
   getInternalBackendUrl() || (getConfig('NEXT_PUBLIC_STTIHUB_BACKEND_URL') || fallback).replace(/\/+$/, '')
 
 /**
- * Get the upgrade/plan URL for a given org.
+ * Get the upgrade/plan URL for a given org. Null in OSS/EE, which is how this
+ * app runs; callers MUST treat null as "hide the upgrade CTA".
  *
- * In SaaS the billing/upgrade hub lives IN-APP on the apex (sttihub.example
- * /billing); see app/(hub)/billing. We return an absolute apex URL so an
- * upgrade CTA rendered inside an org subdomain ({slug}.sttihub.example) crosses
- * to the root hub; the `.{top_domain}`-scoped session cookie carries the login
- * across the hop. Returns null in OSS/EE, where there is no SaaS billing
- * surface; callers MUST treat null as "hide the upgrade CTA".
+ * DEBT(prudent-deliberate): the billing screens are gone, so the SaaS branch
+ * points nowhere. Remove with the plan screens (00.04 step 3).
  */
 export const getUpgradeUrl = (orgSlug: string, plan?: string | null): string | null => {
   const mode = getDeploymentMode()

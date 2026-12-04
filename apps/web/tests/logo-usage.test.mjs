@@ -44,9 +44,6 @@ describe('the crest', () => {
       'components/Auth/AuthMobileHeader.tsx',
       'app/oauth/consent/consent.tsx',
       'app/oauth/approve/approve.tsx',
-      // Organization hub screens, where it is the only identity.
-      'app/home/home.tsx',
-      'app/(hub)/new/page.tsx',
       // The mobile app card: the middle of its QR code.
       'components/Objects/Menus/MobileAppDialog.tsx',
     ]

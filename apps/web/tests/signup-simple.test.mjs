@@ -71,7 +71,7 @@ describe('invitation links', () => {
     const page = read('app/auth/signup/signup.tsx')
     expect(page).toContain("inviteTokenFrom(searchParams.get('invite'))")
     expect(page).toContain('<InviteLinkSignup token={inviteLinkToken} org={props.org} />')
-    // Never bounced to /new or the hub while an invitation is open.
+    // Never bounced away while an invitation is open.
     expect(page).toContain('!hasOrgToJoin && !inviteLinkToken')
   })
 
@@ -94,14 +94,7 @@ describe('invitation links', () => {
   })
 })
 
-describe('org picker and sidebar', () => {
-  test('org cards carry one quiet line; role, plan and setup live in the menu', () => {
-    const home = read('app/home/home.tsx')
-    expect(home).not.toContain('OrgChips')
-    expect(home).not.toContain('data-testid="org-chips"')
-    expect(home).toContain('<OrgDetails org={org} info={info} />')
-  })
-
+describe('sidebar', () => {
   test('the sidebar onboarding box and its progress line wear the STTI cobalt', () => {
     const box = read('components/Dashboard/Onboarding/OnboardingSidebarBox.tsx')
     expect(box).toContain('var(--stti-cobalt-ink)')

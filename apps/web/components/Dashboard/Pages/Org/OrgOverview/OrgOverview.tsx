@@ -1,7 +1,7 @@
 'use client'
 // Settings → Overview, the first tab: the organization at a glance. A small
 // identity header (logo, name, address, created) with links to the other
-// tabs, then the plan, any POC, usage and features (OrgEditPlanUsage).
+// tabs.
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +11,6 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
 import { AIMarkIcon } from '@components/Objects/AI/AIBrand'
-import OrgEditPlanUsage from '@components/Dashboard/Pages/Org/OrgEditPlanUsage/OrgEditPlanUsage'
 
 const O = 'dashboard.organization.overview'
 
@@ -89,7 +88,6 @@ export default function OrgOverview() {
   return (
     <div className="flex flex-col gap-5">
       <OrgIdentityHeader />
-      <OrgEditPlanUsage />
     </div>
   )
 }

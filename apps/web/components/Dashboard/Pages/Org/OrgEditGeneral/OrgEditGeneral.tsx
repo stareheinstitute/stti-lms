@@ -46,7 +46,6 @@ import { Switch } from '@components/ui/switch'
 import OrgEditSocials from '@components/Dashboard/Pages/Org/OrgEditSocials/OrgEditSocials'
 import { FooterLinksVignette } from '@components/Dashboard/Pages/Org/OrgEditBranding/BrandingVignettes'
 import { CharCount, FieldHint, Notice, useDraft } from '@components/Dashboard/Pages/Org/OrgSettingsShared/orgSettingsUi'
-import { planNameById } from '@/app/(hub)/_billing/planText'
 import {
   ABOUT_MAX,
   DESCRIPTION_MAX,
@@ -505,16 +504,11 @@ const OrgEditGeneral: React.FC = () => {
                             {byPlatform && <p className="text-xs text-amber-700 mt-0.5">{t('dashboard.organization.features.platform_disabled')}</p>}
                           </div>
                           {locked ? (
-                            <Link
-                              href={`${settingsBase}/overview?section=features`}
-                              className="shrink-0"
-                              title={t(`${G}.see_plans`)}
-                              data-testid={`feature-locked-${key}`}
-                            >
+                            <span className="shrink-0" data-testid={`feature-locked-${key}`}>
                               <Chip icon={<LockSimple size={11} weight="fill" />}>
-                                {t(`${G}.needs_plan`, { plan: planNameById(t, row.upgradePlan ?? 'pro', row.upgradePlan ?? 'pro') })}
+                                {t('common.features.disabled.status')}
                               </Chip>
-                            </Link>
+                            </span>
                           ) : (
                             <Switch
                               id={id}
@@ -553,12 +547,6 @@ const OrgEditGeneral: React.FC = () => {
                   />
                 </div>
               </div>
-              {featureRows.some((r) => r.status === 'locked') && (
-                <Link href={`${settingsBase}/overview?section=features`} className="inline-flex items-center gap-1 text-xs font-medium text-neutral-500 hover:text-neutral-800 self-start">
-                  {t(`${G}.see_plans`)}
-                  <ArrowRight size={12} className="rtl:rotate-180" />
-                </Link>
-              )}
             </div>
           </SectionCard>
         </div>

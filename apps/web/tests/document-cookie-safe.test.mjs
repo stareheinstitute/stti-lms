@@ -46,7 +46,6 @@ describe("shared code uses it", () => {
     "../lib/auth/impersonation.ts",
     "../services/auth/redirects.ts",
     "../services/auth/sessionMarker.ts",
-    "../services/billing/region.ts",
   ];
   for (const f of files) {
     test(`${f.replace("../", "")} has no raw document.cookie access`, () => {
