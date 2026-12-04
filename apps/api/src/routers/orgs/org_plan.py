@@ -10,10 +10,6 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.events.database import get_db_session
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
-from src.db.user_organizations import UserOrganization
-from src.db.users import User
-from src.security.rbac.constants import ADMIN_ROLE_ID
-from src.services.marketing.loops import record_org_admin_in_loops
 from src.services.orgs.cache import invalidate_org_cache, invalidate_org_config_cache
 from src.services.orgs.orgs import update_org_with_config_no_auth
 from src.services.orgs.usage import invalidate_usage_cache
@@ -186,64 +182,6 @@ def _age_days(creation_date: Optional[str]) -> Optional[int]:
     except (TypeError, ValueError):
         return None
     return max(0, (datetime.now() - created.replace(tzinfo=None)).days)
-
-
-class ReconcileAdminsResponse(BaseModel):
-    detail: str
-    admins_synced: int
-
-
-@internal_router.post(
-    "/reconcile_loops_admins",
-    response_model=ReconcileAdminsResponse,
-    summary="Backfill existing org admins into the Loops marketing audience",
-    description=(
-        "Enumerate every current org ADMIN (role_id=1) across all organizations "
-        "and ensure each is on the Loops mailing list. Idempotent: Loops "
-        "contact upsert means re-running is safe. Protected by the internal "
-        "cloud key (X-Internal-Key header). Best-effort & SaaS-only; a no-op "
-        "when LOOPS_API_KEY is unset. The sync itself is fire-and-forget, so a "
-        "200 means the sync was scheduled for each admin, not that Loops "
-        "acknowledged every contact."
-    ),
-    responses={
-        200: {"description": "Reconcile scheduled", "model": ReconcileAdminsResponse},
-        403: {"description": "Invalid internal API key"},
-    },
-)
-async def api_reconcile_loops_admins(
-    db_session: AsyncSession = Depends(get_db_session),
-) -> ReconcileAdminsResponse:
-    # One admin can administer several orgs; de-dupe by user so each contact is
-    # upserted once. We pick a representative org_slug per user (their first
-    # admin membership) purely as a contact property; Loops keys on email.
-    rows = (
-        await db_session.execute(
-            select(User, Organization.slug)
-            .join(UserOrganization, UserOrganization.user_id == User.id)
-            .join(Organization, Organization.id == UserOrganization.org_id)
-            .where(UserOrganization.role_id == ADMIN_ROLE_ID)
-        )
-    ).all()
-
-    seen: set[int] = set()
-    synced = 0
-    for user, org_slug in rows:
-        if user is None or user.id in seen or not user.email:
-            continue
-        seen.add(user.id)
-        record_org_admin_in_loops(
-            email=user.email,
-            org_slug=org_slug,
-            first_name=getattr(user, "first_name", None),
-            last_name=getattr(user, "last_name", None),
-        )
-        synced += 1
-
-    return ReconcileAdminsResponse(
-        detail="Loops admin reconcile scheduled",
-        admins_synced=synced,
-    )
 
 
 class FastForwardTrialRequest(BaseModel):

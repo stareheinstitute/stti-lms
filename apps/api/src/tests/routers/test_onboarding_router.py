@@ -62,9 +62,7 @@ async def call(app, method: str, path: str, **kw):
 def org_creation():
     with patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True), patch(
         "src.routers.users._invalidate_session_cache"
-    ), patch("src.services.orgs.orgs._try_send_org_created", new=AsyncMock()), patch(
-        "src.services.orgs.orgs._try_record_org_admin_in_loops"
-    ):
+    ), patch("src.services.orgs.orgs._try_send_org_created", new=AsyncMock()):
         yield
 
 

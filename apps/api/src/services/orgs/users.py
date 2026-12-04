@@ -1218,11 +1218,9 @@ async def update_user_role(
     # Send role change notification email.
     #
     # Not in the demo. Changing a role there is worth demonstrating and the
-    # refresh undoes it, but the two side effects below reach outside the
-    # sandbox: the email goes to another visitor's real inbox carrying an
-    # organization name that visitor chose, and the Loops call puts a real
-    # address into the marketing audience. Both are the demo being used as a
-    # relay rather than as a demo.
+    # refresh undoes it, but this email reaches outside the sandbox: it goes to
+    # another visitor's real inbox carrying an organization name that visitor
+    # chose, which is the demo being used as a relay.
     role_change_user = None
     try:
         user_stmt = select(User).where(User.id == user_id)
@@ -1249,23 +1247,6 @@ async def update_user_role(
             )
     except Exception:
         logger.warning("Failed to send role change email to user %s", user_id)
-
-    # If the user was just promoted to ADMIN, add them to the Loops marketing
-    # audience. Best-effort, SaaS-gated, never fails the role change. Note this
-    # targets the PROMOTED user (not the acting admin), so the sync must happen
-    # here in the API rather than from a client call that only knows the caller.
-    if role_id == ADMIN_ROLE_ID and not org.is_demo:
-        try:
-            from src.services.marketing.loops import record_org_admin_in_loops
-            if role_change_user and role_change_user.email:
-                record_org_admin_in_loops(
-                    email=role_change_user.email,
-                    org_slug=org.slug,
-                    first_name=getattr(role_change_user, "first_name", None),
-                    last_name=getattr(role_change_user, "last_name", None),
-                )
-        except Exception:
-            logger.warning("record_org_admin_in_loops failed for user %s", user_id)
 
     return {"detail": "User role updated"}
 

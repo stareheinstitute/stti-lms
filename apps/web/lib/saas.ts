@@ -4,7 +4,7 @@ import { getServerAPIUrl } from '@services/config/config'
 import { fetchInstanceMode, type InstanceMode } from '@lib/eeGate'
 
 // Server-side deployment-mode check. The consolidated "bells and whistles"
-// (Turnstile, Loops, disposable-email, Resend) must only ever run on the SaaS
+// (Turnstile, disposable-email, Resend) must only ever run on the SaaS
 // deployment, never on OSS / self-hosted, even if a stray env var is set.
 // Callers pair this with the per-integration env check, so an integration is
 // active only when: mode === 'saas'  AND  its key/secret is configured.

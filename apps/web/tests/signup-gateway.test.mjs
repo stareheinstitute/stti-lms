@@ -33,12 +33,6 @@ mock.module("@services/emails/disposableEmail", () => ({
   validateSignupEmail: async () => ({ ok: true }),
 }));
 
-mock.module("@services/emails/loops", () => ({
-  addContactWithLoops: async () => ({}),
-  sendLoopsEvent: async () => ({}),
-  LOOPS_SIGNED_USERS_GROUP: "test",
-}));
-
 const backendCalls = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, init) => {

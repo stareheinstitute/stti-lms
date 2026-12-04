@@ -3,11 +3,9 @@ import { getServerAPIUrl } from '@services/config/config'
 import { isSaaSMode, getCustomDomainOrgId } from '@lib/saas'
 import { verifyTurnstile, clientIpFromHeaders } from '@lib/turnstile'
 import { validateSignupEmail } from '@services/emails/disposableEmail'
-import { addContactWithLoops, sendLoopsEvent, LOOPS_SIGNED_USERS_GROUP } from '@services/emails/loops'
 
 // Signup gateway. Runs the anti-abuse add-ons (Turnstile, disposable-email)
-// server-side BEFORE creating the account and fires the Loops marketing sync
-// after. Secrets never touch the client, and every add-on degrades gracefully
+// server-side BEFORE creating the account. Secrets never touch the client, and every add-on degrades gracefully
 // when its key is unset (and only runs in SaaS mode).
 //
 // Account creation targets one of three backend endpoints, mirroring how the
@@ -171,22 +169,6 @@ export async function POST(request: NextRequest) {
   }
 
   const data = await backendRes.json().catch(() => ({}))
-
-  // On success, sync the marketing contact (SaaS-only, fire-and-forget), but
-  // ONLY for ORG-LESS signups (sttihub.example self-serve prospects). Members
-  // signing up INTO an existing org (org_id present) are that org's learners,
-  // not people we market to, so they are not added. Org admins are recorded
-  // separately when they create/administer an org (see /api/loops/admin).
-  if (backendRes.ok && saas && !org_id) {
-    void addContactWithLoops(email, LOOPS_SIGNED_USERS_GROUP, {
-      firstName: first_name || '',
-      lastName: last_name || '',
-    }).catch(() => {})
-    void sendLoopsEvent(email, 'user_signed_up', {
-      username,
-      has_org: false,
-    }).catch(() => {})
-  }
 
   return NextResponse.json(data, { status: backendRes.status })
 }

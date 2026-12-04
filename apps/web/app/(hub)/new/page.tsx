@@ -441,13 +441,6 @@ export default function CreateNewOrgPage() {
       const org = res.org
       rememberCreated(sessionStore(), { id: org.id, slug: org.slug, name: org.name ?? name })
       track(AnalyticsEvent.OrgCreated, { goal: goal ?? 'none', slug: org.slug, version: 2 })
-      // Marketing audience (Loops), as before: SaaS-gated server-side, email from the session.
-      void fetch('/api/loops/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ orgSlug: org.slug, onboarding: { use_cases: goal || undefined, onboarding_completed: true } }),
-      }).catch(() => {})
       try {
         await session?.update?.(true)
       } catch {

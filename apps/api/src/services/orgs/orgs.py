@@ -292,21 +292,6 @@ async def _try_send_org_created(request: Request, org, current_user, db_session)
         logging.exception("send_org_created_email failed")
 
 
-def _try_record_org_admin_in_loops(current_user, org) -> None:
-    """Best-effort: the org creator is now an ADMIN, so add them to the Loops
-    marketing audience. Fire-and-forget, SaaS-gated, never fails the create."""
-    try:
-        from src.services.marketing.loops import record_org_admin_in_loops
-        record_org_admin_in_loops(
-            email=getattr(current_user, "email", None),
-            org_slug=getattr(org, "slug", None),
-            first_name=getattr(current_user, "first_name", None),
-            last_name=getattr(current_user, "last_name", None),
-        )
-    except Exception:
-        logging.exception("record_org_admin_in_loops failed")
-
-
 async def create_org(
     request: Request,
     org_object: OrganizationCreate,
@@ -410,7 +395,6 @@ async def create_org(
     # matching the GET org endpoints (and the None-config case is handled).
     org_read = _build_org_read_with_resolved(org, org_config)
     await _try_send_org_created(request, org, current_user, db_session)
-    _try_record_org_admin_in_loops(current_user, org)
     return org_read
 
 
@@ -508,7 +492,6 @@ async def create_org_with_config(
     # matching the GET org endpoints (and the None-config case is handled).
     org_read = _build_org_read_with_resolved(org, org_config)
     await _try_send_org_created(request, org, current_user, db_session)
-    _try_record_org_admin_in_loops(current_user, org)
     return org_read
 
 

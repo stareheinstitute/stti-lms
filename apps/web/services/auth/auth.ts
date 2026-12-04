@@ -197,8 +197,8 @@ interface NewAccountBody {
 }
 
 // Signup goes through the same-origin gateway (app/api/signup/route.ts), which
-// verifies Turnstile + rejects disposable emails server-side, forwards to the
-// backend user-create endpoint, then syncs the Loops marketing contact. The
+// verifies Turnstile + rejects disposable emails server-side and forwards to
+// the backend user-create endpoint. The
 // gateway mirrors the backend's status + JSON, so callers keep reading
 // `res.status` / `res.json().detail` exactly as before.
 export async function signup(body: NewAccountBody): Promise<any> {

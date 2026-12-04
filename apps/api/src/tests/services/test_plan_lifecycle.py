@@ -147,8 +147,8 @@ class TestOrgCreation:
         from src.services.orgs.orgs import create_org
 
         with patch("src.services.orgs.orgs._try_send_org_created", AsyncMock()), patch(
-            "src.services.orgs.orgs._try_record_org_admin_in_loops"
-        ), patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True), patch(
+            "src.services.orgs.orgs.is_multi_org_allowed", return_value=True
+        ), patch(
             "src.routers.users._invalidate_session_cache"
         ):
             return await create_org(
