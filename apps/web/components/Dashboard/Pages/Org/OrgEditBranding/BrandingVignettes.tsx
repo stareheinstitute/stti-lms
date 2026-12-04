@@ -170,7 +170,6 @@ interface LoginPanelVignetteProps extends LogoSources {
   textColor: 'light' | 'dark'
   /** True when the background is a photo, which gets a dark scrim. */
   scrim?: boolean
-  showSttiHubMark?: boolean
   /** Larger variant for the sign-in tab's live preview. */
   large?: boolean
 }
@@ -184,7 +183,6 @@ export function LoginPanelVignette({
   backgroundStyle,
   textColor,
   scrim,
-  showSttiHubMark = true,
   label,
   large,
 }: LoginPanelVignetteProps) {
@@ -205,13 +203,6 @@ export function LoginPanelVignette({
         {/* branding side */}
         <div className={cn('relative flex-1', large ? 'm-3 rounded-xl' : 'm-1.5 rounded-md', 'overflow-hidden')} style={backgroundStyle}>
           {scrim && <span className="absolute inset-0 bg-black/30" />}
-          {showSttiHubMark && (
-            <img
-              src="/sttihub-crest.png"
-              alt=""
-              className={cn('absolute', large ? 'top-3 start-3 h-4' : 'top-1.5 start-1.5 h-2', light ? 'opacity-60' : 'opacity-40')}
-            />
-          )}
           <div className={cn('relative z-10 flex h-full flex-col items-center justify-center text-center', large ? 'gap-3 px-6' : 'gap-1.5 px-3', light ? 'text-white' : 'text-gray-900')}>
             <LogoInSquare
               squareUrl={squareUrl}

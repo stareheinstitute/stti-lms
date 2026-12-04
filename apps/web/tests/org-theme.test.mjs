@@ -140,9 +140,10 @@ describe("resolution", () => {
     expect(resolveAccent(state({}, { accent_mode: "custom" }))).toBeNull();
   });
 
-  test("header: brand without color is the default white bar", () => {
+  test("header: white unless the organization chooses otherwise", () => {
     expect(resolveHeader(state())).toEqual({ color: "", glass: false });
-    expect(resolveHeader(state({ color: "#0369a1" }))).toEqual({ color: "#0369a1", glass: false });
+    expect(resolveHeader(state({ color: "#0369a1" }))).toEqual({ color: "", glass: false });
+    expect(resolveHeader(state({ color: "#0369a1" }, { header_style: "brand" }))).toEqual({ color: "#0369a1", glass: false });
     expect(resolveHeader(state({ color: "#0369a1" }, { header_style: "white" }))).toEqual({ color: "", glass: false });
     expect(resolveHeader(state({}, { header_style: "dark" })).color).toBe("#111111");
     expect(resolveHeader(state({}, { header_style: "glass" }))).toEqual({ color: "", glass: true });

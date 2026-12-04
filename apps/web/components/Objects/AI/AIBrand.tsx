@@ -1,18 +1,14 @@
 'use client'
 import React from 'react'
-import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
-import { CircleNotch } from '@phosphor-icons/react'
-import lrnaiIcon from 'public/sttihubai_icon.png'
-import aiAppIcon from 'public/sttihub_ai_simple_colored.png'
-import aiAvatar from 'public/ai_avatar.png'
+import { CircleNotch, Sparkle } from '@phosphor-icons/react'
 
 // STTI Hub AI brand kit. Every AI feature wears the same mark and the same
 // navy-to-violet gradient, so learners and authors can tell at a glance that
 // something is AI-powered. The rest of the app keeps a very light relief; the
 // gradient is the one exception, reserved for AI identity.
 //
-//   <AIMark />                       the logo on its gradient tile
+//   <AIMark />                       the spark on its violet tile
 //   <AIButton variant="solid">       the "Ask AI" gradient pill
 //   <AIChip />                       a small "AI" label
 //   aiSurface / <AISurfaceHeader>    tinted header + accent line for AI panels
@@ -44,16 +40,17 @@ const BG_AI_SOFT_FILL = '[background:linear-gradient(180deg,rgb(139,92,246)_0%,r
 export type AIMarkVariant = 'app' | 'tile' | 'plain'
 
 type AIMarkProps = {
-  /** Outer size in px. The source PNG is 160px, so it stays crisp up to ~64. */
+  /** Outer size in px. */
   size?: number
   /**
-   * app   – the STTI Hub AI logo (white "l" and star on the navy-to-violet
-   *         rounded square). The default, on light and dark surfaces alike.
+   * app   – a white spark on the violet rounded square. The default, on light
+   *         and dark surfaces alike.
    * tile  – legacy alias of app.
-   * plain – the bare white star, only for spots where the full logo can't fit.
+   * plain – the bare spark in the current text colour, for surfaces that
+   *         already carry the AI violet.
    */
   variant?: AIMarkVariant
-  /** Legacy, ignored: the logo carries its own rounded-square shape. */
+  /** Legacy, ignored: the mark carries its own rounded-square shape. */
   shape?: 'rounded' | 'circle'
   /** Legacy, ignored. Use `pulse` for loading states. */
   animated?: boolean
@@ -67,16 +64,17 @@ type AIMarkProps = {
 export function AIMark({ size = 20, variant = 'app', pulse = false, className = '', alt }: AIMarkProps) {
   const { t } = useTranslation()
   const label = alt ?? t('ai_brand.mark_alt')
+  const tiled = variant !== 'plain'
   return (
-    <Image
-      src={variant === 'plain' ? lrnaiIcon : aiAppIcon}
-      alt={label}
-      width={size}
-      height={size}
-      draggable={false}
-      className={`shrink-0 select-none ${pulse ? 'animate-pulse' : ''} ${className}`}
-      style={{ width: size, height: size }}
-    />
+    <span
+      role={label ? 'img' : undefined}
+      aria-label={label || undefined}
+      aria-hidden={label ? undefined : true}
+      className={`inline-flex shrink-0 select-none items-center justify-center ${tiled ? `text-white ${BG_AI_SOFT_FILL}` : ''} ${pulse ? 'animate-pulse' : ''} ${className}`}
+      style={{ width: size, height: size, borderRadius: tiled ? Math.round(size * 0.27) : undefined }}
+    >
+      <Sparkle size={Math.round(size * (tiled ? 0.62 : 0.9))} weight="fill" aria-hidden />
+    </span>
   )
 }
 
@@ -123,10 +121,8 @@ export function aiButtonClass(variant: AIButtonVariant = 'solid', size: AIButton
 
 /** The mark that belongs inside an AI button of a given variant and size. */
 export function AIButtonMark({ variant = 'solid', size = 'md' }: { variant?: AIButtonVariant; size?: AIButtonSize }) {
-  const px = AI_BTN_MARK[size]
-  // The real logo on every variant; on the violet pill a hairline ring keeps
-  // its edge from melting into the fill.
-  return <AIMark size={px} alt="" className={variant === 'solid' ? 'rounded-[5px] ring-1 ring-white/25' : ''} />
+  // The solid pill is already violet, so it takes the bare spark.
+  return <AIMark size={AI_BTN_MARK[size]} alt="" variant={variant === 'solid' ? 'plain' : 'app'} />
 }
 
 type AIButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -188,7 +184,7 @@ export function AIChip({
         tone === 'solid' ? `text-white ${BG_AI_SOFT_FILL} ring-white/15` : 'text-violet-800 bg-violet-50 ring-violet-600/15'
       } ${className}`}
     >
-      <AIMark size={12} alt="" className="rounded-[3px]" />
+      <AIMark size={12} alt="" variant={tone === 'solid' ? 'plain' : 'app'} />
       {children ?? t('ai_brand.badge')}
     </span>
   )
@@ -253,18 +249,7 @@ export function AISurfaceHeader({
 
 /** The assistant's avatar for AI messages in a chat thread. */
 export function AIAvatar({ size = 28, className = '' }: { size?: number; className?: string }) {
-  const { t } = useTranslation()
-  return (
-    <Image
-      src={aiAvatar}
-      alt={t('ai_brand.mark_alt')}
-      width={size}
-      height={size}
-      draggable={false}
-      className={`shrink-0 select-none ring-1 ring-inset ring-black/5 ${className}`}
-      style={{ width: size, height: size, borderRadius: Math.max(6, Math.round(size * 0.27)) }}
-    />
-  )
+  return <AIMark size={size} className={className} />
 }
 
 // ─── Loading states ──────────────────────────────────────────────────────────

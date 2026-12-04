@@ -1,6 +1,7 @@
 'use client';
 import DashLeftMenu from '@components/Dashboard/Menus/DashLeftMenu';
 import DashMobileMenu from '@components/Dashboard/Menus/DashMobileMenu';
+import SkipLink, { MAIN_CONTENT_ID } from '@components/Navigation/SkipLink'
 import OnboardingTracker from '@components/Dashboard/Onboarding/OnboardingTracker';
 import AdminAuthorization from '@components/Security/AdminAuthorization'
 import { SessionGate } from '@components/Contexts/LHSessionContext'
@@ -44,6 +45,7 @@ function ClientAdminLayout({
             <AdminAuthorization authorizationMode="page">
                 <CommandPaletteProvider>
                     <UpgradeModalProvider>
+                            <SkipLink />
                             {isMobile && <DashMobileMenu />}
                             {/* Built-in page translation (Chrome/Edge/Firefox) swaps text
                                 nodes out from under React. On the editor, where nodes are
@@ -55,7 +57,7 @@ function ClientAdminLayout({
                             <div translate="no" className="notranslate flex flex-col lg:flex-row min-h-screen bg-[#f8f8f8]">
                                 {!isMobile && <DashLeftMenu />}
                                 {/* Bottom padding = the mobile tab bar's height (0 on desktop). */}
-                                <div className="lh-dash-main flex flex-col w-full min-w-0 relative isolate pb-[var(--lh-mobile-nav-h)] lg:pb-0">
+                                <div id={MAIN_CONTENT_ID} tabIndex={-1} className="lh-dash-main flex flex-col w-full min-w-0 relative isolate pb-[var(--lh-mobile-nav-h)] outline-none lg:pb-0">
                                     {/* Renders nothing outside the demo organization. */}
                                     {children}
                                     <OnboardingTracker />

@@ -449,7 +449,6 @@
     "hi": "Hi",
     "about": "About",
     "present": "Present",
-    "made_with": "Made with",
     "something_went_wrong": "Something went wrong",
     "something_wrong_happened": "Something wrong happened",
     "error_request": "An error occurred while processing your request",
@@ -5502,31 +5501,27 @@
       "top_navigation": "Top navigation",
       "collapse_sidebar": "Collapse sidebar",
       "expand_sidebar": "Expand sidebar",
-      "open_courses_menu": "Open courses menu",
-      "open_assignments_menu": "Open assignments menu",
-      "open_users_menu": "Open users menu",
-      "open_organization_menu": "Open organization menu",
       "open_organizations_menu": "Open organizations menu",
-      "open_developers_menu": "Open developers menu",
       "open_language_menu": "Open language menu",
       "open_help_menu": "Open help menu",
       "other": "Other",
       "enterprise_edition": "Enterprise Edition",
       "close_menu": "Close menu",
       "open_menu": "Open menu",
-      "more_features": "More",
-      "features_off": "Turned off",
-      "feature_off_badge": "Off",
-      "features_locked": "Upgrade to unlock",
-      "manage_features": "Manage features",
-      "section_content": "Content",
-      "section_engage": "Engage",
-      "section_people": "People & business",
-      "section_settings": "Settings",
       "resize_sidebar": "Resize sidebar",
       "open_account_menu": "Open account menu",
       "trial_caption_one": "{{plan}} trial · {{count}} day left",
-      "trial_caption_other": "{{plan}} trial · {{count}} days left"
+      "trial_caption_other": "{{plan}} trial · {{count}} days left",
+      "section_teach": "Teach",
+      "section_manage": "Manage",
+      "create": "Create",
+      "create_course": "New course",
+      "invite_people": "Invite people",
+      "view_site": "View site",
+      "add_features": "Add features",
+      "show_pages": "Show pages in {{section}}",
+      "skip_to_content": "Skip to content",
+      "breadcrumbs": "Breadcrumbs"
     },
     "home": {
       "cards": {
@@ -7188,11 +7183,7 @@
         "email_sender_name_placeholder": "Your organization's name",
         "email_sender_name_desc": "The name recipients see on emails sent for this organization: login links, password resets, invitations, verification and welcome emails. Those emails also carry your logo, your brand color on buttons and your watermark setting. Only the name changes here; the sending address stays the platform's, which is what keeps these emails passing SPF and DKIM checks. Leave empty to use the platform default.",
         "default_language": "Default Language",
-        "default_language_desc": "The language new visitors see by default and the language used for emails sent on behalf of this organization. Members can still switch their own UI language.",
-        "watermark_label": "\"Made with STTI Hub\" watermark",
-        "watermark_desc": "Show the STTI Hub branding watermark on your organization pages",
-        "watermark_free_plan": "Watermark is always shown on the free plan",
-        "watermark_opt_in": "Hidden on your plan. Turn it on to show the badge on your organization pages."
+        "default_language_desc": "The language new visitors see by default and the language used for emails sent on behalf of this organization. Members can still switch their own UI language."
       },
       "images": {
         "title": "Images & Previews",
@@ -8606,8 +8597,6 @@
           "packs_desc": "Add-ons currently active on your organization."
         },
         "other": {
-          "branding_title": "STTI Hub branding",
-          "branding_desc": "Whether the STTI Hub mark shows on your public pages.",
           "delete_script_title": "Delete this script?",
           "edit_script": "Edit script"
         }

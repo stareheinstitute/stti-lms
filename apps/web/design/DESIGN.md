@@ -87,7 +87,7 @@ follows the OS. `<html data-theme="dark">` is set before paint by
   (#17171a), neutrals invert (900 titles, 500 muted, 50–200 fills and
   hairlines), hue 50–300 become low-alpha washes, hue 600–950 lifted inks.
   Canvas #111113, raised #1c1c20, hairlines white 8% / 12% / 16%.
-- Parts that are already dark in light mode (sidebar, floating bars, tooltips,
+- Parts that are already dark in light mode (floating bars, tooltips,
   anything with `text-white`) keep their light-mode design.
 - Solid near-black controls (primary buttons, selected pills, switches) invert
   to a light fill with dark ink.
@@ -144,6 +144,32 @@ A dashboard list page, top to bottom:
 - **Dialogs:** `ConfirmDialog` for confirms (controlled, so it survives a
   closing dropdown); `Modal` with `size` for forms.
 
+## Navigation
+
+Menus are light and quiet: white surfaces, hairline borders, labelled links,
+cobalt only for the current page and main actions.
+
+- `lib/navigation/dashboardNav.ts` is the one list of dashboard destinations,
+  their pages, the Create actions and who sees what. The sidebar, the phone menu
+  and the settings tab bars read it; add a page there and nowhere else.
+- The current page wears `lh-nav-current` (styles/brand.css), with a filled
+  icon. Never a side bar.
+- Every control has a visible label, except search, calendar, inbox and the
+  avatar, which have tooltips and accessible names. Nothing depends on hover.
+- A list of pages appears once per screen: on desktop the open sidebar lists a
+  section's pages, so `useSectionTabs` draws the tab bar only below `lg` and
+  beside the collapsed rail.
+- A header link that does not fit moves into "More"; it never becomes a bare
+  icon.
+- Phones use `BottomTabs` and the `MenuSheet` rows on both the site and the
+  dashboard. `Breadcrumbs` shows only the way back there, and nothing at all
+  when there is a single crumb.
+- Both shells start with `SkipLink` and give their content `MAIN_CONTENT_ID`.
+
+**The crest** identifies the institute. It is not decoration, an icon, a
+watermark or the AI symbol: at most one per screen, never below 28px
+(`BrandTile` chooses between it and the organization's own logo).
+
 ## States
 
 - **Empty:** `EmptyState` inside a `Panel`, with an icon (22px), a title, one
@@ -163,7 +189,7 @@ A dashboard list page, top to bottom:
   scrollbar-hide`, like `DashTabBar` and `SubTabs`), never the page.
 - Stat tiles go two per row; toolbars stack until `xl`; tables drop secondary
   columns.
-- Below `lg` the dashboard shows a bottom tab bar; fixed bottom UI uses
+- Below `lg` the dashboard shows a bottom tab bar (`BottomTabs`); fixed bottom UI uses
   `var(--lh-mobile-nav-h)` (see `styles/mobile.css`).
 
 ## RTL
@@ -221,7 +247,7 @@ const [section, setSection] = useSubTab('general', SECTIONS)
 
 Every AI feature uses `components/Objects/AI/AIBrand.tsx`, nothing hand-made:
 
-- The mark is the STTI Hub AI logo (`public/sttihub_ai_simple_colored.png`)
+- The mark is a white spark on the violet tile, never the institute's crest,
   via `AIMark`; in buttons `AIButton` adds it for you.
 - "Ask AI" / generate actions are `AIButton` (`solid` for the main AI action,
   `soft` or `outline` for secondary ones). Labels use `AIChip`.
@@ -264,7 +290,7 @@ Everything `design/index.ts` exports (the test checks both directions).
 | `AvatarStack` | DashKit | Overlapping avatars with +N |
 | `DashTabBar`, `DashTabItem` | DashTabBar | Main page tabs (underline) |
 | `SubTabs`, `SubTabPanel`, `useSubTab`, `SubTabItem`, `SubTabsVariant`, `SUB_TAB_PARAM` | DashKit/SubTabs | Second-level tabs kept in `?section=` |
-| `Breadcrumbs` | Objects/Breadcrumbs | Breadcrumb trail |
+| `Breadcrumbs` | Objects/Breadcrumbs | Text trail; a back link on phones |
 | `Modal` | StyledElements/Modal | Dialog shell with sizes |
 | `AI_GRADIENT`, `AI_GRADIENT_LINEAR`, `AI_DARK_SURFACE` | AIBrand | AI brand paints |
 | `AIMark`, `AIMarkIcon`, `AIMarkVariant` | AIBrand | The STTI Hub AI logo |

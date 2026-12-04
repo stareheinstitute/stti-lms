@@ -448,7 +448,6 @@
     "hi": "Ciao",
     "about": "Informazioni",
     "present": "Presente",
-    "made_with": "Realizzato con",
     "something_went_wrong": "Qualcosa è andato storto",
     "something_wrong_happened": "Si è verificato un errore",
     "error_request": "Si è verificato un errore durante l'elaborazione della richiesta",
@@ -5587,31 +5586,27 @@
       "top_navigation": "Navigazione principale",
       "collapse_sidebar": "Comprimi barra laterale",
       "expand_sidebar": "Espandi barra laterale",
-      "open_courses_menu": "Apri il menu dei corsi",
-      "open_assignments_menu": "Apri il menu dei compiti",
-      "open_users_menu": "Apri il menu degli utenti",
-      "open_organization_menu": "Apri il menu dell'organizzazione",
       "open_organizations_menu": "Apri il menu delle organizzazioni",
-      "open_developers_menu": "Apri il menu sviluppatori",
       "open_language_menu": "Apri il menu della lingua",
       "open_help_menu": "Apri il menu di aiuto",
       "other": "Altro",
       "enterprise_edition": "Enterprise Edition",
       "close_menu": "Chiudi menu",
       "open_menu": "Apri menu",
-      "more_features": "Altro",
-      "features_off": "Disattivate",
-      "feature_off_badge": "Disattivato",
-      "features_locked": "Passa a un piano superiore per sbloccare",
-      "manage_features": "Gestisci funzionalità",
-      "section_content": "Contenuti",
-      "section_engage": "Coinvolgimento",
-      "section_people": "Persone e attività",
-      "section_settings": "Impostazioni",
       "resize_sidebar": "Ridimensiona la barra laterale",
       "open_account_menu": "Apri il menu dell'account",
       "trial_caption_one": "Prova {{plan}} · {{count}} giorno rimasto",
-      "trial_caption_other": "Prova {{plan}} · {{count}} giorni rimasti"
+      "trial_caption_other": "Prova {{plan}} · {{count}} giorni rimasti",
+      "section_teach": "Insegnare",
+      "section_manage": "Gestione",
+      "create": "Crea",
+      "create_course": "Nuovo corso",
+      "invite_people": "Invita persone",
+      "view_site": "Vedi sito",
+      "add_features": "Aggiungi funzionalità",
+      "show_pages": "Mostra le pagine di {{section}}",
+      "skip_to_content": "Vai al contenuto",
+      "breadcrumbs": "Percorso di navigazione"
     },
     "home": {
       "cards": {
@@ -7301,11 +7296,7 @@
         "email_sender_name_placeholder": "Il nome della tua organizzazione",
         "email_sender_name_desc": "Il nome che i destinatari vedono nelle email inviate per questa organizzazione: link di accesso, reimpostazioni della password, inviti, email di verifica e di benvenuto. Queste email includono anche il tuo logo, il colore del brand sui pulsanti e l'impostazione della filigrana. Qui cambia solo il nome; l'indirizzo di invio resta quello della piattaforma, ed è ciò che permette a queste email di superare i controlli SPF e DKIM. Lascia vuoto per usare il valore predefinito della piattaforma.",
         "default_language": "Lingua predefinita",
-        "default_language_desc": "La lingua mostrata per impostazione predefinita ai nuovi visitatori e usata per le email inviate per conto di questa organizzazione. I membri possono comunque cambiare la propria lingua dell'interfaccia.",
-        "watermark_label": "Watermark \"Made with STTI Hub\"",
-        "watermark_desc": "Mostra il watermark STTI Hub sulle pagine della tua organizzazione",
-        "watermark_free_plan": "Il watermark è sempre mostrato nel piano gratuito",
-        "watermark_opt_in": "Nascosto con il tuo piano. Attivalo per mostrare il badge nelle pagine della tua organizzazione."
+        "default_language_desc": "La lingua mostrata per impostazione predefinita ai nuovi visitatori e usata per le email inviate per conto di questa organizzazione. I membri possono comunque cambiare la propria lingua dell'interfaccia."
       },
       "images": {
         "title": "Immagini e anteprime",
@@ -8721,8 +8712,6 @@
           "preview_empty": "Nessun link visibile"
         },
         "other": {
-          "branding_desc": "Se il marchio STTI Hub compare nelle tue pagine pubbliche.",
-          "branding_title": "Marchio STTI Hub",
           "delete_script_title": "Eliminare questo script?",
           "edit_script": "Modifica script"
         },

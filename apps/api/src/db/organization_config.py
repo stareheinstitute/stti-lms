@@ -551,7 +551,7 @@ class ThemeCustomization(BaseModel):
     accent_mode: Literal["neutral", "brand", "custom"] = "neutral"
     accent_color: str = ""
     # "brand" paints the header in the brand color, white when there is none.
-    header_style: Literal["brand", "white", "dark", "glass"] = "brand"
+    header_style: Literal["brand", "white", "dark", "glass"] = "white"
     radius: Literal["none", "sharp", "soft", "round"] = "soft"
     # Empty heading font means headings use the body font.
     heading_font: str = ""

@@ -104,3 +104,11 @@ html[data-theme='dark'] {
   --lhd-n900: #f1f5f9;
   --lhd-n950: #f8fafc;
 }
+
+/* Navigation: the one look for "you are here" in menus (components/Navigation).
+   A soft cobalt fill and cobalt text, never a side bar. */
+.lh-nav-current,
+.lh-nav-current:hover {
+  background-color: var(--stti-cobalt-soft);
+  color: var(--stti-cobalt-ink);
+}

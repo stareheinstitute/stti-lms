@@ -1,5 +1,6 @@
 'use client'
 import React, { useCallback, useMemo, useState } from 'react'
+import { isStaffRole } from '@/lib/avatars/defaultAvatar'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useParams } from 'next/navigation'
@@ -944,7 +945,7 @@ function OrgUsers() {
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <PersonCell user={user} popup={false} onOpen={() => openMember(user.id)}>
+                          <PersonCell user={user} popup={false} staff={isStaffRole(member.role)} onOpen={() => openMember(user.id)}>
                             <div className="lg:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
                               <RolePicker role={member.role} roles={roles} disabled={!canManageOrg || isSelf} onPick={(role) => setRoleChange({ member, role })} />
                               <VerifiedChip verified={!!user.email_verified} />

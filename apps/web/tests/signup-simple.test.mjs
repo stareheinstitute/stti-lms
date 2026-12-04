@@ -102,13 +102,13 @@ describe('org picker and sidebar', () => {
     expect(home).toContain('<OrgDetails org={org} info={info} />')
   })
 
-  test('the sidebar onboarding box wears the STTI blue', () => {
+  test('the sidebar onboarding box and its progress line wear the STTI cobalt', () => {
     const box = read('components/Dashboard/Onboarding/OnboardingSidebarBox.tsx')
-    expect(box).toContain('text-blue-300')
+    expect(box).toContain('var(--stti-cobalt-ink)')
     expect(box).toContain("t('onboarding.up_next'")
-    expect(box).toContain('bg-[#0056d2]')
     const menu = read('components/Dashboard/Menus/DashLeftMenu.tsx')
-    expect(menu).toContain('linear-gradient(90deg, #6366f1 0%, #8b5cf6 55%, #a855f7 100%)')
+    expect(menu).toContain('bg-[var(--stti-cobalt)]')
+    expect(menu).not.toContain('linear-gradient')
   })
 })
 

@@ -448,7 +448,6 @@
     "hi": "Selam",
     "about": "Hakkında",
     "present": "Mevcut",
-    "made_with": "İle yapıldı",
     "something_went_wrong": "Bir şeyler yanlış gitti",
     "something_wrong_happened": "Bir hata oluştu",
     "error_request": "İsteğiniz işlenirken bir hata oluştu",
@@ -5506,31 +5505,27 @@
       "top_navigation": "Üst gezinme",
       "collapse_sidebar": "Kenar çubuğunu daralt",
       "expand_sidebar": "Kenar çubuğunu genişlet",
-      "open_courses_menu": "Kurslar menüsünü aç",
-      "open_assignments_menu": "Ödevler menüsünü aç",
-      "open_users_menu": "Kullanıcılar menüsünü aç",
-      "open_organization_menu": "Organizasyon menüsünü aç",
       "open_organizations_menu": "Organizasyonlar menüsünü aç",
-      "open_developers_menu": "Geliştiriciler menüsünü aç",
       "open_language_menu": "Dil menüsünü aç",
       "open_help_menu": "Yardım menüsünü aç",
       "other": "Diğer",
       "enterprise_edition": "Enterprise Sürümü",
       "close_menu": "Menüyü kapat",
       "open_menu": "Menüyü aç",
-      "more_features": "Daha fazla",
-      "features_off": "Kapalı",
-      "feature_off_badge": "Kapalı",
-      "features_locked": "Kilidi açmak için yükseltin",
-      "manage_features": "Özellikleri yönet",
-      "section_content": "İçerik",
-      "section_engage": "Etkileşim",
-      "section_people": "İnsanlar ve iş",
-      "section_settings": "Ayarlar",
       "resize_sidebar": "Kenar çubuğunu yeniden boyutlandır",
       "open_account_menu": "Hesap menüsünü aç",
       "trial_caption_one": "{{plan}} denemesi · {{count}} gün kaldı",
-      "trial_caption_other": "{{plan}} denemesi · {{count}} gün kaldı"
+      "trial_caption_other": "{{plan}} denemesi · {{count}} gün kaldı",
+      "section_teach": "Öğretim",
+      "section_manage": "Yönetim",
+      "create": "Oluştur",
+      "create_course": "Yeni kurs",
+      "invite_people": "Kişi davet et",
+      "view_site": "Siteyi görüntüle",
+      "add_features": "Özellik ekle",
+      "show_pages": "{{section}} sayfalarını göster",
+      "skip_to_content": "İçeriğe geç",
+      "breadcrumbs": "Gezinti yolu"
     },
     "home": {
       "cards": {
@@ -7196,11 +7191,7 @@
         "email_sender_name_placeholder": "Organizasyonunuzun adı",
         "email_sender_name_desc": "Bu organizasyon için gönderilen e-postalarda alıcıların gördüğü ad: giriş bağlantıları, parola sıfırlamaları, davetiyeler, doğrulama ve hoş geldiniz e-postaları. Bu e-postalar ayrıca logonuzu, düğmelerdeki marka renginizi ve filigran ayarınızı taşır. Burada yalnızca ad değişir; gönderim adresi platformunkiyle aynı kalır ve bu e-postaların SPF ve DKIM kontrollerinden geçmesini sağlar. Platform varsayılanını kullanmak için boş bırakın.",
         "default_language": "Varsayılan dil",
-        "default_language_desc": "Yeni ziyaretçilerin varsayılan olarak gördüğü ve bu kuruluş adına gönderilen e-postalarda kullanılan dil. Üyeler kendi arayüz dillerini değiştirmeye devam edebilir.",
-        "watermark_label": "\"Made with STTI Hub\" filigranı",
-        "watermark_desc": "Organizasyon sayfalarınızda STTI Hub marka filigranını gösterin",
-        "watermark_free_plan": "Filigran ücretsiz planda her zaman gösterilir",
-        "watermark_opt_in": "Planınızda gizlidir. Rozeti kuruluşunuzun sayfalarında göstermek için açın."
+        "default_language_desc": "Yeni ziyaretçilerin varsayılan olarak gördüğü ve bu kuruluş adına gönderilen e-postalarda kullanılan dil. Üyeler kendi arayüz dillerini değiştirmeye devam edebilir."
       },
       "images": {
         "title": "Resimler ve Önizlemeler",
@@ -8607,8 +8598,6 @@
           "preview_empty": "Görünen bağlantı yok"
         },
         "other": {
-          "branding_desc": "STTI Hub işaretinin herkese açık sayfalarınızda görünüp görünmeyeceği.",
-          "branding_title": "STTI Hub markası",
           "delete_script_title": "Bu betik silinsin mi?",
           "edit_script": "Betiği düzenle"
         },

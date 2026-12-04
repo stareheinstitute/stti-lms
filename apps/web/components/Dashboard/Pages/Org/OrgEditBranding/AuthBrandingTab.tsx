@@ -11,7 +11,7 @@ import { uploadOrgAuthBackground } from '@services/settings/org'
 import { queryKeys } from '@/lib/query/keys'
 import AIImageButton from '@components/Objects/AI/AIImageButton'
 import { usePlan } from '@components/Hooks/usePlan'
-import { isWhiteLabelPlan } from '@components/Hooks/useSttiHubBranding'
+import { isWhiteLabelPlan } from '@services/plans/plans'
 import {
   FieldLabel,
   SectionCard,
@@ -200,7 +200,6 @@ export default function AuthBrandingTab({
             backgroundStyle={backgroundStyle}
             textColor={value.text_color}
             scrim={scrim}
-            showSttiHubMark={!isWhiteLabel}
             label={t('dashboard.organization.auth_branding.preview')}
           />
           <p className="mt-2 text-xs text-neutral-400">{t('dashboard.organization.branding.auth.preview_note')}</p>

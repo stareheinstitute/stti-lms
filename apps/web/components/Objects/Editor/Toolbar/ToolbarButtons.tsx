@@ -47,8 +47,8 @@ import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import { EDITOR_EVENTS, emitEditorEvent } from '../Templates/templateContent'
 import React from 'react'
 import Image from 'next/image'
+import { AIMark } from '@components/Objects/AI/AIBrand'
 import LinkInputTooltip from './LinkInputTooltip'
-import lrnaiIcon from 'public/sttihubai_icon.png'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useTranslation } from 'react-i18next'
 import dynamic from 'next/dynamic'
@@ -756,11 +756,11 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
             }
             aria-label={t('editor.blocks.magic_block')}
           >
-            <Image src={lrnaiIcon} alt={t('editor.blocks.magic_block_content.title')} width={15} height={15} />
+            <AIMark size={15} alt={t('editor.blocks.magic_block_content.title')} />
           </div>
         ) : (
           <div className="editor-tool-btn editor-tool-btn-magic editor-tool-btn-magic-disabled" aria-label={t('editor.blocks.magic_block_disabled')}>
-            <Image src={lrnaiIcon} alt={t('editor.blocks.magic_block_content.title')} width={15} height={15} />
+            <AIMark size={15} alt={t('editor.blocks.magic_block_content.title')} />
           </div>
         )}
       </ToolTip>

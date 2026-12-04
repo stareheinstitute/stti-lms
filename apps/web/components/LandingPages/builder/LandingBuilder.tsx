@@ -18,7 +18,7 @@ import {
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/Dashboard/Shared/DashKit/DashKit'
-import { AIButton } from '@components/Objects/AI/AIBrand'
+import { AIButton, AIMark } from '@components/Objects/AI/AIBrand'
 import useAIFeature from '@components/Hooks/useAIFeature'
 import { getUriWithOrg } from '@services/config/config'
 import {
@@ -598,7 +598,7 @@ function Editor({ page, site, onReload }: { page: LandingPageDetail; site: NonNu
             <SlidersHorizontal size={14} /> {selected ? t('landingBuilder.inspector.edit') : t('landingBuilder.theme.title')}
           </button>
           <button type="button" onClick={() => setDialog('ai')} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label={t('landingBuilder.toolbar.ai')}>
-            <img src="/sttihub_ai_simple_colored.png" alt="" className="h-4 w-4" />
+            <AIMark size={16} alt="" />
           </button>
         </div>
         {mobilePanel && (

@@ -693,7 +693,7 @@ async def test_unread_email_shows_copilot_logo(db, org, regular_user):
          patch("src.services.nudges.links.org_base_url", new=AsyncMock(return_value="https://x.test")):
         await notify.run_unread_emails(db)
     row = sender.call_args.kwargs["conversations"][0]
-    assert row["image"] == "https://x.test/sttihub_ai_simple_colored.png"
+    assert row["image"] == "https://x.test/ai-mark.png"
     assert "copilot" not in row
 
 

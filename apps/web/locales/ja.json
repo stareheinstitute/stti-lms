@@ -447,7 +447,6 @@
     "hi": "こんにちは",
     "about": "概要",
     "present": "出席",
-    "made_with": "制作:",
     "something_went_wrong": "問題が発生しました",
     "something_wrong_happened": "予期しないエラーが発生しました",
     "error_request": "リクエストの処理中にエラーが発生しました",
@@ -5487,30 +5486,26 @@
       "top_navigation": "トップナビゲーション",
       "collapse_sidebar": "サイドバーを折りたたむ",
       "expand_sidebar": "サイドバーを展開",
-      "open_courses_menu": "コースメニューを開く",
-      "open_assignments_menu": "課題メニューを開く",
-      "open_users_menu": "ユーザーメニューを開く",
-      "open_organization_menu": "組織メニューを開く",
       "open_organizations_menu": "組織一覧メニューを開く",
-      "open_developers_menu": "開発者メニューを開く",
       "open_language_menu": "言語メニューを開く",
       "open_help_menu": "ヘルプメニューを開く",
       "other": "その他",
       "enterprise_edition": "Enterprise Edition",
       "close_menu": "メニューを閉じる",
       "open_menu": "メニューを開く",
-      "more_features": "その他",
-      "features_off": "オフにした機能",
-      "feature_off_badge": "オフ",
-      "features_locked": "アップグレードで利用可能",
-      "manage_features": "機能を管理",
-      "section_content": "コンテンツ",
-      "section_engage": "エンゲージ",
-      "section_people": "ユーザーとビジネス",
-      "section_settings": "設定",
       "resize_sidebar": "サイドバーのサイズを変更",
       "open_account_menu": "アカウントメニューを開く",
-      "trial_caption_other": "{{plan}}トライアル · 残り{{count}}日"
+      "trial_caption_other": "{{plan}}トライアル · 残り{{count}}日",
+      "section_teach": "指導",
+      "section_manage": "管理",
+      "create": "作成",
+      "create_course": "新しいコース",
+      "invite_people": "ユーザーを招待",
+      "view_site": "サイトを表示",
+      "add_features": "機能を追加",
+      "show_pages": "{{section}}のページを表示",
+      "skip_to_content": "本文へスキップ",
+      "breadcrumbs": "パンくずリスト"
     },
     "home": {
       "cards": {
@@ -7176,11 +7171,7 @@
         "email_sender_name_placeholder": "組織の名前",
         "email_sender_name_desc": "この組織から送信されるメール（ログインリンク、パスワードリセット、招待、確認メール、ウェルカムメール）で受信者に表示される名前です。これらのメールには、ロゴ、ボタンのブランドカラー、ウォーターマーク設定も反映されます。ここで変更されるのは名前のみで、送信元アドレスはプラットフォームのものが使われます。これにより、メールはSPFとDKIMのチェックを通過します。空にするとプラットフォームのデフォルトが使われます。",
         "default_language": "デフォルト言語",
-        "default_language_desc": "新しい訪問者にデフォルトで表示される言語であり、この組織を代表して送信されるメールに使用される言語です。メンバーは自分のUI言語を引き続き切り替えできます。",
-        "watermark_label": "\"Made with STTI Hub\"透かし",
-        "watermark_desc": "組織ページにSTTI Hubブランドの透かしを表示",
-        "watermark_free_plan": "無料プランでは透かしが常に表示されます",
-        "watermark_opt_in": "ご利用のプランでは非表示です。オンにすると組織のページにバッジが表示されます。"
+        "default_language_desc": "新しい訪問者にデフォルトで表示される言語であり、この組織を代表して送信されるメールに使用される言語です。メンバーは自分のUI言語を引き続き切り替えできます。"
       },
       "images": {
         "title": "画像とプレビュー",
@@ -8587,8 +8578,6 @@
           "preview_empty": "表示されるリンクがありません"
         },
         "other": {
-          "branding_desc": "公開ページに STTI Hub のマークを表示するかどうかを設定します。",
-          "branding_title": "STTI Hub ブランディング",
           "delete_script_title": "このスクリプトを削除しますか？",
           "edit_script": "スクリプトを編集"
         },

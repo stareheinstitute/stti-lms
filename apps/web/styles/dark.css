@@ -771,23 +771,11 @@ html[data-theme='dark']:not(:has([data-adm-theme])) :is(button, a, [role='button
   outline-color: rgb(255 255 255 / calc(var(--lhd-edge-float) + 0.06));
 }
 
-/* The dashboard sidebar sits on the page color with one hairline edge; the
-   decorative dot grid and glow are for the light page only. */
+/* The dashboard sidebar sits on the page color with one hairline edge. */
 html[data-theme='dark']:not(:has([data-adm-theme])) nav.lh-dash-sidebar {
   background-color: var(--lhd-canvas);
   border-inline-end-color: var(--lhd-border);
 }
-html[data-theme='dark']:not(:has([data-adm-theme])) nav.lh-dash-sidebar > [aria-hidden='true'].-z-10 {
-  display: none;
-}
-html[data-theme='dark']:not(:has([data-adm-theme])) nav.lh-dash-sidebar .bg-white\/\[0\.08\] {
-  background-color: rgb(255 255 255 / 0.06);
-}
-html[data-theme='dark']:not(:has([data-adm-theme])) :is(.lh-dash-tabbar, .lh-dash-sheet) {
-  background-color: rgb(11 11 12 / 0.94);
-  border-color: var(--lhd-border);
-}
-
 /* The empty course thumbnail: a flat tile one step above the card with the
    mark at low opacity, not the light page's gradient. */
 html[data-theme='dark']:not(:has([data-adm-theme])) img[src*='empty_thumbnail']:not(:where(.lh-keep-light, .lh-keep-light *, [data-lh-user-content], [data-lh-user-content] *)) {

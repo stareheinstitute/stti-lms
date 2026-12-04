@@ -43,10 +43,8 @@ describe('branding', () => {
 
   test('there is no credits page and no credits.html links in the app', () => {
     const footers = readFileSync(path.join(web, 'components/Footers/LegalFooters.tsx'), 'utf8')
-    const badge = readFileSync(path.join(web, 'components/Objects/Watermark.tsx'), 'utf8')
 
     expect(existsSync(path.join(web, 'public/credits.html'))).toBe(false)
     expect(footers).not.toContain('credits.html')
-    expect(badge).not.toContain('credits.html')
   })
 })

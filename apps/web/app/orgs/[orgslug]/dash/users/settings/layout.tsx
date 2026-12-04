@@ -2,20 +2,11 @@
 import React, { use } from 'react'
 import { useSelectedLayoutSegment } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import {
-  ArrowsClockwise,
-  ClipboardText,
-  Key,
-  Shield,
-  ShieldCheck,
-  UserPlus,
-  Users,
-  UsersThree,
-} from '@phosphor-icons/react'
-import { getUriWithOrg } from '@services/config/config'
+import { Users } from '@phosphor-icons/react'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
-import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
-import type { PlanLevel } from '@services/plans/plans'
+import { DashTabBar } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
+import { useSectionTabs } from '@components/Navigation/useSectionTabs'
+import { USERS_PAGES } from '@/lib/navigation/dashboardNav'
 
 type LayoutParams = { orgslug: string }
 
@@ -60,25 +51,7 @@ export default function UsersSettingsLayout(props: { children: React.ReactNode; 
   // The old Invite tab redirects here; show the merged tab meanwhile.
   const segment = raw === 'add' ? 'signups' : raw
   const copy = TAB_COPY[segment] ?? TAB_COPY.users
-  const base = getUriWithOrg(params.orgslug, '') + '/dash/users/settings'
-
-  const tab = (
-    key: string,
-    label: string,
-    icon: React.ReactNode,
-    requiresPlan?: PlanLevel
-  ): DashTabItem => ({ key, label, icon, href: `${base}/${key}`, active: segment === key, requiresPlan })
-
-  const tabs: DashTabItem[] = [
-    tab('users', t('dashboard.users.settings.tabs.users'), <Users size={16} />),
-    tab('usergroups', t('dashboard.users.settings.tabs.usergroups'), <UsersThree size={16} />, 'standard'),
-    tab('roles', t('dashboard.users.settings.tabs.roles'), <Shield size={16} />, 'pro'),
-    tab('signups', t('dashboard.users.settings.tabs.signups_invite'), <UserPlus size={16} />),
-    tab('sign-in', t('dashboard.users.settings.tabs.sign_in', { defaultValue: 'Sign-in' }), <Key size={16} />),
-    tab('provisioning', t('hr.scim.tab'), <ArrowsClockwise size={16} />, 'business'),
-    tab('two-factor', t('dashboard.users.settings.tabs.two_factor', { defaultValue: 'Two-factor' }), <ShieldCheck size={16} />),
-    tab('audit-logs', t('dashboard.users.settings.tabs.audit_logs'), <ClipboardText size={16} />, 'business'),
-  ]
+  const { tabs, tabBarClass, tabsHiddenOnDesktop } = useSectionTabs(params.orgslug, USERS_PAGES, segment)
 
   return (
     <div className="h-screen w-full bg-[#f8f8f8] grid grid-rows-[auto_1fr] grid-cols-1 overflow-hidden">
@@ -96,7 +69,8 @@ export default function UsersSettingsLayout(props: { children: React.ReactNode; 
             </p>
           </div>
         </div>
-        <DashTabBar className="mt-2 sm:mt-3 -mb-px" tabs={tabs} />
+        <DashTabBar className={tabBarClass} tabs={tabs} />
+        {tabsHiddenOnDesktop && <div aria-hidden className="hidden h-4 lg:block" />}
       </header>
       <div className="min-w-0 overflow-y-auto overflow-x-hidden">{props.children}</div>
     </div>

@@ -77,7 +77,7 @@ export const DEFAULT_THEME_OPTIONS: ThemeOptions = {
   preset: '',
   accent_mode: 'neutral',
   accent_color: '',
-  header_style: 'brand',
+  header_style: 'white',
   radius: 'soft',
   heading_font: '',
   button_style: 'solid',

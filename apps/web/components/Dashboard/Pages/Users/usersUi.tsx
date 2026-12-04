@@ -139,6 +139,7 @@ export function PersonCell({
   size = 36,
   popup = true,
   onOpen,
+  staff,
   children,
 }: {
   user: any
@@ -147,6 +148,8 @@ export function PersonCell({
   popup?: boolean
   /** Makes the name a button (e.g. opening the member panel). */
   onOpen?: () => void
+  /** Picks the staff default picture when the person has no photo. */
+  staff?: boolean
   children?: React.ReactNode
 }) {
   return (
@@ -159,6 +162,7 @@ export function PersonCell({
           userId={user?.id?.toString()}
           rounded="rounded-full"
           showProfilePopup={popup}
+          staff={staff}
         />
       </div>
       <div className="min-w-0">

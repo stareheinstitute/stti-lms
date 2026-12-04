@@ -447,7 +447,6 @@
     "hi": "Chào",
     "about": "Giới thiệu",
     "present": "Hiện diện",
-    "made_with": "Được làm bằng",
     "something_went_wrong": "Đã xảy ra lỗi",
     "something_wrong_happened": "Đã xảy ra lỗi không mong muốn",
     "error_request": "Đã xảy ra lỗi khi xử lý yêu cầu của bạn",
@@ -5485,30 +5484,26 @@
       "top_navigation": "Điều hướng trên cùng",
       "collapse_sidebar": "Thu gọn thanh bên",
       "expand_sidebar": "Mở rộng thanh bên",
-      "open_courses_menu": "Mở menu khóa học",
-      "open_assignments_menu": "Mở menu bài tập",
-      "open_users_menu": "Mở menu người dùng",
-      "open_organization_menu": "Mở menu tổ chức",
       "open_organizations_menu": "Mở menu các tổ chức",
-      "open_developers_menu": "Mở menu nhà phát triển",
       "open_language_menu": "Mở menu ngôn ngữ",
       "open_help_menu": "Mở menu trợ giúp",
       "other": "Khác",
       "enterprise_edition": "Phiên bản Enterprise",
       "close_menu": "Đóng menu",
       "open_menu": "Mở menu",
-      "more_features": "Thêm",
-      "features_off": "Đã tắt",
-      "feature_off_badge": "Tắt",
-      "features_locked": "Nâng cấp để mở khóa",
-      "manage_features": "Quản lý tính năng",
-      "section_content": "Nội dung",
-      "section_engage": "Tương tác",
-      "section_people": "Con người & kinh doanh",
-      "section_settings": "Cài đặt",
       "resize_sidebar": "Đổi kích thước thanh bên",
       "open_account_menu": "Mở menu tài khoản",
-      "trial_caption_other": "Dùng thử {{plan}} · còn {{count}} ngày"
+      "trial_caption_other": "Dùng thử {{plan}} · còn {{count}} ngày",
+      "section_teach": "Giảng dạy",
+      "section_manage": "Quản lý",
+      "create": "Tạo",
+      "create_course": "Khóa học mới",
+      "invite_people": "Mời mọi người",
+      "view_site": "Xem trang web",
+      "add_features": "Thêm tính năng",
+      "show_pages": "Hiện các trang trong {{section}}",
+      "skip_to_content": "Chuyển đến nội dung",
+      "breadcrumbs": "Đường dẫn điều hướng"
     },
     "home": {
       "cards": {
@@ -7174,11 +7169,7 @@
         "email_sender_name_placeholder": "Tên tổ chức của bạn",
         "email_sender_name_desc": "Tên mà người nhận thấy trên các email gửi cho tổ chức này: liên kết đăng nhập, đặt lại mật khẩu, lời mời, xác minh và email chào mừng. Các email đó cũng mang logo, màu thương hiệu trên các nút và cài đặt hình mờ của bạn. Chỉ tên được thay đổi tại đây; địa chỉ gửi vẫn là của nền tảng, điều này giúp các email này vượt qua kiểm tra SPF và DKIM. Để trống để dùng mặc định của nền tảng.",
         "default_language": "Ngôn ngữ mặc định",
-        "default_language_desc": "Ngôn ngữ mà khách truy cập mới sẽ thấy theo mặc định và được dùng cho các email gửi thay mặt tổ chức này. Thành viên vẫn có thể thay đổi ngôn ngữ giao diện của mình.",
-        "watermark_label": "Watermark \"Made with STTI Hub\"",
-        "watermark_desc": "Hiển thị watermark thương hiệu STTI Hub trên các trang tổ chức của bạn",
-        "watermark_free_plan": "Watermark luôn được hiển thị trên gói miễn phí",
-        "watermark_opt_in": "Bị ẩn trong gói của bạn. Bật để hiển thị huy hiệu trên các trang của tổ chức."
+        "default_language_desc": "Ngôn ngữ mà khách truy cập mới sẽ thấy theo mặc định và được dùng cho các email gửi thay mặt tổ chức này. Thành viên vẫn có thể thay đổi ngôn ngữ giao diện của mình."
       },
       "images": {
         "title": "Hình ảnh & Xem trước",
@@ -8585,8 +8576,6 @@
           "preview_empty": "Không có liên kết nào hiển thị"
         },
         "other": {
-          "branding_desc": "Có hiển thị dấu STTI Hub trên các trang công khai của bạn hay không.",
-          "branding_title": "Thương hiệu STTI Hub",
           "delete_script_title": "Xóa tập lệnh này?",
           "edit_script": "Chỉnh sửa tập lệnh"
         },

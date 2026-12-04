@@ -14,7 +14,6 @@ import {
   type CaptionTrack,
   type VideoChapter,
 } from './videoSource'
-import { useShowSttiHubBranding } from '@components/Hooks/useSttiHubBranding'
 import {
   clearSavedPosition,
   readPlaybackRate,
@@ -286,24 +285,6 @@ function CenterIndicator() {
         {paused ? <PauseIcon className="size-7 @3xl:size-8" /> : <PlayIcon className="size-7 @3xl:size-8" />}
       </div>
     </div>
-  )
-}
-
-/** Icon-only STTI Hub mark, top-right; fades in and out with the controls. */
-function PlayerLogo() {
-  const showBranding = useShowSttiHubBranding()
-  const visible = usePlayer((s) => s.controlsVisible)
-  if (!showBranding) return null
-  return (
-    <img
-      src="/sttihub-crest.png"
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      className={`pointer-events-none absolute top-5 end-6 z-[25] h-3.5 w-auto select-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] transition-opacity duration-300 sm:top-6 sm:end-8 sm:h-4 ${
-        visible ? 'opacity-80' : 'opacity-0'
-      }`}
-    />
   )
 }
 
@@ -707,7 +688,7 @@ const SttiHubPlayer: React.FC<SttiHubPlayerProps> = ({
               <PausedOverlay prev={prevItem} next={nextItem} />
             )}
             <CenterIndicator />
-            <PlayerLogo />
+            
             <ResumeChip
               seconds={resumedAt}
               onStartOver={() => {

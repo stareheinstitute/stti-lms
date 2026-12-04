@@ -1,14 +1,12 @@
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
-import { Books, FolderSimple, Headphones, Lightning, ShoppingBag, Circuitry, VideoCamera, Garage, ChalkboardSimple } from '@phosphor-icons/react'
+import { Books, ChartLineUp, FolderSimple, Headphones, Lightning, ShoppingBag, Circuitry, VideoCamera, Garage, ChalkboardSimple } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { menuIcon } from '@components/Objects/Menus/menuIcons'
-import Link from 'next/link'
-import { isClientRenderedLearnerRoute } from '@/lib/query/learnerQueries'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { getMenuColorClasses } from '@services/utils/ts/colorUtils'
-import { ShortcutHint } from '@components/Objects/Shortcuts/ShortcutHint'
+import HeaderLinks from './HeaderLinks'
 import { sitePages } from '@/lib/site-search/registry'
 
 // Chord per builtin menu entry, read from the same registry the palette uses.
@@ -109,39 +107,16 @@ export function useOrgMenuItems(orgslug: string): OrgMenuItem[] {
 
 function MenuLinks(props: { orgslug: string; primaryColor?: string }) {
   const { t } = useTranslation()
+  const session = useLHSession() as any
   const colors = getMenuColorClasses(props.primaryColor || '')
-  const rendered = useOrgMenuItems(props.orgslug)
+  const pages = useOrgMenuItems(props.orgslug)
+  // Signed-in learners also get their progress, after the organization's pages.
+  // The phone tab bar has its own tab for it.
+  const progress: OrgMenuItem[] = session?.status === 'authenticated'
+    ? [{ key: 'progress', label: t('courses.progress'), Icon: ChartLineUp, href: getUriWithOrg(props.orgslug, '/trail'), external: false, shortcut: 'g t' }]
+    : []
 
-  return (
-    <div className="ps-1">
-      <ul className="flex space-x-4 min-[1440px]:space-x-5">
-        {rendered.map((it) => {
-          // Icons only below 1440px: with labels, a full menu pushes the search
-          // and account controls out of a small laptop's header.
-          const content = (
-            <li className={`flex space-x-2 items-center ${colors.text} font-semibold`} title={it.label}>
-              <it.Icon size={20} weight="fill" aria-hidden /> <span className="sr-only min-[1440px]:not-sr-only">{it.label}</span>
-            </li>
-          )
-          if (it.external) {
-            return (
-              <a key={it.key} href={it.href} target="_blank" rel="noopener noreferrer">{content}</a>
-            )
-          }
-          // Pages whose body loads its own data are prefetched in full, so
-          // the click needs no server round trip; the rest keep the default.
-          const link = <Link href={it.href} prefetch={isClientRenderedLearnerRoute(it.href) ? true : undefined}>{content}</Link>
-          return it.shortcut ? (
-            <ShortcutHint key={it.key} label={t('shortcuts.go_to', { page: it.label })} keys={it.shortcut}>
-              {link}
-            </ShortcutHint>
-          ) : (
-            <React.Fragment key={it.key}>{link}</React.Fragment>
-          )
-        })}
-      </ul>
-    </div>
-  )
+  return <HeaderLinks items={[...pages, ...progress]} textClass={colors.text} onColor={!!props.primaryColor} />
 }
 
 export default MenuLinks

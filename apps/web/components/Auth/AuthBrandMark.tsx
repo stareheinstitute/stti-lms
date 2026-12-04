@@ -2,7 +2,7 @@
 import React from 'react'
 import OrgSquareLogo, { OrgInitial } from '@components/Objects/Org/OrgSquareLogo'
 import { usePlan } from '@components/Hooks/usePlan'
-import { isWhiteLabelPlan } from '@components/Hooks/useSttiHubBranding'
+import { isWhiteLabelPlan } from '@services/plans/plans'
 import { getOrgAuthBackgroundMediaDirectory } from '@services/media/media'
 import { cn } from '@/lib/utils'
 

@@ -1,29 +1,17 @@
 'use client'
 import React, { use } from 'react'
-import Image from 'next/image'
 import { useSelectedLayoutSegment } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import {
-  Buildings,
-  ChartLine,
-  Code,
-  List,
-  Palette,
-  Plugs,
-  SquaresFour,
-  TextAlignLeft,
-  Warning,
-} from '@phosphor-icons/react'
-import { getUriWithOrg } from '@services/config/config'
+import { Buildings } from '@phosphor-icons/react'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
-import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
-import type { PlanLevel } from '@services/plans/plans'
+import { DashTabBar } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
+import { useSectionTabs } from '@components/Navigation/useSectionTabs'
+import { ORGANIZATION_PAGES } from '@/lib/navigation/dashboardNav'
 import { DEFAULT_SETTINGS_TAB, isMovedSubpage } from './settingsTabs'
 
 type LayoutParams = { orgslug: string }
 
 const P = 'dashboard.organization.settings.pages'
-const T = 'dashboard.organization.settings.tabs'
 
 // Header copy per tab. Keys already exist in the locales; the fallbacks are
 // the inline English the old page used.
@@ -62,36 +50,12 @@ export default function OrgSettingsLayout(props: { children: React.ReactNode; pa
   const params = use(props.params)
   const segment = useSelectedLayoutSegment() ?? DEFAULT_SETTINGS_TAB
 
+  const { tabs, tabBarClass, tabsHiddenOnDesktop } = useSectionTabs(params.orgslug, ORGANIZATION_PAGES, segment)
+
   // Legacy subpages redirect from the page; skip the header so it never flashes.
   if (isMovedSubpage(segment)) return <>{props.children}</>
 
   const copy = TAB_COPY[segment] ?? TAB_COPY[DEFAULT_SETTINGS_TAB]
-  const base = getUriWithOrg(params.orgslug, '') + '/dash/org/settings'
-
-  const tab = (key: string, label: string, icon: React.ReactNode, requiresPlan?: PlanLevel): DashTabItem => ({
-    key,
-    label,
-    icon,
-    href: `${base}/${key}`,
-    active: segment === key,
-    requiresPlan,
-  })
-
-  const tabs: DashTabItem[] = [
-    tab('overview', t(`${T}.overview`), <SquaresFour size={16} />),
-    tab('general', t(`${T}.general`), <TextAlignLeft size={16} />),
-    tab('branding', t(`${T}.branding`), <Palette size={16} />),
-    tab('menu', t(`${T}.menu`, { defaultValue: 'Menu' }), <List size={16} />),
-    tab(
-      'ai',
-      t(`${T}.ai`, { defaultValue: 'AI' }),
-      <Image src="/sttihub_ai_simple_colored.png" alt="" width={16} height={16} />,
-      'standard'
-    ),
-    tab('other', t(`${T}.other`), <Code size={16} />),
-    tab('danger', t(`${T}.danger`, { defaultValue: 'Danger Zone' }), <Warning size={16} />),
-  ]
-
   return (
     <div className="h-screen w-full bg-[#f8f8f8] grid grid-rows-[auto_1fr] grid-cols-1 overflow-hidden">
       <header className="px-4 sm:px-10 bg-white nice-shadow z-10 relative min-w-0">
@@ -108,7 +72,8 @@ export default function OrgSettingsLayout(props: { children: React.ReactNode; pa
             </p>
           </div>
         </div>
-        <DashTabBar className="mt-2 sm:mt-3 -mb-px" tabs={tabs} />
+        <DashTabBar className={tabBarClass} tabs={tabs} />
+        {tabsHiddenOnDesktop && <div aria-hidden className="hidden h-4 lg:block" />}
       </header>
       {/* The scroll container: StickySaveBar docks to its bottom edge. */}
       <div id="org-settings-scroll" className="min-w-0 overflow-y-auto overflow-x-hidden">

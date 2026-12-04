@@ -4,10 +4,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'next/navigation'
 import { getSTTIHUB_DOMAIN_VAL, getSTTIHUB_HTTP_PROTOCOL_VAL } from '@services/config/config'
-import Image from 'next/image'
 import { useActivity } from '@/hooks/queries/useActivity'
 import { useCourseMeta } from '@/hooks/queries/useCourses'
-import { useShowSttiHubBranding } from '@components/Hooks/useSttiHubBranding'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { TranslationFallbackNotice, contentLangProps } from '@components/Objects/Courses/ContentLanguage/ContentLanguage'
 import { servedLocale, showsTranslationFallback } from '@/lib/contentLanguage'
@@ -96,8 +94,6 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug }: EmbedActivityC
   const { t } = useTranslation()
   const searchParams = useSearchParams()
   const options = parseEmbedOptions(searchParams, SUPPORTED_LANGUAGES)
-  const showBranding = useShowSttiHubBranding()
-  const showSttiHubLogo = showBranding && options.showLogo
   const endRef = useRef<HTMLDivElement>(null)
   // ?theme=light|dark forces the block theme; anything else follows bgcolor.
   const blockTheme = normalizeRequest(searchParams.get('theme'))
@@ -159,17 +155,6 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug }: EmbedActivityC
     return (
       <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center p-8">
         <div className="bg-white rounded-2xl nice-shadow p-8 max-w-md w-full text-center">
-          {showBranding && (
-            <div className="mb-6">
-              <Image
-                src="/sttihub_bigicon.png"
-                alt="STTI Hub"
-                width={64}
-                height={64}
-                className="mx-auto"
-              />
-            </div>
-          )}
           <h1 className="text-xl font-bold text-gray-900 mb-2">
             {t('embed.not_supported_title')}
           </h1>
@@ -185,7 +170,6 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug }: EmbedActivityC
             {t('embed.visit_activity')}
           </a>
         </div>
-        {showSttiHubLogo && <PoweredByBadge activityUrl={getActivityUrl()} />}
       </div>
     )
   }
@@ -220,29 +204,6 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug }: EmbedActivityC
         {/* Reaching this marks the activity complete for the host page. */}
         <div ref={endRef} aria-hidden style={{ height: 1 }} />
       </div>
-      {showSttiHubLogo && ready && <PoweredByBadge activityUrl={getActivityUrl()} />}
-    </div>
-  )
-}
-
-function PoweredByBadge({ activityUrl }: { activityUrl: string }) {
-  const handleClick = () => {
-    window.open(activityUrl, '_blank', 'noopener,noreferrer')
-  }
-
-  return (
-    <div className="fixed bottom-4 end-4 z-50">
-      <button
-        onClick={handleClick}
-        className="bg-white/80 backdrop-blur-lg rounded-2xl p-2 light-shadow block cursor-pointer"
-      >
-        <Image
-          src="/sttihub-crest.png"
-          alt="STTI Hub"
-          width={20}
-          height={20}
-        />
-      </button>
     </div>
   )
 }

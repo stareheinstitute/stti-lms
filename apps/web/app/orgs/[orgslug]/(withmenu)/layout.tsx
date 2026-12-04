@@ -1,9 +1,9 @@
 'use client';
 import { use, useEffect, type CSSProperties, type ReactNode } from "react";
 import '@styles/globals.css'
-import Watermark from '@components/Objects/Watermark'
 import { SessionGate } from '@components/Contexts/LHSessionContext'
 import { OrgMenu } from '@components/Objects/Menus/OrgMenu'
+import SkipLink, { MAIN_CONTENT_ID } from '@components/Navigation/SkipLink'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { OrgJoinBanner, OrgJoinBannerProvider } from '@components/Objects/Banners/OrgJoinBanner'
 import { OrgMFAPolicyGate } from '@components/Objects/Banners/OrgMFAPolicyGate'
@@ -22,17 +22,14 @@ const ShortcutHelp = dynamic(() => import('@components/Objects/Shortcuts/Shortcu
 // page has loaded instead of in, or alongside, its first download, and only
 // for signed-in members of an org with messaging (the gate is tiny).
 import ChatDockGate from '@components/Messaging/Dock/ChatDockGate'
-import Image from 'next/image'
 import { PageViewTracker } from '@components/Analytics/PageViewTracker'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { useShowSttiHubBranding } from '@components/Hooks/useSttiHubBranding'
 import { themeFontsHref, themeRootProps } from '@/lib/theme/orgTheme'
 import { useOrgTheme } from '@/lib/theme/useOrgTheme'
 
 function OrgFooter() {
   const org = useOrg() as any
   const footerText = org?.config?.config?.customization?.general?.footer_text || org?.config?.config?.general?.footer_text || ''
-  const showWatermark = useShowSttiHubBranding()
 
   return (
     <footer className="lh-org-footer w-full py-8 mt-12">
@@ -40,16 +37,6 @@ function OrgFooter() {
         {/* Shown by the "centered" footer style only (styles/theme.css). */}
         <span className="lh-org-footer-name lh-t-heading hidden text-lg font-semibold text-gray-800">{org?.name}</span>
         {footerText && <p className="text-sm text-gray-500">{footerText}</p>}
-        {showWatermark && (
-          <Image
-            src="/sttihub-crest.png"
-            alt="STTI Hub"
-            width={24}
-            height={24}
-            style={{ height: 'auto' }}
-            className="opacity-15"
-          />
-        )}
       </div>
     </footer>
   )
@@ -104,7 +91,7 @@ function LayoutContent({ children, orgslug }: { children: ReactNode; orgslug: st
 
   const pathParts = pathname?.split('/').filter(Boolean) || []
 
-  // Pages that use a full-bleed layout (no footer/watermark)
+  // Pages that use a full-bleed layout (no footer)
   const noFooterPaths = ['messages']
   const isFullBleedPage = noFooterPaths.some((p) => pathParts.includes(p))
 
@@ -124,15 +111,15 @@ function LayoutContent({ children, orgslug }: { children: ReactNode; orgslug: st
       }}
     >
       <PageViewTracker />
+      {!chromeless && <SkipLink />}
       {!chromeless && <OrgJoinBanner />}
       {!chromeless && <OrgMenu orgslug={orgslug} />}
       {/* Org-wide 2FA policy: renders nothing unless this user is non-compliant. */}
       {!chromeless && <OrgMFAPolicyGate />}
-      <div className="flex-1 relative" style={{ zIndex: 'var(--z-content)' }}>
+      <div id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 relative outline-none" style={{ zIndex: 'var(--z-content)' }}>
         {children}
       </div>
       {!isFullBleedPage && !chromeless && <OrgFooter />}
-      {!isFullBleedPage && !chromeless && <Watermark />}
       {!chromeless && <GlobalShortcuts />}
       {/* Overlays that are closed (or absent) on load: their code comes once
           the page has loaded, not in the same burst as the page's own chunks. */}

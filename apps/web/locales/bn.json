@@ -448,7 +448,6 @@
     "hi": "হাই",
     "about": "সম্পর্কে",
     "present": "বর্তমান",
-    "made_with": "তৈরি করা হয়েছে",
     "something_went_wrong": "কিছু ভুল হয়েছে",
     "something_wrong_happened": "একটি ত্রুটি ঘটেছে",
     "error_request": "আপনার অনুরোধ প্রক্রিয়াকরণের সময় একটি ত্রুটি ঘটেছে",
@@ -5506,31 +5505,27 @@
       "top_navigation": "টপ নেভিগেশন",
       "collapse_sidebar": "সাইডবার সংকুচিত করুন",
       "expand_sidebar": "সাইডবার প্রসারিত করুন",
-      "open_courses_menu": "কোর্স মেনু খুলুন",
-      "open_assignments_menu": "অ্যাসাইনমেন্ট মেনু খুলুন",
-      "open_users_menu": "ব্যবহারকারী মেনু খুলুন",
-      "open_organization_menu": "সংস্থা মেনু খুলুন",
       "open_organizations_menu": "সংস্থাসমূহের মেনু খুলুন",
-      "open_developers_menu": "ডেভেলপার মেনু খুলুন",
       "open_language_menu": "ভাষা মেনু খুলুন",
       "open_help_menu": "সাহায্য মেনু খুলুন",
       "other": "অন্যান্য",
       "enterprise_edition": "এন্টারপ্রাইজ এডিশন",
       "close_menu": "মেনু বন্ধ করুন",
       "open_menu": "মেনু খুলুন",
-      "more_features": "আরও",
-      "features_off": "বন্ধ করা আছে",
-      "feature_off_badge": "বন্ধ",
-      "features_locked": "আনলক করতে আপগ্রেড করুন",
-      "manage_features": "ফিচার পরিচালনা",
-      "section_content": "কনটেন্ট",
-      "section_engage": "এনগেজ",
-      "section_people": "মানুষ ও ব্যবসা",
-      "section_settings": "সেটিংস",
       "resize_sidebar": "সাইডবারের আকার বদলান",
       "open_account_menu": "অ্যাকাউন্ট মেনু খুলুন",
       "trial_caption_one": "{{plan}} ট্রায়াল · আর {{count}} দিন বাকি",
-      "trial_caption_other": "{{plan}} ট্রায়াল · আর {{count}} দিন বাকি"
+      "trial_caption_other": "{{plan}} ট্রায়াল · আর {{count}} দিন বাকি",
+      "section_teach": "পাঠদান",
+      "section_manage": "পরিচালনা",
+      "create": "তৈরি করুন",
+      "create_course": "নতুন কোর্স",
+      "invite_people": "লোকজনকে আমন্ত্রণ জানান",
+      "view_site": "সাইট দেখুন",
+      "add_features": "ফিচার যোগ করুন",
+      "show_pages": "{{section}}-এর পৃষ্ঠাগুলো দেখান",
+      "skip_to_content": "মূল বিষয়বস্তুতে যান",
+      "breadcrumbs": "ব্রেডক্রাম্ব"
     },
     "home": {
       "cards": {
@@ -7196,11 +7191,7 @@
         "email_sender_name_placeholder": "আপনার সংস্থার নাম",
         "email_sender_name_desc": "এই সংস্থার পাঠানো ইমেলে প্রাপকেরা যে নাম দেখেন: লগইন লিঙ্ক, পাসওয়ার্ড রিসেট, আমন্ত্রণ, যাচাইকরণ ও স্বাগত ইমেল। এই ইমেলগুলোতে আপনার লোগো, বোতামে আপনার ব্র্যান্ড রঙ এবং আপনার ওয়াটারমার্ক সেটিংও থাকে। এখানে শুধু নামই বদলায়; প্রেরকের ঠিকানা প্ল্যাটফর্মেরই থাকে, যা এই ইমেলগুলোকে SPF ও DKIM যাচাইয়ে উত্তীর্ণ রাখে। প্ল্যাটফর্মের ডিফল্ট ব্যবহার করতে ফাঁকা রাখুন।",
         "default_language": "ডিফল্ট ভাষা",
-        "default_language_desc": "নতুন ভিজিটররা ডিফল্টভাবে যে ভাষায় সাইটটি দেখেন এবং এই সংস্থার পক্ষ থেকে পাঠানো ইমেইলে যে ভাষা ব্যবহৃত হয়। সদস্যরা এখনও নিজেদের UI ভাষা পরিবর্তন করতে পারেন।",
-        "watermark_label": "\"Made with STTI Hub\" ওয়াটারমার্ক",
-        "watermark_desc": "আপনার সংস্থা পেজে STTI Hub ব্র্যান্ডিং ওয়াটারমার্ক দেখান",
-        "watermark_free_plan": "ফ্রি প্ল্যানে ওয়াটারমার্ক সর্বদা প্রদর্শিত হয়",
-        "watermark_opt_in": "আপনার প্ল্যানে লুকানো থাকে। আপনার প্রতিষ্ঠানের পেজে ব্যাজটি দেখাতে এটি চালু করুন।"
+        "default_language_desc": "নতুন ভিজিটররা ডিফল্টভাবে যে ভাষায় সাইটটি দেখেন এবং এই সংস্থার পক্ষ থেকে পাঠানো ইমেইলে যে ভাষা ব্যবহৃত হয়। সদস্যরা এখনও নিজেদের UI ভাষা পরিবর্তন করতে পারেন।"
       },
       "images": {
         "title": "ছবি এবং প্রিভিউ",
@@ -8607,8 +8598,6 @@
           "preview_empty": "কোনো লিংক দৃশ্যমান নয়"
         },
         "other": {
-          "branding_desc": "আপনার পাবলিক পেজে STTI Hub-এর চিহ্ন দেখানো হবে কি না।",
-          "branding_title": "STTI Hub ব্র্যান্ডিং",
           "delete_script_title": "এই স্ক্রিপ্ট মুছবেন?",
           "edit_script": "স্ক্রিপ্ট সম্পাদনা"
         },

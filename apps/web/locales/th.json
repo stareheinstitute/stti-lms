@@ -447,7 +447,6 @@
     "hi": "สวัสดี",
     "about": "เกี่ยวกับ",
     "present": "ปัจจุบัน",
-    "made_with": "สร้างด้วย",
     "something_went_wrong": "เกิดข้อผิดพลาดบางอย่าง",
     "something_wrong_happened": "มีข้อผิดพลาดเกิดขึ้น",
     "error_request": "เกิดข้อผิดพลาดขณะประมวลผลคำขอของคุณ",
@@ -5485,30 +5484,26 @@
       "top_navigation": "การนำทางด้านบน",
       "collapse_sidebar": "ยุบแถบด้านข้าง",
       "expand_sidebar": "ขยายแถบด้านข้าง",
-      "open_courses_menu": "เปิดเมนูคอร์ส",
-      "open_assignments_menu": "เปิดเมนูงานที่มอบหมาย",
-      "open_users_menu": "เปิดเมนูผู้ใช้",
-      "open_organization_menu": "เปิดเมนูองค์กร",
       "open_organizations_menu": "เปิดเมนูองค์กรต่าง ๆ",
-      "open_developers_menu": "เปิดเมนูนักพัฒนา",
       "open_language_menu": "เปิดเมนูภาษา",
       "open_help_menu": "เปิดเมนูช่วยเหลือ",
       "other": "อื่น ๆ",
       "enterprise_edition": "Enterprise Edition",
       "close_menu": "ปิดเมนู",
       "open_menu": "เปิดเมนู",
-      "more_features": "เพิ่มเติม",
-      "features_off": "ปิดอยู่",
-      "feature_off_badge": "ปิด",
-      "features_locked": "อัปเกรดเพื่อปลดล็อก",
-      "manage_features": "จัดการฟีเจอร์",
-      "section_content": "เนื้อหา",
-      "section_engage": "การมีส่วนร่วม",
-      "section_people": "ผู้คนและธุรกิจ",
-      "section_settings": "การตั้งค่า",
       "resize_sidebar": "ปรับขนาดแถบด้านข้าง",
       "open_account_menu": "เปิดเมนูบัญชี",
-      "trial_caption_other": "ทดลองใช้ {{plan}} · เหลือ {{count}} วัน"
+      "trial_caption_other": "ทดลองใช้ {{plan}} · เหลือ {{count}} วัน",
+      "section_teach": "การสอน",
+      "section_manage": "จัดการ",
+      "create": "สร้าง",
+      "create_course": "คอร์สใหม่",
+      "invite_people": "เชิญผู้คน",
+      "view_site": "ดูไซต์",
+      "add_features": "เพิ่มฟีเจอร์",
+      "show_pages": "แสดงหน้าใน {{section}}",
+      "skip_to_content": "ข้ามไปยังเนื้อหา",
+      "breadcrumbs": "เส้นทางนำทาง"
     },
     "home": {
       "cards": {
@@ -7174,11 +7169,7 @@
         "email_sender_name_placeholder": "ชื่อองค์กรของคุณ",
         "email_sender_name_desc": "ชื่อที่ผู้รับเห็นในอีเมลที่ส่งในนามองค์กรนี้ ได้แก่ ลิงก์เข้าสู่ระบบ การรีเซ็ตรหัสผ่าน คำเชิญ อีเมลยืนยัน และอีเมลต้อนรับ อีเมลเหล่านั้นยังมีโลโก้ สีแบรนด์บนปุ่ม และการตั้งค่าลายน้ำของคุณด้วย การตั้งค่านี้เปลี่ยนเฉพาะชื่อ ส่วนที่อยู่ผู้ส่งยังคงเป็นของแพลตฟอร์ม ซึ่งช่วยให้อีเมลเหล่านี้ผ่านการตรวจสอบ SPF และ DKIM เว้นว่างไว้เพื่อใช้ค่าเริ่มต้นของแพลตฟอร์ม",
         "default_language": "ภาษาเริ่มต้น",
-        "default_language_desc": "ภาษาที่ผู้เยี่ยมชมใหม่เห็นโดยค่าเริ่มต้นและภาษาที่ใช้สำหรับอีเมลที่ส่งในนามขององค์กรนี้ สมาชิกยังคงสามารถเปลี่ยนภาษาของอินเทอร์เฟซของตนได้",
-        "watermark_label": "ลายน้ำ \"Made with STTI Hub\"",
-        "watermark_desc": "แสดงลายน้ำแบรนด์ STTI Hub บนหน้าองค์กรของคุณ",
-        "watermark_free_plan": "ลายน้ำจะแสดงตลอดเวลาบนแผนฟรี",
-        "watermark_opt_in": "ซ่อนอยู่ในแพ็กเกจของคุณ เปิดเพื่อแสดงตราบนหน้าขององค์กร"
+        "default_language_desc": "ภาษาที่ผู้เยี่ยมชมใหม่เห็นโดยค่าเริ่มต้นและภาษาที่ใช้สำหรับอีเมลที่ส่งในนามขององค์กรนี้ สมาชิกยังคงสามารถเปลี่ยนภาษาของอินเทอร์เฟซของตนได้"
       },
       "images": {
         "title": "รูปภาพและตัวอย่าง",
@@ -8585,8 +8576,6 @@
           "preview_empty": "ไม่มีลิงก์ที่มองเห็นได้"
         },
         "other": {
-          "branding_desc": "แสดงเครื่องหมาย STTI Hub บนหน้าสาธารณะของคุณหรือไม่",
-          "branding_title": "แบรนด์ STTI Hub",
           "delete_script_title": "ลบสคริปต์นี้หรือไม่",
           "edit_script": "แก้ไขสคริปต์"
         },

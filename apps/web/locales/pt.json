@@ -448,7 +448,6 @@
     "hi": "Oi",
     "about": "Sobre",
     "present": "Presente",
-    "made_with": "Feito com",
     "something_went_wrong": "Algo deu errado",
     "something_wrong_happened": "Algo de errado aconteceu",
     "error_request": "Ocorreu um erro ao processar sua solicitação",
@@ -5587,31 +5586,27 @@
       "top_navigation": "Navegação superior",
       "collapse_sidebar": "Recolher barra lateral",
       "expand_sidebar": "Expandir barra lateral",
-      "open_courses_menu": "Abrir menu de cursos",
-      "open_assignments_menu": "Abrir menu de tarefas",
-      "open_users_menu": "Abrir menu de usuários",
-      "open_organization_menu": "Abrir menu da organização",
       "open_organizations_menu": "Abrir menu de organizações",
-      "open_developers_menu": "Abrir menu de desenvolvedores",
       "open_language_menu": "Abrir menu de idiomas",
       "open_help_menu": "Abrir menu de ajuda",
       "other": "Outros",
       "enterprise_edition": "Edição Enterprise",
       "close_menu": "Fechar menu",
       "open_menu": "Abrir menu",
-      "more_features": "Mais",
-      "features_off": "Desativadas",
-      "feature_off_badge": "Desativado",
-      "features_locked": "Faça upgrade para desbloquear",
-      "manage_features": "Gerenciar funcionalidades",
-      "section_content": "Conteúdo",
-      "section_engage": "Engajamento",
-      "section_people": "Pessoas e negócios",
-      "section_settings": "Configurações",
       "resize_sidebar": "Redimensionar a barra lateral",
       "open_account_menu": "Abrir o menu da conta",
       "trial_caption_one": "Teste do {{plan}} · {{count}} dia restante",
-      "trial_caption_other": "Teste do {{plan}} · {{count}} dias restantes"
+      "trial_caption_other": "Teste do {{plan}} · {{count}} dias restantes",
+      "section_teach": "Ensinar",
+      "section_manage": "Gerir",
+      "create": "Criar",
+      "create_course": "Novo curso",
+      "invite_people": "Convidar pessoas",
+      "view_site": "Ver site",
+      "add_features": "Adicionar funcionalidades",
+      "show_pages": "Mostrar páginas de {{section}}",
+      "skip_to_content": "Saltar para o conteúdo",
+      "breadcrumbs": "Trilho de navegação"
     },
     "home": {
       "cards": {
@@ -7301,11 +7296,7 @@
         "email_sender_name_placeholder": "Nome da sua organização",
         "email_sender_name_desc": "O nome que os destinatários veem nos e-mails enviados por esta organização: links de login, redefinições de senha, convites, e-mails de verificação e de boas-vindas. Esses e-mails também levam seu logotipo, a cor da sua marca nos botões e a sua configuração de marca d'água. Apenas o nome muda aqui; o endereço de envio continua sendo o da plataforma, o que mantém esses e-mails aprovados nas verificações SPF e DKIM. Deixe vazio para usar o padrão da plataforma.",
         "default_language": "Idioma padrão",
-        "default_language_desc": "O idioma que novos visitantes veem por padrão e o idioma usado nos e-mails enviados em nome desta organização. Os membros ainda podem alterar o seu próprio idioma de interface.",
-        "watermark_label": "Marca d'água \"Made with STTI Hub\"",
-        "watermark_desc": "Mostrar marca d'água STTI Hub nas páginas da organização",
-        "watermark_free_plan": "A marca d'água é sempre exibida no plano gratuito",
-        "watermark_opt_in": "Oculto no seu plano. Ative para mostrar o selo nas páginas da sua organização."
+        "default_language_desc": "O idioma que novos visitantes veem por padrão e o idioma usado nos e-mails enviados em nome desta organização. Os membros ainda podem alterar o seu próprio idioma de interface."
       },
       "images": {
         "title": "Imagens e Visualizações",
@@ -8721,8 +8712,6 @@
           "preview_empty": "Nenhum link visível"
         },
         "other": {
-          "branding_desc": "Se a marca do STTI Hub aparece nas suas páginas públicas.",
-          "branding_title": "Marca do STTI Hub",
           "delete_script_title": "Excluir este script?",
           "edit_script": "Editar script"
         },

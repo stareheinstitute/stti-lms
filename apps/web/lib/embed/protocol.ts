@@ -36,7 +36,6 @@ export interface EmbedOptions {
   textcolor: string | null
   /** A supported UI language, or null to keep the organization's. */
   locale: string | null
-  showLogo: boolean
 }
 
 type ParamSource = { get(_name: string): string | null }
@@ -50,7 +49,6 @@ export function parseEmbedOptions(params: ParamSource, supportedLocales: readonl
     bgcolor: bg === 'transparent' ? 'transparent' : color(bg),
     textcolor: color(params.get('textcolor')),
     locale: locale && supportedLocales.includes(locale) ? locale : null,
-    showLogo: params.get('showsttihublogo') !== 'false',
   }
 }
 

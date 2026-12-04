@@ -55,7 +55,7 @@ describe('removed features', () => {
 
   test('no menu or search list links to them', () => {
     const lists = [
-      'components/Dashboard/Menus/DashLeftMenu.tsx', 'components/Dashboard/Menus/DashMobileMenu.tsx',
+      'lib/navigation/dashboardNav.ts', 'components/Dashboard/Menus/SidebarNav.tsx', 'components/Dashboard/Menus/DashMoreSheet.tsx',
       'lib/dashboard-menu-items.ts', 'lib/dashboard-search/registry.ts', 'lib/site-search/registry.ts',
     ].map((file) => readFileSync(path.join(web, file), 'utf8')).join('\n')
 

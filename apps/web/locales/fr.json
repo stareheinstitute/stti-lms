@@ -448,7 +448,6 @@
     "hi": "Salut",
     "about": "À propos",
     "present": "Présent",
-    "made_with": "Fait avec",
     "something_went_wrong": "Une erreur est survenue",
     "something_wrong_happened": "Un problème est survenu",
     "error_request": "Erreur lors du traitement de la demande",
@@ -5587,31 +5586,27 @@
       "top_navigation": "Navigation supérieure",
       "collapse_sidebar": "Réduire la barre latérale",
       "expand_sidebar": "Développer la barre latérale",
-      "open_courses_menu": "Ouvrir le menu des cours",
-      "open_assignments_menu": "Ouvrir le menu des devoirs",
-      "open_users_menu": "Ouvrir le menu des utilisateurs",
-      "open_organization_menu": "Ouvrir le menu de l'organisation",
       "open_organizations_menu": "Ouvrir le menu des organisations",
-      "open_developers_menu": "Ouvrir le menu développeurs",
       "open_language_menu": "Ouvrir le menu des langues",
       "open_help_menu": "Ouvrir le menu d'aide",
       "other": "Autre",
       "enterprise_edition": "Enterprise Edition",
       "close_menu": "Fermer le menu",
       "open_menu": "Ouvrir le menu",
-      "more_features": "Plus",
-      "features_off": "Désactivées",
-      "feature_off_badge": "Désactivé",
-      "features_locked": "Passez à un plan supérieur pour débloquer",
-      "manage_features": "Gérer les fonctionnalités",
-      "section_content": "Contenu",
-      "section_engage": "Engagement",
-      "section_people": "Personnes et activité",
-      "section_settings": "Paramètres",
       "resize_sidebar": "Redimensionner la barre latérale",
       "open_account_menu": "Ouvrir le menu du compte",
       "trial_caption_one": "Essai {{plan}} · {{count}} jour restant",
-      "trial_caption_other": "Essai {{plan}} · {{count}} jours restants"
+      "trial_caption_other": "Essai {{plan}} · {{count}} jours restants",
+      "section_teach": "Enseigner",
+      "section_manage": "Gérer",
+      "create": "Créer",
+      "create_course": "Nouveau cours",
+      "invite_people": "Inviter des personnes",
+      "view_site": "Voir le site",
+      "add_features": "Ajouter des fonctionnalités",
+      "show_pages": "Afficher les pages de {{section}}",
+      "skip_to_content": "Aller au contenu",
+      "breadcrumbs": "Fil d’Ariane"
     },
     "home": {
       "cards": {
@@ -7301,11 +7296,7 @@
         "email_sender_name_placeholder": "Nom de votre organisation",
         "email_sender_name_desc": "Le nom que voient les destinataires dans les e-mails envoyés pour cette organisation : liens de connexion, réinitialisations de mot de passe, invitations, e-mails de vérification et de bienvenue. Ces e-mails portent aussi votre logo, votre couleur de marque sur les boutons et votre réglage de filigrane. Seul le nom change ici ; l'adresse d'envoi reste celle de la plateforme, ce qui permet à ces e-mails de passer les contrôles SPF et DKIM. Laissez vide pour utiliser le nom par défaut de la plateforme.",
         "default_language": "Langue par défaut",
-        "default_language_desc": "La langue affichée par défaut aux nouveaux visiteurs et utilisée pour les e-mails envoyés au nom de cette organisation. Les membres peuvent toujours changer leur propre langue d'interface.",
-        "watermark_label": "Filigrane \"Made with STTI Hub\"",
-        "watermark_desc": "Afficher le filigrane STTI Hub sur les pages de votre organisation",
-        "watermark_free_plan": "Le filigrane est toujours affiché sur le plan gratuit",
-        "watermark_opt_in": "Masqué avec votre forfait. Activez-le pour afficher le badge sur les pages de votre organisation."
+        "default_language_desc": "La langue affichée par défaut aux nouveaux visiteurs et utilisée pour les e-mails envoyés au nom de cette organisation. Les membres peuvent toujours changer leur propre langue d'interface."
       },
       "images": {
         "title": "Images et aperçus",
@@ -8721,8 +8712,6 @@
           "preview_empty": "Aucun lien visible"
         },
         "other": {
-          "branding_desc": "Indique si la marque STTI Hub s'affiche sur vos pages publiques.",
-          "branding_title": "Marque STTI Hub",
           "delete_script_title": "Supprimer ce script ?",
           "edit_script": "Modifier le script"
         },

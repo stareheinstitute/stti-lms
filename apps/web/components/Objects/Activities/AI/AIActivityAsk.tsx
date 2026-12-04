@@ -7,8 +7,6 @@ import {
 import { AlertTriangle, BadgeInfo, NotebookTabs, Maximize2, Minimize2, PanelRightOpen, PanelRightClose, PanelTop } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react'
 import { FlaskConical, MessageCircle, X } from 'lucide-react'
-import Image from 'next/image'
-import sttihubAI_logo_black from 'public/sttihub_ai_black_logo.png'
 import React, { useEffect, useRef } from 'react'
 import {
   AIChatBotStateTypes,
@@ -586,12 +584,7 @@ const AIMessagePlaceHolder = (props: {
               delay: 0.17,
             }}
           >
-            <Image
-              width={100}
-              className="mx-auto"
-              src={sttihubAI_logo_black}
-              alt=""
-            />
+            <AIMark size={56} alt="" className="mx-auto flex" />
             <p className="pt-3 text-2xl font-semibold text-white/70 flex justify-center space-x-2 items-center">
               <span className="items-center">{t('common.hello')}</span>
               <span className="capitalize flex space-x-2 items-center">
@@ -1133,12 +1126,7 @@ const AISidePanelPlaceholder = (props: {
               delay: 0.17,
             }}
           >
-            <Image
-              width={80}
-              className="mx-auto"
-              src={sttihubAI_logo_black}
-              alt=""
-            />
+            <AIMark size={44} alt="" className="mx-auto flex" />
             <p className="pt-4 text-lg font-semibold text-white/80 flex flex-col justify-center items-center gap-0.5">
               <span className="flex items-center space-x-2">
                 <span>{t('common.hello')}</span>

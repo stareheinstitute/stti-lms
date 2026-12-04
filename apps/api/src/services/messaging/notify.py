@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 LOOKBACK = timedelta(days=3)
 MIN_DELAY = timedelta(minutes=15)
-COPILOT_LOGO_PATH = "/sttihub_ai_simple_colored.png"
+COPILOT_LOGO_PATH = "/ai-mark.png"
 MAX_ROWS = 5000
 
 

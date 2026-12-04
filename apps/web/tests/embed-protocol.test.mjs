@@ -19,7 +19,6 @@ describe("parseEmbedOptions", () => {
       bgcolor: null,
       textcolor: null,
       locale: null,
-      showLogo: true,
     });
   });
 
@@ -41,11 +40,6 @@ describe("parseEmbedOptions", () => {
     expect(parseEmbedOptions(params("locale=FR-ca"), LOCALES).locale).toBe("fr");
     expect(parseEmbedOptions(params("locale=xx"), LOCALES).locale).toBeNull();
     expect(parseEmbedOptions(params("locale=fr"), []).locale).toBeNull();
-  });
-
-  test("the logo can be turned off", () => {
-    expect(parseEmbedOptions(params("showsttihublogo=false"), LOCALES).showLogo).toBe(false);
-    expect(parseEmbedOptions(params("showsttihublogo=true"), LOCALES).showLogo).toBe(true);
   });
 });
 

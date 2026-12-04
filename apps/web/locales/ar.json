@@ -453,7 +453,6 @@
     "hi": "أهلاً",
     "about": "حول",
     "present": "حاضر",
-    "made_with": "صنع بـ",
     "something_went_wrong": "حدث خطأ ما",
     "something_wrong_happened": "حدث خطأ",
     "error_request": "حدث خطأ أثناء معالجة طلبك",
@@ -5868,27 +5867,13 @@
       "top_navigation": "التنقل العلوي",
       "collapse_sidebar": "طي الشريط الجانبي",
       "expand_sidebar": "توسيع الشريط الجانبي",
-      "open_courses_menu": "فتح قائمة الدورات",
-      "open_assignments_menu": "فتح قائمة الواجبات",
-      "open_users_menu": "فتح قائمة المستخدمين",
-      "open_organization_menu": "فتح قائمة المؤسسة",
       "open_organizations_menu": "فتح قائمة المؤسسات",
-      "open_developers_menu": "فتح قائمة المطورين",
       "open_language_menu": "فتح قائمة اللغات",
       "open_help_menu": "فتح قائمة المساعدة",
       "other": "أخرى",
       "enterprise_edition": "الإصدار المؤسسي",
       "close_menu": "إغلاق القائمة",
       "open_menu": "فتح القائمة",
-      "more_features": "المزيد",
-      "features_off": "معطّلة",
-      "feature_off_badge": "معطّل",
-      "features_locked": "قم بالترقية لإلغاء القفل",
-      "manage_features": "إدارة الميزات",
-      "section_content": "المحتوى",
-      "section_engage": "التفاعل",
-      "section_people": "الأشخاص والأعمال",
-      "section_settings": "الإعدادات",
       "resize_sidebar": "تغيير حجم الشريط الجانبي",
       "open_account_menu": "فتح قائمة الحساب",
       "trial_caption_zero": "فترة {{plan}} التجريبية · الأيام المتبقية: {{count}}",
@@ -5896,7 +5881,17 @@
       "trial_caption_two": "فترة {{plan}} التجريبية · الأيام المتبقية: {{count}}",
       "trial_caption_few": "فترة {{plan}} التجريبية · متبقٍ {{count}} أيام",
       "trial_caption_many": "فترة {{plan}} التجريبية · متبقٍ {{count}} يومًا",
-      "trial_caption_other": "فترة {{plan}} التجريبية · متبقٍ {{count}} يوم"
+      "trial_caption_other": "فترة {{plan}} التجريبية · متبقٍ {{count}} يوم",
+      "section_teach": "التدريس",
+      "section_manage": "الإدارة",
+      "create": "إنشاء",
+      "create_course": "دورة جديدة",
+      "invite_people": "دعوة أشخاص",
+      "view_site": "عرض الموقع",
+      "add_features": "إضافة ميزات",
+      "show_pages": "إظهار صفحات {{section}}",
+      "skip_to_content": "تخطَّ إلى المحتوى",
+      "breadcrumbs": "مسار التنقل"
     },
     "home": {
       "cards": {
@@ -7658,11 +7653,7 @@
         "email_sender_name_placeholder": "اسم منظمتك",
         "email_sender_name_desc": "الاسم الذي يراه المستلمون في رسائل البريد الإلكتروني المُرسَلة لهذه المنظمة: روابط تسجيل الدخول، وإعادة تعيين كلمة المرور، والدعوات، ورسائل التحقق والترحيب. تحمل هذه الرسائل أيضًا شعارك ولون علامتك التجارية على الأزرار وإعداد العلامة المائية. الاسم وحده هو ما يتغير هنا، أما عنوان الإرسال فيبقى عنوان المنصة، وهذا ما يُبقي هذه الرسائل مجتازة لفحوصات SPF و DKIM. اتركه فارغًا لاستخدام الاسم الافتراضي للمنصة.",
         "default_language": "اللغة الافتراضية",
-        "default_language_desc": "اللغة التي يراها الزوار الجدد افتراضيًا واللغة المستخدمة للرسائل المُرسَلة باسم هذه المؤسسة. لا يزال بإمكان الأعضاء تغيير لغة واجهتهم.",
-        "watermark_label": "علامة \"صنع بواسطة STTI Hub\" المائية",
-        "watermark_desc": "إظهار علامة STTI Hub المائية على صفحات منظمتك",
-        "watermark_free_plan": "يتم عرض العلامة المائية دائمًا في الخطة المجانية",
-        "watermark_opt_in": "مخفية في خطتك. فعّلها لإظهار الشارة على صفحات مؤسستك."
+        "default_language_desc": "اللغة التي يراها الزوار الجدد افتراضيًا واللغة المستخدمة للرسائل المُرسَلة باسم هذه المؤسسة. لا يزال بإمكان الأعضاء تغيير لغة واجهتهم."
       },
       "images": {
         "title": "الصور والمعاينات",
@@ -9109,8 +9100,6 @@
           "preview_empty": "لا توجد روابط ظاهرة"
         },
         "other": {
-          "branding_desc": "هل تظهر علامة STTI Hub في صفحاتك العامة.",
-          "branding_title": "علامة STTI Hub التجارية",
           "delete_script_title": "حذف هذا السكربت؟",
           "edit_script": "تعديل السكربت"
         },

@@ -164,7 +164,7 @@ export function DashTabBar({ tabs, className = '', prefetch = true }: DashTabBar
 
           const tabClass = `${base} ${
             tab.active
-              ? 'border-neutral-900 text-neutral-900'
+              ? 'border-[var(--stti-cobalt-ink)] text-neutral-900'
               : 'border-transparent text-neutral-500 hover:text-neutral-800'
           }`
           const activeProps = tab.active ? { 'data-tab-active': '' } : {}

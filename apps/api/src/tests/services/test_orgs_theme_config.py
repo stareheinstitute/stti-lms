@@ -111,13 +111,13 @@ class TestSanitizers:
         with pytest.raises(ValueError, match="font must be a font family name"):
             validate_font_name(raw)
 
-    def test_theme_defaults_are_the_pre_theme_look(self):
+    def test_theme_defaults(self):
         theme = ThemeCustomization()
         assert theme.model_dump() == {
             "preset": "",
             "accent_mode": "neutral",
             "accent_color": "",
-            "header_style": "brand",
+            "header_style": "white",
             "radius": "soft",
             "heading_font": "",
             "button_style": "solid",

@@ -31,6 +31,8 @@ import LanguageSwitcher from '@components/Utils/LanguageSwitcher'
 import GroupMenuItems from '@components/Pages/Groups/GroupMenuItems'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { getMenuColorClasses } from '@services/utils/ts/colorUtils'
+import { DeviceMobile } from '@phosphor-icons/react'
+import { AccountMenuExtras, useAccountDialogs } from './AccountMenuExtras'
 
 interface RoleInfo {
   name: string;
@@ -52,6 +54,7 @@ export const HeaderProfileBox = ({ primaryColor = '' }: { primaryColor?: string 
   const { t, i18n } = useTranslation()
   const { track } = useLHAnalytics()
   const colors = getMenuColorClasses(primaryColor)
+  const { openMobileApp, openFeedback, dialogs } = useAccountDialogs(org, session?.data?.user)
 
   // The user's organizations (deduped) from the session roles, used by the
   // "My Organizations" submenu. Only relevant in multi-org (SaaS) mode, where
@@ -181,6 +184,11 @@ export const HeaderProfileBox = ({ primaryColor = '' }: { primaryColor?: string 
             </li>
             <li>
               <LanguageSwitcher primaryColor={primaryColor} />
+            </li>
+            <li>
+              <button type="button" onClick={openMobileApp} aria-label={t('mobile_app.title', 'Get the mobile app')} title={t('mobile_app.title', 'Get the mobile app')} className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${colors.iconBtn}`}>
+                <DeviceMobile size={18} />
+              </button>
             </li>
             <li>
               <Link
@@ -349,6 +357,7 @@ export const HeaderProfileBox = ({ primaryColor = '' }: { primaryColor?: string 
                     </DropdownMenuSubContent>
                   </DropdownMenuPortal>
                 </DropdownMenuSub>
+                <AccountMenuExtras showHelp={!!rights?.dashboard?.action_access} onMobileApp={openMobileApp} onFeedback={openFeedback} />
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => {
@@ -365,6 +374,7 @@ export const HeaderProfileBox = ({ primaryColor = '' }: { primaryColor?: string 
           </div>
         </div>
       )}
+      {dialogs}
     </div>
   )
 }

@@ -40,7 +40,6 @@ export default function WelcomeTourCard() {
       <Panel className="relative overflow-hidden" data-testid="welcome-tour">
         <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-center">
           <div className="relative min-w-0">
-            <img src="/sttihub-crest.png" alt="" className="relative mb-4 h-9 w-9" />
             <h2 className="relative text-2xl font-bold tracking-tight text-neutral-900">
               {firstName ? t('onboarding.welcome.hello_name', { name: firstName }) : t('onboarding.welcome.title')}
             </h2>

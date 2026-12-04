@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { isStaffRole } from '@/lib/avatars/defaultAvatar'
 import { createPortal } from 'react-dom'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -502,6 +503,7 @@ function PanelShell({
                 userId={String(user.id)}
                 rounded="rounded-full"
                 showProfilePopup={false}
+                staff={role ? isStaffRole(role) : undefined}
               />
             ) : (
               <Skeleton className="w-12 h-12 rounded-full" />

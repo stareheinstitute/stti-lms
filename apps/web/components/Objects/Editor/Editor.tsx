@@ -106,7 +106,8 @@ import {
   shouldGuardNavigationClick,
 } from './unsavedChangesGuard'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
-import { isWhiteLabelPlan } from '@components/Hooks/useSttiHubBranding'
+import { isWhiteLabelPlan } from '@services/plans/plans'
+import { House } from '@phosphor-icons/react'
 import OrgSquareLogo, { OrgInitial } from '@components/Objects/Org/OrgSquareLogo'
 
 interface ConflictInfo {
@@ -649,7 +650,13 @@ function Editor(props: EditorProps) {
                       <OrgSquareLogo org={orgContext} wideInsetClassName="p-0.5" fallback={<OrgInitial org={orgContext} className="text-[11px]" />} />
                     </div>
                   ) : (
-                    <EditorSttiHubLogo />
+                    <span
+                      className="flex h-[25px] w-[25px] items-center justify-center rounded-md bg-white text-neutral-600 ring-1 ring-black/10"
+                      title={t('common.home')}
+                    >
+                      <House size={14} weight="bold" aria-hidden />
+                      <span className="sr-only">{t('common.home')}</span>
+                    </span>
                   )}
                 </Link>
                 <Link target="_blank" href={`/course/${course_uuid}`}>
@@ -867,50 +874,6 @@ function Editor(props: EditorProps) {
       </DynamicActivityContext.Provider>
       </CourseProvider>
       </CollabContext.Provider>
-    </div>
-  )
-}
-
-const logoAnimations = [
-  // Slide up from bottom
-  {
-    initial: { y: 20 },
-    animate: { y: 0 },
-    transition: { delay: 1, type: "spring" as const, stiffness: 120, damping: 20 },
-  },
-  // Fade in with scale
-  {
-    initial: { opacity: 0, scale: 0.5 },
-    animate: { opacity: 1, scale: 1 },
-    transition: { delay: 1, type: "spring" as const, stiffness: 150, damping: 18 },
-  },
-  // Slide down from top
-  {
-    initial: { y: -20 },
-    animate: { y: 0 },
-    transition: { delay: 1, type: "spring" as const, stiffness: 120, damping: 20 },
-  },
-]
-
-const EditorSttiHubLogo = () => {
-  const [animation] = React.useState(
-    () => logoAnimations[Math.floor(Math.random() * logoAnimations.length)]
-  )
-
-  return (
-    <div className="bg-white rounded-md w-[25px] h-[25px] flex items-center justify-center overflow-hidden">
-      <motion.div
-        initial={animation.initial}
-        animate={animation.animate}
-        transition={animation.transition}
-      >
-        <Image
-          src="/sttihub-crest.png"
-          alt="STTI Hub"
-          width={20}
-          height={20}
-        />
-      </motion.div>
     </div>
   )
 }

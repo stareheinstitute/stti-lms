@@ -5,13 +5,10 @@ import { revalidateTags } from '@services/utils/ts/requests'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { toast } from 'react-hot-toast'
-import { Switch } from '@components/ui/switch'
-import { Code, Plus, Trash, PencilSimple, Warning, Stamp, FileCode } from '@phosphor-icons/react'
+import { Code, Plus, Trash, PencilSimple, Warning, FileCode } from '@phosphor-icons/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { getAPIUrl, getTenancy } from '@services/config/config'
-import { usePlan } from '@components/Hooks/usePlan'
-import { isWhiteLabelPlan, showSttiHubBranding } from '@components/Hooks/useSttiHubBranding'
 import { useTranslation } from 'react-i18next'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import {
@@ -21,7 +18,6 @@ import {
   FieldLabel,
   INPUT,
   SectionCard,
-  SettingRow,
   TEXTAREA,
 } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { Notice } from '@components/Dashboard/Pages/Org/OrgSettingsShared/orgSettingsUi'
@@ -37,8 +33,6 @@ const OrgEditOther: React.FC = () => {
   const access_token = session?.data?.tokens?.access_token
   const org = useOrg() as any
   const queryClient = useQueryClient()
-  const plan = usePlan()
-  const isFree = plan === 'free'
   // Matches lib/orgScripts: on a multi-tenant deployment scripts only run on
   // the org's custom domain.
   const isMultiTenant = getTenancy() === 'multi'
@@ -49,39 +43,6 @@ const OrgEditOther: React.FC = () => {
   const [formErrors, setFormErrors] = React.useState<{ name?: string; content?: string }>({})
   const [savingScript, setSavingScript] = React.useState(false)
   const [deleteTarget, setDeleteTarget] = React.useState<Script | null>(null)
-
-  // Watermark state
-  const isWhiteLabel = isWhiteLabelPlan(plan)
-  const [watermarkEnabled, setWatermarkEnabled] = React.useState<boolean>(() => showSttiHubBranding(org, plan))
-  const [isWatermarkSaving, setIsWatermarkSaving] = React.useState(false)
-
-  const updateWatermark = async (enabled: boolean) => {
-    if (isFree && !enabled) {
-      toast.error(t('dashboard.organization.settings.watermark_free_plan'))
-      return
-    }
-    setIsWatermarkSaving(true)
-    setWatermarkEnabled(enabled)
-    const loadingToast = toast.loading(t('dashboard.organization.settings.updating'))
-    try {
-      const response = await fetch(`${getAPIUrl()}orgs/${org.id}/config/watermark?watermark_enabled=${enabled}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${access_token}`,
-        },
-      })
-      if (!response.ok) throw new Error('Failed to update watermark')
-      await revalidateTags(['organizations'], org.slug)
-      queryClient.invalidateQueries({ queryKey: queryKeys.org.detail(org.slug) })
-      toast.success(t('dashboard.organization.settings.update_success'), { id: loadingToast })
-    } catch {
-      setWatermarkEnabled(!enabled)
-      toast.error(t('dashboard.organization.settings.update_error'), { id: loadingToast })
-    } finally {
-      setIsWatermarkSaving(false)
-    }
-  }
 
   // Initialize scripts from org
   React.useEffect(() => {
@@ -141,31 +102,6 @@ const OrgEditOther: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      <SectionCard
-        icon={<Stamp size={18} />}
-        title={t('dashboard.organization.settings_ui.other.branding_title')}
-        description={t('dashboard.organization.settings_ui.other.branding_desc')}
-      >
-        <SettingRow
-          title={<label htmlFor="watermark" className="cursor-pointer">{t('dashboard.organization.settings.watermark_label')}</label>}
-          description={
-            isWhiteLabel
-              ? t('dashboard.organization.settings.watermark_opt_in')
-              : isFree
-                ? t('dashboard.organization.settings.watermark_free_plan')
-                : t('dashboard.organization.settings.watermark_desc')
-          }
-          control={
-            <Switch
-              id="watermark"
-              checked={watermarkEnabled}
-              onCheckedChange={updateWatermark}
-              disabled={isWatermarkSaving || isFree}
-            />
-          }
-        />
-      </SectionCard>
-
       <SectionCard
         icon={<Code size={18} />}
         title={t('dashboard.organization.scripts.title')}

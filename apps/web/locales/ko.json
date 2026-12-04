@@ -447,7 +447,6 @@
     "hi": "안녕하세요",
     "about": "정보",
     "present": "출석",
-    "made_with": "제작:",
     "something_went_wrong": "문제가 발생했습니다",
     "something_wrong_happened": "예기치 않은 오류가 발생했습니다",
     "error_request": "요청을 처리하는 동안 오류가 발생했습니다",
@@ -5485,30 +5484,26 @@
       "top_navigation": "상단 탐색",
       "collapse_sidebar": "사이드바 접기",
       "expand_sidebar": "사이드바 펼치기",
-      "open_courses_menu": "코스 메뉴 열기",
-      "open_assignments_menu": "과제 메뉴 열기",
-      "open_users_menu": "사용자 메뉴 열기",
-      "open_organization_menu": "조직 메뉴 열기",
       "open_organizations_menu": "조직 목록 메뉴 열기",
-      "open_developers_menu": "개발자 메뉴 열기",
       "open_language_menu": "언어 메뉴 열기",
       "open_help_menu": "도움말 메뉴 열기",
       "other": "기타",
       "enterprise_edition": "Enterprise Edition",
       "close_menu": "메뉴 닫기",
       "open_menu": "메뉴 열기",
-      "more_features": "더보기",
-      "features_off": "꺼진 기능",
-      "feature_off_badge": "꺼짐",
-      "features_locked": "업그레이드하여 잠금 해제",
-      "manage_features": "기능 관리",
-      "section_content": "콘텐츠",
-      "section_engage": "참여",
-      "section_people": "사람 및 비즈니스",
-      "section_settings": "설정",
       "resize_sidebar": "사이드바 크기 조절",
       "open_account_menu": "계정 메뉴 열기",
-      "trial_caption_other": "{{plan}} 체험 · {{count}}일 남음"
+      "trial_caption_other": "{{plan}} 체험 · {{count}}일 남음",
+      "section_teach": "교육",
+      "section_manage": "관리",
+      "create": "만들기",
+      "create_course": "새 강의",
+      "invite_people": "사람 초대",
+      "view_site": "사이트 보기",
+      "add_features": "기능 추가",
+      "show_pages": "{{section}} 페이지 표시",
+      "skip_to_content": "본문으로 건너뛰기",
+      "breadcrumbs": "이동 경로"
     },
     "home": {
       "cards": {
@@ -7174,11 +7169,7 @@
         "email_sender_name_placeholder": "조직 이름",
         "email_sender_name_desc": "이 조직에서 발송하는 이메일(로그인 링크, 비밀번호 재설정, 초대, 인증, 환영 이메일)에서 수신자에게 표시되는 이름입니다. 이러한 이메일에는 로고, 버튼의 브랜드 색상, 워터마크 설정도 적용됩니다. 여기서는 이름만 바뀌며, 발신 주소는 플랫폼의 주소로 유지되어 SPF 및 DKIM 검증을 통과할 수 있습니다. 비워 두면 플랫폼 기본값을 사용합니다.",
         "default_language": "기본 언어",
-        "default_language_desc": "새 방문자에게 기본으로 표시되는 언어이며, 이 조직을 대신해 발송되는 이메일에 사용되는 언어입니다. 구성원은 자신의 UI 언어를 계속 전환할 수 있습니다.",
-        "watermark_label": "\"Made with STTI Hub\" 워터마크",
-        "watermark_desc": "조직 페이지에 STTI Hub 브랜드 워터마크 표시",
-        "watermark_free_plan": "무료 플랜에서는 워터마크가 항상 표시됩니다",
-        "watermark_opt_in": "현재 플랜에서는 숨겨져 있습니다. 켜면 조직 페이지에 배지가 표시됩니다."
+        "default_language_desc": "새 방문자에게 기본으로 표시되는 언어이며, 이 조직을 대신해 발송되는 이메일에 사용되는 언어입니다. 구성원은 자신의 UI 언어를 계속 전환할 수 있습니다."
       },
       "images": {
         "title": "이미지 및 미리보기",
@@ -8585,8 +8576,6 @@
           "preview_empty": "표시되는 링크가 없습니다"
         },
         "other": {
-          "branding_desc": "공개 페이지에 STTI Hub 로고를 표시할지 설정합니다.",
-          "branding_title": "STTI Hub 브랜딩",
           "delete_script_title": "이 스크립트를 삭제하시겠습니까?",
           "edit_script": "스크립트 편집"
         },

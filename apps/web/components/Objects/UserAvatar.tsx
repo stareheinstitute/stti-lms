@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import UserProfilePopup from './UserProfilePopup'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
+import { defaultAvatar } from '@/lib/avatars/defaultAvatar'
 import { getUserByUsername, getUser } from '@services/users/users'
 
 type UserAvatarProps = {
@@ -20,6 +22,8 @@ type UserAvatarProps = {
   userId?: string
   username?: string
   shadow?: string
+  /** Whether the person shown is staff, when the caller knows their role. */
+  staff?: boolean
 }
 
 function UserAvatar(props: UserAvatarProps) {
@@ -29,6 +33,16 @@ function UserAvatar(props: UserAvatarProps) {
   const params = useParams() as any
   const [userData, setUserData] = useState<any>(null)
   const [erroredUrl, setErroredUrl] = useState<string | null>(null)
+  const { isAdmin: viewerIsStaff } = useAdminStatus()
+
+  // Only the signed-in person's role is known here; anyone else counts as a
+  // student unless the caller says otherwise.
+  const me = session?.data?.user
+  const namesSomeone = Boolean(props.userId || props.username)
+  const showsMe = namesSomeone
+    ? (!!props.userId && String(me?.id) === props.userId) || (!!props.username && me?.username === props.username)
+    : !props.avatar_url && !props.predefined_avatar
+  const emptyAvatarUrl = getUriWithOrg(params.orgslug, defaultAvatar(props.staff ?? Boolean(showsMe && viewerIsStaff)))
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -73,8 +87,7 @@ function UserAvatar(props: UserAvatarProps) {
   const getAvatarUrl = (): string => {
     // If predefined avatar is specified
     if (props.predefined_avatar) {
-      const avatarType = props.predefined_avatar === 'ai' ? 'ai_avatar.png' : 'empty_avatar.png'
-      return getUriWithOrg(params.orgslug, `/${avatarType}`)
+      return props.predefined_avatar === 'ai' ? getUriWithOrg(params.orgslug, '/ai-mark.png') : emptyAvatarUrl
     }
 
     // If avatar_url prop is provided
@@ -106,7 +119,7 @@ function UserAvatar(props: UserAvatarProps) {
     // If a specific userId or username was requested but user has no avatar,
     // don't fall back to session avatar - use empty avatar instead
     if (props.userId || props.username) {
-      return getUriWithOrg(params.orgslug, '/empty_avatar.png')
+      return emptyAvatarUrl
     }
 
     // Only use session avatar when no specific user is requested
@@ -120,11 +133,9 @@ function UserAvatar(props: UserAvatarProps) {
       return getUserAvatarMediaDirectory(session.data.user.user_uuid, avatarUrl)
     }
 
-    // Fallback to empty avatar
-    return getUriWithOrg(params.orgslug, '/empty_avatar.png')
+    return emptyAvatarUrl
   }
 
-  const emptyAvatarUrl = getUriWithOrg(params.orgslug, '/empty_avatar.png')
   const resolvedAvatarUrl = getAvatarUrl()
   // Tracking the failed URL (rather than a boolean) resets automatically when
   // the resolved source changes, avoiding a setState-in-effect.

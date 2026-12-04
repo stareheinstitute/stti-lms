@@ -447,7 +447,6 @@
     "hi": "Hai",
     "about": "Tentang",
     "present": "Hadir",
-    "made_with": "Dibuat dengan",
     "something_went_wrong": "Terjadi kesalahan",
     "something_wrong_happened": "Terjadi kesalahan yang tidak terduga",
     "error_request": "Terjadi kesalahan saat memproses permintaan Anda",
@@ -5485,30 +5484,26 @@
       "top_navigation": "Navigasi atas",
       "collapse_sidebar": "Ciutkan bilah samping",
       "expand_sidebar": "Perluas bilah samping",
-      "open_courses_menu": "Buka menu kursus",
-      "open_assignments_menu": "Buka menu tugas",
-      "open_users_menu": "Buka menu pengguna",
-      "open_organization_menu": "Buka menu organisasi",
       "open_organizations_menu": "Buka menu organisasi",
-      "open_developers_menu": "Buka menu pengembang",
       "open_language_menu": "Buka menu bahasa",
       "open_help_menu": "Buka menu bantuan",
       "other": "Lainnya",
       "enterprise_edition": "Enterprise Edition",
       "close_menu": "Tutup menu",
       "open_menu": "Buka menu",
-      "more_features": "Lainnya",
-      "features_off": "Dimatikan",
-      "feature_off_badge": "Mati",
-      "features_locked": "Upgrade untuk membuka",
-      "manage_features": "Kelola fitur",
-      "section_content": "Konten",
-      "section_engage": "Libatkan",
-      "section_people": "Orang & bisnis",
-      "section_settings": "Pengaturan",
       "resize_sidebar": "Ubah ukuran bilah sisi",
       "open_account_menu": "Buka menu akun",
-      "trial_caption_other": "Uji coba {{plan}} · sisa {{count}} hari"
+      "trial_caption_other": "Uji coba {{plan}} · sisa {{count}} hari",
+      "section_teach": "Mengajar",
+      "section_manage": "Kelola",
+      "create": "Buat",
+      "create_course": "Kursus baru",
+      "invite_people": "Undang orang",
+      "view_site": "Lihat situs",
+      "add_features": "Tambah fitur",
+      "show_pages": "Tampilkan halaman di {{section}}",
+      "skip_to_content": "Lompat ke konten",
+      "breadcrumbs": "Remah roti"
     },
     "home": {
       "cards": {
@@ -7174,11 +7169,7 @@
         "email_sender_name_placeholder": "Nama organisasi Anda",
         "email_sender_name_desc": "Nama yang dilihat penerima pada email yang dikirim untuk organisasi ini: tautan login, reset kata sandi, undangan, email verifikasi, dan email selamat datang. Email tersebut juga membawa logo Anda, warna merek pada tombol, dan pengaturan watermark Anda. Hanya namanya yang berubah di sini; alamat pengirim tetap milik platform, yang menjaga email ini lolos pemeriksaan SPF dan DKIM. Biarkan kosong untuk menggunakan default platform.",
         "default_language": "Bahasa default",
-        "default_language_desc": "Bahasa yang dilihat pengunjung baru secara default dan bahasa yang digunakan untuk email yang dikirim atas nama organisasi ini. Anggota tetap dapat mengganti bahasa antarmuka mereka.",
-        "watermark_label": "Watermark \"Made with STTI Hub\"",
-        "watermark_desc": "Tampilkan watermark branding STTI Hub di halaman organisasi Anda",
-        "watermark_free_plan": "Watermark selalu ditampilkan pada paket gratis",
-        "watermark_opt_in": "Disembunyikan di paket Anda. Aktifkan untuk menampilkan lencana di halaman organisasi Anda."
+        "default_language_desc": "Bahasa yang dilihat pengunjung baru secara default dan bahasa yang digunakan untuk email yang dikirim atas nama organisasi ini. Anggota tetap dapat mengganti bahasa antarmuka mereka."
       },
       "images": {
         "title": "Gambar & Pratinjau",
@@ -8585,8 +8576,6 @@
           "preview_empty": "Tidak ada tautan yang terlihat"
         },
         "other": {
-          "branding_desc": "Menentukan apakah logo STTI Hub tampil di halaman publik Anda.",
-          "branding_title": "Branding STTI Hub",
           "delete_script_title": "Hapus skrip ini?",
           "edit_script": "Edit skrip"
         },

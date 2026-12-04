@@ -18,16 +18,10 @@ import { useMediaQuery } from 'usehooks-ts'
 import { useTranslation } from 'react-i18next'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import {
-  Question,
-  Book,
-  Globe,
-  ChatCircleDots,
   SquaresFour,
-  HouseSimple,
+  CaretDown,
   CalendarDots,
 } from '@phosphor-icons/react'
-import { DiscordIcon } from '@components/Objects/Icons/DiscordIcon'
-import MobileAppButton from './MobileAppButton'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,18 +45,13 @@ import {
 } from '@components/ui/tooltip'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { Keys } from '@components/Objects/Shortcuts/Kbd'
-import { useShowSttiHubBranding } from '@components/Hooks/useSttiHubBranding'
+import { isWhiteLabelPlan } from '@services/plans/plans'
+import { usePlan } from '@components/Hooks/usePlan'
 import { useFocusPref } from '@components/Pages/Activity/focusModePref'
+import ContinueButton from '@components/Navigation/ContinueButton'
 
 // The notification bell (signed-in only); its dropdown loads on first open.
 const NotificationBell = dynamic(() => import('@components/Notifications/NotificationBell'), { ssr: false })
-
-// Only shows on demand (feedback button), so keep it out of every page's
-// initial bundle.
-const FeedbackModal = dynamic(
-  () => import('@components/Objects/Modals/FeedbackModal').then((m) => m.FeedbackModal),
-  { ssr: false }
-)
 
 export const OrgMenu = (props: any) => {
   const orgslug = props.orgslug
@@ -77,9 +66,6 @@ export const OrgMenu = (props: any) => {
   const { t } = useTranslation()
   const { rights } = useAdminStatus()
   const [logoBroken, setLogoBroken] = useState(false)
-  const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
-  // Mounted on first open and kept, so the close animation and draft survive.
-  const [feedbackModalMounted, setFeedbackModalMounted] = useState(false)
   const { isVisible: isJoinBannerVisible } = useJoinBannerVisible()
   const { track } = useLHAnalytics()
 
@@ -98,7 +84,7 @@ export const OrgMenu = (props: any) => {
   // The phone tab bar is white: a pale accent is darkened until it reads.
   const tabAccentRaw = resolveAccent(theme) || theme.color
   const tabAccent = tabAccentRaw ? ensureContrast(tabAccentRaw, '#ffffff', 3) : ''
-  const showBranding = useShowSttiHubBranding()
+  const whiteLabel = isWhiteLabelPlan(usePlan())
 
   // Filter dashboard menu items by resolved_features from API
   const rf = config?.resolved_features
@@ -120,11 +106,11 @@ export const OrgMenu = (props: any) => {
 
   return (
     <>
-      <div className="backdrop-blur-lg h-[60px] blur-3xl" style={{ zIndex: 'var(--z-behind)', marginTop: topOffset }}></div>
+      <div aria-hidden className="h-[60px]" style={{ marginTop: topOffset }} />
       <nav
         {...navPrefetch}
         aria-label={t('dashboard.nav.top_navigation')}
-        className={`backdrop-blur-lg fixed start-0 end-0 h-[60px] ${!primaryColor ? (header.glass ? 'bg-white/55 border-b border-black/5' : 'bg-white/90 nice-shadow') : ''}`}
+        className={`fixed start-0 end-0 h-[60px] ${!primaryColor ? (header.glass ? 'backdrop-blur-lg bg-white/70 border-b border-black/5' : 'bg-white border-b border-neutral-200') : ''}`}
         style={{
           zIndex: 'var(--z-nav)',
           backgroundColor: primaryColor || undefined,
@@ -132,7 +118,7 @@ export const OrgMenu = (props: any) => {
         }}
       >
         <div className="lh-header-inner flex items-center justify-between w-full max-w-(--breakpoint-2xl) mx-auto px-4 sm:px-6 lg:px-8 h-full">
-          <div className="flex items-center space-x-5 max-lg:min-w-0">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <div className="logo flex shrink-0">
               <Link href={getUriWithOrg(orgslug, '/')} prefetch className="shrink-0">
                 <div className="flex w-auto h-9 rounded-md items-center m-auto py-1 justify-center">
@@ -146,7 +132,7 @@ export const OrgMenu = (props: any) => {
                       onError={() => setLogoBroken(true)}
                       className="h-full w-auto max-w-[150px] lg:max-w-[180px] shrink-0 object-contain rounded-md"
                     />
-                  ) : showBranding ? (
+                  ) : !whiteLabel ? (
                     <SttiHubLogo logoFilter={colors.logoFilter} />
                   ) : (
                     <span className={`text-lg font-bold truncate max-w-[200px] ${colors.text}`}>{org?.name}</span>
@@ -154,44 +140,22 @@ export const OrgMenu = (props: any) => {
                 </div>
               </Link>
             </div>
-            <div className="hidden lg:flex">
+            <div className="hidden min-w-0 flex-1 lg:flex">
               <MenuLinks orgslug={orgslug} primaryColor={primaryColor} />
             </div>
           </div>
 
-          {/* Search Section */}
-          {/* The header never fit a full search next to labelled links and
-              the profile name: the slot takes what is left and the trigger
-              adapts to it (icon, short label, full field), but never goes
-              below the icon so search can't vanish from the header. */}
-          <div className="lh-header-search hidden lg:flex flex-1 min-w-12 justify-center max-w-lg px-1.5 min-[1536px]:min-w-[4.25rem] 2xl:px-4 min-[1780px]:min-w-60">
+          {/* The search trigger sizes itself to its slot: an icon, a short label or the full field. */}
+          <div className="lh-header-search hidden w-12 shrink-0 justify-end px-1.5 lg:flex xl:w-52 min-[1780px]:w-72">
             <SearchTrigger className="w-full" primaryColor={primaryColor} />
           </div>
 
           <div className="flex items-center space-x-2">
-            {/* Progress / Trail */}
-            <AuthenticatedClientElement checkMethod="authentication">
-              <div className="hidden lg:flex">
-                <TooltipProvider delayDuration={0}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Link
-                        href={getUriWithOrg(orgslug, '/trail')}
-                        prefetch
-                        className={`p-2 rounded-lg transition-colors ${colors.iconBtn}`}
-                        aria-label={t('courses.progress')}
-                      >
-                        <HouseSimple size={20} weight="fill" />
-                      </Link>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom" className="flex items-center gap-2 text-xs">
-                      {t('courses.progress')}
-                      <Keys keys="g t" />
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
-            </AuthenticatedClientElement>
+            <div className="hidden lg:flex">
+              <AuthenticatedClientElement checkMethod="authentication">
+                <ContinueButton orgslug={orgslug} />
+              </AuthenticatedClientElement>
+            </div>
             {/* Calendar */}
             <AuthenticatedClientElement checkMethod="authentication">
               <div className="hidden lg:flex">
@@ -203,7 +167,7 @@ export const OrgMenu = (props: any) => {
                         className={`p-2 rounded-lg transition-colors ${colors.iconBtn}`}
                         aria-label={t('calendar.title')}
                       >
-                        <CalendarDots size={20} weight="fill" />
+                        <CalendarDots size={20} />
                       </Link>
                     </TooltipTrigger>
                     <TooltipContent side="bottom" className="flex items-center gap-2 text-xs">
@@ -214,14 +178,6 @@ export const OrgMenu = (props: any) => {
                 </TooltipProvider>
               </div>
             </AuthenticatedClientElement>
-            {/* Mobile app: org details and a QR code the STTI Hub app scans to connect */}
-            <div className="hidden lg:flex">
-              <MobileAppButton
-                org={org}
-                orgslug={orgslug}
-                className={`p-2 rounded-lg transition-colors ${colors.iconBtn}`}
-              />
-            </div>
             {/* Inbox: notifications and messages behind one button, one badge */}
             <AuthenticatedClientElement checkMethod="authentication">
               <div className="hidden lg:flex">
@@ -238,27 +194,17 @@ export const OrgMenu = (props: any) => {
             {session?.status === 'authenticated' && rights?.dashboard?.action_access && (
               <span aria-hidden className={`hidden lg:block w-px h-5 mx-1.5 bg-current opacity-15 ${colors.text}`} />
             )}
-            {/* Dashboard Dropdown - Only visible to admins */}
+            {/* Dashboard menu - only for people who can open it */}
             {session?.status === 'authenticated' && rights?.dashboard?.action_access && (
               <div className="hidden lg:flex">
                 <DropdownMenu>
-                  <TooltipProvider delayDuration={0}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            className={`p-2 rounded-lg transition-colors ${colors.iconBtn}`}
-                            aria-label={t('common.dashboard')}
-                          >
-                            <SquaresFour size={20} weight="fill" />
-                          </button>
-                        </DropdownMenuTrigger>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" className="text-xs">
-                        {t('common.dashboard')}
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  <DropdownMenuTrigger asChild>
+                    <button type="button" className={`flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold transition-colors ${colors.iconBtn}`}>
+                      <SquaresFour size={18} aria-hidden />
+                      <span>{t('common.dashboard')}</span>
+                      <CaretDown size={12} weight="bold" aria-hidden />
+                    </button>
+                  </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel className="flex items-center gap-2">
                       <SquaresFour size={16} weight="fill" />
@@ -280,82 +226,6 @@ export const OrgMenu = (props: any) => {
                         </DropdownMenuItem>
                       )
                     })}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            )}
-
-            {/* Help Dropdown - Only visible to admins/maintainers/instructors */}
-            {session?.status === 'authenticated' && rights?.dashboard?.action_access && (
-              <div className="hidden lg:flex">
-                <DropdownMenu>
-                  <TooltipProvider delayDuration={0}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            className={`p-2 rounded-lg transition-colors ${colors.iconBtn}`}
-                            aria-label={t('common.help')}
-                          >
-                            <Question size={20} weight="fill" />
-                          </button>
-                        </DropdownMenuTrigger>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" className="text-xs">
-                        {t('common.help')}
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                  <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel className="flex items-center gap-2">
-                      <Question size={16} weight="fill" />
-                      <span>{t('common.help')}</span>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <a
-                        href="https://docs.sttihub-app.example"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2"
-                      >
-                        <Book size={16} weight="fill" />
-                        <span>{t('common.help_menu.documentation')}</span>
-                      </a>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <a
-                        href="https://sttihub-app.example"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2"
-                      >
-                        <Globe size={16} weight="fill" />
-                        <span>{t('common.help_menu.website')}</span>
-                      </a>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <a
-                        href="http://sttihub-to.example/discord"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2"
-                      >
-                        <DiscordIcon size={16} />
-                        <span>{t('common.help_menu.discord')}</span>
-                      </a>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={() => {
-                        setFeedbackModalMounted(true)
-                        setFeedbackModalOpen(true)
-                      }}
-                      className="flex items-center gap-2"
-                    >
-                      <ChatCircleDots size={16} weight="fill" />
-                      <span>{t('common.help_menu.report_feedback')}</span>
-                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -404,17 +274,6 @@ export const OrgMenu = (props: any) => {
         </div>
       </nav>
       <MobileTabBar orgslug={orgslug} primaryColor={tabAccent} />
-
-      {/* Feedback Modal */}
-      {feedbackModalMounted && (
-        <FeedbackModal
-          open={feedbackModalOpen}
-          onOpenChange={setFeedbackModalOpen}
-          theme="light"
-          userName={session?.data?.user?.username}
-          userEmail={session?.data?.user?.email}
-        />
-      )}
 
     </>
   )

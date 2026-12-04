@@ -4,8 +4,6 @@ import { useTranslation, Trans } from 'react-i18next'
 import Link from 'next/link'
 import { getUriWithOrg } from '@services/config/config'
 import { cn } from '@/lib/utils'
-import { usePlan } from '@components/Hooks/usePlan'
-import { isWhiteLabelPlan } from '@components/Hooks/useSttiHubBranding'
 import { AuthDots } from '@components/Auth/AuthUI'
 import { AuthLogoTile, readAuthBranding, UNSPLASH_UTM } from '@components/Auth/AuthBrandMark'
 
@@ -26,7 +24,6 @@ interface AuthBrandingPanelProps {
  */
 export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }: AuthBrandingPanelProps) {
   const { t } = useTranslation()
-  const isWhiteLabel = isWhiteLabelPlan(usePlan())
   const { welcomeMessage, imageUrl, textColor, unsplash } = readAuthBranding(org)
   const noOrg = !org
   const hasPhoto = !noOrg && !!imageUrl
@@ -80,17 +77,6 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }:
           </div>
         ) : (
           <>
-            {/* STTI Hub mark, never on white-label plans. */}
-            {!isWhiteLabel && (
-              <img
-                src="/sttihub-crest.png"
-                alt=""
-                width={40}
-                height={40}
-                className="opacity-90"
-              />
-            )}
-
             <div className="flex flex-1 items-center justify-center">
               <div className={cn('flex max-w-sm flex-col items-center text-center', light ? 'text-white' : 'text-neutral-900')}>
                 <Link

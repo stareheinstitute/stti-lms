@@ -448,7 +448,6 @@
     "hi": "سلام",
     "about": "درباره",
     "present": "حال",
-    "made_with": "ساخته شده با",
     "something_went_wrong": "خطایی رخ داد",
     "something_wrong_happened": "مشکلی پیش آمد",
     "error_request": "در حین پردازش درخواست شما خطایی رخ داد",
@@ -5506,31 +5505,27 @@
       "top_navigation": "ناوبری بالا",
       "collapse_sidebar": "جمع کردن نوار کناری",
       "expand_sidebar": "باز کردن نوار کناری",
-      "open_courses_menu": "باز کردن منوی دوره‌ها",
-      "open_assignments_menu": "باز کردن منوی تکلیف‌ها",
-      "open_users_menu": "باز کردن منوی کاربران",
-      "open_organization_menu": "باز کردن منوی سازمان",
       "open_organizations_menu": "باز کردن منوی سازمان‌ها",
-      "open_developers_menu": "باز کردن منوی توسعه‌دهندگان",
       "open_language_menu": "باز کردن منوی زبان",
       "open_help_menu": "باز کردن منوی راهنما",
       "other": "سایر",
       "enterprise_edition": "نسخهٔ سازمانی",
       "close_menu": "بستن منو",
       "open_menu": "باز کردن منو",
-      "more_features": "بیشتر",
-      "features_off": "غیرفعال",
-      "feature_off_badge": "خاموش",
-      "features_locked": "برای باز کردن، ارتقا دهید",
-      "manage_features": "مدیریت ویژگی‌ها",
-      "section_content": "محتوا",
-      "section_engage": "تعامل",
-      "section_people": "افراد و کسب‌وکار",
-      "section_settings": "تنظیمات",
       "resize_sidebar": "تغییر اندازه نوار کناری",
       "open_account_menu": "باز کردن منوی حساب",
       "trial_caption_one": "دورهٔ آزمایشی {{plan}} · {{count}} روز مانده",
-      "trial_caption_other": "دورهٔ آزمایشی {{plan}} · {{count}} روز مانده"
+      "trial_caption_other": "دورهٔ آزمایشی {{plan}} · {{count}} روز مانده",
+      "section_teach": "تدریس",
+      "section_manage": "مدیریت",
+      "create": "ایجاد",
+      "create_course": "دوره جدید",
+      "invite_people": "دعوت از افراد",
+      "view_site": "مشاهده سایت",
+      "add_features": "افزودن قابلیت‌ها",
+      "show_pages": "نمایش صفحه‌های {{section}}",
+      "skip_to_content": "رفتن به محتوا",
+      "breadcrumbs": "مسیر راهنما"
     },
     "home": {
       "cards": {
@@ -7196,11 +7191,7 @@
         "email_sender_name_placeholder": "نام سازمان شما",
         "email_sender_name_desc": "نامی که گیرندگان روی ایمیل‌های ارسالی برای این سازمان می‌بینند: پیوندهای ورود، بازنشانی رمز عبور، دعوت‌نامه‌ها، ایمیل‌های تأیید و خوشامدگویی. این ایمیل‌ها لوگو، رنگ برند روی دکمه‌ها و تنظیم واترمارک شما را نیز دارند. در اینجا فقط نام تغییر می‌کند؛ نشانی ارسال همان نشانی پلتفرم می‌ماند، که باعث می‌شود این ایمیل‌ها بررسی‌های SPF و DKIM را بگذرانند. برای استفاده از پیش‌فرض پلتفرم خالی بگذارید.",
         "default_language": "زبان پیش‌فرض",
-        "default_language_desc": "زبانی که بازدیدکنندگان جدید به طور پیش‌فرض می‌بینند و زبانی که برای ایمیل‌های ارسال شده از طرف این سازمان استفاده می‌شود. اعضا همچنان می‌توانند زبان رابط کاربری خود را تغییر دهند.",
-        "watermark_label": "واترمارک \"ساخته شده با STTI Hub\"",
-        "watermark_desc": "نمایش واترمارک برند STTI Hub در صفحات سازمان شما",
-        "watermark_free_plan": "واترمارک همیشه در طرح رایگان نشان داده می‌شود",
-        "watermark_opt_in": "در طرح شما پنهان است. برای نمایش نشان در صفحه‌های سازمانتان آن را روشن کنید."
+        "default_language_desc": "زبانی که بازدیدکنندگان جدید به طور پیش‌فرض می‌بینند و زبانی که برای ایمیل‌های ارسال شده از طرف این سازمان استفاده می‌شود. اعضا همچنان می‌توانند زبان رابط کاربری خود را تغییر دهند."
       },
       "images": {
         "title": "تصاویر و پیش‌نمایش‌ها",
@@ -8607,8 +8598,6 @@
           "preview_empty": "هیچ پیوندی نمایان نیست"
         },
         "other": {
-          "branding_desc": "آیا نشان STTI Hub در صفحه‌های عمومی شما نمایش داده شود.",
-          "branding_title": "برندینگ STTI Hub",
           "delete_script_title": "این اسکریپت حذف شود؟",
           "edit_script": "ویرایش اسکریپت"
         },

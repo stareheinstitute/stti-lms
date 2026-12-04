@@ -1,6 +1,8 @@
 'use client'
 import Link from 'next/link'
 import React, { ReactNode } from 'react'
+import { CaretLeft, CaretRight } from '@phosphor-icons/react'
+import { useTranslation } from 'react-i18next'
 
 export interface BreadcrumbItem {
   label: string
@@ -12,56 +14,49 @@ interface BreadcrumbsProps {
   items: BreadcrumbItem[]
 }
 
-const ChevronDivider = () => (
-  <svg
-    width="8"
-    height="100%"
-    viewBox="0 0 8 28"
-    fill="none"
-    className="h-full text-gray-200"
-    preserveAspectRatio="none"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <path d="M1 0 L7 14 L1 28" stroke="currentColor" strokeWidth="1" fill="none" />
-  </svg>
-)
+const LINK = 'rounded text-neutral-500 outline-none transition-colors hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[var(--stti-cobalt-ink)]'
 
+/**
+ * Where you are, as a plain text trail. A single crumb would only repeat the
+ * page title, so nothing is drawn. Phones show just the way back: the nearest
+ * parent that has an address.
+ */
 export function Breadcrumbs({ items }: BreadcrumbsProps) {
+  const { t } = useTranslation()
+  if (items.length < 2) return null
+  const parent = items.slice(0, -1).reverse().find((item) => item.href)
+
   return (
-    <nav className="flex items-center min-w-0 max-w-full">
-      <ol className="flex items-center min-w-0 max-w-full text-[13px] font-medium rounded-lg bg-white overflow-hidden nice-shadow">
+    <nav aria-label={t('dashboard.nav.breadcrumbs')} className="flex min-w-0 max-w-full items-center text-[13px] font-medium">
+      {parent?.href && (
+        <Link href={parent.href} data-back="" className={`${LINK} flex min-h-9 min-w-0 items-center gap-1 sm:hidden`}>
+          <CaretLeft size={14} weight="bold" aria-hidden className="shrink-0 rtl:rotate-180" />
+          <span className="sr-only">{t('common.back')}: </span>
+          <span className="truncate">{parent.label}</span>
+        </Link>
+      )}
+      <ol className={`min-w-0 max-w-full items-center gap-1.5 ${parent ? 'hidden sm:flex' : 'flex'}`}>
         {items.map((item, index) => {
           const isLast = index === items.length - 1
-          const isFirst = index === 0
-
+          const content = (
+            <>
+              {index === 0 && item.icon}
+              <span className="truncate max-w-[150px] lg:max-w-[300px]">{item.label}</span>
+            </>
+          )
           return (
             <React.Fragment key={index}>
               {index > 0 && (
-                <li className="flex items-center shrink-0 h-9 sm:h-8">
-                  <ChevronDivider />
+                <li aria-hidden className="shrink-0 text-neutral-400">
+                  <CaretRight size={11} weight="bold" className="rtl:rotate-180" />
                 </li>
               )}
-              {/* min-w-0 lets a long trail shrink to the phone's width;
-                  the last crumb gives way first. */}
-              <li className={`flex items-center h-9 sm:h-8 ${isLast ? 'min-w-0' : 'shrink-0'}`}>
+              {/* The last crumb gives way first when the trail is too long. */}
+              <li className={`flex items-center ${isLast ? 'min-w-0' : 'shrink-0'}`}>
                 {item.href && !isLast ? (
-                  <Link
-                    href={item.href}
-                    className={`flex items-center h-full text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors ${
-                      isFirst && item.icon ? 'gap-1.5 px-2.5' : 'px-2.5'
-                    }`}
-                  >
-                    {item.icon}
-                    <span className="truncate max-w-[110px] sm:max-w-[150px] lg:max-w-[260px]">{item.label}</span>
-                  </Link>
+                  <Link href={item.href} className={`${LINK} flex min-h-8 items-center gap-1.5`}>{content}</Link>
                 ) : (
-                  <span className={`flex items-center min-w-0 h-full text-gray-900 ${
-                    isFirst && item.icon ? 'gap-1.5 px-2.5' : 'px-2.5'
-                  }`}>
-                    {item.icon}
-                    <span className="truncate max-w-[200px] lg:max-w-[320px]">{item.label}</span>
-                  </span>
+                  <span aria-current={isLast ? 'page' : undefined} className="flex min-h-8 min-w-0 items-center gap-1.5 text-neutral-900">{content}</span>
                 )}
               </li>
             </React.Fragment>

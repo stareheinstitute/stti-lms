@@ -1,10 +1,10 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, DeviceMobile, DownloadSimple, Link as LinkIcon } from '@phosphor-icons/react'
+import { Copy, DownloadSimple, Link as LinkIcon } from '@phosphor-icons/react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '@components/ui/hover-card'
+import { Dialog, DialogContent, DialogTitle } from '@components/ui/dialog'
 import { getBackendUrl, getUriWithOrg } from '@services/config/config'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
 
@@ -154,17 +154,18 @@ function CustomQr({ matrix, label, logo }: { matrix: QrMatrix; label: string; lo
   )
 }
 
-export default function MobileAppButton({
+export default function MobileAppDialog({
   org,
   orgslug,
-  className,
+  open,
+  onOpenChange,
 }: {
   org: { name?: string; org_uuid?: string; logo_image?: string | null; description?: string | null } | null | undefined
   orgslug: string
-  className?: string
+  open: boolean
+  onOpenChange: (_open: boolean) => void
 }) {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
   const link = useMemo(() => mobileConnectLink(getBackendUrl() || '', orgslug), [orgslug])
   const qr = useQrMatrix(link, open)
   const logo = useLogoDataUri(open)
@@ -250,18 +251,9 @@ export default function MobileAppButton({
   const handleLong = handle.length > 22
 
   return (
-    <HoverCard open={open} onOpenChange={setOpen} openDelay={80} closeDelay={120}>
-      <HoverCardTrigger asChild>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className={className}
-          aria-label={t('mobile_app.title', 'Get the mobile app')}
-        >
-          <DeviceMobile size={20} weight="fill" />
-        </button>
-      </HoverCardTrigger>
-      <HoverCardContent side="bottom" align="center" sideOffset={8} collisionPadding={16} className="w-72 rounded-2xl p-0 overflow-visible">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="w-80 max-w-[92vw] overflow-visible rounded-2xl bg-white p-0">
+        <DialogTitle className="sr-only">{t('mobile_app.title', 'Get the mobile app')}</DialogTitle>
         <div className="flex flex-col items-center text-center px-5 pt-5 pb-5">
           <span className="w-11 h-11 rounded-xl bg-white ring-1 ring-inset ring-neutral-200 flex items-center justify-center overflow-hidden">
             {org?.logo_image && org.org_uuid ? (
@@ -345,7 +337,6 @@ export default function MobileAppButton({
                         className="lh-qr-back absolute inset-0 overflow-hidden rounded-[30px] ring-2 ring-inset ring-neutral-200 shadow-2xl flex flex-col items-center justify-center gap-6 px-6 [backface-visibility:hidden] [transform-style:preserve-3d] [transform:rotateY(180deg)]"
                       >
                         <span aria-hidden className="lh-qr-holo pointer-events-none absolute inset-0 rounded-[30px]" />
-                        <span aria-hidden className="lh-qr-pattern pointer-events-none absolute -inset-1/4" />
                         <span className="w-[72px] h-[72px] rounded-[22px] bg-white flex items-center justify-center">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src="/sttihub-crest.png" alt="" className="w-9" />
@@ -368,15 +359,6 @@ export default function MobileAppButton({
                 background:
                   linear-gradient(135deg, rgba(255,255,255,.9) 0%, rgba(255,255,255,0) 38%, rgba(255,255,255,.75) 52%, rgba(255,255,255,0) 66%),
                   linear-gradient(160deg, #f4f5f8 0%, #e9ebf1 45%, #f6f7fa 70%, #e4e7ee 100%);
-              }
-              .lh-qr-pattern {
-                /* The STTI Hub mark repeated diagonally, like printed sticker backing paper */
-                background-image: url('/sttihub-crest.png'), url('/sttihub-crest.png');
-                background-size: 24px 24px, 24px 24px;
-                background-position: 0 0, 27px 24px;
-                background-repeat: space;
-                opacity: .05;
-                transform: rotate(-24deg);
               }
               .lh-qr-holo {
                 /* Sticker-like foil: three soft pastel washes on the white, multiplied so
@@ -436,7 +418,7 @@ export default function MobileAppButton({
             {t('mobile_app.body', 'Open the STTI Hub app and scan this code to connect to this school.')}
           </p>
         </div>
-      </HoverCardContent>
-    </HoverCard>
+      </DialogContent>
+    </Dialog>
   )
 }

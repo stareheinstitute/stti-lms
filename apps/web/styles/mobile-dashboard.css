@@ -16,11 +16,6 @@
   }
 }
 
-/* The More sheet is dark like the bar; its grab handle needs to show on it. */
-.lh-dash-sheet .lh-sheet-handle::before {
-  background: rgb(255 255 255 / 0.2);
-}
-
 /*
   Activity editor on phones. The desktop top bar is a fixed, floating card
   with a fixed-height gap above the document; on a phone it becomes a sticky

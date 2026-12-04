@@ -448,7 +448,6 @@
     "hi": "Hi",
     "about": "Über",
     "present": "Gegenwart",
-    "made_with": "Erstellt mit",
     "something_went_wrong": "Etwas ist schief gelaufen",
     "something_wrong_happened": "Etwas ist schief gelaufen",
     "error_request": "Bei der Verarbeitung Ihrer Anfrage ist ein Fehler aufgetreten",
@@ -5506,31 +5505,27 @@
       "top_navigation": "Obere Navigation",
       "collapse_sidebar": "Seitenleiste einklappen",
       "expand_sidebar": "Seitenleiste ausklappen",
-      "open_courses_menu": "Kursmenü öffnen",
-      "open_assignments_menu": "Aufgabenmenü öffnen",
-      "open_users_menu": "Benutzermenü öffnen",
-      "open_organization_menu": "Organisationsmenü öffnen",
       "open_organizations_menu": "Organisationenmenü öffnen",
-      "open_developers_menu": "Entwicklermenü öffnen",
       "open_language_menu": "Sprachmenü öffnen",
       "open_help_menu": "Hilfemenü öffnen",
       "other": "Andere",
       "enterprise_edition": "Enterprise Edition",
       "close_menu": "Menü schließen",
       "open_menu": "Menü öffnen",
-      "more_features": "Mehr",
-      "features_off": "Deaktiviert",
-      "feature_off_badge": "Aus",
-      "features_locked": "Upgrade zum Freischalten",
-      "manage_features": "Funktionen verwalten",
-      "section_content": "Inhalte",
-      "section_engage": "Interaktion",
-      "section_people": "Personen & Business",
-      "section_settings": "Einstellungen",
       "resize_sidebar": "Seitenleiste in der Größe ändern",
       "open_account_menu": "Kontomenü öffnen",
       "trial_caption_one": "{{plan}}-Testphase · noch {{count}} Tag",
-      "trial_caption_other": "{{plan}}-Testphase · noch {{count}} Tage"
+      "trial_caption_other": "{{plan}}-Testphase · noch {{count}} Tage",
+      "section_teach": "Lehren",
+      "section_manage": "Verwalten",
+      "create": "Erstellen",
+      "create_course": "Neuer Kurs",
+      "invite_people": "Personen einladen",
+      "view_site": "Website ansehen",
+      "add_features": "Funktionen hinzufügen",
+      "show_pages": "Seiten in {{section}} anzeigen",
+      "skip_to_content": "Zum Inhalt springen",
+      "breadcrumbs": "Brotkrumennavigation"
     },
     "home": {
       "cards": {
@@ -7196,11 +7191,7 @@
         "email_sender_name_placeholder": "Name Ihrer Organisation",
         "email_sender_name_desc": "Der Name, den Empfänger bei E-Mails dieser Organisation sehen: Anmeldelinks, Passwort-Zurücksetzungen, Einladungen, Bestätigungs- und Willkommens-E-Mails. Diese E-Mails tragen außerdem Ihr Logo, Ihre Markenfarbe auf Schaltflächen und Ihre Wasserzeichen-Einstellung. Hier ändert sich nur der Name; die Absenderadresse bleibt die der Plattform, wodurch diese E-Mails die SPF- und DKIM-Prüfungen bestehen. Leer lassen, um den Plattform-Standard zu verwenden.",
         "default_language": "Standardsprache",
-        "default_language_desc": "Die Sprache, die neue Besucher standardmäßig sehen und die für E-Mails im Namen dieser Organisation verwendet wird. Mitglieder können ihre eigene Oberflächensprache weiterhin ändern.",
-        "watermark_label": "\"Made with STTI Hub\"-Wasserzeichen",
-        "watermark_desc": "STTI-Hub-Wasserzeichen auf Ihren Organisationsseiten anzeigen",
-        "watermark_free_plan": "Das Wasserzeichen wird im kostenlosen Plan immer angezeigt",
-        "watermark_opt_in": "In deinem Tarif ausgeblendet. Aktiviere die Option, um das Badge auf den Seiten deiner Organisation anzuzeigen."
+        "default_language_desc": "Die Sprache, die neue Besucher standardmäßig sehen und die für E-Mails im Namen dieser Organisation verwendet wird. Mitglieder können ihre eigene Oberflächensprache weiterhin ändern."
       },
       "images": {
         "title": "Bilder & Vorschaubilder",
@@ -8607,8 +8598,6 @@
           "preview_empty": "Keine Links sichtbar"
         },
         "other": {
-          "branding_desc": "Legt fest, ob das STTI-Hub-Logo auf deinen öffentlichen Seiten erscheint.",
-          "branding_title": "STTI-Hub-Branding",
           "delete_script_title": "Dieses Skript löschen?",
           "edit_script": "Skript bearbeiten"
         },

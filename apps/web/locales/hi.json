@@ -448,7 +448,6 @@
     "hi": "नमस्ते",
     "about": "के बारे में",
     "present": "मौजूद",
-    "made_with": "के साथ बनाया गया",
     "something_went_wrong": "कुछ गलत हो गया",
     "something_wrong_happened": "कुछ गलत हुआ",
     "error_request": "आपके अनुरोध को संसाधित करते समय एक त्रुटि हुई",
@@ -5506,31 +5505,27 @@
       "top_navigation": "टॉप नेविगेशन",
       "collapse_sidebar": "साइडबार छोटा करें",
       "expand_sidebar": "साइडबार बड़ा करें",
-      "open_courses_menu": "पाठ्यक्रम मेनू खोलें",
-      "open_assignments_menu": "असाइनमेंट मेनू खोलें",
-      "open_users_menu": "उपयोगकर्ता मेनू खोलें",
-      "open_organization_menu": "संगठन मेनू खोलें",
       "open_organizations_menu": "संगठन मेनू खोलें",
-      "open_developers_menu": "डेवलपर मेनू खोलें",
       "open_language_menu": "भाषा मेनू खोलें",
       "open_help_menu": "सहायता मेनू खोलें",
       "other": "अन्य",
       "enterprise_edition": "एंटरप्राइज़ एडिशन",
       "close_menu": "मेनू बंद करें",
       "open_menu": "मेनू खोलें",
-      "more_features": "और",
-      "features_off": "बंद की गई",
-      "feature_off_badge": "बंद",
-      "features_locked": "अनलॉक करने के लिए अपग्रेड करें",
-      "manage_features": "सुविधाएं प्रबंधित करें",
-      "section_content": "सामग्री",
-      "section_engage": "जुड़ाव",
-      "section_people": "लोग और बिज़नेस",
-      "section_settings": "सेटिंग्स",
       "resize_sidebar": "साइडबार का आकार बदलें",
       "open_account_menu": "खाता मेनू खोलें",
       "trial_caption_one": "{{plan}} ट्रायल · {{count}} दिन बाकी",
-      "trial_caption_other": "{{plan}} ट्रायल · {{count}} दिन बाकी"
+      "trial_caption_other": "{{plan}} ट्रायल · {{count}} दिन बाकी",
+      "section_teach": "शिक्षण",
+      "section_manage": "प्रबंधन",
+      "create": "बनाएँ",
+      "create_course": "नया कोर्स",
+      "invite_people": "लोगों को आमंत्रित करें",
+      "view_site": "साइट देखें",
+      "add_features": "सुविधाएँ जोड़ें",
+      "show_pages": "{{section}} के पेज दिखाएँ",
+      "skip_to_content": "सामग्री पर जाएँ",
+      "breadcrumbs": "ब्रेडक्रंब"
     },
     "home": {
       "cards": {
@@ -7196,11 +7191,7 @@
         "email_sender_name_placeholder": "आपके संगठन का नाम",
         "email_sender_name_desc": "इस संगठन की ओर से भेजे गए ईमेल पर प्राप्तकर्ताओं को दिखने वाला नाम: लॉगिन लिंक, पासवर्ड रीसेट, आमंत्रण, सत्यापन और स्वागत ईमेल। इन ईमेल में आपका लोगो, बटनों पर आपका ब्रांड रंग और आपकी वॉटरमार्क सेटिंग भी रहती है। यहां केवल नाम बदलता है; भेजने का पता प्लेटफ़ॉर्म का ही रहता है, जिससे ये ईमेल SPF और DKIM जांच पास करते रहते हैं। प्लेटफ़ॉर्म का डिफ़ॉल्ट इस्तेमाल करने के लिए खाली छोड़ें।",
         "default_language": "डिफ़ॉल्ट भाषा",
-        "default_language_desc": "नए विज़िटर को डिफ़ॉल्ट रूप से दिखाई देने वाली भाषा और इस संस्था की ओर से भेजे जाने वाले ईमेल में उपयोग की जाने वाली भाषा। सदस्य अब भी अपनी UI भाषा बदल सकते हैं।",
-        "watermark_label": "\"Made with STTI Hub\" वॉटरमार्क",
-        "watermark_desc": "अपने संगठन के पेजों पर STTI Hub ब्रांडिंग वॉटरमार्क दिखाएं",
-        "watermark_free_plan": "फ्री प्लान पर वॉटरमार्क हमेशा दिखाया जाता है",
-        "watermark_opt_in": "आपके प्लान में छिपा रहता है। अपने संगठन के पेजों पर बैज दिखाने के लिए इसे चालू करें।"
+        "default_language_desc": "नए विज़िटर को डिफ़ॉल्ट रूप से दिखाई देने वाली भाषा और इस संस्था की ओर से भेजे जाने वाले ईमेल में उपयोग की जाने वाली भाषा। सदस्य अब भी अपनी UI भाषा बदल सकते हैं।"
       },
       "images": {
         "title": "छवियां और पूर्वावलोकन",
@@ -8607,8 +8598,6 @@
           "preview_empty": "कोई लिंक दिखाई नहीं दे रहा"
         },
         "other": {
-          "branding_desc": "क्या आपके सार्वजनिक पेजों पर STTI Hub का चिह्न दिखे।",
-          "branding_title": "STTI Hub ब्रांडिंग",
           "delete_script_title": "यह स्क्रिप्ट हटाएँ?",
           "edit_script": "स्क्रिप्ट संपादित करें"
         },
