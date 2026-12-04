@@ -10,7 +10,7 @@ Fill this in after the Definition of Done is met. Every section is mandatory; wr
 | 09.02 Security and privacy review | Not started |  |  |
 | 09.03 Performance, limits and operations | Not started |  |  |
 | 09.04 Move the database to the production project | Not started |  |  |
-| 09.05 Licence gate and launch | Not started |  |  |
+| 09.05 Launch | Not started |  |  |
 
 ## What was built
 

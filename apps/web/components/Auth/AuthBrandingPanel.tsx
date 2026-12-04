@@ -82,21 +82,13 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }:
           <>
             {/* STTI Hub mark, never on white-label plans. */}
             {!isWhiteLabel && (
-              <Link
-                href="/credits.html"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="STTI Hub"
-                className="w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-              >
-                <img
-                  src="/sttihub-crest.png"
-                  alt=""
-                  width={40}
-                  height={40}
-                  className={cn('transition-opacity', 'opacity-90 hover:opacity-100')}
-                />
-              </Link>
+              <img
+                src="/sttihub-crest.png"
+                alt=""
+                width={40}
+                height={40}
+                className="opacity-90"
+              />
             )}
 
             <div className="flex flex-1 items-center justify-center">

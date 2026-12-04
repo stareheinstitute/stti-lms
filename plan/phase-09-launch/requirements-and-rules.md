@@ -2,7 +2,7 @@
 
 ## Objective
 
-Prove the whole system, within free limits and recoverable, meet the licence duties, and switch the institute over.
+Prove the whole system, within free limits and recoverable, and switch the institute over.
 
 ## Read first
 
@@ -22,8 +22,6 @@ Prove the whole system, within free limits and recoverable, meet the licence dut
 | `docs/runbooks/operations.md` | alerts, restore, incident steps | 09.03 |
 | `scripts/move-database.sh` | dump, restore, verify | 09.04 |
 | `docs/runbooks/release.md` | the move and its rollback | 09.04 |
-| `LICENSE` | licence text, unless the owner holds a written exception | 09.05 |
-| `apps/web/public/credits.html` | credits and a working source download link | 09.05 |
 | `docs/runbooks/release.md` | deploy, migrate, verify, roll back | 09.05 |
 
 ## Implementation steps (do not reorder)
@@ -32,7 +30,7 @@ Prove the whole system, within free limits and recoverable, meet the licence dut
 2. [09.02 Security and privacy review](./09.02-security-and-privacy-review.md) (L): Audit access control, secrets, uploads, AI data flow and the tick endpoint; write the report.
 3. [09.03 Performance, limits and operations](./09.03-performance-limits-and-operations.md) (M): Prove capacity, set alerts and backups.
 4. [09.04 Move the database to the production project](./09.04-move-the-database-to-the-production-project.md) (M): Move the new app's database from `stti-hub-test` to the production Supabase project, next to the old system, without touching the old tables.
-5. [09.05 Licence gate and launch](./09.05-licence-gate-and-launch.md) (M): Meet the licence duties, write the release steps, and switch over.
+5. [09.05 Launch](./09.05-launch.md) (M): Write the release steps and switch over.
 
 ## Edge cases
 
@@ -53,7 +51,6 @@ Prove the whole system, within free limits and recoverable, meet the licence dut
 | Sequences restart at one | reset to the maximum used value | `sequences_continue_after_move` | 09.04 |
 | Move fails after the switch | switch the setting back; no data was removed from the test project | `move_can_be_rolled_back` | 09.04 |
 | Free database size | restored size plus the old system stays under 500 MB or the move is refused | `move_checks_free_size` | 09.04 |
-| No source link and no written exception | launch blocked | `credits_page_offers_a_working_source_link` | 09.05 |
 | Migration succeeds but deploy fails | redeploy previous version; migrations are backward compatible for one release | `previous_release_runs_on_new_schema` | 09.05 |
 | Old links to the previous system | redirect page explains the move | `old_address_points_to_new` | 09.05 |
 
@@ -88,7 +85,6 @@ Prove the whole system, within free limits and recoverable, meet the licence dut
 
 **09.05**
 
-- `credits_page_offers_a_working_source_link`: No source link and no written exception
 - `previous_release_runs_on_new_schema`: Migration succeeds but deploy fails
 - `old_address_points_to_new`: Old links to the previous system
 

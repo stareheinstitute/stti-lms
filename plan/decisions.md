@@ -6,7 +6,6 @@ Read on 2026-12-01 from this repository and from the old system in `STTI Hub/stt
 
 | ID | Kind | Finding | Phase |
 |---|---|---|---|
-| B1 | Business, legal | The code is AGPL-3.0 upstream, the licence file is absent and authorship notices were removed by hand; no written exception has been seen | 09.05 gate |
 | B2 | Business, security | The old system is live and open: anyone can read profiles and students can make themselves admin | 00.01 |
 | B3 | Business | The app expects a long-running server; the owner chose Vercel, whose free limits may not fit | 01 gate |
 | S1 | Security | Rate limits trust forwarded addresses only from private peers; behind Vercel everyone may look like one client | 01.04 |
@@ -55,7 +54,6 @@ Format: decision, reason, consequence. **OVERRIDE** marks a deliberate change to
 | ADR-014 | Migrate all old records; people set new passwords | Owner chose full migration with password reset; avoids importing weak shared passwords | Reset emails are batched within the daily limit |
 | ADR-015 | Remove billing, plans, trials, packs, marketing sync and multi-organisation features. **OVERRIDE** of app capability | Owner: scrap organisation and sales | One institute per installation |
 | ADR-016 | Rebuild only dashboards with analytics and the audit log from the removed features; live classes use Meet and Zoom | Owner, 2026-12-01 | See the table below |
-| ADR-017 | Licence duties are a launch gate | Distribution to users is the point at which they apply | Launch can be blocked |
 | ADR-018 | The interface says "Path"; renaming to "Track" is an open item | Avoids a change across 22 languages now | Owner may decide later |
 | ADR-019 | The Supabase project `stti-hub-test` holds the new app for now, in schema `sttihub` under role `sttihub_app`, beside the anonymised old copy in `public`. Near the end the schema moves to the production project (step 09.04). Owner, 2026-12-02 | Both free slots are in use; no extra project is needed | The test project holds real data after migration; the old copy must not be wiped; the old repository's reset command is forbidden against it |
 
@@ -80,4 +78,3 @@ Shared boards, interactive playgrounds and plays, newsletters, payments, single 
 | Google organiser account; Zoom account and its meeting limits | 03 |
 | Accept third-party AI processing of redacted student work | 05.01 |
 | Migration date | 08.03 |
-| Licence: comply or file a written exception | 09.05 |

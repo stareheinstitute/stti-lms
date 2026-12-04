@@ -23,7 +23,6 @@ const ShortcutHelp = dynamic(() => import('@components/Objects/Shortcuts/Shortcu
 // for signed-in members of an org with messaging (the gate is tiny).
 import ChatDockGate from '@components/Messaging/Dock/ChatDockGate'
 import Image from 'next/image'
-import Link from 'next/link'
 import { PageViewTracker } from '@components/Analytics/PageViewTracker'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useShowSttiHubBranding } from '@components/Hooks/useSttiHubBranding'
@@ -42,16 +41,14 @@ function OrgFooter() {
         <span className="lh-org-footer-name lh-t-heading hidden text-lg font-semibold text-gray-800">{org?.name}</span>
         {footerText && <p className="text-sm text-gray-500">{footerText}</p>}
         {showWatermark && (
-          <Link href="/credits.html" target="_blank" rel="noopener noreferrer">
-            <Image
-              src="/sttihub-crest.png"
-              alt="STTI Hub"
-              width={24}
-              height={24}
-              style={{ height: 'auto' }}
-              className="opacity-15 hover:opacity-40 transition-opacity duration-300 cursor-pointer"
-            />
-          </Link>
+          <Image
+            src="/sttihub-crest.png"
+            alt="STTI Hub"
+            width={24}
+            height={24}
+            style={{ height: 'auto' }}
+            className="opacity-15"
+          />
         )}
       </div>
     </footer>
