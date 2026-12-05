@@ -626,7 +626,7 @@ async def test_handle_event(db, org):
     # Not opted in: nothing sent.
     assert await indexnow.handle_event("course_published", org.id, {"course_uuid": "course_c1"}, _Factory(), client) is False
     await _seo(db, org, indexnow_enabled=True, indexnow_key="a" * 32)
-    with patch("src.services.nudges.links.org_base_url", AsyncMock(return_value="https://learn.acme.com")):
+    with patch("src.services.email.links.org_base_url", AsyncMock(return_value="https://learn.acme.com")):
         assert await indexnow.handle_event("course_published", org.id, {"course_uuid": "course_c1"}, _Factory(), client) is True
         assert client.calls[0][1]["urlList"] == ["https://learn.acme.com/course/intro-to-python", "https://learn.acme.com/courses"]
         assert await indexnow.handle_event("course_published", org.id, {"course_uuid": "nope"}, _Factory(), client) is False

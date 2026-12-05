@@ -112,7 +112,7 @@ async def run_drip_notifications(db_session: AsyncSession, now: Optional[datetim
 
         if email:
             from src.services.email.branding import resolve_org_email_branding
-            from src.services.nudges.links import org_base_url, public_course_url
+            from src.services.email.links import org_base_url, public_course_url
             from src.services.users.emails import send_drip_unlocked_email
 
             org = await db_session.get(Organization, course.org_id)

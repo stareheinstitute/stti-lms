@@ -127,7 +127,7 @@ async def send_digest(db: AsyncSession, user, org_id: Optional[int], items: list
     from src.db.organizations import Organization
     from src.services.email.branding import resolve_org_email_branding
     from src.services.email.pipeline import send_email
-    from src.services.nudges.links import org_base_url
+    from src.services.email.links import org_base_url
 
     org = await db.get(Organization, org_id) if org_id else None
     org_config = (await db.execute(

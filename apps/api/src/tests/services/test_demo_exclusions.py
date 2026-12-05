@@ -1,4 +1,4 @@
-"""The demo organization must be invisible to billing, nudges and Explore.
+"""The demo organization must be invisible to billing and Explore.
 
 Each test here corresponds to a place where treating the demo like an ordinary
 organization has a real cost: a prospect blocked from creating their own org, a
@@ -201,7 +201,7 @@ def test_send_email_without_any_provider_configured_does_not_call_resend(monkeyp
     assert "Email is not configured" in caplog.text
 
 # ---------------------------------------------------------------------------
-# explore + nudges
+# explore
 # ---------------------------------------------------------------------------
 
 async def test_explore_excludes_demo_org(db, demo_org, org):
@@ -220,16 +220,6 @@ async def test_explore_excludes_demo_org(db, demo_org, org):
 
     assert "demo" not in slugs
     assert org.slug in slugs
-
-
-async def test_nudge_scan_skips_demo_org(db, demo_org, org):
-    """No lifecycle email about an academy full of fictional learners."""
-    from src.services.nudges.eligibility import iter_snapshots
-
-    seen = [snapshot.org_id async for snapshot in iter_snapshots(db)]
-
-    assert demo_org.id not in seen
-    assert org.id in seen
 
 
 # ---------------------------------------------------------------------------

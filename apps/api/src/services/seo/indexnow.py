@@ -193,7 +193,7 @@ async def handle_event(event_name: str, org_id: int, data: dict, session_factory
     from sqlalchemy import select
 
     from src.db.organizations import Organization
-    from src.services.nudges.links import org_base_url
+    from src.services.email.links import org_base_url
     from src.services.seo.seo import org_seo_config
 
     if session_factory is None:

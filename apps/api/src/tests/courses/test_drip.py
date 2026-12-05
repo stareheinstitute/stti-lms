@@ -696,7 +696,7 @@ class TestUnlockEmails:
         from src.services.courses.drip_notify import run_drip_notifications
 
         with patch("src.services.users.emails.send_drip_unlocked_email") as send, \
-             patch("src.services.nudges.links.org_base_url", new=AsyncMock(return_value="https://academy.test")):
+             patch("src.services.email.links.org_base_url", new=AsyncMock(return_value="https://academy.test")):
             stats = await run_drip_notifications(db, NOW)
             assert stats.emails == 1 and stats.chapters == 2
             kwargs = send.call_args.kwargs
@@ -711,7 +711,7 @@ class TestUnlockEmails:
         from src.services.courses.drip_notify import run_drip_notifications
 
         with patch("src.services.users.emails.send_drip_unlocked_email") as send, \
-             patch("src.services.nudges.links.org_base_url", new=AsyncMock(return_value="https://academy.test")):
+             patch("src.services.email.links.org_base_url", new=AsyncMock(return_value="https://academy.test")):
             stats = await run_drip_notifications(db, NOW + timedelta(days=3))
         assert stats.emails == 0 and not send.called
 
@@ -719,7 +719,7 @@ class TestUnlockEmails:
         from src.services.courses.drip_notify import run_drip_notifications
 
         with patch("src.services.users.emails.send_drip_unlocked_email", side_effect=RuntimeError("smtp down")), \
-             patch("src.services.nudges.links.org_base_url", new=AsyncMock(return_value="https://academy.test")):
+             patch("src.services.email.links.org_base_url", new=AsyncMock(return_value="https://academy.test")):
             stats = await run_drip_notifications(db, NOW)
         assert stats.failed == 1 and stats.emails == 0
 

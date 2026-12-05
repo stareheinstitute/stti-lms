@@ -225,20 +225,6 @@ class TestPipeline:
                                                    brand_color="#123456", powered_by=False))
         assert (full.name, full.lang, full.sender_name, full.color, full.powered_by) == ("Acme", "fr", None, "#123456", False)
 
-    def test_send_hands_html_text_headers_to_the_provider(self):
-        with patch("src.services.email.pipeline.deliver_message", return_value={"id": "1"}) as sent:
-            result = pipeline.send_email(
-                "learning.nudge", "a@test.com",
-                {"nudge_id": "activation.first_course_d1", "cta_url": "https://x.test", "unsubscribe_url": "https://u.test"},
-                org=OrgEmailBranding(org_name="Acme", sender_name="Acme Academy"), headers={"X-Extra": "1"},
-            )
-        assert result == {"id": "1"}
-        kw = sent.call_args.kwargs
-        assert kw["sender_name"] == "Acme Academy" and kw["text"].startswith("Acme")
-        assert kw["headers"]["List-Unsubscribe"] == "<https://u.test>"
-        assert kw["headers"]["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
-        assert kw["headers"]["X-Extra"] == "1"
-
     def test_critical_mail_raises_and_other_mail_is_swallowed(self):
         with patch("src.services.email.pipeline.deliver_message", side_effect=RuntimeError("down")):
             with pytest.raises(RuntimeError):

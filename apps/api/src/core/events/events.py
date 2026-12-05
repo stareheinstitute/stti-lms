@@ -57,11 +57,6 @@ def startup_app(app: FastAPI) -> Callable:
         global _cleanup_task
         _cleanup_task = asyncio.create_task(_periodic_migration_cleanup())
 
-        # Lifecycle nudges run on their own daily tick so the feature needs no
-        # external scheduler. No-op unless enabled; never raises.
-        from src.services.nudges.scheduler import start_scheduler
-        start_scheduler()
-
         # Hourly "chapter is open" emails for courses with drip content and
         # notifications on. Never raises.
         from src.services.courses.drip_scheduler import start_scheduler as start_drip_scheduler
@@ -162,9 +157,6 @@ def shutdown_app(app: FastAPI) -> Callable:
         if _webhook_tasks:  # pragma: no cover
             await asyncio.gather(*list(_webhook_tasks), return_exceptions=True)
         await close_webhook_client()
-        # Stop the daily nudge tick.
-        from src.services.nudges.scheduler import stop_scheduler
-        await stop_scheduler()
         from src.services.courses.drip_scheduler import stop_scheduler as stop_drip_scheduler
         await stop_drip_scheduler()
         from src.services.usergroups.scheduler import stop_scheduler as stop_usergroup_scheduler

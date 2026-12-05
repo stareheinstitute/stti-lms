@@ -126,7 +126,7 @@ async def run_unread_emails(db: AsyncSession, now: Optional[datetime] = None) ->
         select(Message.id, Message.sender_user_id).where(Message.id.in_(reply_ids))  # type: ignore[union-attr]
     )).all()) if reply_ids else {}
 
-    from src.services.nudges.preferences import get_opted_out_user_ids
+    from src.services.email.preferences import get_opted_out_user_ids
 
     opted_out = await get_opted_out_user_ids(db, user_ids)
 
@@ -186,7 +186,7 @@ async def run_unread_emails(db: AsyncSession, now: Optional[datetime] = None) ->
         return stats
 
     from src.services.email.branding import resolve_org_email_branding
-    from src.services.nudges.links import org_base_url
+    from src.services.email.links import org_base_url
     from src.services.users.emails import send_unread_messages_email
 
     org_cache: dict[int, tuple] = {}

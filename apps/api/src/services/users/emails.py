@@ -1,4 +1,4 @@
-"""Account, membership and lifecycle mail.
+"""Account and membership mail.
 
 These are thin, typed wrappers kept for their many call sites: each one
 gathers its values and calls the shared pipeline
@@ -242,31 +242,6 @@ def send_email_verification_email(
         "account.email_verification", email, {"username": user.username, "url": url},
         org=org_brand(organization.name if organization else org_name, lang, sender_name, logo_url, brand_color, powered_by),
         lang=lang,
-    )
-
-
-def send_nudge_email(
-    nudge_id: str,
-    email: EmailStr,
-    org_name: str,
-    cta_url: str,
-    unsubscribe_url: str,
-    lang: str = "en",
-    logo_url: str | None = None,
-    has_cta: bool = True,
-    track: str = "",
-    stats: list[tuple[str, int]] | None = None,
-    sender_name: str | None = None,
-    brand_color: str | None = None,
-    powered_by: bool = True,
-    **copy_vars,
-):
-    """One lifecycle nudge; ``copy_vars`` fill the nudge's placeholders."""
-    return send_email(
-        "learning.nudge", email,
-        {"nudge_id": nudge_id, "cta_url": cta_url, "unsubscribe_url": unsubscribe_url, "has_cta": has_cta,
-         "track": track, "stats": list(stats or []), "copy": copy_vars},
-        org=org_brand(org_name, lang, sender_name, logo_url, brand_color, powered_by), lang=lang,
     )
 
 

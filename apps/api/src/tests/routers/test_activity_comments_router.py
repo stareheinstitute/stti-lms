@@ -19,7 +19,7 @@ from sqlmodel import select
 from src.core.events.database import get_db_session
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
 from src.db.courses.activity_comments import ActivityComment, ActivityCommentThread
-from src.db.nudges import EmailPreference
+from src.db.email_preferences import EmailPreference
 from src.db.resource_authors import (
     ResourceAuthor,
     ResourceAuthorshipEnum,

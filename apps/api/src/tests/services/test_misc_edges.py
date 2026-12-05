@@ -1,6 +1,6 @@
 """Edge branches across smaller services: webhook endpoint cache and log
 pruning, playground sessions and rights, explore sorting, library search,
-nudges, media streaming, and a few string helpers."""
+media streaming, and a few string helpers."""
 
 from datetime import datetime, timezone
 from types import SimpleNamespace
@@ -144,20 +144,6 @@ async def test_library_search_caps_content_results(db, org, folder, mock_request
     assert len(result["items"]) == 1
 
 
-# ─── nudges/runner.py ────────────────────────────────────────────────────────
-
-
-async def test_nudge_run_survives_a_failed_rollback_after_reconcile(db):
-    from src.services.nudges.runner import run_nudges
-
-    now = datetime(2026, 11, 4, tzinfo=timezone.utc)
-    with patch("src.services.nudges.delivery.reconcile_delivery", new=AsyncMock(side_effect=RuntimeError("provider down"))), \
-         patch.object(db, "rollback", new=AsyncMock(side_effect=RuntimeError("connection lost"))) as rollback:
-        stats = await run_nudges(db, seed=True, force=True, now=now)
-    rollback.assert_awaited_once()
-    assert stats.sent == 0
-
-
 # ─── media streaming ─────────────────────────────────────────────────────────
 
 
@@ -227,4 +213,3 @@ async def test_publishing_a_podcast_is_a_sensitive_change(db, org, admin_user, m
             await update_podcast(mock_request, PodcastUpdate(published=True), podcast.podcast_uuid, admin_user, db)
     assert exc.value.status_code == 403
     assert "published" in exc.value.detail
-

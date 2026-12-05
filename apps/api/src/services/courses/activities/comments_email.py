@@ -81,7 +81,7 @@ async def _send(
     from src.services.email.branding import resolve_org_email_branding
     from src.services.email.pipeline import send_email
     from src.services.email.utils import get_org_signup_base_url
-    from src.services.nudges.preferences import get_opted_out_user_ids
+    from src.services.email.preferences import get_opted_out_user_ids
 
     row = (await db_session.execute(
         select(Activity, Course, Organization, OrganizationConfig)

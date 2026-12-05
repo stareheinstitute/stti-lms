@@ -57,3 +57,8 @@ def test_no_route_sells_or_reports_a_plan():
 
     assert paths, "the router lists its routes"
     assert sales == []
+
+
+@pytest.mark.parametrize("module", ["src.services.nudges", "src.services.email.nudge_translations", "src.db.nudges"])
+def test_the_lifecycle_sales_emails_are_gone(module):
+    assert importlib.util.find_spec(module) is None

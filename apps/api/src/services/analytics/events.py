@@ -97,10 +97,6 @@ RESOURCE_DOWNLOADED = "resource_downloaded"
 COURSE_PUBLISHED = "course_published"
 ACTIVITY_CREATED = "activity_created"
 
-# Lifecycle email. Recorded per delivered nudge so returns can be attributed
-# to the specific message that prompted them, rather than to "we sent emails".
-NUDGE_SENT = "nudge_sent"
-
 # Messaging: one per message a member posts (direct, group, course channel).
 MESSAGE_SENT = "message_sent"
 COURSE_CREATED = "course_created"
@@ -161,7 +157,6 @@ CATALOG: dict[str, EventSpec] = {
         _spec(RESOURCE_DOWNLOADED, "resource_uuid", "resource_type"),
         _spec(COURSE_PUBLISHED, "published"),
         _spec(ACTIVITY_CREATED, "activity_type"),
-        _spec(NUDGE_SENT, "nudge_type", "nudge_id"),
         _spec(MESSAGE_SENT, "conversation_uuid", "conversation_kind"),
         _spec(COURSE_CREATED, "source"),
         _spec(DISCUSSION_UPVOTED, "community_uuid", "discussion_uuid"),

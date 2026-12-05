@@ -454,7 +454,7 @@ async def test_run_digests(db, org, admin_user, regular_user, monkeypatch):
     ])
     sent = []
     with patch("src.services.email.pipeline.deliver_message", side_effect=lambda **kw: sent.append(kw)), \
-         patch("src.services.nudges.links.org_base_url", new=AsyncMock(return_value="https://test-org.test/")):
+         patch("src.services.email.links.org_base_url", new=AsyncMock(return_value="https://test-org.test/")):
         assert await digest.run_digests(db, now) == 2
         # Already emailed / not due: nothing more.
         assert await digest.run_digests(db, now) == 0

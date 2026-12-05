@@ -187,7 +187,6 @@ class TestResolveOrgEmailBranding:
             emails.send_role_changed_email,
             emails.send_org_join_email,
             emails.send_account_creation_email,
-            emails.send_nudge_email,
             send_magic_login_email,
         ):
             params = inspect.signature(fn).parameters

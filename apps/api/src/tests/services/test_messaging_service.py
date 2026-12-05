@@ -461,7 +461,7 @@ async def test_unread_email_after_an_hour_once(db, org, admin_user, regular_user
 
     sender = MagicMock()
     with patch("src.services.users.emails.send_unread_messages_email", sender), \
-         patch("src.services.nudges.links.org_base_url", new=AsyncMock(return_value="https://x.test")):
+         patch("src.services.email.links.org_base_url", new=AsyncMock(return_value="https://x.test")):
         stats = await notify.run_unread_emails(db)
     assert stats.emails == 1
     kwargs = sender.call_args.kwargs
@@ -472,7 +472,7 @@ async def test_unread_email_after_an_hour_once(db, org, admin_user, regular_user
 
     # Same message never mailed twice.
     with patch("src.services.users.emails.send_unread_messages_email", sender), \
-         patch("src.services.nudges.links.org_base_url", new=AsyncMock(return_value="https://x.test")):
+         patch("src.services.email.links.org_base_url", new=AsyncMock(return_value="https://x.test")):
         stats = await notify.run_unread_emails(db)
     assert stats.emails == 0
 
@@ -690,7 +690,7 @@ async def test_unread_email_shows_copilot_logo(db, org, regular_user):
 
     sender = MagicMock()
     with patch("src.services.users.emails.send_unread_messages_email", sender), \
-         patch("src.services.nudges.links.org_base_url", new=AsyncMock(return_value="https://x.test")):
+         patch("src.services.email.links.org_base_url", new=AsyncMock(return_value="https://x.test")):
         await notify.run_unread_emails(db)
     row = sender.call_args.kwargs["conversations"][0]
     assert row["image"] == "https://x.test/ai-mark.png"
@@ -867,7 +867,7 @@ async def test_unread_email_group_edges(db, org, admin_user, regular_user):
 
     sender = MagicMock(side_effect=RuntimeError("provider down"))
     with patch("src.services.users.emails.send_unread_messages_email", sender), \
-         patch("src.services.nudges.links.org_base_url", new=AsyncMock(return_value="https://x.test")):
+         patch("src.services.email.links.org_base_url", new=AsyncMock(return_value="https://x.test")):
         stats = await notify.run_unread_emails(db)
     # Only the learner with an email address is tried; the failure is counted, not raised.
     assert sender.call_count == 1

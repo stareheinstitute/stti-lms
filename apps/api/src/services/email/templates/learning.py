@@ -1,5 +1,5 @@
 """Learning and conversation mail: unlocked chapters, comment mentions,
-lifecycle nudges to org admins, the notification digest, unread messages."""
+the notification digest, unread messages."""
 
 from __future__ import annotations
 
@@ -28,16 +28,6 @@ STAT_ICONS = {"courses": "book-open", "chapters": "book-open", "lessons": "book-
 
 def _initial(text: str) -> str:
     return next((c for c in text if c.isalnum()), "#").upper()
-
-
-def reply_to_address() -> str:
-    """Where a reply to lifecycle mail should land, or "" when unconfigured."""
-    try:
-        from config.config import get_sttihub_config
-
-        return (get_sttihub_config().contact_email or "").strip()
-    except Exception:  # pragma: no cover - config is always present in practice
-        return ""
 
 
 @email_template(
@@ -98,46 +88,6 @@ def comment_mention(v: dict, lang: str, brand: Brand) -> Email:
             LinkFallback(v["cta_url"], t(lang, "common.copy_paste")),
         ]),
         reason=th(lang, "comment_mention.footer", course=course, org_name=brand.name),
-    )
-
-
-@email_template(
-    "learning.nudge",
-    category="learning",
-    samples=(
-        Sample({"nudge_id": "activation.first_course_d1", "track": "activation", "cta_url": "https://northwind.sttihub-app.example/dash/courses",
-                "unsubscribe_url": "https://api.sttihub-app.example/api/v1/emails/unsubscribe?token=sample",
-                "stats": [("courses", 0), ("members", 3)], "copy": {"org_name": "Northwind Academy"}}, org=SAMPLE_ORG),
-    ),
-)
-def nudge(v: dict, lang: str, brand: Brand) -> Email:
-    """A lifecycle nudge to an org admin; copy from ``nudge.<id>.*``.
-
-    Bulk mail: always an unsubscribe link with one-click headers, and a
-    Reply-To because several nudges invite a reply.
-    """
-    nudge_id = v["nudge_id"]
-    copy = {k: str(val) for k, val in (v.get("copy") or {}).items() if val is not None}
-    copy.setdefault("org_name", brand.name)
-    cta_url = v.get("cta_url")
-    return Email(
-        subject=tt(lang, f"nudge.{nudge_id}.subject", **copy),
-        preheader=first_sentence(tt(lang, f"nudge.{nudge_id}.body", **copy)),
-        blocks=compact([
-            Heading(th(lang, f"nudge.{nudge_id}.heading", **copy)),
-            Paragraph(th(lang, f"nudge.{nudge_id}.body", **copy)),
-            Stats([Stat(t(lang, f"nudge.stat.{key}"), value, STAT_ICONS.get(key, "chart-bar"), "emerald")
-                   for key, value in (v.get("stats") or [])]) if v.get("stats") else None,
-            Button(th(lang, f"nudge.{nudge_id}.cta", **copy), cta_url) if v.get("has_cta", True) and cta_url else None,
-            LinkFallback(cta_url, t(lang, "common.copy_paste")) if v.get("has_cta", True) and cta_url else None,
-        ]),
-        icon="rocket-launch",
-        tone="emerald",
-        reason=th(lang, "nudge.common.footer", org_name=brand.name),
-        unsubscribe_url=v.get("unsubscribe_url") or "",
-        unsubscribe_label=t(lang, "nudge.common.unsubscribe"),
-        one_click_unsubscribe=True,
-        reply_to=reply_to_address(),
     )
 
 
