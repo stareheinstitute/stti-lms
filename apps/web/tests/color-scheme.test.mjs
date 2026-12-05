@@ -15,7 +15,7 @@ const read = (p) => fs.readFileSync(path.join(webRoot, p), 'utf8')
 function walk(dir, exts, out = []) {
   for (const entry of fs.readdirSync(path.join(webRoot, dir), { withFileTypes: true })) {
     if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue
-    const rel = path.join(dir, entry.name)
+    const rel = path.posix.join(dir, entry.name) // forward slashes on every OS
     if (entry.isDirectory()) walk(rel, exts, out)
     else if (exts.some((e) => entry.name.endsWith(e))) out.push(rel)
   }

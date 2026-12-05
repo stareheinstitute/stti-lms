@@ -11,7 +11,7 @@ import { extractTokensCss, renderTokensCss } from '../design/tokensCss.ts'
 // not drift away from it.
 
 const webRoot = path.resolve(import.meta.dirname, '..')
-const read = (p) => fs.readFileSync(path.join(webRoot, p), 'utf8')
+const read = (p) => fs.readFileSync(path.join(webRoot, p), 'utf8').replace(/\r\n/g, '\n') // CRLF checkouts
 const css = read('styles/globals.css')
 
 /** Tailwind arbitrary-value spelling of a CSS value (spaces become underscores). */

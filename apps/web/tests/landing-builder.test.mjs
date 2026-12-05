@@ -273,10 +273,10 @@ describe("builder history", () => {
 });
 
 test("the icon set matches the API's", () => {
-  const py = readFileSync(new URL("../../api/src/services/landing/schema.py", import.meta.url), "utf8");
+  const py = readFileSync(new URL("../../api/src/services/landing/schema.py", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   const block = py.slice(py.indexOf("ICONS = ("), py.indexOf(")\nIconName"));
   const apiIcons = [...block.matchAll(/"([A-Za-z]+)"/g)].map((m) => m[1]).sort();
-  const ts = readFileSync(new URL("../components/LandingPages/render/icons.tsx", import.meta.url), "utf8");
+  const ts = readFileSync(new URL("../components/LandingPages/render/icons.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   const line = ts.split("\n").find((l) => l.startsWith("export const LANDING_ICONS"));
   const webIcons = [...line.matchAll(/([A-Za-z]+)(?::\s*[A-Za-z]+)?[,\s}]/g)].map((m) => m[1]).filter((n) => !["export", "const", "LANDING_ICONS", "Record", "string", "Icon"].includes(n)).sort();
   expect(webIcons).toEqual(apiIcons);
@@ -284,7 +284,7 @@ test("the icon set matches the API's", () => {
 
 test("the font list matches the API's", async () => {
   const { ALL_FONTS, googleFontsUrl, FONT_PAIRINGS } = await import("../components/LandingPages/model/fonts.ts");
-  const py = readFileSync(new URL("../../api/src/services/landing/schema.py", import.meta.url), "utf8");
+  const py = readFileSync(new URL("../../api/src/services/landing/schema.py", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   const block = py.slice(py.indexOf("FONTS = ("), py.indexOf(")\nFontName"));
   const apiFonts = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort();
   expect([...ALL_FONTS].sort()).toEqual(apiFonts);

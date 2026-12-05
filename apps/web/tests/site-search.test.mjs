@@ -101,7 +101,7 @@ describe('page registry', () => {
   const metaFiles = fs
     .readdirSync(path.join(webRoot, 'app/orgs/[orgslug]/(withmenu)'), { recursive: true })
     .filter((f) => String(f).endsWith('page.search.ts') && !String(f).includes('account'))
-    .map((f) => path.join('app/orgs/[orgslug]/(withmenu)', String(f)))
+    .map((f) => path.posix.join('app/orgs/[orgslug]/(withmenu)', String(f).replaceAll('\\', '/')))
 
   test('finds the learner page metadata files', () => {
     expect(metaFiles.length).toBeGreaterThanOrEqual(9)

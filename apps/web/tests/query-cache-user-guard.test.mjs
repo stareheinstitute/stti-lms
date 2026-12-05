@@ -5,7 +5,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-const src = readFileSync(new URL("../components/Contexts/QueryCacheUserGuard.tsx", import.meta.url), "utf8");
+const src = readFileSync(new URL("../components/Contexts/QueryCacheUserGuard.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const re = new RegExp(src.match(/const LEAVES_WITH_FULL_LOAD = \/(.+)\/\n/)[1]);
 
 describe("QueryCacheUserGuard", () => {

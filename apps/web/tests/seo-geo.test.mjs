@@ -15,10 +15,13 @@ import { threadRedirect } from "../lib/seo/legacyRedirect.ts";
 import * as ld from "../lib/seo/jsonld.ts";
 import { validateJsonLd } from "./fixtures/schemaorg.mjs";
 
-/** Strict XML well-formedness (expat via python3); skipped where python3 is missing. */
+// Windows names it "python", and its "python3" is a shortcut to the app store.
+const PYTHON = ["python3", "python"].find((name) => spawnSync(name, ["-c", ""]).status === 0);
+
+/** Strict XML well-formedness (expat via Python); skipped where there is no Python. */
 function assertWellFormedXml(xml) {
-  const res = spawnSync("python3", ["-c", "import sys,xml.dom.minidom as m; m.parseString(sys.stdin.buffer.read())"], { input: xml });
-  if (res.error) return; // no python3 on this machine
+  if (!PYTHON) return;
+  const res = spawnSync(PYTHON, ["-c", "import sys,xml.dom.minidom as m; m.parseString(sys.stdin.buffer.read())"], { input: xml });
   expect(res.stderr.toString()).toBe("");
   expect(res.status).toBe(0);
 }
