@@ -699,19 +699,23 @@ async def test_scheduler_start_stop(monkeypatch):
 
     monkeypatch.setenv("TESTING", "false")
     monkeypatch.delenv("STTIHUB_NOTIFICATIONS_SCHEDULER_DISABLED", raising=False)
+    import asyncio
+
     ticks = []
+    ticked_again = asyncio.Event()
 
     async def fake_tick(now=None):
         ticks.append(1)
+        if len(ticks) >= 2:
+            ticked_again.set()
         raise RuntimeError("boom")  # logged, loop goes on
 
     monkeypatch.setattr(scheduler, "STARTUP_DELAY_SECONDS", 0)
     monkeypatch.setattr(scheduler, "INTERVAL_SECONDS", 0.01)
     monkeypatch.setattr(scheduler, "tick", fake_tick)
-    import asyncio
-
     scheduler.start_scheduler()
-    await asyncio.sleep(0.05)
+    # Wait for the second tick itself: a fixed sleep loses to a busy machine
+    await asyncio.wait_for(ticked_again.wait(), timeout=5)
     await scheduler.stop_scheduler()
     assert scheduler._task is None and len(ticks) >= 2
 

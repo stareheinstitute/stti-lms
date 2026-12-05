@@ -10,7 +10,7 @@ Fill this in after the Definition of Done is met. Every section is mandatory; wr
 | 00.02 Remove website references to missing modules | Done | 2026-12-02 | No website file refers to `@ee/`; the placeholder folder is gone. Type check clean; no web test fails that did not already fail on the untouched copy; smoke test 14/14; screenshots show no page errors. |
 | 00.03 Remove backend references to the missing package | Done | 2026-12-02 | `ee_hooks` and every `ee` import are gone; the app imports cleanly. Full backend suite: 132 failed, 12496 passed, 45 skipped (13 min with 4 workers); the 129 baseline failures are unchanged and the 4 new ones were fixed afterwards. Guard tests in `src/tests/core/test_enterprise_package_removal.py`. |
 | 00.04 Remove sales and multi-organisation features | In progress | 2026-12-04 | Inventory written below. Removed: the Loops marketing sync (backend and website); website billing, hub and plan usage screens (step 2). |
-| 00.05 Green test baseline and CI | Not started |  |  |
+| 00.05 Green test baseline and CI | In progress | 2026-12-04 | Backend part started early (see below). Website tests and CI not started. |
 
 ## What was built
 
@@ -31,6 +31,17 @@ Order of removal, one commit each:
 7. Last, the drop migration for `usageevent`, `org_trial`, `org_downgrade`, `organization_plan_history`, `orgpack`, `customdomain`; it refuses non-empty tables.
 
 About 123 backend test files and 23 website test files touch these.
+
+## 00.05 backend failures (2026-12-04)
+
+The 129 baseline failures and one error were rerun and sorted by cause.
+
+- Fixed in code: course files were refused on Windows because the content path check returned backslashes; archive imports stopped on a file and folder sharing a name.
+- Fixed in tests: UTF-8 reading, a drip window that had expired with the calendar, a scheduler test that relied on a fixed sleep, and two path-separator assumptions.
+- Skipped with a reason where the account cannot create symlinks (marker `needs_symlinks`); they run on Linux.
+- Windows long-path support was turned on by the owner on 2026-12-04, which cleared the remaining path-length failures. Two more faults showed up then: imported library files got a backslash in their storage key (fixed), and `pytest` without a folder argument could not load the test setup (`testpaths` added).
+- Full suite after the fixes: 12,589 passed, 57 skipped, 1 failed in 1107 s with 3 workers. The failure (a search-indexing test that depended on finishing within one second) was fixed and its file passes; the whole suite was not repeated after that.
+- Skips: modules absent from this build, no local Ollama, no PostgreSQL test address, and the symlink cases. CI should set the PostgreSQL address; the tests for absent modules should be deleted.
 
 ## Design decisions and rationale
 

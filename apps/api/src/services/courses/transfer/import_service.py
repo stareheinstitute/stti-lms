@@ -932,7 +932,7 @@ async def _import_library_media(
         os.makedirs(dest_dir, exist_ok=True)
         if written is not None:
             written.append(dest_dir)
-        dest = os.path.join(dest_dir, stored_name)
+        dest = f"{dest_dir}/{stored_name}"  # also the object storage key
         shutil.copy2(source, dest)
         if is_s3_enabled():
             if not upload_file_to_s3(dest, dest):

@@ -96,7 +96,7 @@ class TestEveryDispatchedEventIsSubscribable:
         fired = set()
         for folder in ("services", "routers"):
             for path in (src / folder).rglob("*.py"):
-                text = path.read_text()
+                text = path.read_text(encoding="utf-8")
                 fired |= set(literal.findall(text))
                 fired |= {getattr(analytics_events, name) for name in constant.findall(text)}
 

@@ -9,12 +9,36 @@ in-memory SQLite database with JSONB-to-JSON remapping.
 import copy
 import os
 import sys
+import tempfile
 
 # Ensure src/ is on the Python path for all tests
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
 # Set testing environment variable to use SQLite (must be before any app imports)
 os.environ["TESTING"] = "true"
+
+
+def _can_create_symlinks() -> bool:
+    """Windows refuses symlinks to ordinary accounts unless Developer Mode is on."""
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            os.symlink("target", os.path.join(folder, "link"))
+        except (OSError, NotImplementedError):
+            return False
+    return True
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "needs_symlinks: skipped where the account cannot create symlinks")
+
+
+def pytest_collection_modifyitems(config, items):
+    if _can_create_symlinks():
+        return
+    reason = pytest.mark.skip(reason="this account cannot create symlinks (Windows without Developer Mode)")
+    for item in items:
+        if item.get_closest_marker("needs_symlinks"):
+            item.add_marker(reason)
 
 # Pin the deployment mode to 'oss' for the whole suite.
 #

@@ -352,6 +352,7 @@ def test_safe_join(tmp_path):
     assert safe_join(str(tmp_path), None) is None
 
 
+@pytest.mark.needs_symlinks
 def test_safe_join_refuses_symlink_escape(tmp_path):
     outside = tmp_path / "outside"
     outside.mkdir()

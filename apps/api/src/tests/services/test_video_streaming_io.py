@@ -220,6 +220,7 @@ def test_validate_local_inside_base(local_storage, tmp_path):
     assert vs.validate_video_path(str(tmp_path), "orgs", "v.mp4") == expected
 
 
+@pytest.mark.needs_symlinks
 def test_validate_local_symlink_escape_is_rejected(local_storage, tmp_path):
     """A symlink inside the content dir pointing at a sibling dir must not be
     followed out of the base (realpath + commonpath check)."""

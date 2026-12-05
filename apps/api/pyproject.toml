@@ -57,6 +57,7 @@ dependencies = [
 lint.ignore = ["E501", "E712"]
 
 [tool.pytest.ini_options]
+testpaths = ["src/tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [

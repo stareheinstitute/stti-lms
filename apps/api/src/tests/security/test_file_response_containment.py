@@ -10,6 +10,7 @@ from src.routers import local_content
 from src.routers.courses.courses import _validated_export_path
 
 
+@pytest.mark.needs_symlinks
 def test_export_path_rejects_symlink_outside_temp_directory(tmp_path, monkeypatch):
     export_root = tmp_path / "exports"
     export_root.mkdir()
@@ -32,6 +33,7 @@ def test_server_created_export_path_is_accepted(tmp_path, monkeypatch):
     assert _validated_export_path(str(export)) == str(export.resolve())
 
 
+@pytest.mark.needs_symlinks
 @pytest.mark.parametrize("handler", [local_content.serve_local_content, local_content.head_local_content])
 async def test_local_content_symlink_escape_rejected_before_access_check(tmp_path, monkeypatch, handler):
     root = tmp_path / "content"
@@ -52,6 +54,7 @@ async def test_local_content_symlink_escape_rejected_before_access_check(tmp_pat
     access.assert_not_awaited()
 
 
+@pytest.mark.needs_symlinks
 @pytest.mark.parametrize("handler", [local_content.serve_local_content, local_content.head_local_content])
 async def test_local_content_symlink_uses_target_authorization(tmp_path, monkeypatch, handler):
     root = tmp_path / "content"

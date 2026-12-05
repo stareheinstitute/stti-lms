@@ -217,9 +217,9 @@ def _written_activities(out):
 
     acts = []
     for p in sorted(glob.glob(os.path.join(out, "courses/*/chapters/*/activities/*/activity.json"))):
-        a = json.load(open(p))
+        a = json.load(open(p, encoding="utf-8"))
         aj = p.replace("activity.json", "assignment.json")
-        a["_assignment"] = json.load(open(aj)) if os.path.exists(aj) else None
+        a["_assignment"] = json.load(open(aj, encoding="utf-8")) if os.path.exists(aj) else None
         acts.append(a)
     return sorted(acts, key=lambda a: a["order"])
 

@@ -22,6 +22,7 @@ def filesystem_storage(tmp_path, monkeypatch):
     return tmp_path / "content"
 
 
+@pytest.mark.needs_symlinks
 @pytest.mark.parametrize("batch", [False, True])
 async def test_sqlite_symlink_requires_access_to_target_course(
     filesystem_storage, monkeypatch, batch
@@ -64,6 +65,7 @@ async def test_sqlite_symlink_requires_access_to_target_course(
     submit.assert_not_awaited()
 
 
+@pytest.mark.needs_symlinks
 def test_sqlite_symlink_outside_content_is_rejected(filesystem_storage):
     outside = filesystem_storage.parent / "private.sqlite3"
     outside.write_bytes(b"private")

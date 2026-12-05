@@ -17,6 +17,7 @@ import tarfile
 import zipfile
 import zlib
 from dataclasses import dataclass
+from typing import BinaryIO
 
 from .report import error_text
 
@@ -59,6 +60,20 @@ def _safe_member_path(dest_real: str, name: str) -> str | None:
     if target != dest_real and not target.startswith(dest_real + os.sep):
         return None
     return target
+
+
+def _open_entry_file(target: str) -> BinaryIO | None:
+    """``target`` opened for writing, or None when its name collides with an
+    earlier entry and the new one must be skipped."""
+    try:
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        return open(target, "wb")
+    except _PATH_CONFLICTS:
+        return None
+    except PermissionError:
+        if os.path.isdir(target):  # how Windows reports "that is a folder"
+            return None
+        raise
 
 
 def is_archive(path: str) -> bool:
@@ -150,10 +165,8 @@ def _extract_zip(src: str, dest_real: str, limits: ExtractLimits) -> None:
                 continue
             if info.file_size > limits.max_entry_bytes:
                 raise ArchiveError(f"Archive entry is too large: {info.filename}")
-            try:
-                os.makedirs(os.path.dirname(target), exist_ok=True)
-                out = open(target, "wb")
-            except _PATH_CONFLICTS:
+            out = _open_entry_file(target)
+            if out is None:
                 continue
             # Count the bytes actually inflated; the header sizes are only a claim
             entry_written = 0
@@ -203,10 +216,8 @@ def _extract_tar(src: str, dest_real: str, limits: ExtractLimits) -> None:
             source = tf.extractfile(member)
             if source is None:  # pragma: no cover - regular members always have data
                 continue
-            try:
-                os.makedirs(os.path.dirname(target), exist_ok=True)
-                out = open(target, "wb")
-            except _PATH_CONFLICTS:
+            out = _open_entry_file(target)
+            if out is None:
                 source.close()
                 continue
             with source, out:

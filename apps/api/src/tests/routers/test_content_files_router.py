@@ -102,7 +102,7 @@ class TestContentFilesRouter:
             def fake_realpath(path):
                 if path == "content":
                     return "/tmp/content"
-                if path == "/tmp/content/safe.txt":
+                if path.replace("\\", "/") == "/tmp/content/safe.txt":
                     return "/tmp/other/safe.txt"
                 return path
 

@@ -92,7 +92,7 @@ def _model_call_sites() -> set[tuple[str, str]]:
         rel = path.relative_to(SRC).as_posix()
         if rel.startswith("tests/") or rel in ("services/ai/metering.py", "services/ai/llm/provider.py"):
             continue
-        tree = ast.parse(path.read_text())
+        tree = ast.parse(path.read_text(encoding="utf-8"))
         for fn in ast.walk(tree):
             if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue

@@ -192,6 +192,7 @@ def test_transcoding_time_budget(tmp_path, monkeypatch):
     assert any("Media conversion time limit reached; b.mov is a download instead" in w for w in report.warnings)
 
 
+@pytest.mark.needs_symlinks
 def test_tree_size(tmp_path):
     (tmp_path / "a").write_bytes(b"12345")
     (tmp_path / "d").mkdir()

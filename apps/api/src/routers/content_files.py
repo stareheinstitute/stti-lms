@@ -155,8 +155,9 @@ def _validate_content_path(file_path: str) -> str | None:
     full_real = os.path.realpath(os.path.join(base_real, normalized))
     if not full_real.startswith(base_real + os.sep):
         return None
-    # Return the validated relative path
-    return os.path.relpath(full_real, base_real)
+    # Return the validated relative path. Content paths are storage keys and the
+    # access checks split them on "/", whatever the local filesystem uses.
+    return os.path.relpath(full_real, base_real).replace(os.sep, "/")
 
 
 async def _verify_course_in_org(

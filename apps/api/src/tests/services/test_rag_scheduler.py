@@ -94,6 +94,11 @@ class TestSweep:
         activity.update_date = _later()
         session.add(activity)
         await session.commit()
+        # Stamping the activity also moves its course's date, which shows up only
+        # if a second has passed since indexing; put it back so this asks about
+        # the activity alone.
+        await session.execute(update(Course).where(Course.id == course.id).values(update_date="2000-01-01 00:00:00"))
+        await session.commit()
 
         result = await scheduler.sweep(session)
 
