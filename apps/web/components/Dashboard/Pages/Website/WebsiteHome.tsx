@@ -11,8 +11,20 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import {
-  ArrowRight, ArrowSquareOut, Copy, File, FilePlus, Globe, House, LinkSimple, Palette, PencilSimple, Rocket, SquaresFour, Swatches,
-} from '@phosphor-icons/react'
+  ArrowRight,
+  ArrowSquareOut,
+  Copy,
+  File,
+  FilePlus,
+  Globe,
+  House,
+  LinkSimple,
+  Palette,
+  PencilSimple,
+  Rocket,
+  SquaresFour,
+  Swatches,
+} from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button, Chip, DashPage, DashPageHeader, Modal, SectionCard, buttonClass, formatRelative } from '@/design'

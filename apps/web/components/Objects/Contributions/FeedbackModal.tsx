@@ -6,7 +6,7 @@
 */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChatCircleText, Clock, Lightbulb, Question, TextAa, WarningOctagon } from '@phosphor-icons/react'
+import { ChatCircleText, Clock, Lightbulb, Question, TextAa, WarningOctagon } from '@/lib/icons'
 import { Button, FieldLabel, Modal, TEXTAREA } from '@/design'
 import { FEEDBACK_TYPES, type FeedbackType } from '@services/courses/contributions'
 

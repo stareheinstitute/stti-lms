@@ -14,7 +14,7 @@ import {
   SquaresFour,
   Layout,
   Rows,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { SiFacebook, SiInstagram, SiX, SiYoutube } from '@icons-pack/react-simple-icons'
 import { cn } from '@/lib/utils'
 import { hexToRgba, isLightHex } from './BrandingShared'

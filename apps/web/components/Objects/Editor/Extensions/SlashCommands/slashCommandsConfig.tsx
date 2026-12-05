@@ -39,7 +39,7 @@ import {
   VideoCamera,
   Warning,
   XCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { AIMark } from '@components/Objects/AI/AIBrand'
 import { SiYoutube } from '@icons-pack/react-simple-icons'
 import { SlashCommandItem, SlashCommandCategory } from './types'

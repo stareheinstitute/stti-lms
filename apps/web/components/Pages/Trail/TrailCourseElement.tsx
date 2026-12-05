@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
-import { Award, ExternalLink } from 'lucide-react'
+import { Award, ExternalLink } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 

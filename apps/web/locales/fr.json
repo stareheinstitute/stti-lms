@@ -5672,7 +5672,28 @@
       "ai_credits": "Crédits IA",
       "used": "utilisé",
       "no_credits_remaining": "Aucun crédit restant",
-      "includes_purchased": "Inclut {{count}} achetés"
+      "includes_purchased": "Inclut {{count}} achetés",
+      "waiting": {
+        "title": "En attente de votre part",
+        "all_notifications": "Toutes les notifications",
+        "empty_title": "Rien en attente",
+        "empty_text": "Les nouveaux rendus, les demandes d’adhésion, les membres non vérifiés et les brouillons apparaissent ici.",
+        "load_error": "Une partie de votre liste n’a pas pu être chargée.",
+        "done": "Marquer comme fait",
+        "open": "Ouvrir",
+        "verify": "Vérifier",
+        "review": "Examiner",
+        "member_meta": "E-mail non vérifié",
+        "draft_meta": "Cours en brouillon",
+        "site_changes": "Votre site web a des modifications non publiées",
+        "site_unpublished": "Votre page d’accueil n’est pas publiée",
+        "show_all": "Tout afficher ({{total}})",
+        "show_less": "Afficher moins",
+        "copy_link": "Copier le lien",
+        "link_copied": "Lien copié",
+        "more_members_one": "{{count}} autre membre à vérifier",
+        "more_members_other": "{{count}} autres membres à vérifier"
+      }
     },
     "courses": {
       "title": "Cours",

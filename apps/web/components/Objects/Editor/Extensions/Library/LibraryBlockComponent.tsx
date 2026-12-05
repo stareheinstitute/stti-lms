@@ -16,7 +16,7 @@ import {
   Lightning,
   Trash,
   UploadSimple,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'

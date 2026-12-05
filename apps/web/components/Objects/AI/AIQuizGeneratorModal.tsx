@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowElbowDownLeft, Check, ClockCounterClockwise, Trash } from '@phosphor-icons/react'
+import { ArrowElbowDownLeft, Check, ClockCounterClockwise, Trash } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
 import { AIAccentLine, AIButton, AIMark, AIShimmer, AIThinking, aiSurface } from './AIBrand'

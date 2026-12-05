@@ -7,7 +7,7 @@
 */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CaretLeft, CaretRight } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import {
   type CreditCosts,

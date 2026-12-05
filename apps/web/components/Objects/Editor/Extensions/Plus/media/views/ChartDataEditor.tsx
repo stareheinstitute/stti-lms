@@ -5,7 +5,7 @@
  replaces the whole table.
 */
 import React from 'react'
-import { ClipboardText, Plus, Trash, X } from '@phosphor-icons/react'
+import { ClipboardText, Plus, Trash, X } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
 import { cn } from '@/lib/utils'

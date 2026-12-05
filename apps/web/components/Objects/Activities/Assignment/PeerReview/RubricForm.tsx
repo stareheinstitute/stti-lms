@@ -1,7 +1,7 @@
 'use client'
 import React, { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle, NotePencil } from '@phosphor-icons/react'
+import { CheckCircle, NotePencil } from '@/lib/icons'
 import { TEXTAREA } from '@/design'
 import type { PeerReviewCriterion, PeerReviewPrompt, PeerReviewComments, PeerReviewScores } from '@services/courses/peerReview'
 import { promptStatus, sortedLevels } from './peerReviewLogic'

@@ -17,7 +17,17 @@ import {
 import { useResolvedFeature } from '@components/Hooks/useResolvedFeature'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
-import { ArrowBendDownRight, CaretDown, CaretUp, Eye, Plus, ShieldCheck, Textbox, Trash, Warning } from '@phosphor-icons/react'
+import {
+  ArrowBendDownRight,
+  CaretDown,
+  CaretUp,
+  Eye,
+  Plus,
+  ShieldCheck,
+  Textbox,
+  Trash,
+  Warning,
+} from '@/lib/icons'
 import {
   Button,
   EmptyState,

@@ -6,7 +6,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { ArrowBendUpLeft, ArrowSquareOut, ChatCircleText, CheckCircle, ArrowCounterClockwise } from '@phosphor-icons/react'
+import {
+  ArrowBendUpLeft,
+  ArrowSquareOut,
+  ChatCircleText,
+  CheckCircle,
+  ArrowCounterClockwise,
+} from '@/lib/icons'
 import { Button, EmptyState, Panel, SegmentedControl, Skeleton, TEXTAREA, formatRelative } from '@/design'
 import { getUriWithOrg } from '@services/config/config'
 import { listCourseFeedback, replyToFeedback, setFeedbackStatus, type Feedback } from '@services/courses/contributions'

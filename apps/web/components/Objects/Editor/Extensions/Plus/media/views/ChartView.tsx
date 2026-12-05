@@ -8,7 +8,16 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { ChartBar, ChartBarHorizontal, ChartDonut, ChartLine, ChartLineUp, ChartPie, SlidersHorizontal, Table } from '@phosphor-icons/react'
+import {
+  ChartBar,
+  ChartBarHorizontal,
+  ChartDonut,
+  ChartLine,
+  ChartLineUp,
+  ChartPie,
+  SlidersHorizontal,
+  Table,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import EditorBlockFrame from '../../../../Blocks/ui/EditorBlockFrame'
 import { BlockPopover, BlockToolbarButton, BlockToolbarDivider, SettingsField } from '../../../../Blocks/ui/BlockChrome'

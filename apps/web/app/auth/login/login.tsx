@@ -3,7 +3,16 @@ import FormLayout from '@components/Objects/StyledElements/Form/Form'
 import * as Form from '@radix-ui/react-form'
 import { useFormik } from 'formik'
 import React, { useState, useEffect } from 'react'
-import { ArrowLeft, CircleNotch, Clock, EnvelopeSimple, EnvelopeSimpleOpen, LockSimple, PaperPlaneTilt, ShieldCheck } from '@phosphor-icons/react'
+import {
+  ArrowLeft,
+  CircleNotch,
+  Clock,
+  EnvelopeSimple,
+  EnvelopeSimpleOpen,
+  LockSimple,
+  PaperPlaneTilt,
+  ShieldCheck,
+} from '@/lib/icons'
 import { checkSSOEnabled, redirectToSSOLogin } from '@services/auth/sso'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'

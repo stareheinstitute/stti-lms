@@ -2,15 +2,7 @@
 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  Headphones,
-  Pause,
-  Play,
-  SkipBack,
-  SkipForward,
-  Volume2,
-  VolumeX,
-} from 'lucide-react'
+import { Headphones, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from '@/lib/icons'
 import { safePlay } from '@/lib/media/safePlay'
 
 /*

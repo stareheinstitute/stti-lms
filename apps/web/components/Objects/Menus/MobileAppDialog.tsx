@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, DownloadSimple, Link as LinkIcon } from '@phosphor-icons/react'
+import { Copy, DownloadSimple, Link as LinkIcon } from '@/lib/icons'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { Dialog, DialogContent, DialogTitle } from '@components/ui/dialog'

@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Users } from 'lucide-react'
+import { Users } from '@/lib/icons'
 import { Community } from '@services/communities/communities'
 
 interface CommunityHeaderProps {

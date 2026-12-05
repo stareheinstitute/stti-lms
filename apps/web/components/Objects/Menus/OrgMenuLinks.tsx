@@ -1,6 +1,17 @@
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
-import { Books, ChartLineUp, FolderSimple, Headphones, Lightning, ShoppingBag, Circuitry, VideoCamera, Garage, ChalkboardSimple } from '@phosphor-icons/react'
+import {
+  Books,
+  ChartLineUp,
+  FolderSimple,
+  Headphones,
+  Lightning,
+  ShoppingBag,
+  Circuitry,
+  VideoCamera,
+  Garage,
+  ChalkboardSimple,
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { menuIcon } from '@components/Objects/Menus/menuIcons'
 import React from 'react'

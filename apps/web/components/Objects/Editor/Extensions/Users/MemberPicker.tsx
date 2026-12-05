@@ -12,7 +12,7 @@
  onPick, once.
 */
 import React from 'react'
-import { CircleNotch, MagnifyingGlass, UserCircle, WarningCircle } from '@phosphor-icons/react'
+import { CircleNotch, MagnifyingGlass, UserCircle, WarningCircle } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { getAPIUrl } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'

@@ -15,7 +15,7 @@ import {
   Trash,
   UsersThree,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import { useOrg } from '@components/Contexts/OrgContext'

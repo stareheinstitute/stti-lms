@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { IdentificationCard, SquaresFour } from '@phosphor-icons/react'
+import { IdentificationCard, SquaresFour } from '@/lib/icons'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import { AccountNav, type AccountSection } from '@components/Objects/Account/AccountNav'
 import { AccountSectionHeader } from '@components/Objects/Account/AccountSection'

@@ -12,13 +12,7 @@
  * (src/security/features_utils/resolve.py).
  */
 
-import {
-  Garage,
-  FolderSimple,
-  Headphones,
-  Circuitry,
-} from '@phosphor-icons/react'
-import type { IconProps } from '@phosphor-icons/react'
+import { Garage, FolderSimple, Headphones, Circuitry, type IconProps } from '@/lib/icons'
 import type { ComponentType } from 'react'
 
 import type { DisabledBy, ResolvedFeaturePayload } from '@lib/features/gateReason'

@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChartBar } from '@phosphor-icons/react'
+import { ChartBar } from '@/lib/icons'
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import { dayKey } from './trailStats'
 import { TrailSection } from './trailUi'

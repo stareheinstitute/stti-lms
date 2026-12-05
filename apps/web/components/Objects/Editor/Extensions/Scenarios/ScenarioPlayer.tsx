@@ -14,7 +14,17 @@
 */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowBendDownRight, ArrowCounterClockwise, ArrowLeft, ArrowRight, ChatCircleText, CheckCircle, Flag, GitBranch, XCircle } from '@phosphor-icons/react'
+import {
+  ArrowBendDownRight,
+  ArrowCounterClockwise,
+  ArrowLeft,
+  ArrowRight,
+  ChatCircleText,
+  CheckCircle,
+  Flag,
+  GitBranch,
+  XCircle,
+} from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import {
   type EndResult,

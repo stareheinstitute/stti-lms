@@ -1,6 +1,19 @@
 'use client'
 import React from 'react'
-import { CircleNotch, BookOpen, FileText, CaretRight, CaretDown, Plus, Trash, Check, Play, ArrowCounterClockwise, ArrowUpRight, ListBullets } from '@phosphor-icons/react'
+import {
+  CircleNotch,
+  BookOpen,
+  FileText,
+  CaretRight,
+  CaretDown,
+  Plus,
+  Trash,
+  Check,
+  Play,
+  ArrowCounterClockwise,
+  ArrowUpRight,
+  ListBullets,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { AIMark, AIThinking, AI_GRADIENT } from '@components/Objects/AI/AIBrand'

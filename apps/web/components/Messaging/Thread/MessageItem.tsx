@@ -18,7 +18,7 @@ import {
   SmileyWink,
   Trash,
   WarningCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Chip } from '@components/Dashboard/Shared/DashKit/DashKit'
 import RichMessageContent from '@components/Messaging/Rich/RichMessageContent'
 import AgentAvatar from '@components/Messaging/Agents/AgentAvatar'

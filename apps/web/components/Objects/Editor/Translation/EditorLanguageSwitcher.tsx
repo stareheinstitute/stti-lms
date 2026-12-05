@@ -2,7 +2,7 @@
 import React from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, Check, Star, Translate } from '@phosphor-icons/react'
+import { CaretDown, Check, Star, Translate } from '@/lib/icons'
 import { localeName, localeNativeName } from '@services/courses/translations'
 import { useCourseLanguages } from '@components/Dashboard/Pages/Course/EditCourseLanguages/useCourseLanguages'
 import { withLangParam } from '@components/Dashboard/Pages/Course/EditCourseLanguages/courseLanguagesModel'

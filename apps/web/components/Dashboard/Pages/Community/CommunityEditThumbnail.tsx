@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useRef } from 'react'
-import { CircleNotch, ImageSquare, UploadSimple } from '@phosphor-icons/react'
+import { CircleNotch, ImageSquare, UploadSimple } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'

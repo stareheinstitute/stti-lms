@@ -16,7 +16,7 @@ import {
   Trophy,
   UserRoundPen,
   XCircle,
-} from 'lucide-react'
+} from '@/lib/icons'
 import { getFinalGrade, retryAssignmentSubmission, submitAssignmentForGrading } from '@services/courses/assignments'
 import { useAssignmentSubmission } from '@components/Contexts/Assignments/AssignmentSubmissionContext'
 import { useAssignmentDirtyTasks } from '@components/Contexts/Assignments/AssignmentDirtyTasksContext'

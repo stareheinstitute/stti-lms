@@ -8,7 +8,7 @@
 import React from 'react'
 import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
 import type { Node as PMNode } from '@tiptap/pm/model'
-import { ArrowCounterClockwise, Check, SlidersHorizontal } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, Check, SlidersHorizontal } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import EditorBlockFrame from '../../../../Blocks/ui/EditorBlockFrame'

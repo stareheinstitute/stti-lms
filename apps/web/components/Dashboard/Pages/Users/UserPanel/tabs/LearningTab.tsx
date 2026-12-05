@@ -3,7 +3,16 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { ArrowSquareOut, BookOpen, Certificate, ChartLineUp, DotsThree, Plus, SealCheck, SignOut } from '@phosphor-icons/react'
+import {
+  ArrowSquareOut,
+  BookOpen,
+  Certificate,
+  ChartLineUp,
+  DotsThree,
+  Plus,
+  SealCheck,
+  SignOut,
+} from '@/lib/icons'
 import toast from 'react-hot-toast'
 import { Button, Chip, ConfirmDialog, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import {

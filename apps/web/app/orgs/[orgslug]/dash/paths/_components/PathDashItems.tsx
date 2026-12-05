@@ -4,7 +4,17 @@ import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { Medal, CheckCircle, ArrowSquareOut, EyeSlash, PencilSimpleLine, DotsThree, SlidersHorizontal, Trash, Users } from '@phosphor-icons/react'
+import {
+  Medal,
+  CheckCircle,
+  ArrowSquareOut,
+  EyeSlash,
+  PencilSimpleLine,
+  DotsThree,
+  SlidersHorizontal,
+  Trash,
+  Users,
+} from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import AuthenticatedClientElement from '@components/Security/AuthenticatedClientElement'

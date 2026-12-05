@@ -4,7 +4,7 @@ import { CreditCost, OutOfCreditsNotice } from '@components/Objects/AI/CreditCos
 import { useAICreditPrices, useRefreshAICredits } from '@components/Hooks/useAICredits'
 import { isOutOfCreditsError } from '@services/ai/credits'
 import { createPortal } from 'react-dom'
-import { X, CircleNotch, ArrowUpRight } from '@phosphor-icons/react'
+import { X, CircleNotch, ArrowUpRight } from '@/lib/icons'
 import { motion, AnimatePresence } from 'motion/react'
 import { cn } from '@/lib/utils'
 import { useRouter } from 'next/navigation'

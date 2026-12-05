@@ -21,7 +21,7 @@ import {
   ShieldWarning,
   Trash,
   XCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import {
   CustomDomain,
   addCustomDomain,

@@ -2,7 +2,7 @@
 import React, { useMemo } from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { useTranslation } from 'react-i18next'
-import { X } from 'lucide-react'
+import { X } from '@/lib/icons'
 import { useIsMac } from '@/hooks/useIsMac'
 import { useShortcuts, type ShortcutGroup } from '@/lib/shortcuts/ShortcutsContext'
 import { Kbd, Keys } from './Kbd'

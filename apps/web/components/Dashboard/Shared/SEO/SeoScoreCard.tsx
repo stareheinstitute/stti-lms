@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { CheckCircle, Info, WarningCircle, XCircle } from '@phosphor-icons/react'
+import { CheckCircle, Info, WarningCircle, XCircle } from '@/lib/icons'
 import { SectionCard } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { scoreGrade, type SeoCheck } from '@/lib/seo/score'
 import { useSeoT } from '@/lib/seo/i18n'

@@ -22,7 +22,7 @@ import {
 } from '@services/folders/folders'
 import { updateOrgFoldersSort } from '@services/organizations/orgs'
 import { getUriWithOrg } from '@services/config/config'
-import { ArrowLeft, FolderSimple, FolderSimplePlus, LinkSimple, Lock, MagnifyingGlass } from '@phosphor-icons/react'
+import { ArrowLeft, FolderSimple, FolderSimplePlus, LinkSimple, Lock, MagnifyingGlass } from '@/lib/icons'
 import Link from 'next/link'
 import React from 'react'
 import toast from 'react-hot-toast'

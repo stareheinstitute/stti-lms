@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import { useFormik } from 'formik'
 import { useTranslation } from 'react-i18next'
-import { Medal, CircleNotch, FloppyDisk } from '@phosphor-icons/react'
+import { Medal, CircleNotch, FloppyDisk } from '@/lib/icons'
 import toast from 'react-hot-toast'
 import CertificateDesigner, { CertificateDesignValues } from '@components/Objects/Certificates/CertificateDesigner'
 import { Switch } from '@components/ui/switch'

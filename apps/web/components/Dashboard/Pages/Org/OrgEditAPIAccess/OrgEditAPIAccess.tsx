@@ -16,7 +16,7 @@ import {
   Plus,
   Sliders,
   Trash,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import {
   APIToken,
   APITokenCreateRequest,

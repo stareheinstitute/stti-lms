@@ -9,7 +9,7 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { ArrowRight, CaretLeft, CaretRight, Check, Fire, SealQuestion, X } from '@phosphor-icons/react'
+import { ArrowRight, CaretLeft, CaretRight, Check, Fire, SealQuestion, X } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { CommitInput, SettingsField } from '../../../Blocks/ui/BlockChrome'

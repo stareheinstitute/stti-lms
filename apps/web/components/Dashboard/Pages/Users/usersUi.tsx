@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, CaretLeft, CaretRight, Check, CheckCircle, Crown, ShieldStar, User } from '@phosphor-icons/react'
+import { CaretDown, CaretLeft, CaretRight, Check, CheckCircle, Crown, ShieldStar, User } from '@/lib/icons'
 import {
   DropdownMenu,
   DropdownMenuContent,

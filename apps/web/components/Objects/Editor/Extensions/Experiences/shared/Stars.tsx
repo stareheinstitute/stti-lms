@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { Star } from '@phosphor-icons/react'
+import { Star } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 

@@ -9,7 +9,7 @@ import React from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { ArrowBendUpLeft, HandHeart, PencilSimpleLine } from '@phosphor-icons/react'
+import { ArrowBendUpLeft, HandHeart, PencilSimpleLine } from '@/lib/icons'
 import { Button, Chip, EmptyState, Modal, SegmentedControl, TEXTAREA, formatRelative, type ChipTone } from '@/design'
 import {
   listMyFeedback,

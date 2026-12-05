@@ -8,7 +8,7 @@
 import React from 'react'
 import dynamic from 'next/dynamic'
 import { useTranslation } from 'react-i18next'
-import { Minus, Plus, TextAa } from '@phosphor-icons/react'
+import { Minus, Plus, TextAa } from '@/lib/icons'
 import { blockChanges, formatOnly, type BlockChange, type DiffPart, type JSONNode } from './contributionModel'
 import { blockConfig, textBlockTypes } from './blockRegistry'
 

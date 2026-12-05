@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Backpack, BookOpen, Certificate, CheckCircle, Fire, Lightning, ListChecks, Medal } from '@phosphor-icons/react'
+import { Backpack, BookOpen, Certificate, CheckCircle, Fire, Lightning, ListChecks, Medal } from '@/lib/icons'
 
 export type TrailStats = {
   inProgress: number

@@ -13,7 +13,7 @@ import CourseThumbnail from '@components/Objects/Thumbnails/CourseThumbnail'
 import NewCourseButton from '@components/Objects/StyledElements/Buttons/NewCourseButton'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { useTranslation } from 'react-i18next'
-import { BookCopy, Search, X, Users, Info, LogIn, Languages } from 'lucide-react'
+import { BookCopy, Search, X, Users, Info, LogIn, Languages } from '@/lib/icons'
 import Link from 'next/link'
 import { getUriWithOrg } from '@services/config/config'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
@@ -368,7 +368,7 @@ function Courses(props: CourseProps) {
                   {isAuthenticated ? (
                     <BookCopy className="w-8 h-8 text-gray-300" strokeWidth={1.5} />
                   ) : (
-                    <LogIn className="w-8 h-8 text-gray-300" strokeWidth={1.5} />
+                    <LogIn data-dir-flip="" className="w-8 h-8 text-gray-300" strokeWidth={1.5} />
                   )}
                 </div>
                 <h1 className="text-xl font-bold text-gray-600 mb-2">
@@ -398,7 +398,7 @@ function Courses(props: CourseProps) {
                     href={getUriWithOrg(orgslug, '/login')}
                     className="lh-t-btn inline-flex items-center gap-2 justify-center px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold hover:bg-gray-800 transition-colors"
                   >
-                    <LogIn size={16} />
+                    <LogIn data-dir-flip="" size={16} />
                     {t('auth.sign_in', 'Sign in')}
                   </Link>
                 )}

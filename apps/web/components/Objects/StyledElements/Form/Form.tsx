@@ -1,6 +1,6 @@
 import React from 'react'
 import * as Form from '@radix-ui/react-form'
-import { Info } from 'lucide-react'
+import { Info } from '@/lib/icons'
 
 interface FormLayoutProps {
   children: React.ReactNode

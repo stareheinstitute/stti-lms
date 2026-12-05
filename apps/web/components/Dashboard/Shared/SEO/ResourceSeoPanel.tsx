@@ -12,7 +12,7 @@ import {
   Trash,
   UploadSimple,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Switch } from '@components/ui/switch'
 import { Button, INPUT, SectionCard, SegmentedControl, SettingRow, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { SubTabPanel, SubTabs, useSubTab, type SubTabItem } from '@components/Dashboard/Shared/DashKit/SubTabs'

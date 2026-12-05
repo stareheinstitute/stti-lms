@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bell, Tray, UsersThree } from '@phosphor-icons/react'
+import { Bell, Tray, UsersThree } from '@/lib/icons'
 import { DashPage, DashPageHeader, SubTabPanel, SubTabs, useSubTab } from '@/design'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import NotificationsCenter from '@components/Notifications/NotificationsCenter'

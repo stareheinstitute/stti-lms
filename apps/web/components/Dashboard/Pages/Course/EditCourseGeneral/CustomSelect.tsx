@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useEffect } from 'react';
-import { CaretDown } from '@phosphor-icons/react'
+import { CaretDown } from '@/lib/icons'
 
 interface CustomSelectProps {
   value: string;

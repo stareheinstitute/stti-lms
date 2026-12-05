@@ -2,7 +2,17 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { AIMark, AI_DARK_SURFACE } from '@components/Objects/AI/AIBrand'
 import { motion, AnimatePresence } from 'motion/react'
-import { Warning, RowsPlusBottom, FastForward, Feather, Files, Question, Translate, DotsThreeVertical, X } from '@phosphor-icons/react'
+import {
+  Warning,
+  RowsPlusBottom,
+  FastForward,
+  Feather,
+  Files,
+  Question,
+  Translate,
+  DotsThreeVertical,
+  X,
+} from '@/lib/icons'
 import { Editor } from '@tiptap/react'
 import {
   AIEditorStateTypes,

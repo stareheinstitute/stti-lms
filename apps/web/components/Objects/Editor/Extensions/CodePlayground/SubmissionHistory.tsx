@@ -9,7 +9,7 @@ import {
   ArrowCounterClockwise,
   CircleNotch,
   CaretLeft,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { getAPIUrl } from '@services/config/config'
 

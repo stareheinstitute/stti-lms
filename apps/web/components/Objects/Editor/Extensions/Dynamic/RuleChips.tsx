@@ -8,7 +8,7 @@
 import React from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { useTranslation } from 'react-i18next'
-import { Plus, Trash } from '@phosphor-icons/react'
+import { Plus, Trash } from '@/lib/icons'
 import { FIELD_CLASS } from '../../Blocks/ui/BlockChrome'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
 import { cn } from '@/lib/utils'

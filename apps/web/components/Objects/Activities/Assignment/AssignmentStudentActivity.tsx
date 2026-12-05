@@ -10,7 +10,27 @@ import TaskCodeObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]
 import TaskShortAnswerObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskShortAnswerObject'
 import TaskNumberAnswerObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskNumberAnswerObject'
 import toast from 'react-hot-toast';
-import { AlarmClockOff, BookOpenCheck, Calendar, Check, CheckCircle2, Circle, ClipboardCheck, ClipboardList, Download, Hourglass, Lightbulb, ListChecks, Lock, MessageSquare, PencilLine, RotateCcw, Send, Trophy, X } from 'lucide-react';
+import {
+  AlarmClockOff,
+  BookOpenCheck,
+  Calendar,
+  Check,
+  CheckCircle2,
+  Circle,
+  ClipboardCheck,
+  ClipboardList,
+  Download,
+  Hourglass,
+  Lightbulb,
+  ListChecks,
+  Lock,
+  MessageSquare,
+  PencilLine,
+  RotateCcw,
+  Send,
+  Trophy,
+  X,
+} from '@/lib/icons';
 import Link from 'next/link';
 import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next';

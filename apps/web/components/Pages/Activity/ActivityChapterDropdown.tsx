@@ -1,7 +1,21 @@
 'use client'
 import { useMediaQuery } from 'usehooks-ts'
-import { Check, FileText, ListTree, Video, X, StickyNote, Backpack, ArrowRight, Package, Puzzle, Globe, Radio, Zap } from 'lucide-react'
-import { MarkdownLogo } from '@phosphor-icons/react'
+import {
+  Check,
+  FileText,
+  ListTree,
+  Video,
+  X,
+  StickyNote,
+  Backpack,
+  ArrowRight,
+  Package,
+  Puzzle,
+  Globe,
+  Radio,
+  Zap,
+  MarkdownLogo,
+} from '@/lib/icons'
 import { getUriWithOrg } from '@services/config/config'
 import Link from 'next/link'
 import React from 'react'
@@ -204,7 +218,7 @@ export default function ActivityChapterDropdown(props: ActivityChapterDropdownPr
                               </div>
                             </div>
                             <div className="text-neutral-300 group-hover:text-neutral-400 transition-colors cursor-pointer">
-                              <ArrowRight size={12} />
+                              <ArrowRight data-dir-flip="" size={12} />
                             </div>
                           </div>
                         </div>

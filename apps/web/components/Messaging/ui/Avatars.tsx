@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Megaphone } from '@phosphor-icons/react'
+import { Megaphone } from '@/lib/icons'
 import AgentAvatar from '@components/Messaging/Agents/AgentAvatar'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useMessaging } from '@components/Messaging/MessagingProvider'

@@ -4,7 +4,7 @@ import { LibraryGridSkeleton, LibraryListSkeleton } from '@components/Dashboard/
 import { removeFolderContent, removeOrgRootContent, deleteFolder } from '@services/folders/folders'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button, EmptyState, type ViewMode } from '@components/Dashboard/Shared/DashKit/DashKit'
-import { FolderSimple, MagnifyingGlass } from '@phosphor-icons/react'
+import { FolderSimple, MagnifyingGlass } from '@/lib/icons'
 import React from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'

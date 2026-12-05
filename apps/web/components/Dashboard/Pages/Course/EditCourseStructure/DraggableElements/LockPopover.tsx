@@ -2,7 +2,19 @@
 
 import React, { useEffect, useState } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
-import { Globe, Lock, LockOpen, ShieldCheck, Users, Plus, X, CircleNotch, Check, Diamond, Eye } from '@phosphor-icons/react'
+import {
+  Globe,
+  Lock,
+  LockOpen,
+  ShieldCheck,
+  Users,
+  Plus,
+  X,
+  CircleNotch,
+  Check,
+  Diamond,
+  Eye,
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUserGroups } from '@services/usergroups/usergroups'

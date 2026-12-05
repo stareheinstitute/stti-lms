@@ -23,7 +23,7 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { ArrowRight, Backspace, Check, CheckCircle, Lightbulb, TextAa, XCircle } from '@phosphor-icons/react'
+import { ArrowRight, Backspace, Check, CheckCircle, Lightbulb, TextAa, XCircle } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { CommitInput, FIELD_CLASS, SettingsField } from '../../../Blocks/ui/BlockChrome'

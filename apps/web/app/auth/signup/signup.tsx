@@ -1,7 +1,7 @@
 'use client'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import React, { useEffect, useRef, useState } from 'react'
-import { CircleNotch, EnvelopeSimple, Ticket, UserPlus } from '@phosphor-icons/react'
+import { CircleNotch, EnvelopeSimple, Ticket, UserPlus } from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import UserAvatar from '@components/Objects/UserAvatar'
 import OpenSignUpComponent from './OpenSignup'

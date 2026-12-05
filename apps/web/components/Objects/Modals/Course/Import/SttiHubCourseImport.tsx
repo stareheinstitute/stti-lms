@@ -2,13 +2,7 @@
 import React, { useState } from 'react'
 import { Button } from '@components/ui/button'
 import BarLoader from 'react-spinners/BarLoader'
-import {
-  Upload,
-  CheckCircle2,
-  ChevronRight,
-  FileArchive,
-  ArrowLeft,
-} from 'lucide-react'
+import { Upload, CheckCircle2, ChevronRight, FileArchive, ArrowLeft } from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { constructAcceptValue } from '@/lib/constants'
 import { revalidateTags } from '@services/utils/ts/requests'
@@ -306,7 +300,7 @@ function SttiHubCourseImport({
                 ) : (
                   <div className="flex items-center space-x-2">
                     <span>{t('courses.import.analyze_package')}</span>
-                    <ChevronRight size={18} />
+                    <ChevronRight data-dir-flip="" size={18} />
                   </div>
                 )}
               </Button>
@@ -359,7 +353,7 @@ function SttiHubCourseImport({
               onClick={resetToUpload}
               className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700 transition-colors"
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft data-dir-flip="" size={16} />
               <span>{t('courses.import.upload_different')}</span>
             </button>
             <Button
@@ -372,7 +366,7 @@ function SttiHubCourseImport({
                 <span>
                   {t('courses.import.import_courses', { count: selectedCount })}
                 </span>
-                <ChevronRight size={18} />
+                <ChevronRight data-dir-flip="" size={18} />
               </div>
             </Button>
           </div>

@@ -12,7 +12,28 @@ import {
 } from '@services/courses/activities'
 import { revalidateTags } from '@services/utils/ts/requests'
 import LockPopover, { LockType } from './LockPopover'
-import { MarkdownLogo, Globe as GlobePhosphor, Cube, Backpack, Eye, EyeSlash, File, PencilSimpleLine, Globe, DotsSixVertical, CircleNotch, DotsThreeVertical, Lightning, Package, PencilSimple, PuzzlePiece, Radio, Browsers, Trash, VideoCamera } from '@phosphor-icons/react'
+import {
+  MarkdownLogo,
+  Globe as GlobePhosphor,
+  Cube,
+  Backpack,
+  Eye,
+  EyeSlash,
+  File,
+  PencilSimpleLine,
+  Globe,
+  DotsSixVertical,
+  CircleNotch,
+  DotsThreeVertical,
+  Lightning,
+  Package,
+  PencilSimple,
+  PuzzlePiece,
+  Radio,
+  Browsers,
+  Trash,
+  VideoCamera,
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'

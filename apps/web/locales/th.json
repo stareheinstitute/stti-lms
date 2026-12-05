@@ -5569,7 +5569,28 @@
       "ai_credits": "เครดิต AI",
       "used": "ใช้แล้ว",
       "no_credits_remaining": "ไม่มีเครดิตเหลือ",
-      "includes_purchased": "รวม {{count}} ที่ซื้อ"
+      "includes_purchased": "รวม {{count}} ที่ซื้อ",
+      "waiting": {
+        "title": "รอคุณอยู่",
+        "all_notifications": "การแจ้งเตือนทั้งหมด",
+        "empty_title": "ไม่มีสิ่งที่รออยู่",
+        "empty_text": "งานที่ส่งใหม่ คำขอเข้าร่วม สมาชิกที่ยังไม่ยืนยัน และแบบร่างจะแสดงที่นี่",
+        "load_error": "โหลดรายการบางส่วนไม่ได้",
+        "done": "ทำเครื่องหมายว่าเสร็จแล้ว",
+        "open": "เปิด",
+        "verify": "ยืนยัน",
+        "review": "ตรวจสอบ",
+        "member_meta": "ยังไม่ยืนยันอีเมล",
+        "draft_meta": "คอร์สแบบร่าง",
+        "site_changes": "เว็บไซต์ของคุณมีการเปลี่ยนแปลงที่ยังไม่เผยแพร่",
+        "site_unpublished": "หน้าแรกของคุณยังไม่เผยแพร่",
+        "show_all": "แสดงทั้งหมด ({{total}})",
+        "show_less": "แสดงน้อยลง",
+        "copy_link": "คัดลอกลิงก์",
+        "link_copied": "คัดลอกลิงก์แล้ว",
+        "more_members_one": "สมาชิกรอยืนยันอีก {{count}} คน",
+        "more_members_other": "สมาชิกรอยืนยันอีก {{count}} คน"
+      }
     },
     "courses": {
       "title": "คอร์สเรียน",

@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, CheckCircle, Hourglass, Lock, Plus, UsersThree } from '@phosphor-icons/react'
+import { ArrowRight, CheckCircle, Hourglass, Lock, Plus, UsersThree } from '@/lib/icons'
 import { Button, Chip, EmptyState } from '@/design'
 import { isPeerReviewRetrying, requestNextPeerReview, type PeerReviewLearnerState } from '@services/courses/peerReview'
 import ReviewScreen from './ReviewScreen'

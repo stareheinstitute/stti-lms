@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { Buildings, CheckCircle, Megaphone, Users } from '@phosphor-icons/react'
+import { Buildings, CheckCircle, Megaphone, Users } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, FieldLabel, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { Switch } from '@components/ui/switch'

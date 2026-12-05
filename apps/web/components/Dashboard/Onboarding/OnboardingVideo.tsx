@@ -2,7 +2,7 @@
 import React, { useRef, useState } from 'react'
 import YouTube, { YouTubeEvent, YouTubePlayer } from 'react-youtube'
 import { motion, AnimatePresence } from 'motion/react'
-import { SpeakerSimpleSlash, ArrowCounterClockwise } from '@phosphor-icons/react'
+import { SpeakerSimpleSlash, ArrowCounterClockwise } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { onboardingVideo } from './onboardingMedia'

@@ -12,7 +12,17 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { ArrowRight, Check, Heart, Infinity as InfinityIcon, Lightning, Play, Timer, Trophy, X } from '@phosphor-icons/react'
+import {
+  ArrowRight,
+  Check,
+  Heart,
+  Infinity as InfinityIcon,
+  Lightning,
+  Play,
+  Timer,
+  Trophy,
+  X,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { CommitInput, FIELD_CLASS, SettingsField } from '../../../Blocks/ui/BlockChrome'

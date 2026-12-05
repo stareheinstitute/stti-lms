@@ -648,9 +648,7 @@
      gate at every one to avoid a hydration mismatch, and would leave every
      NEW call site as a fresh bug), mirror them in CSS.
 
-     lucide emits a `lucide-<name>` class on every icon, so it can be targeted
-     by name. Libraries that don't (phosphor, @radix-ui/react-icons) opt in
-     with `data-dir-flip`.
+     An icon opts in with `data-dir-flip`.
 
      Uses `scale:` rather than `transform: scaleX(-1)` because Tailwind v4
      compiles its translate and rotate utilities to the independent
@@ -663,41 +661,6 @@
      indicators), and media transport (play, skip, rewind). Media controls are
      universally left-to-right; Arabic YouTube does not mirror the play
      button. */
-  [dir='rtl'] :is(
-    .lucide-chevron-left,
-    .lucide-chevron-right,
-    .lucide-chevrons-left,
-    .lucide-chevrons-right,
-    .lucide-arrow-left,
-    .lucide-arrow-right,
-    .lucide-arrow-up-left,
-    .lucide-arrow-up-right,
-    .lucide-arrow-down-left,
-    .lucide-arrow-down-right,
-    .lucide-move-left,
-    .lucide-move-right,
-    .lucide-corner-up-left,
-    .lucide-corner-up-right,
-    .lucide-corner-down-left,
-    .lucide-corner-down-right,
-    .lucide-log-in,
-    .lucide-log-out,
-    .lucide-panel-left-open,
-    .lucide-panel-left-close,
-    .lucide-panel-right-open,
-    .lucide-panel-right-close,
-    .lucide-reply,
-    .lucide-reply-all,
-    .lucide-forward,
-    .lucide-undo,
-    .lucide-undo-2,
-    .lucide-redo,
-    .lucide-redo-2,
-    .lucide-indent-increase,
-    .lucide-indent-decrease,
-    .lucide-list-start,
-    .lucide-list-end
-  ),
   [dir='rtl'] [data-dir-flip=''],
   [dir='rtl'] [data-dir-flip='true'] {
     scale: -1 1;

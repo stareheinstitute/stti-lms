@@ -10,7 +10,7 @@
 import React from 'react'
 import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
 import { TextSelection } from '@tiptap/pm/state'
-import { CaretLeft, CaretRight, MinusCircle, Plus, SlidersHorizontal } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, MinusCircle, Plus, SlidersHorizontal } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import EditorBlockFrame from '../../../../Blocks/ui/EditorBlockFrame'

@@ -4,7 +4,15 @@ import { useFormik } from 'formik'
 import Link from 'next/link'
 import * as Form from '@radix-ui/react-form'
 import { useTranslation } from 'react-i18next'
-import { ArrowClockwise, ArrowRight, CircleNotch, EnvelopeSimple, LinkBreak, SignIn, SignOut } from '@phosphor-icons/react'
+import {
+  ArrowClockwise,
+  ArrowRight,
+  CircleNotch,
+  EnvelopeSimple,
+  LinkBreak,
+  SignIn,
+  SignOut,
+} from '@/lib/icons'
 import FormLayout from '@components/Objects/StyledElements/Form/Form'
 import {
   AUTH_INPUT,

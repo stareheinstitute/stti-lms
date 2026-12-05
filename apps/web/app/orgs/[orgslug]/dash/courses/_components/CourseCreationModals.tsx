@@ -2,7 +2,7 @@
 import React from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { DownloadSimple, Info, Plus } from '@phosphor-icons/react'
+import { DownloadSimple, Info, Plus } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import dynamic from 'next/dynamic'
 import CourseCreationTypeSelector from '@components/Objects/Modals/Course/Create/CourseCreationTypeSelector'

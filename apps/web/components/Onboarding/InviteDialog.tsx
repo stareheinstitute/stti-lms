@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { Copy, Check, FileCsv, LinkSimple, EnvelopeSimple, Info } from '@phosphor-icons/react'
+import { Copy, Check, FileCsv, LinkSimple, EnvelopeSimple, Info } from '@/lib/icons'
 import { Button, SegmentedControl, TEXTAREA, INPUT } from '@/design'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { useLHSession } from '@components/Contexts/LHSessionContext'

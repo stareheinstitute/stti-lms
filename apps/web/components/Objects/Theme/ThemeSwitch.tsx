@@ -12,7 +12,7 @@
 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, Moon, Sun } from '@phosphor-icons/react'
+import { Check, Moon, Sun } from '@/lib/icons'
 import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
 import type { ColorScheme } from '@/lib/theme/colorScheme'
 import {

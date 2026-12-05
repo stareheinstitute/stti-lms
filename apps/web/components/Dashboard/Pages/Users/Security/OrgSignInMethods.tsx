@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Buildings, EnvelopeSimple, Globe, GoogleLogo, Info, Key, Password } from '@phosphor-icons/react'
+import { Buildings, EnvelopeSimple, Globe, GoogleLogo, Info, Key, Password } from '@/lib/icons'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { Switch } from '@components/ui/switch'
 import { Chip, SectionCard, SettingRow, StickySaveBar } from '@components/Dashboard/Shared/DashKit/DashKit'

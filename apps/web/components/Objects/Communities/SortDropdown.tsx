@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, Clock, Flame, TrendingUp } from 'lucide-react'
+import { ChevronDown, Clock, Flame, TrendingUp } from '@/lib/icons'
 import {
   DropdownMenu,
   DropdownMenuContent,

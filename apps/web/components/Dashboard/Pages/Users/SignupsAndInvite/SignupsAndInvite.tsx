@@ -22,7 +22,7 @@ import {
   Ticket,
   Trash,
   UserPlus,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import OrgInviteCodeGenerate from '@components/Objects/Modals/Dash/OrgAccess/OrgInviteCodeGenerate'

@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useEffect } from 'react'
-import { SmilePlus } from 'lucide-react'
+import { SmilePlus } from '@/lib/icons'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'

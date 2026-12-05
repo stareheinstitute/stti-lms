@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { ArrowRight, MapPin, WarningCircle } from '@phosphor-icons/react'
+import { ArrowRight, MapPin, WarningCircle } from '@/lib/icons'
 import { getUser } from '@services/users/users'
 import { getUriWithOrg } from '@services/config/config'
 import { useLHSession } from '@components/Contexts/LHSessionContext'

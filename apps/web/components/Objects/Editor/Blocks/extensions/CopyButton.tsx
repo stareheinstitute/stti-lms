@@ -1,7 +1,7 @@
 'use client'
 /* The code block's copy button (editor, DynamicCanva and the static renderer). */
 import React from 'react'
-import { Check, Copy } from '@phosphor-icons/react'
+import { Check, Copy } from '@/lib/icons'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'

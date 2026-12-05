@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowBendUpLeft, Copy, DotsThree, Play, Quotes, Trash } from '@phosphor-icons/react'
+import { ArrowBendUpLeft, Copy, DotsThree, Play, Quotes, Trash } from '@/lib/icons'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@components/ui/dropdown-menu'
 import { formatTimestamp } from '@/lib/notes/noteMarkdown'

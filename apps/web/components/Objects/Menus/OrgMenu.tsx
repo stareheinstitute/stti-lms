@@ -17,11 +17,7 @@ import { usePathname } from 'next/navigation'
 import { useMediaQuery } from 'usehooks-ts'
 import { useTranslation } from 'react-i18next'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
-import {
-  SquaresFour,
-  CaretDown,
-  CalendarDots,
-} from '@phosphor-icons/react'
+import { SquaresFour, CaretDown, CalendarDots } from '@/lib/icons'
 import {
   DropdownMenu,
   DropdownMenuContent,

@@ -29,7 +29,7 @@ import {
   VideoCamera,
   CheckCircle,
   Garage,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import {
   DropdownMenu,
   DropdownMenuContent,

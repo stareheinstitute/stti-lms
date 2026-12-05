@@ -20,7 +20,7 @@ import {
   WandSparkles,
   WifiOff,
   Wrench,
-} from 'lucide-react'
+} from '@/lib/icons'
 import React, { useState } from 'react'
 
 // Presentation only: no router, no auth, no i18n. That's what lets the root

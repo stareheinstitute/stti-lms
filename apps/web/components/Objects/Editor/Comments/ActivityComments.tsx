@@ -7,7 +7,7 @@ import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import type { Editor } from '@tiptap/core'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-hot-toast'
-import { ChatCircleText, ChatCenteredText, LinkBreak, X } from '@phosphor-icons/react'
+import { ChatCircleText, ChatCenteredText, LinkBreak, X } from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import {
   type ActivityComment,

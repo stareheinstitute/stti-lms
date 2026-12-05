@@ -3,7 +3,7 @@
  is in the author's language and stays ordinary cell text.
 */
 import React from 'react'
-import { ListChecks, Scales, Exam } from '@phosphor-icons/react'
+import { ListChecks, Scales, Exam } from '@/lib/icons'
 import i18n from '@/lib/i18n'
 import type { SlashCommandItem } from '../types'
 import { buildTableJSON, type CellSpec } from './tableModel'

@@ -15,7 +15,7 @@ import {
   Target,
   UserCircle,
   UsersThree,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Switch } from '@components/ui/switch'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'

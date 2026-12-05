@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   TextAa,
   ThumbsUp,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Switch } from '@components/ui/switch'
 import { Button, INPUT, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { ActivityField, ModalFormActions, useModalFormId } from '../../activityFormKit'

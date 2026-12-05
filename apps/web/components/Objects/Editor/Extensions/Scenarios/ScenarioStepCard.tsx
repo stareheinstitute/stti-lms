@@ -12,7 +12,18 @@
 */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowDown, ArrowRight, ArrowUp, ChatCircleText, DotsThree, Flag, Image as ImageIcon, Trash, Warning, X } from '@phosphor-icons/react'
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  ChatCircleText,
+  DotsThree,
+  Flag,
+  Image as ImageIcon,
+  Trash,
+  Warning,
+  X,
+} from '@/lib/icons'
 import DraftText from '../../Blocks/ui/DraftText'
 import { BlockPopover, CommitInput, FIELD_CLASS, SettingsField } from '../../Blocks/ui/BlockChrome'
 import { cn } from '@/lib/utils'

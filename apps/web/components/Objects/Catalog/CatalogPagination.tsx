@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useCallback, useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from '@/lib/icons'
 // Named `...Utils` rather than `catalogPagination` so it cannot collide with
 // this file on case-insensitive filesystems. The two names differed only in
 // their leading capital, which made macOS resolve this import to the wrong
@@ -95,7 +95,7 @@ export default function CatalogPagination({
         disabled={currentPage === 1}
         className={paginationNavButtonClassName}
       >
-        <ChevronLeft className="w-4 h-4" />
+        <ChevronLeft data-dir-flip="" className="w-4 h-4" />
         <span className="hidden sm:inline">{previousLabel}</span>
       </button>
 
@@ -126,7 +126,7 @@ export default function CatalogPagination({
         className={paginationNavButtonClassName}
       >
         <span className="hidden sm:inline">{nextLabel}</span>
-        <ChevronRight className="w-4 h-4" />
+        <ChevronRight data-dir-flip="" className="w-4 h-4" />
       </button>
     </div>
   )

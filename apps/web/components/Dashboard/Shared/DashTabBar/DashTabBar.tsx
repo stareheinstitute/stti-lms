@@ -1,13 +1,12 @@
 'use client'
 import React, { useRef, useState, useCallback, useEffect } from 'react'
 import Link, { type LinkProps } from 'next/link'
-import { CaretLeft, CaretRight } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight } from '@/lib/icons'
 import { PlanLevel } from '@services/plans/plans'
 import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import { usePlan } from '@components/Hooks/usePlan'
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import { useTranslation } from 'react-i18next'
-import { TabIcon } from '../tabIcon'
 
 export interface DashTabItem {
   key: string
@@ -127,7 +126,7 @@ export function DashTabBar({ tabs, className = '', prefetch = true }: DashTabBar
         {tabs.map((tab) => {
           const inner = (
             <>
-              <span className="shrink-0 [&>svg]:size-4"><TabIcon icon={tab.icon} /></span>
+              <span className="shrink-0 [&>svg]:size-4">{tab.icon}</span>
               <span className="flex items-center whitespace-nowrap">
                 {tab.label}
                 {tab.requiresPlan && <PlanBadge currentPlan={currentPlan} requiredPlan={tab.requiresPlan} />}

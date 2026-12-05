@@ -2,7 +2,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { ChatCircle, Lightbulb, Megaphone, Question, Star } from '@phosphor-icons/react'
+import { ChatCircle, Lightbulb, Megaphone, Question, Star } from '@/lib/icons'
 import UserAvatar from '@components/Objects/UserAvatar'
 import { getUriWithOrg } from '@services/config/config'
 import { threadPath } from '@/lib/seo/paths'

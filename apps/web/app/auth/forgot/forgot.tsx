@@ -2,7 +2,7 @@
 import React from 'react'
 import FormLayout from '@components/Objects/StyledElements/Form/Form'
 import * as Form from '@radix-ui/react-form'
-import { ArrowLeft } from '@phosphor-icons/react'
+import { ArrowLeft } from '@/lib/icons'
 import Link from 'next/link'
 import { useFormik } from 'formik'
 import { sendResetLink } from '@services/auth/auth'

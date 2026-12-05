@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import React from 'react'
 import { usePathname } from 'next/navigation'
-import { LogIn } from 'lucide-react'
+import { LogIn } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { getUriWithOrg } from '@services/config/config'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -36,7 +36,7 @@ function CourseAccessError({ error, orgslug }: CourseAccessErrorProps) {
             href={getUriWithOrg(orgslug, `/login?redirect=${encodeURIComponent(redirect)}`)}
             className="inline-flex items-center gap-2 rounded-lg bg-black px-5 py-2.5 text-sm font-semibold text-white hover:bg-black/90"
           >
-            <LogIn size={16} />
+            <LogIn data-dir-flip="" size={16} />
             {t('course.signInToContinue')}
           </Link>
           <Link

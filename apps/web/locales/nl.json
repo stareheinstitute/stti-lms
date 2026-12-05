@@ -5591,7 +5591,28 @@
       "ai_credits": "AI-tegoed",
       "used": "gebruikt",
       "no_credits_remaining": "Geen tegoed meer over",
-      "includes_purchased": "Inclusief {{count}} gekochte"
+      "includes_purchased": "Inclusief {{count}} gekochte",
+      "waiting": {
+        "title": "Wacht op jou",
+        "all_notifications": "Alle meldingen",
+        "empty_title": "Niets in de wacht",
+        "empty_text": "Nieuwe inzendingen, aanmeldverzoeken, niet-geverifieerde leden en concepten verschijnen hier.",
+        "load_error": "Een deel van je lijst kon niet worden geladen.",
+        "done": "Markeren als gedaan",
+        "open": "Openen",
+        "verify": "Verifiëren",
+        "review": "Bekijken",
+        "member_meta": "E-mail niet geverifieerd",
+        "draft_meta": "Conceptcursus",
+        "site_changes": "Je website heeft niet-gepubliceerde wijzigingen",
+        "site_unpublished": "Je startpagina is niet gepubliceerd",
+        "show_all": "Alles tonen ({{total}})",
+        "show_less": "Minder tonen",
+        "copy_link": "Link kopiëren",
+        "link_copied": "Link gekopieerd",
+        "more_members_one": "Nog {{count}} lid te verifiëren",
+        "more_members_other": "Nog {{count}} leden te verifiëren"
+      }
     },
     "courses": {
       "title": "Cursussen",

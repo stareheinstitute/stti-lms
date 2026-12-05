@@ -5,7 +5,7 @@ import '../styles/globals.css'
 import { classifyError } from '@lib/errors/classify'
 import { detectClientLanguage, directionForLanguage, type Direction } from '@lib/direction'
 import ErrorShell, { ErrorActionRows, ErrorButton, ErrorDetails } from '@components/Objects/StyledElements/Error/ErrorShell'
-import { Home, LogOut, MessageSquareWarning, RefreshCcw } from 'lucide-react'
+import { Home, LogOut, MessageSquareWarning, RefreshCcw } from '@/lib/icons'
 import { useEffect, useState } from 'react'
 import { getPlatformHomeUri } from '@services/config/config'
 
@@ -98,7 +98,7 @@ export default function GlobalError({
               ]}
               quiet={[
                 <ErrorButton key="signout" onClick={doSignOut} disabled={signingOut} variant="subtle"
-                  label={signingOut ? 'Signing out…' : 'Sign out'} icon={<LogOut size={14} />} />,
+                  label={signingOut ? 'Signing out…' : 'Sign out'} icon={<LogOut data-dir-flip="" size={14} />} />,
                 reportable && (
                   <ErrorButton key="report" onClick={report} variant="subtle" label="Report this problem"
                     icon={<MessageSquareWarning size={14} />} />

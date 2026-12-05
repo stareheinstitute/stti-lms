@@ -5957,7 +5957,32 @@
       "ai_credits": "أرصدة الذكاء الاصطناعي",
       "used": "مستخدَم",
       "no_credits_remaining": "لا توجد أرصدة متبقية",
-      "includes_purchased": "يشمل {{count}} مشتراة"
+      "includes_purchased": "يشمل {{count}} مشتراة",
+      "waiting": {
+        "title": "بانتظارك",
+        "all_notifications": "كل الإشعارات",
+        "empty_title": "لا شيء بانتظارك",
+        "empty_text": "تظهر هنا التسليمات الجديدة وطلبات الانضمام والأعضاء غير المتحققين والمسودات.",
+        "load_error": "تعذّر تحميل جزء من قائمتك.",
+        "done": "تمّ",
+        "open": "فتح",
+        "verify": "تحقّق",
+        "review": "مراجعة",
+        "member_meta": "البريد الإلكتروني غير متحقَّق منه",
+        "draft_meta": "دورة في المسودة",
+        "site_changes": "في موقعك تغييرات غير منشورة",
+        "site_unpublished": "صفحتك الرئيسية غير منشورة",
+        "show_all": "عرض الكل ({{total}})",
+        "show_less": "عرض أقل",
+        "copy_link": "نسخ الرابط",
+        "link_copied": "تم نسخ الرابط",
+        "more_members_zero": "لا أعضاء آخرين للتحقق منهم",
+        "more_members_one": "عضو آخر للتحقق منه",
+        "more_members_two": "عضوان آخران للتحقق منهما",
+        "more_members_few": "{{count}} أعضاء آخرين للتحقق منهم",
+        "more_members_many": "{{count}} عضوًا آخر للتحقق منهم",
+        "more_members_other": "{{count}} عضو آخر للتحقق منهم"
+      }
     },
     "courses": {
       "title": "الدورات",

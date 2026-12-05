@@ -4,7 +4,18 @@ import { roleLabel } from '../usersUi'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { DotsThree, Eye, Globe, Lock, PencilSimple, Plus, Shield, ShieldCheck, Trash, UserGear } from '@phosphor-icons/react'
+import {
+  DotsThree,
+  Eye,
+  Globe,
+  Lock,
+  PencilSimple,
+  Plus,
+  Shield,
+  ShieldCheck,
+  Trash,
+  UserGear,
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import AddRole from '@components/Objects/Modals/Dash/OrgRoles/AddRole'

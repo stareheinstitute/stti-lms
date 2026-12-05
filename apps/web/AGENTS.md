@@ -11,3 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## UI design system
 
 New or changed UI follows the STTI Hub V2 design system. Read `design/DESIGN.md` first and import from `@/design` (DashPage, DashPageHeader, Panel, Toolbar, Button, SubTabs, StatusPill, AIButton, tokens, recipes…). Reuse a primitive, then a recipe, then a token; don't hand-roll cards, buttons or AI branding. Tokens live in `design/tokens.ts` (run `bun scripts/design-tokens.mjs` after editing); the dev-only style guide is at `/design-system`.
+
+## Kokonut UI
+
+Animated components come from the Kokonut UI registry (`@kokonutui` in components.json). Install one with `npx shadcn@latest add @kokonutui/<name>`; it lands in `components/kokonutui/` and is edited in place. Browse https://kokonutui.com/llms.txt for the list. Do not run the registry's `utils.json` step: `lib/utils.ts` already has `cn` plus other helpers. Installed components follow the design system: swap their icons to `@/lib/icons`, translate their text, use logical RTL classes and no `dark:` classes.

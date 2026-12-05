@@ -1,6 +1,6 @@
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getActivityMediaDirectory } from '@services/media/media'
-import { ArrowsOut, ArrowsIn, DownloadSimple } from '@phosphor-icons/react'
+import { ArrowsOut, ArrowsIn, DownloadSimple } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import React from 'react'
 import { positiveIntParam } from '@/lib/copilot/sources'

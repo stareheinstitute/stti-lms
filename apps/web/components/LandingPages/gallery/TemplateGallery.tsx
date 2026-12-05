@@ -11,7 +11,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Desktop, DeviceMobile, MagnifyingGlass, Moon, Sun, X } from '@phosphor-icons/react'
+import { ArrowRight, Desktop, DeviceMobile, MagnifyingGlass, Moon, Sun, X } from '@/lib/icons'
 import { Button } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { getTemplatePreview, landingQueryKeys, type LandingTemplate, type TemplatePalette } from '@services/landing/landing'
 import { asDoc, type LandingDoc } from '../model/types'

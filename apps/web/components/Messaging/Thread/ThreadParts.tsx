@@ -19,7 +19,7 @@ import {
   SignOut,
   UserPlus,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Chip } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useMessaging } from '@components/Messaging/MessagingProvider'
 import AgentAvatar from '@components/Messaging/Agents/AgentAvatar'

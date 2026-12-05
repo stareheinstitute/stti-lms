@@ -1,7 +1,7 @@
 'use client'
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MagnifyingGlass, Translate } from '@phosphor-icons/react'
+import { MagnifyingGlass, Translate } from '@/lib/icons'
 import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import { localeName, normalizeLocale } from '@services/courses/translations'
 import { languageOptions } from './courseLanguagesModel'

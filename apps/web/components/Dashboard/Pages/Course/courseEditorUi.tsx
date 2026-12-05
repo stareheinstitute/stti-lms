@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { Warning, Check } from '@phosphor-icons/react'
+import { Warning, Check } from '@/lib/icons'
 import * as Form from '@radix-ui/react-form'
 import { Chip } from '@components/Dashboard/Shared/DashKit/DashKit'
 

@@ -10,7 +10,7 @@
 */
 import React from 'react'
 import type { NodeViewProps } from '@tiptap/react'
-import { Copy, Trash } from '@phosphor-icons/react'
+import { Copy, Trash } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { BlockChrome, BlockToolbarButton, BlockToolbarDivider, type BlockTone } from './BlockChrome'
 import { deleteBlock } from '../nodeViewUtils'

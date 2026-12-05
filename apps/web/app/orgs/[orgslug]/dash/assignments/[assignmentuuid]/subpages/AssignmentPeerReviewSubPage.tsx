@@ -2,7 +2,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { ChartBar, GearSix, WarningCircle } from '@phosphor-icons/react'
+import { ChartBar, GearSix, WarningCircle } from '@/lib/icons'
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useResolvedFeature } from '@components/Hooks/useResolvedFeature'

@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import { usePodcast } from '@components/Contexts/PodcastContext'
 import { useAbsoluteUrl } from '@/lib/seo/useAbsoluteUrl'
-import { ArrowSquareOut, Check, CheckCircle, Copy, Lightbulb, Rss, Warning, Broadcast } from '@phosphor-icons/react'
+import { ArrowSquareOut, Check, CheckCircle, Copy, Lightbulb, Rss, Warning, Broadcast } from '@/lib/icons'
 import { SiApplepodcasts, SiSpotify, SiYoutubemusic, SiAudible } from '@icons-pack/react-simple-icons'
 import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'

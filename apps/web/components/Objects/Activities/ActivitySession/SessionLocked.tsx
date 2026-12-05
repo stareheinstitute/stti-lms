@@ -7,7 +7,7 @@
 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowSquareOut, Clock, EyeSlash, LockSimple, SignIn, WarningCircle } from '@phosphor-icons/react'
+import { ArrowSquareOut, Clock, EyeSlash, LockSimple, SignIn, WarningCircle } from '@/lib/icons'
 import { Button, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { getUriWithOrg } from '@services/config/config'
 import { formatDate } from '@/lib/format'

@@ -1,6 +1,22 @@
 'use client';
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
-import { ChartBar, BookOpen, Book, CalendarBlank, CheckCircle, Eye, EyeSlash, StackSimple, ShieldCheck, UserGear, Backpack, Lightning, Link as LinkIcon, GearSix, UsersThree } from '@phosphor-icons/react'
+import {
+  ChartBar,
+  BookOpen,
+  Book,
+  CalendarBlank,
+  CheckCircle,
+  Eye,
+  EyeSlash,
+  StackSimple,
+  ShieldCheck,
+  UserGear,
+  Backpack,
+  Lightning,
+  Link as LinkIcon,
+  GearSix,
+  UsersThree,
+} from '@/lib/icons'
 import React, { useEffect } from 'react'
 import { AssignmentProvider, useAssignments } from '@components/Contexts/Assignments/AssignmentContext';
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip';

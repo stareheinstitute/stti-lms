@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
-import { Lightning, Lock, TreeStructure, UserList, UsersThree } from '@phosphor-icons/react'
+import { Lightning, Lock, TreeStructure, UserList, UsersThree } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, FieldLabel, INPUT, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'

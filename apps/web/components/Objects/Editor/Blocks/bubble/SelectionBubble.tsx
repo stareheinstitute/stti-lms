@@ -49,7 +49,7 @@ import {
   EyeSlash,
   BookOpenText,
   Sigma,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import { AIMark, AIThinking } from '@components/Objects/AI/AIBrand'

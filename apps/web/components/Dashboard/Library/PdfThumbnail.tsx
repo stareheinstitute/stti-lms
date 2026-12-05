@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { FilePdf, ArrowSquareOut } from '@phosphor-icons/react'
+import { FilePdf, ArrowSquareOut } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 
 /**

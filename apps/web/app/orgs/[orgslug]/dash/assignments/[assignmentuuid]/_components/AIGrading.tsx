@@ -5,17 +5,17 @@ import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import {
-    ArrowClockwise,
-    Check,
-    Coins,
-    FileText,
-    FilmStrip,
-    ImageSquare,
-    PencilSimple,
-    Trash,
-    Warning,
-    Waveform,
-} from '@phosphor-icons/react'
+  ArrowClockwise,
+  Check,
+  Coins,
+  FileText,
+  FilmStrip,
+  ImageSquare,
+  PencilSimple,
+  Trash,
+  Warning,
+  Waveform,
+} from '@/lib/icons'
 import { AIButton, AIChip, AISurfaceHeader, AIThinking, aiSurface } from '@components/Objects/AI/AIBrand'
 import { Button, ConfirmDialog, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { queryKeys } from '@/lib/query/keys'

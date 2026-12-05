@@ -12,7 +12,7 @@ import {
   TextItalic,
   Trash,
   WarningCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Button, INPUT, Skeleton } from '@/design'
 import { AccountInput, AccountLabel, AccountTextarea } from '@components/Objects/Account/AccountSection'
 import { DETAIL_ICONS, DetailIcon, LinkKindIcon } from '@components/Objects/Profile/profileIcons'

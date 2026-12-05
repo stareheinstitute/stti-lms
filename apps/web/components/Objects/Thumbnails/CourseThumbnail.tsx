@@ -10,7 +10,18 @@ import { exportToast } from '@components/Objects/StyledElements/Toast/ExportToas
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { getCourseMetadata } from '@services/courses/courses'
-import { ArrowRight, BookOpen, Copy, DownloadSimple, DotsThree, PencilSimpleLine, SlidersHorizontal, CheckSquare, Square, Lock } from '@phosphor-icons/react'
+import {
+  ArrowRight,
+  BookOpen,
+  Copy,
+  DownloadSimple,
+  DotsThree,
+  PencilSimpleLine,
+  SlidersHorizontal,
+  CheckSquare,
+  Square,
+  Lock,
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useRouter } from 'next/navigation'
 import { prefetchRouteFull } from '@/lib/navigation/prefetchRoute'

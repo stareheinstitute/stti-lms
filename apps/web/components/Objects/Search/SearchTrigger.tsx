@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { MagnifyingGlass } from '@phosphor-icons/react'
+import { MagnifyingGlass } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { getMenuColorClasses } from '@services/utils/ts/colorUtils'
 import { useIsMac } from '@/hooks/useIsMac'

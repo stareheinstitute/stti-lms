@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowCounterClockwise, ChatText, Plus, Trash } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ChatText, Plus, Trash } from '@/lib/icons'
 import { Button, INPUT, SectionCard } from '@/design'
 import type { PeerReviewPrompt } from '@services/courses/peerReview'
 import { PEER_REVIEW_LIMITS, newId, type Issue } from '@/lib/assignments/peerReviewRubric'

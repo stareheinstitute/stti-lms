@@ -1,6 +1,16 @@
 import React from 'react'
-import { BookCopy, SquareLibrary, Headphones } from 'lucide-react'
-import { CalendarDots, ChalkboardSimple, HouseSimple, Circuitry, Garage, Lightning, VideoCamera } from '@phosphor-icons/react'
+import {
+  BookCopy,
+  SquareLibrary,
+  Headphones,
+  CalendarDots,
+  ChalkboardSimple,
+  HouseSimple,
+  Circuitry,
+  Garage,
+  Lightning,
+  VideoCamera,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 
 interface TypeOfContentTitleProps {

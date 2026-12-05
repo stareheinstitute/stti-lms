@@ -3,7 +3,16 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CaretRight, ChatCircleText, Flag, Prohibit, Target, Tray, UsersThree, WarningCircle } from '@phosphor-icons/react'
+import {
+  CaretRight,
+  ChatCircleText,
+  Flag,
+  Prohibit,
+  Target,
+  Tray,
+  UsersThree,
+  WarningCircle,
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button, Chip, EmptyState, Panel, SectionCard, Skeleton, StatCard, TEXTAREA, recipes } from '@/design'
 import { queryKeys } from '@/lib/query/keys'

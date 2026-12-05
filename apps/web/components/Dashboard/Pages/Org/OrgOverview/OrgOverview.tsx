@@ -5,7 +5,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { ArrowSquareOut, Buildings, Code, List, Palette, TextAlignLeft, Warning } from '@phosphor-icons/react'
+import { ArrowSquareOut, Buildings, Code, List, Palette, TextAlignLeft, Warning } from '@/lib/icons'
 import { Panel } from '@/design'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'

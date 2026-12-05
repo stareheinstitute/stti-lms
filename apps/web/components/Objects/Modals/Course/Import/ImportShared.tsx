@@ -5,14 +5,7 @@ import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import { Label } from '@components/ui/label'
 import BarLoader from 'react-spinners/BarLoader'
-import {
-  CheckCircle2,
-  AlertCircle,
-  BookOpen,
-  Layers,
-  Image,
-  ExternalLink,
-} from 'lucide-react'
+import { CheckCircle2, AlertCircle, BookOpen, Layers, Image, ExternalLink } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { getUriWithOrg } from '@services/config/config'
 import { removeCoursePrefix } from '@components/Objects/Thumbnails/CourseThumbnail'

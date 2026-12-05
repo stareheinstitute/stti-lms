@@ -10,7 +10,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Schema } from '@tiptap/pm/model'
-import { Check, ImageSquare, Minus, PencilSimpleLine, Plus, Warning, X, CircleNotch } from '@phosphor-icons/react'
+import { Check, ImageSquare, Minus, PencilSimpleLine, Plus, Warning, X, CircleNotch } from '@/lib/icons'
 import type { AIEditorHunk, AIEditorProposal, HunkDecision } from '@services/ai/aiEditor'
 import { wordDiff } from '@components/Objects/Editor/Blocks/bubble/selectionTools'
 import { cn } from '@/lib/utils'

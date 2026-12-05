@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 import { NodeViewWrapper, NodeViewProps } from '@tiptap/react'
-import { Braces } from 'lucide-react'
+import { Braces } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { VARIABLES, VARIABLE_FORMATS, variableDef } from './dynamicRules'

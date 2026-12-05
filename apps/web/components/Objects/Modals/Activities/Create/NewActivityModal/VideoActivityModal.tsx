@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, Link as LinkIcon, UploadSimple } from '@phosphor-icons/react'
+import { CaretDown, Link as LinkIcon, UploadSimple } from '@/lib/icons'
 import { constructAcceptValue } from '@/lib/constants'
 import CaptionsSettings, {
   type CaptionsValue,

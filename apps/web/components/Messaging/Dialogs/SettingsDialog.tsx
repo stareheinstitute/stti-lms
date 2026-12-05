@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
-import { Bell, EnvelopeSimple, Eye, GearSix, ShieldCheck, Smiley } from '@phosphor-icons/react'
+import { Bell, EnvelopeSimple, Eye, GearSix, ShieldCheck, Smiley } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, INPUT, ToolbarSelect } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { Switch } from '@components/ui/switch'

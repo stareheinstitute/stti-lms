@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Braces, Loader2, Plus, Trash2 } from 'lucide-react'
+import { Braces, Loader2, Plus, Trash2 } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'

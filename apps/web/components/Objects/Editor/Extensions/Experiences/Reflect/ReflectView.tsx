@@ -16,7 +16,7 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { CaretDown, Check, CheckCircle, Key, Lightbulb, LockSimple, Note, NotePencil } from '@phosphor-icons/react'
+import { CaretDown, Check, CheckCircle, Key, Lightbulb, LockSimple, Note, NotePencil } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { CommitInput, FIELD_CLASS, SettingsField } from '../../../Blocks/ui/BlockChrome'

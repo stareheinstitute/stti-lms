@@ -11,10 +11,33 @@ import { createRoot, Root } from 'react-dom/client'
 import { Extension, Editor } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import {
-  RowsPlusTop, RowsPlusBottom, ColumnsPlusLeft, ColumnsPlusRight, Rows, Columns, Trash, TextHOne, CopySimple,
-  ArrowsOutLineHorizontal, SquareSplitHorizontal, Palette, Hash, Sliders, TextT, ChartBarHorizontal, CheckSquare,
-  Star, Tag, Calendar, TextAlignLeft, TextAlignCenter, TextAlignRight, AlignTop, AlignCenterVertical, AlignBottom,
-} from '@phosphor-icons/react'
+  RowsPlusTop,
+  RowsPlusBottom,
+  ColumnsPlusLeft,
+  ColumnsPlusRight,
+  Rows,
+  Columns,
+  Trash,
+  TextHOne,
+  CopySimple,
+  ArrowsOutLineHorizontal,
+  SquareSplitHorizontal,
+  Palette,
+  Hash,
+  Sliders,
+  TextT,
+  ChartBarHorizontal,
+  CheckSquare,
+  Star,
+  Tag,
+  Calendar,
+  TextAlignLeft,
+  TextAlignCenter,
+  TextAlignRight,
+  AlignTop,
+  AlignCenterVertical,
+  AlignBottom,
+} from '@/lib/icons'
 import i18n from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Switch } from '@components/ui/switch'

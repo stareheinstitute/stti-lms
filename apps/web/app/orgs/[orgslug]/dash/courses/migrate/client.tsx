@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { AIButton } from '@components/Objects/AI/AIBrand'
-import { SquaresFour, CircleNotch, Books, UploadSimple, CheckCircle } from '@phosphor-icons/react'
+import { SquaresFour, CircleNotch, Books, UploadSimple, CheckCircle } from '@/lib/icons'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'

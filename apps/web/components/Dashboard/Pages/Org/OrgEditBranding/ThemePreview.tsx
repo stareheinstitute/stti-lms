@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Medal, Play } from '@phosphor-icons/react'
+import { ArrowRight, Medal, Play } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { getMenuColorClasses } from '@services/utils/ts/colorUtils'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'

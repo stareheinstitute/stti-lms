@@ -8,21 +8,21 @@ import { apiFetch } from '@services/utils/ts/requests';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query/keys';
 import {
-    ArrowCounterClockwise,
-    ArrowsDownUp,
-    CaretLeft,
-    CaretRight,
-    Check,
-    CheckCircle,
-    CaretDown,
-    CircleDashed,
-    Clock,
-    Hourglass,
-    PaperPlaneRight,
-    Tray,
-    Users,
-    Warning,
-} from '@phosphor-icons/react';
+  ArrowCounterClockwise,
+  ArrowsDownUp,
+  CaretLeft,
+  CaretRight,
+  Check,
+  CheckCircle,
+  CaretDown,
+  CircleDashed,
+  Clock,
+  Hourglass,
+  PaperPlaneRight,
+  Tray,
+  Users,
+  Warning,
+} from '@/lib/icons';
 import React, { useMemo, useState } from 'react';
 import EvaluateAssignment from './Modals/EvaluateAssignment';
 import { AssignmentProvider, useAssignments } from '@components/Contexts/Assignments/AssignmentContext';

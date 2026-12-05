@@ -3,7 +3,7 @@ import LinkToUserGroup from '@components/Objects/Modals/Dash/EditCourseAccess/Li
 import { getAPIUrl } from '@services/config/config'
 import { unLinkResourcesToUserGroup } from '@services/usergroups/usergroups'
 import { apiFetch } from '@services/utils/ts/requests'
-import { Eye, Globe, LinkSimple, UsersThree, Users, X } from '@phosphor-icons/react'
+import { Eye, Globe, LinkSimple, UsersThree, Users, X } from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import React, { useState } from 'react'

@@ -18,7 +18,7 @@ import {
   Music,
   FolderOpen,
   X,
-} from 'lucide-react'
+} from '@/lib/icons'
 import { Input } from '@components/ui/input'
 import { useTranslation } from 'react-i18next'
 import {
@@ -315,7 +315,7 @@ export default function MigrationTreeEditor({
                                 className="text-gray-500"
                               />
                             ) : (
-                              <ChevronRight
+                              <ChevronRight data-dir-flip=""
                                 size={14}
                                 className="text-gray-500"
                               />

@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'motion/react'
-import { ArrowRight, Check, Play, X, UserPlus, FileCsv } from '@phosphor-icons/react'
+import { ArrowRight, Check, Play, X, UserPlus, FileCsv } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { Panel, buttonClass } from '@/design'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
@@ -12,7 +12,6 @@ import { getUriWithOrg } from '@services/config/config'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { openInviteDialog } from '@components/Onboarding/onboardingEvents'
 import { STEP_ICON } from './LaunchPlan'
-import LaunchFinale from './LaunchFinale'
 import FirstCourseActions from './FirstCourseActions'
 import OnboardingVideo from './OnboardingVideo'
 import { onboardingVideo, WELCOME_VIDEO } from './onboardingMedia'
@@ -51,7 +50,7 @@ export default function OnboardingHomeCard() {
   const org = useOrg() as any
   const { loaded, dismissed, allCompleted, currentStep } = useOnboarding()
   const key = org?.id ? `${HEIGHT_KEY}${org.id}` : null
-  const shown = loaded && !dismissed && (allCompleted || !!currentStep)
+  const shown = loaded && !dismissed && !allCompleted && !!currentStep
   const boxRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -85,17 +84,16 @@ export default function OnboardingHomeCard() {
  * The launch plan on the dashboard home: progress, the next step with its
  * guide video ("Watch") and its action ("Do it"), and every other step with
  * its own video one tap away. Steps tick off from the org's real data; when
- * the last one is done, the finale takes the card's place.
+ * the last one is done, the card leaves the home page.
  */
 function LaunchPlanHomeCard() {
   const { t } = useTranslation()
   const org = useOrg() as any
   const { track } = useLHAnalytics('dashboard')
-  const { loaded, steps, currentStep, progress, minutesLeft, dismissed, allCompleted, dismiss, completeStep } = useOnboarding()
+  const { loaded, steps, currentStep, progress, minutesLeft, dismissed, dismiss, completeStep } = useOnboarding()
   const [watching, setWatching] = useState<{ video: string; title: string } | null>(null)
   // Shown under the welcome tour on the first visit too: the tour points at it.
   if (!loaded || dismissed) return null
-  if (allCompleted) return <LaunchFinale />
   if (!currentStep) return null
 
   const slug = org?.slug || ''

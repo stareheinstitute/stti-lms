@@ -32,7 +32,7 @@ import {
   NotePencil,
   Warning,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { AIAccentLine, AIAvatar, AIMark, AIThinking, AI_DARK_SURFACE } from '@components/Objects/AI/AIBrand'
 import AIMarkdownRenderer from '@components/Objects/Activities/AI/AIMarkdownRenderer'
 import UserAvatar from '@components/Objects/UserAvatar'

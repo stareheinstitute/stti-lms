@@ -5,7 +5,7 @@
  * code, embeds) load on demand from their own chunks: see LandingRenderer.
  */
 import React from 'react'
-import { CaretDown, Check, List as ListIcon, Star, X } from '@phosphor-icons/react'
+import { CaretDown, Check, List as ListIcon, Star, X } from '@/lib/icons'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
 import { countdownParts, resolveLandingVideo, safeHref } from './helpers'
 import type { LandingNode } from '../model/types'

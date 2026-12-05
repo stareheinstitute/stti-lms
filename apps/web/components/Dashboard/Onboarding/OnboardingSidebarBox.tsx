@@ -2,7 +2,7 @@
 import React from 'react'
 import { motion } from 'motion/react'
 import Link from 'next/link'
-import { ListChecks, ArrowRight } from '@phosphor-icons/react'
+import { ListChecks, ArrowRight } from '@/lib/icons'
 import { useOnboarding } from '@components/Hooks/useOnboarding'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'

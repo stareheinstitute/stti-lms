@@ -10,7 +10,7 @@ import {
   ChartBar,
   DotsThree,
   ToggleRight,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { AIMarkIcon } from '@components/Objects/AI/AIBrand'
 import type { SearchMeta } from '@/lib/dashboard-search/types'
 

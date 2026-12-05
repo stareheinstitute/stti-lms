@@ -13,7 +13,7 @@ import {
   Smiley,
   TextAa,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/ui/tooltip'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'

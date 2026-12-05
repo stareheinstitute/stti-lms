@@ -1,6 +1,6 @@
 'use client'
 import React, { forwardRef, useImperativeHandle, useState } from 'react'
-import { Hash } from 'lucide-react'
+import { Hash } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { TaggableCommunity } from './communityTags'
 

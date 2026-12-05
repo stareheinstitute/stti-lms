@@ -1,4 +1,4 @@
-import { FolderSimple } from '@phosphor-icons/react'
+import { FolderSimple } from '@/lib/icons'
 import type { SitePageMeta } from '@/lib/site-search/types'
 
 export const sitePage: SitePageMeta = {

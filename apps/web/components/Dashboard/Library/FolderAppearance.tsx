@@ -1,7 +1,7 @@
 'use client'
 import { FOLDER_COLORS, folderTone } from '@components/Dashboard/Library/LibraryToolbar'
 import { FieldLabel } from '@components/Dashboard/Shared/DashKit/DashKit'
-import { Check, FolderSimple, ImageSquare, X } from '@phosphor-icons/react'
+import { Check, FolderSimple, ImageSquare, X } from '@/lib/icons'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 

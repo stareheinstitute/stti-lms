@@ -1,4 +1,4 @@
-import { Loader2, Upload } from 'lucide-react'
+import { Loader2, Upload } from '@/lib/icons'
 import React, {
   ButtonHTMLAttributes,
   HTMLAttributes,

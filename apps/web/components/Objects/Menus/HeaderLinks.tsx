@@ -2,7 +2,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CaretDown } from '@phosphor-icons/react'
+import { CaretDown } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { ShortcutHint } from '@components/Objects/Shortcuts/ShortcutHint'
 import {

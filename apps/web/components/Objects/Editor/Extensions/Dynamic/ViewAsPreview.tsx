@@ -1,6 +1,6 @@
 'use client'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Loader2, UserRound } from 'lucide-react'
+import { Loader2, UserRound } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import EditorPreview from '@components/Objects/Editor/EditorPreview'

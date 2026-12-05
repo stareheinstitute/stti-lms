@@ -1,4 +1,4 @@
-import { CalendarDots } from '@phosphor-icons/react'
+import { CalendarDots } from '@/lib/icons'
 import type { SitePageMeta } from '@/lib/site-search/types'
 
 export const sitePage: SitePageMeta = {

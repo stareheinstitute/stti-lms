@@ -13,7 +13,7 @@ import {
   Prohibit,
   UserPlus,
   WarningCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import {
   BulkActionBar,
   BulkActionButton,

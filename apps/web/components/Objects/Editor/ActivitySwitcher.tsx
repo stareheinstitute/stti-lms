@@ -4,8 +4,10 @@ import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'motion/react'
-import { ChevronLeft, ChevronRight, Folder } from 'lucide-react'
 import {
+  ChevronLeft,
+  ChevronRight,
+  Folder,
   Backpack,
   VideoCamera,
   FileText,
@@ -16,7 +18,7 @@ import {
   MarkdownLogo,
   Globe,
   Lightning,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 
 import { useAuth } from '@components/Contexts/AuthContext'
 import { getCourseMetadata } from '@services/courses/courses'
@@ -196,7 +198,7 @@ export default function ActivitySwitcher({
                   (canScrollLeft ? 'opacity-100' : 'opacity-30 pointer-events-none')
                 }
               >
-                <ChevronLeft size={14} />
+                <ChevronLeft data-dir-flip="" size={14} />
               </button>
               <div
                 ref={scrollRef}
@@ -255,7 +257,7 @@ export default function ActivitySwitcher({
                   (canScrollRight ? 'opacity-100' : 'opacity-30 pointer-events-none')
                 }
               >
-                <ChevronRight size={14} />
+                <ChevronRight data-dir-flip="" size={14} />
               </button>
             </motion.div>
           )}

@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { LinkSimple, Plus, X } from '@phosphor-icons/react'
+import { LinkSimple, Plus, X } from '@/lib/icons'
 import { SiFacebook, SiInstagram, SiX, SiYoutube } from '@icons-pack/react-simple-icons'
 import { Button, FieldLabel, INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 

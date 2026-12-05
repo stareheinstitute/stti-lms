@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { Play } from '@phosphor-icons/react'
+import { Play } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { useContinueTarget } from './useContinueTarget'

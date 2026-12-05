@@ -13,7 +13,7 @@ import {
   UserPlus,
   Warning,
   XCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Button, Chip, FieldLabel, TEXTAREA, INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'

@@ -6,7 +6,7 @@
 */
 import React from 'react'
 import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { Columns as ColumnsIcon } from '@phosphor-icons/react'
+import { Columns as ColumnsIcon } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import EditorBlockFrame from '../../../../Blocks/ui/EditorBlockFrame'

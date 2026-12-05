@@ -16,10 +16,24 @@ import { usePlan } from '@components/Hooks/usePlan'
 import { Switch } from '@components/ui/switch'
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd'
 import {
-  Books, FolderSimple, Headphones, Lightning, ShoppingBag, Circuitry, VideoCamera,
-  DotsSixVertical, Lock, Trash, Plus, CaretDown, LinkSimple, List as ListIcon, ShieldWarning,
-  Garage, ChalkboardSimple,
-} from '@phosphor-icons/react'
+  Books,
+  FolderSimple,
+  Headphones,
+  Lightning,
+  ShoppingBag,
+  Circuitry,
+  VideoCamera,
+  DotsSixVertical,
+  Lock,
+  Trash,
+  Plus,
+  CaretDown,
+  LinkSimple,
+  List as ListIcon,
+  ShieldWarning,
+  Garage,
+  ChalkboardSimple,
+} from '@/lib/icons'
 import { Button, INPUT, SectionCard, StickySaveBar } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { Notice } from '@components/Dashboard/Pages/Org/OrgSettingsShared/orgSettingsUi'
 import { MENU_ICONS, MENU_ICON_NAMES, menuIcon, DEFAULT_MENU_ICON } from '@components/Objects/Menus/menuIcons'

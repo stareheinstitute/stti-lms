@@ -2,7 +2,15 @@
 
 import React, { useState, useMemo } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { ClockCounterClockwise, Headphones, MagnifyingGlass, Pause, Play, Plus, SquaresFour } from '@phosphor-icons/react'
+import {
+  ClockCounterClockwise,
+  Headphones,
+  MagnifyingGlass,
+  Pause,
+  Play,
+  Plus,
+  SquaresFour,
+} from '@/lib/icons'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import TypeOfContentTitle from '@components/Objects/StyledElements/Titles/TypeOfContentTitle'
 import PodcastThumbnail from '@components/Objects/Thumbnails/PodcastThumbnail'

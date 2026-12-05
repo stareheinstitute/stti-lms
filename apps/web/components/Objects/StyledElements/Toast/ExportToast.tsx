@@ -2,7 +2,17 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { Download, CheckCircle2, AlertCircle, Loader2, Package, FileArchive, FolderOpen, Layers, FileCheck } from 'lucide-react'
+import {
+  Download,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  Package,
+  FileArchive,
+  FolderOpen,
+  Layers,
+  FileCheck,
+} from '@/lib/icons'
 
 export type ExportStatus =
   | 'preparing'

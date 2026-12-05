@@ -10,7 +10,7 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { Check, Key, Lightbulb, LockKey } from '@phosphor-icons/react'
+import { Check, Key, Lightbulb, LockKey } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { InlineHint } from '../Sort/kit'

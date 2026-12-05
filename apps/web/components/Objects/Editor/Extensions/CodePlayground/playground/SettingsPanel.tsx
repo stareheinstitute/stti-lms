@@ -4,7 +4,7 @@
  commits once (blur / Enter / click), never per keystroke.
 */
 import React from 'react'
-import { ArrowCounterClockwise, CircleNotch, Database, Trash, UploadSimple } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, CircleNotch, Database, Trash, UploadSimple } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
 import { cn } from '@/lib/utils'

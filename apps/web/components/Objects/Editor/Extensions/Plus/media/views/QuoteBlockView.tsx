@@ -6,7 +6,7 @@
 */
 import React from 'react'
 import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { Quotes, SlidersHorizontal } from '@phosphor-icons/react'
+import { Quotes, SlidersHorizontal } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import EditorBlockFrame from '../../../../Blocks/ui/EditorBlockFrame'
 import { BlockPopover, BlockToolbarButton, CommitInput, Segmented, SettingsField } from '../../../../Blocks/ui/BlockChrome'

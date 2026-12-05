@@ -10,7 +10,23 @@ import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/Ge
 import {
   getCourseThumbnailMediaDirectory,
 } from '@services/media/media'
-import { ArrowSquareOut, Books, CalendarPlus, CaretDown, CaretRight, Check, CheckCircle, Circle, ClockCounterClockwise, Diamond, Eye, ImageSquare, LockSimple, Stack, VideoCamera } from '@phosphor-icons/react'
+import {
+  ArrowSquareOut,
+  Books,
+  CalendarPlus,
+  CaretDown,
+  CaretRight,
+  Check,
+  CheckCircle,
+  Circle,
+  ClockCounterClockwise,
+  Diamond,
+  Eye,
+  ImageSquare,
+  LockSimple,
+  Stack,
+  VideoCamera,
+} from '@/lib/icons'
 import { buttonClass, Chip, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { ActivityTypeGlyph } from '@components/Pages/Courses/CourseOutlineList'
 import { useOrg } from '@components/Contexts/OrgContext'

@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus, Target, Trash } from '@phosphor-icons/react'
+import { Plus, Target, Trash } from '@/lib/icons'
 import { Button, FieldLabel, INPUT, SectionCard, TEXTAREA } from '@/design'
 import type { PeerReviewCalibrationSample, PeerReviewCriterion } from '@services/courses/peerReview'
 import { newId, type Issue } from '@/lib/assignments/peerReviewRubric'

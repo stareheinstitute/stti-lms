@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Lightning, TreeStructure, UserList, UsersThree } from '@phosphor-icons/react'
+import { Lightning, TreeStructure, UserList, UsersThree } from '@/lib/icons'
 import { Chip } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { Switch } from '@components/ui/switch'
 import { getUserAvatarMediaDirectory } from '@services/media/media'

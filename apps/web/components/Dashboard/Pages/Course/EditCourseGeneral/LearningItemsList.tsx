@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, memo, useCallback, useMemo, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, X, Link as LinkIcon, ArrowSquareOut, DotsSixVertical } from '@phosphor-icons/react'
+import { Plus, X, Link as LinkIcon, ArrowSquareOut, DotsSixVertical } from '@/lib/icons'
 import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
 const Picker = lazy(() => import('@emoji-mart/react'));
 

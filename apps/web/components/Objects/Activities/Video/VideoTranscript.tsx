@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, TextAlignLeft } from '@phosphor-icons/react'
+import { CaretDown, TextAlignLeft } from '@/lib/icons'
 import { cueIndexAt, formatClock, parseVttCues, type CaptionTrack, type TranscriptCue } from './videoSource'
 
 interface VideoTranscriptProps {

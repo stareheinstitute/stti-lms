@@ -2,7 +2,7 @@ import { NodeViewContent, NodeViewWrapper } from '@tiptap/react'
 import EditorBlockFrame from '../../Blocks/ui/EditorBlockFrame'
 import React, { lazy, Suspense } from 'react'
 const Picker = lazy(() => import('@emoji-mart/react'))
-import { Palette, Smiley, SquaresFour } from '@phosphor-icons/react'
+import { Palette, Smiley, SquaresFour } from '@/lib/icons'
 import { BlockPopover, BlockToolbarButton } from '../../Blocks/ui/BlockChrome'
 import { twMerge } from 'tailwind-merge'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'

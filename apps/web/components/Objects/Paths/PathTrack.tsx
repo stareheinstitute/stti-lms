@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Books, Check, Flag, FlagCheckered, GitFork, ListNumbers, Lock, LockSimple, Medal } from '@phosphor-icons/react'
+import { Books, Check, Flag, FlagCheckered, GitFork, ListNumbers, Lock, LockSimple, Medal } from '@/lib/icons'
 import { Chip } from '@components/Dashboard/Shared/DashKit/DashKit'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import { useOrg } from '@components/Contexts/OrgContext'

@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { INPUT, TEXTAREA, buttonClass, type ButtonSize, type ButtonVariant } from '@/design'
-import { CircleNotch } from '@phosphor-icons/react'
+import { CircleNotch } from '@/lib/icons'
 
 // Shared pieces for the account pages: the one header every section opens
 // with, and thin field/button wrappers so the older forms (Formik + the

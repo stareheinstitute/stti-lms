@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { CalendarBlank, Check, Lock, UsersThree } from '@phosphor-icons/react'
+import { CalendarBlank, Check, Lock, UsersThree } from '@/lib/icons'
 import { Chip } from '@/design'
 import type { PeerReviewLearnerState } from '@services/courses/peerReview'
 import CalibrationStep from './CalibrationStep'

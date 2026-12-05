@@ -2,7 +2,7 @@
 import React from 'react'
 import useSWR from 'swr'
 import { useTranslation } from 'react-i18next'
-import { Books, FolderSimple, Info, Stack, Tray, Image as ImageIcon } from '@phosphor-icons/react'
+import { Books, FolderSimple, Info, Stack, Tray, Image as ImageIcon } from '@/lib/icons'
 import AuthenticatedClientElement from '@components/Security/AuthenticatedClientElement'
 import {
   Button,

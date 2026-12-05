@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { Plus, Settings, MessageCircle } from 'lucide-react'
+import { Plus, Settings, MessageCircle } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { Community } from '@services/communities/communities'
 import { useCommunityRights } from '@components/Hooks/useCommunityRights'

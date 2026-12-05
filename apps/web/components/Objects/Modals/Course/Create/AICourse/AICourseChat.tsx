@@ -1,6 +1,15 @@
 'use client'
 import React from 'react'
-import { PaperPlaneRight, CircleNotch, Paperclip, X, Image as ImageIcon, Link as LinkIcon, FileText, VideoCamera } from '@phosphor-icons/react'
+import {
+  PaperPlaneRight,
+  CircleNotch,
+  Paperclip,
+  X,
+  Image as ImageIcon,
+  Link as LinkIcon,
+  FileText,
+  VideoCamera,
+} from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { useTranslation } from 'react-i18next'
 import type { CoursePlanningMessage, Attachment } from '@services/ai/courseplanning'

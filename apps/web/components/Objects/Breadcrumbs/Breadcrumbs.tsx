@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import React, { ReactNode } from 'react'
-import { CaretLeft, CaretRight } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 
 export interface BreadcrumbItem {

@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import * as Form from '@radix-ui/react-form'
-import { CheckCircle, CircleNotch, Info, Warning, WarningCircle, X } from '@phosphor-icons/react'
+import { CheckCircle, CircleNotch, Info, Warning, WarningCircle, X } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { buttonClass } from '@/design'
 

@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { X, Clock, User, RotateCcw, Eye, Loader2 } from 'lucide-react'
+import { X, Clock, User, RotateCcw, Eye, Loader2 } from '@/lib/icons'
 import { useActivityVersions, ActivityVersion } from '@components/Hooks/useActivityVersioning'
 import { restoreActivityVersion } from '@services/courses/activities'
 import { useLHSession } from '@components/Contexts/LHSessionContext'

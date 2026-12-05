@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useMemo, useRef, useEffect, useId } from 'react'
-import { Check, CaretUpDown, X } from '@phosphor-icons/react'
+import { Check, CaretUpDown, X } from '@/lib/icons'
 import { Button, INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import { CURATED_FONTS, DEFAULT_FONT, getGoogleFontPreviewUrl } from '@/lib/fonts'

@@ -4,7 +4,7 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { toast } from 'react-hot-toast'
-import { Warning, Trash, UserMinus, Eraser, LockSimple } from '@phosphor-icons/react'
+import { Warning, Trash, UserMinus, Eraser, LockSimple } from '@/lib/icons'
 import { Trans, useTranslation } from 'react-i18next'
 import {
   deleteOrganization,

@@ -5,7 +5,7 @@
  */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, Check, MagnifyingGlass } from '@phosphor-icons/react'
+import { CaretDown, Check, MagnifyingGlass } from '@/lib/icons'
 import { ALL_FONTS, FONT_GROUPS, fontStack, googleFontsUrl } from '../model/fonts'
 import { FIELD } from './controls'
 

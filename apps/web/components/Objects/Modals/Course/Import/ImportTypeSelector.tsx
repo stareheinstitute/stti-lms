@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { ArrowsLeftRight, FileArchive } from '@phosphor-icons/react'
+import { ArrowsLeftRight, FileArchive } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { PlanLevel } from '@services/plans/plans'
 

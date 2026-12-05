@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { CaretDown } from '@phosphor-icons/react'
+import { CaretDown } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import type { NavIcon } from '@/lib/navigation/dashboardNav'
 import type { PlanLevel } from '@services/plans/plans'

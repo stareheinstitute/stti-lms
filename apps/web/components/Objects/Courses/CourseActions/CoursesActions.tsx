@@ -4,7 +4,17 @@ import { revalidateTags, asArray } from '@services/utils/ts/requests'
 import { useRouter } from 'next/navigation'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
-import { ArrowRight, BookOpen, CheckCircle, Hourglass, Medal, PencilSimpleLine, Play, SignOut, UserPlus } from '@phosphor-icons/react'
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle,
+  Hourglass,
+  Medal,
+  PencilSimpleLine,
+  Play,
+  SignOut,
+  UserPlus,
+} from '@/lib/icons'
 import { Button, buttonClass, Chip } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useCourseCertification } from '@components/Hooks/useCourseCertification'
 import { useShortcut } from '@/lib/shortcuts/ShortcutsContext'

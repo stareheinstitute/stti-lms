@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RocketLaunch, Play } from '@phosphor-icons/react'
+import { RocketLaunch, Play } from '@/lib/icons'
 import { useOnboarding } from '@components/Hooks/useOnboarding'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'

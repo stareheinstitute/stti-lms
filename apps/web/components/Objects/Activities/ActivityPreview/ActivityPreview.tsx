@@ -13,7 +13,7 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { useCourse } from '@components/Contexts/CourseContext'
 import { getActivity } from '@services/courses/activities'
 import { getActivityBlockMediaDirectory } from '@services/media/media'
-import { Loader2 } from 'lucide-react'
+import { Loader2 } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 
 // Shared, lightweight activity preview. Two surfaces:

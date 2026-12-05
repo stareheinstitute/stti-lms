@@ -6,7 +6,7 @@
  */
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, CalendarBlank, Check } from '@phosphor-icons/react'
+import { ArrowRight, CalendarBlank, Check } from '@/lib/icons'
 import { landingCoursesQuery } from './blockQueries'
 import { getOrgPaths } from '@services/paths/paths'
 import { getCommunities } from '@services/communities/communities'

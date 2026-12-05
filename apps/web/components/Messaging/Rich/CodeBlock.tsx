@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, Copy } from '@phosphor-icons/react'
+import { Check, Copy } from '@/lib/icons'
 import { lowlight } from '@components/Objects/Editor/editorLowlight'
 
 type HastNode = { type: string; value?: string; tagName?: string; properties?: any; children?: HastNode[] }

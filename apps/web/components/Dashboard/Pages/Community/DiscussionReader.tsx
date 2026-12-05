@@ -14,7 +14,7 @@ import {
   PushPinSlash,
   Trash,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getDiscussion, type DiscussionWithAuthor } from '@services/communities/discussions'
 import { DiscussionContent } from '@components/Objects/Communities/DiscussionContent'

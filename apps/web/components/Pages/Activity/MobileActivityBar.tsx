@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { CaretLeft, CaretRight, ListBullets, Flag } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, ListBullets, Flag } from '@/lib/icons'
 import { Dialog, DialogContent, DialogTitle } from '@components/ui/dialog'
 import { useCourseProgress, type CourseProgressModel } from '@components/Pages/Courses/courseProgress'
 import { CourseOutlineList } from '@components/Pages/Courses/CourseOutlineList'

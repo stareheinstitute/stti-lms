@@ -21,7 +21,21 @@ import {
   PLAYGROUND_LANGUAGES,
   getLanguageById,
 } from '@components/Objects/Editor/Extensions/CodePlayground/languages'
-import { Plus, Minus, Play, CircleNotch, CheckCircle, XCircle, Eye, EyeSlash, CaretDown, CaretRight, ShieldCheck, Lock, GearSix } from '@phosphor-icons/react'
+import {
+  Plus,
+  Minus,
+  Play,
+  CircleNotch,
+  CheckCircle,
+  XCircle,
+  Eye,
+  EyeSlash,
+  CaretDown,
+  CaretRight,
+  ShieldCheck,
+  Lock,
+  GearSix,
+} from '@/lib/icons'
 import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { v4 as uuidv4 } from 'uuid'

@@ -8,7 +8,7 @@ import { useCourseFieldSync } from '@components/Contexts/CourseContext';
 import FormTagInput from '@components/Objects/StyledElements/Form/TagInput';
 import LearningItemsList from './LearningItemsList';
 import { useTranslation } from 'react-i18next';
-import { Image as ImageIcon, ListChecks, TextAa } from '@phosphor-icons/react';
+import { Image as ImageIcon, ListChecks, TextAa } from '@/lib/icons';
 import { INPUT, TEXTAREA, SectionCard, SegmentedControl } from '@components/Dashboard/Shared/DashKit/DashKit';
 import { EditorPage, EditorSkeleton, ErrorNotice, FormRow } from '../courseEditorUi';
 import { SubTabPanel, SubTabs, useSubTab } from '@components/Dashboard/Shared/DashKit/SubTabs';

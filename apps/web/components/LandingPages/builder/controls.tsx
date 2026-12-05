@@ -2,7 +2,7 @@
 /** Small controls for the builder panels: dense, but on the dashboard's kit. */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowCounterClockwise, CaretDown, CaretRight, UploadSimple, X } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, CaretDown, CaretRight, UploadSimple, X } from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { uploadLandingContent } from '@services/organizations/orgs'

@@ -3,7 +3,7 @@
  author's language and stays ordinary editable text.
 */
 import React from 'react'
-import { BookOpenText, CheckSquare, Columns, Key, Path, Rows, Tabs } from '@phosphor-icons/react'
+import { BookOpenText, CheckSquare, Columns, Key, Path, Rows, Tabs } from '@/lib/icons'
 import i18n from '@/lib/i18n'
 import type { SlashCommandItem } from '../types'
 import {

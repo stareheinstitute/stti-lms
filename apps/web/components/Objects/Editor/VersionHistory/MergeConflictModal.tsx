@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { X, Clock, User, GitMerge, Check } from 'lucide-react'
+import { X, Clock, User, GitMerge, Check } from '@/lib/icons'
 import { motion, AnimatePresence } from 'motion/react'
 import EditorPreview from '../EditorPreview'
 import { CourseProvider } from '@components/Contexts/CourseContext'

@@ -21,7 +21,7 @@ import {
   Trash,
   WarningCircle,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { updateProfile } from '@services/settings/profile'

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowCounterClockwise, X } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, X } from '@/lib/icons'
 import { formatClock } from './videoSource'
 
 /**

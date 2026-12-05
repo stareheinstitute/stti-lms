@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowsDownUp } from '@phosphor-icons/react'
+import { ArrowsDownUp } from '@/lib/icons'
 import { ToolbarSelect } from '@components/Dashboard/Shared/DashKit/DashKit'
 
 export type FolderSortMode =

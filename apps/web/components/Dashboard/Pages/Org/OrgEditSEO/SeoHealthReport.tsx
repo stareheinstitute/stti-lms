@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, ChartLineUp, EyeSlash, FileText, Heartbeat, ImageSquare, Stack } from '@phosphor-icons/react'
+import { ArrowRight, ChartLineUp, EyeSlash, FileText, Heartbeat, ImageSquare, Stack } from '@/lib/icons'
 import { Chip, EmptyState, SectionCard, SegmentedControl, StatCard } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { EditorSkeleton, ErrorNotice } from '@components/Dashboard/Pages/Course/courseEditorUi'
 import { ScoreRing } from '@components/Dashboard/Shared/SEO/SeoScoreCard'

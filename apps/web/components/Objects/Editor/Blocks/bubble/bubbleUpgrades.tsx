@@ -5,7 +5,7 @@
  formula. Both only show where the editor has the extension behind them.
 */
 import React from 'react'
-import { Check, TextAlignCenter, TextAlignJustify, TextAlignLeft, TextAlignRight } from '@phosphor-icons/react'
+import { Check, TextAlignCenter, TextAlignJustify, TextAlignLeft, TextAlignRight } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { readTextAlign, type TextAlignment } from '../schema/blockAttrs'

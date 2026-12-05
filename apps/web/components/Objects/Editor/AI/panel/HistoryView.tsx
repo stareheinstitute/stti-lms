@@ -8,7 +8,7 @@
 import type { TFunction } from 'i18next'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowCounterClockwise, ClockCounterClockwise, CircleNotch } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ClockCounterClockwise, CircleNotch } from '@/lib/icons'
 import type { AIEditorProposal } from '@services/ai/aiEditor'
 import { cn } from '@/lib/utils'
 

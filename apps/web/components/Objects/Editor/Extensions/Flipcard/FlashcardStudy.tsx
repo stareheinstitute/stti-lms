@@ -12,7 +12,7 @@
 */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowClockwise, ArrowCounterClockwise, CheckCircle, Confetti } from '@phosphor-icons/react'
+import { ArrowClockwise, ArrowCounterClockwise, CheckCircle, Confetti } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { Celebrate, buzz, useExperienceMemory } from '../Experiences/shared'
 import { flipcardFaces } from './flipcardStyles'

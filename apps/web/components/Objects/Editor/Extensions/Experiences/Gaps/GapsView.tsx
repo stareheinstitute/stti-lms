@@ -7,7 +7,7 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { BracketsSquare, Check, Keyboard, PencilSimple, Rows, Trash, X } from '@phosphor-icons/react'
+import { BracketsSquare, Check, Keyboard, PencilSimple, Rows, Trash, X } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
 import { cn } from '@/lib/utils'

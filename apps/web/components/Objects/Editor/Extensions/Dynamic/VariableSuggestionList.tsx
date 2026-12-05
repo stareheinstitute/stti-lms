@@ -1,6 +1,6 @@
 'use client'
 import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
-import { Braces } from 'lucide-react'
+import { Braces } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import type { VariableDef } from './dynamicRules'
 

@@ -2,7 +2,7 @@
 import React from 'react'
 import * as Form from '@radix-ui/react-form'
 import { useTranslation } from 'react-i18next'
-import { Check } from 'lucide-react'
+import { Check } from '@/lib/icons'
 import { FormField, FormLabelAndMessage, Input, Textarea } from '@components/Objects/StyledElements/Form/Form'
 import {
   CustomSelect,

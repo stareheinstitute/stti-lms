@@ -28,7 +28,7 @@ import {
   XLogo,
   YoutubeLogo,
   type Icon,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import type { LinkKind, SectionType } from '@/lib/profile/profile'
 
 /** Icons a detail row can pick (keys are the stored values, kept from the old Lucide names). */

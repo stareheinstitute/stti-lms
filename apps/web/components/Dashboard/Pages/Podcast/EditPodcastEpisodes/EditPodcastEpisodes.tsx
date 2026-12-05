@@ -40,7 +40,7 @@ import {
   UploadSimple,
   Warning,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import toast from 'react-hot-toast'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Switch } from '@components/ui/switch'

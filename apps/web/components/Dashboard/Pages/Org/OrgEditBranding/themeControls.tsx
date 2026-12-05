@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, Warning, X } from '@phosphor-icons/react'
+import { Check, Warning, X } from '@/lib/icons'
 import { Button, INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { cn } from '@/lib/utils'
 import { PALETTE, contrastLevel, contrastRatio, deriveAccentTokens, sanitizeHex } from '@/lib/theme/orgTheme'

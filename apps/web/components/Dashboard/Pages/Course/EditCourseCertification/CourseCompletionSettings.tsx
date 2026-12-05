@@ -15,7 +15,7 @@ import {
   SquaresFour,
   Trophy,
   Warning,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Switch } from '@components/ui/switch'
 import { useCourse, useCourseDispatch } from '@components/Contexts/CourseContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'

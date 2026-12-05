@@ -18,7 +18,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { ChatCircleText, HandHeart, PencilSimpleLine, X } from '@phosphor-icons/react'
+import { ChatCircleText, HandHeart, PencilSimpleLine, X } from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import {
   createFeedback,

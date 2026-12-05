@@ -35,7 +35,7 @@ import {
   UserPlus,
   UsersThree,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Button, Chip, ConfirmDialog, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { AIMark, Skeleton } from '@/design'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'

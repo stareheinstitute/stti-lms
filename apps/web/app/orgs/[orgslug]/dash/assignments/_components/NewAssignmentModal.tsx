@@ -9,7 +9,7 @@ import NewAssignment from '@components/Objects/Modals/Activities/Create/NewActiv
 import { getCourseMetadata } from '@services/courses/courses'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'
 import { getUriWithOrg } from '@services/config/config'
-import { BookOpen, Stack, FolderPlus, CaretRight, PlusCircle, Backpack } from '@phosphor-icons/react'
+import { BookOpen, Stack, FolderPlus, CaretRight, PlusCircle, Backpack } from '@/lib/icons'
 import { Button, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 

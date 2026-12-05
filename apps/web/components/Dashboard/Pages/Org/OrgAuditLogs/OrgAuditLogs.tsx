@@ -13,7 +13,7 @@ import {
   ListMagnifyingGlass,
   WarningCircle,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'

@@ -1,4 +1,4 @@
-import { Headphones } from '@phosphor-icons/react'
+import { Headphones } from '@/lib/icons'
 import type { SitePageMeta } from '@/lib/site-search/types'
 
 export const sitePage: SitePageMeta = {

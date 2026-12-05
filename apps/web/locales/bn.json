@@ -5591,7 +5591,28 @@
       "ai_credits": "এআই ক্রেডিট",
       "used": "ব্যবহৃত",
       "no_credits_remaining": "কোনো ক্রেডিট অবশিষ্ট নেই",
-      "includes_purchased": "{{count}} টি ক্রয়কৃত অন্তর্ভুক্ত"
+      "includes_purchased": "{{count}} টি ক্রয়কৃত অন্তর্ভুক্ত",
+      "waiting": {
+        "title": "আপনার অপেক্ষায়",
+        "all_notifications": "সব বিজ্ঞপ্তি",
+        "empty_title": "কিছুই অপেক্ষায় নেই",
+        "empty_text": "নতুন জমা, যোগদানের অনুরোধ, অযাচাইকৃত সদস্য ও খসড়া এখানে দেখা যায়।",
+        "load_error": "আপনার তালিকার কিছু অংশ লোড করা যায়নি।",
+        "done": "সম্পন্ন করুন",
+        "open": "খুলুন",
+        "verify": "যাচাই করুন",
+        "review": "পর্যালোচনা",
+        "member_meta": "ইমেল যাচাই করা হয়নি",
+        "draft_meta": "খসড়া কোর্স",
+        "site_changes": "আপনার ওয়েবসাইটে অপ্রকাশিত পরিবর্তন আছে",
+        "site_unpublished": "আপনার হোম পেজ প্রকাশিত নয়",
+        "show_all": "সব দেখুন ({{total}})",
+        "show_less": "কম দেখুন",
+        "copy_link": "লিঙ্ক কপি করুন",
+        "link_copied": "লিঙ্ক কপি হয়েছে",
+        "more_members_one": "আরও {{count}} জন সদস্য যাচাই বাকি",
+        "more_members_other": "আরও {{count}} জন সদস্য যাচাই বাকি"
+      }
     },
     "courses": {
       "title": "কোর্সসমূহ",

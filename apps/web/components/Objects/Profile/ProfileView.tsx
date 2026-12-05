@@ -15,7 +15,7 @@ import {
   SquaresFour,
   Trophy,
   UserCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import UserAvatar from '@components/Objects/UserAvatar'
 import CourseThumbnailLanding from '@components/Objects/Thumbnails/CourseThumbnailLanding'
 import CertificateCard from '@components/Objects/Certificates/CertificateCard'

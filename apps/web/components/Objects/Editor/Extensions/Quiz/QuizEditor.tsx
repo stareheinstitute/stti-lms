@@ -11,7 +11,15 @@
  small settings popover.
 */
 import React from 'react'
-import { ChatCircleText, Check, DotsSixVertical, Lightbulb, Plus, Question as QuestionIcon, Trash } from '@phosphor-icons/react'
+import {
+  ChatCircleText,
+  Check,
+  DotsSixVertical,
+  Lightbulb,
+  Plus,
+  Question as QuestionIcon,
+  Trash,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { AIButton } from '@components/Objects/AI/AIBrand'

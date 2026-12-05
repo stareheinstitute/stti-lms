@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { BookOpenText, Plus, X } from '@phosphor-icons/react'
+import { BookOpenText, Plus, X } from '@/lib/icons'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   getTranslationGlossary,

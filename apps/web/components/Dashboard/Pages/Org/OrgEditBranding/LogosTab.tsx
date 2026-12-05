@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { AppWindow, ImageSquare, Panorama, Shapes } from '@phosphor-icons/react'
+import { AppWindow, ImageSquare, Panorama, Shapes } from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { constructAcceptValue } from '@/lib/constants'
 import { getOrgFaviconMediaDirectory } from '@services/media/media'

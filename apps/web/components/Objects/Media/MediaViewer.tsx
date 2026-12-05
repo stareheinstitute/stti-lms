@@ -2,7 +2,15 @@
 
 import React from 'react'
 import dynamic from 'next/dynamic'
-import { Download, File as FileIcon, FileArchive, FileSpreadsheet, FileText, Lock, Presentation } from 'lucide-react'
+import {
+  Download,
+  File as FileIcon,
+  FileArchive,
+  FileSpreadsheet,
+  FileText,
+  Lock,
+  Presentation,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { getMediaFileDirectory } from '@services/media/media-resource'
 import { formatFileSize, mediaKind, type MediaKind, type MediaLike } from '@/lib/media/mediaKind'

@@ -2,7 +2,16 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, ChatCircleText, Check, Eye, MagnifyingGlass, SignOut, UserSwitch, UsersThree } from '@phosphor-icons/react'
+import {
+  CaretDown,
+  ChatCircleText,
+  Check,
+  Eye,
+  MagnifyingGlass,
+  SignOut,
+  UserSwitch,
+  UsersThree,
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import {
   IMPERSONATION_CHANNEL,

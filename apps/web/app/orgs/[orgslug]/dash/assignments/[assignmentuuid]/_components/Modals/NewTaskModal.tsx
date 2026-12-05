@@ -1,14 +1,7 @@
 import { useAssignmentsTaskDispatch } from '@components/Contexts/Assignments/AssignmentsTaskContext';
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import { createAssignmentTask } from '@services/courses/assignments'
-import {
-  Code,
-  FileArrowUp,
-  Hash,
-  ListChecks,
-  PencilSimple,
-  TextAa,
-} from '@phosphor-icons/react'
+import { Code, FileArrowUp, Hash, ListChecks, PencilSimple, TextAa } from '@/lib/icons'
 import React from 'react'
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';

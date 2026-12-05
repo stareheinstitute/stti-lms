@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react'
 import { useTranslation } from 'react-i18next'
-import { ListBullets, SidebarSimple } from '@phosphor-icons/react'
+import { ListBullets, SidebarSimple } from '@/lib/icons'
 import { Dialog, DialogContent, DialogTitle } from '@components/ui/dialog'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { computeHeadingIds } from './headingIds'

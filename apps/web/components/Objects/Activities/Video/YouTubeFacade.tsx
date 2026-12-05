@@ -2,7 +2,7 @@
 
 import React, { lazy, Suspense, useState } from 'react'
 import { preconnect } from 'react-dom'
-import { Play } from '@phosphor-icons/react'
+import { Play } from '@/lib/icons'
 import { youTubeThumbnailUrl } from './videoSource'
 
 // The YouTube player (iframe + its ~1 MB of scripts) only loads on demand.

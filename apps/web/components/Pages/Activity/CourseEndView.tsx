@@ -13,7 +13,7 @@ import {
   DownloadSimple,
   ShareNetwork,
   ShieldCheck,
-} from '@phosphor-icons/react';
+} from '@/lib/icons';
 import Link from 'next/link';
 import { getUriWithOrg, getAbsoluteUriWithOrg } from '@services/config/config';
 import { getCourseThumbnailMediaDirectory } from '@services/media/media';

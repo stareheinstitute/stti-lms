@@ -2,14 +2,7 @@
 
 import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
-import {
-  ArrowRight,
-  CheckCircle,
-  Circuitry,
-  MagnifyingGlass,
-  Medal,
-  Signpost,
-} from '@phosphor-icons/react'
+import { ArrowRight, CheckCircle, Circuitry, MagnifyingGlass, Medal, Signpost } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import TypeOfContentTitle from '@components/Objects/StyledElements/Titles/TypeOfContentTitle'

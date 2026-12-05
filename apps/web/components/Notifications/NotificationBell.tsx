@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useTranslation } from 'react-i18next'
-import { Bell } from '@phosphor-icons/react'
+import { Bell } from '@/lib/icons'
 import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@components/ui/tooltip'
 import type { NotificationAudience } from '@services/notifications/notifications'

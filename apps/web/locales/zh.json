@@ -5571,7 +5571,28 @@
       "ai_credits": "AI 积分",
       "used": "已使用",
       "no_credits_remaining": "没有剩余积分",
-      "includes_purchased": "包含 {{count}} 个已购买"
+      "includes_purchased": "包含 {{count}} 个已购买",
+      "waiting": {
+        "title": "等待你处理",
+        "all_notifications": "全部通知",
+        "empty_title": "暂无待处理事项",
+        "empty_text": "新的提交、加入申请、未验证成员和草稿会显示在这里。",
+        "load_error": "部分列表无法加载。",
+        "done": "标记为已处理",
+        "open": "打开",
+        "verify": "验证",
+        "review": "查看",
+        "member_meta": "邮箱未验证",
+        "draft_meta": "草稿课程",
+        "site_changes": "网站有未发布的更改",
+        "site_unpublished": "主页尚未发布",
+        "show_all": "显示全部（{{total}}）",
+        "show_less": "收起",
+        "copy_link": "复制链接",
+        "link_copied": "链接已复制",
+        "more_members_one": "还有 {{count}} 位成员待验证",
+        "more_members_other": "还有 {{count}} 位成员待验证"
+      }
     },
     "courses": {
       "title": "课程",

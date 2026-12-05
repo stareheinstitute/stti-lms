@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { ClosedCaptioning, Plus, X } from '@phosphor-icons/react'
+import { ClosedCaptioning, Plus, X } from '@/lib/icons'
 import { AVAILABLE_LANGUAGES } from '@/lib/languages'
 import { AIChip } from '@components/Objects/AI/AIBrand'
 import toast from 'react-hot-toast'

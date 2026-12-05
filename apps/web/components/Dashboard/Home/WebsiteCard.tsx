@@ -1,58 +1,69 @@
 'use client'
 /**
- * Dashboard home: the org's website at a glance. Before the home page is
- * designed it invites the admin to pick a template ("Design your homepage");
- * afterwards it shows the publish state and a way back into the builder.
- * Reads only the small site summary, never the page builder itself.
+ * Dashboard home: the org's website in a small box: whether the home page is
+ * live, the way into the builder and the public link. Reads only the small
+ * site summary, never the page builder itself.
  */
-import React from 'react'
-import Link from 'next/link'
+import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Globe, Swatches } from '@phosphor-icons/react'
+import { Check, Copy } from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
-import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { Chip, SectionCard, buttonClass, formatRelative } from '@/design'
-import { getLandingSite, landingQueryKeys } from '@services/landing/landing'
+import { Panel, StatusDot, buttonClass } from '@/design'
+import { getAbsoluteUriWithOrg } from '@services/config/config'
+import { useHomeSite } from './homeData'
+import { CardLink } from './homeKit'
 
 export default function WebsiteCard() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const org = useOrg() as any
-  const session = useLHSession() as any
-  const token = session?.data?.tokens?.access_token
-  const { data: site } = useQuery({ queryKey: landingQueryKeys.site(org?.id), queryFn: () => getLandingSite(org.id, token), enabled: !!org?.id && !!token, staleTime: 60_000 })
+  const { data: site } = useHomeSite()
   const home = site?.pages.find((p) => p.is_home)
-  if (!site || !home) return null
-  if (!home.published) {
-    return (
-      <div className="relative overflow-hidden rounded-2xl bg-white p-5 nice-shadow" data-testid="home-website-card">
-        <div aria-hidden className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-amber-100/70 blur-2xl" />
-        <div className="relative flex flex-col gap-3">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><Swatches size={18} weight="duotone" /></span>
-          <div>
-            <h3 className="text-[15px] font-semibold text-neutral-900">{t('website.home_card.design_title')}</h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-neutral-500">{t('website.home_card.design_text')}</p>
-          </div>
-          <Link href="/dash/website" className={`${buttonClass('primary', 'sm')} self-start`} data-testid="home-design-homepage">
-            {t('website.design_home')} <ArrowRight size={13} className="rtl:rotate-180" />
-          </Link>
-        </div>
+  if (!org?.slug) return null
+  const url = getAbsoluteUriWithOrg(org.slug, '/')
+
+  return (
+    <Panel as="section" className="px-5 pb-3 pt-4" data-testid="home-website-card">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold text-neutral-900">{t('website.title')}</h2>
+        <CardLink href="/dash/website">
+          <span data-testid={home && !home.published ? 'home-design-homepage' : undefined}>
+            {home && !home.published ? t('website.design_home') : t('website.home_card.open')}
+          </span>
+        </CardLink>
       </div>
-    )
+      {home && (
+        <p className="mt-1 flex items-center gap-1.5 text-xs text-neutral-600">
+          <StatusDot status={home.published ? 'success' : 'warning'} />
+          {home.published
+            ? t('landingBuilder.card.live', { version: home.published_version })
+            : t('dashboard.home.waiting.site_unpublished')}
+        </p>
+      )}
+      <PublicLink url={url} />
+    </Panel>
+  )
+}
+
+function PublicLink({ url }: { url: string }) {
+  const { t } = useTranslation()
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      /* clipboard blocked: the link can still be opened or selected */
+    }
   }
   return (
-    <SectionCard
-      icon={<Globe size={18} className="text-sky-600" />}
-      title={t('website.title')}
-      actions={<Link href="/dash/website" className={buttonClass('ghost', 'sm')}>{t('website.home_card.open')} <ArrowRight size={13} className="rtl:rotate-180" /></Link>}
-    >
-      <div className="flex flex-col gap-2" data-testid="home-website-card">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Chip tone="emerald">{t('landingBuilder.card.live', { version: home.published_version })}</Chip>
-          {home.has_unpublished_changes && <Chip tone="amber">{t('landingBuilder.card.unpublished_changes')}</Chip>}
-        </div>
-        <p className="text-[13px] text-neutral-500">{t('website.home_card.pages', { count: site.pages.length })} · {t('website.status.live_since', { when: formatRelative(home.published_at || '', i18n.language) })}</p>
-      </div>
-    </SectionCard>
+    <div className="mt-1 flex items-center gap-1">
+      <a href={url} target="_blank" rel="noreferrer" dir="ltr" className="min-w-0 flex-1 truncate text-start text-xs text-neutral-500 underline-offset-2 hover:text-neutral-900 hover:underline">
+        {url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+      </a>
+      <button type="button" onClick={copy} className={buttonClass('ghost', 'icon')} aria-label={t(copied ? 'dashboard.home.waiting.link_copied' : 'dashboard.home.waiting.copy_link')} title={t(copied ? 'dashboard.home.waiting.link_copied' : 'dashboard.home.waiting.copy_link')}>
+        {copied ? <Check size={14} /> : <Copy size={14} />}
+      </button>
+    </div>
   )
 }

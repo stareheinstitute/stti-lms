@@ -1,5 +1,5 @@
 'use client'
-import { Building2, ArrowRight } from 'lucide-react'
+import { Building2, ArrowRight } from '@/lib/icons'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getSTTIHUB_DOMAIN_VAL } from '@services/config/config'
@@ -66,7 +66,7 @@ function OrgNotFound() {
               ) : (
                 <>
                   {t('common.continue')}
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight data-dir-flip="" className="h-4 w-4" />
                 </>
               )}
             </button>

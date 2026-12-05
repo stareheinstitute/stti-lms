@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
-import { ArrowsClockwise, At, Lightning, ListChecks, UserList } from '@phosphor-icons/react'
+import { ArrowsClockwise, At, Lightning, ListChecks, UserList } from '@/lib/icons'
 import { Button, ChoiceCard, INPUT, SectionCard, StickySaveBar, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import RuleBuilder, { emptyRules } from '../RuleBuilder'
 import { useInvalidateGroups, useUG, type GroupDetail, type GroupKind, type Rules } from '../groupsApi'

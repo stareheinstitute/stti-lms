@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { CheckIcon, Cross2Icon } from '@radix-ui/react-icons'
+import { CheckIcon, Cross2Icon } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 
 interface LinkInputTooltipProps {

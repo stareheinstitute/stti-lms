@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { ArrowSquareOut, DownloadSimple, LinkSimple } from '@phosphor-icons/react'
+import { ArrowSquareOut, DownloadSimple, LinkSimple } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'

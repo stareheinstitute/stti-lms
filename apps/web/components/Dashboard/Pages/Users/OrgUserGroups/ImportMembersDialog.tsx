@@ -2,7 +2,7 @@
 import React, { useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle, FileArrowUp, UploadSimple, WarningCircle } from '@phosphor-icons/react'
+import { CheckCircle, FileArrowUp, UploadSimple, WarningCircle } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, Chip, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useInvalidateGroups, useUG } from './groupsApi'

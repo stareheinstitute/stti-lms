@@ -2,129 +2,67 @@
 import React, { useMemo } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { BookOpen, CheckCircle, Clock, EyeSlash, PencilSimpleLine, Plus } from '@phosphor-icons/react'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
-import {
-  BTN_PRIMARY_SM,
-  BTN_SECONDARY_SM,
-  Chip,
-  EmptyState,
-  SectionCard,
-  formatRelative,
-} from '@components/Dashboard/Shared/DashKit/DashKit'
+import { Panel, formatRelative } from '@/design'
 import { useHomeCourses } from './homeData'
 import { CardLink, ListSkeleton } from './homeKit'
 
-const RECENT_COURSES = 6
+const RECENT_COURSES = 4
 
-function updatedAt(course: any) {
-  const time = new Date(course.update_date || course.creation_date || 0).getTime()
-  return isNaN(time) ? 0 : time
-}
+const edited = (course: any) => new Date(course.update_date || course.creation_date || 0).getTime() || 0
 
+/** The courses last worked on, one tap from their content. */
 export default function RecentCourses() {
   const { t } = useTranslation()
-  const { data: coursesData, isLoading } = useHomeCourses()
-
+  const { data, isLoading } = useHomeCourses()
   // Most recently edited first, whatever order the API returns.
-  const courses = useMemo(
-    () => [...(coursesData ?? [])].sort((a, b) => updatedAt(b) - updatedAt(a)).slice(0, RECENT_COURSES),
-    [coursesData]
-  )
+  const courses = useMemo(() => [...(data ?? [])].sort((a, b) => edited(b) - edited(a)).slice(0, RECENT_COURSES), [data])
+  // With no course yet, the first-course panel above speaks for this block.
+  if (!isLoading && courses.length === 0) return null
 
   return (
-    <SectionCard
-      title={t('dashboard.home.recent_courses')}
-      actions={<CardLink href="/dash/courses">{t('dashboard.home.view_all')}</CardLink>}
-      className="overflow-hidden"
-      bodyClassName="pt-3 pb-1"
-    >
+    <Panel as="section" className="overflow-hidden">
+      <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
+        <h2 className="text-sm font-semibold text-neutral-900">{t('dashboard.home.recent_courses')}</h2>
+        <CardLink href="/dash/courses">{t('dashboard.home.view_all')}</CardLink>
+      </div>
       {isLoading ? (
-        <ListSkeleton rows={4} media="thumb" />
-      ) : courses.length === 0 ? (
-        <EmptyState
-          icon={<BookOpen size={22} />}
-          title={t('dashboard.home.no_courses_yet')}
-          action={
-            <Link href="/dash/courses?new=true" className={BTN_PRIMARY_SM}>
-              <Plus size={14} weight="bold" />
-              {t('dashboard.home.create_your_first_course')}
-            </Link>
-          }
-        />
+        <ListSkeleton rows={RECENT_COURSES} />
       ) : (
-        <ul className="divide-y divide-neutral-100">
+        <ul className="pb-2">
           {courses.map((course: any) => (
             <CourseRow key={course.course_uuid} course={course} />
           ))}
         </ul>
       )}
-    </SectionCard>
+    </Panel>
   )
 }
 
 function CourseRow({ course }: { course: any }) {
   const { t, i18n } = useTranslation()
   const org = useOrg() as any
-  const courseId = course.course_uuid?.replace('course_', '')
-  const href = `/dash/courses/course/${courseId}/general`
+  const id = course.course_uuid?.replace('course_', '')
   const thumbnail = course.thumbnail_image
     ? getCourseThumbnailMediaDirectory(org?.org_uuid, course.course_uuid, course.thumbnail_image)
     : null
-  const updated = formatRelative(course.update_date, i18n.language)
-  const chapters = course.chapters_count
-
-  const status = course.published ? (
-    <Chip tone="emerald" icon={<CheckCircle size={12} />}>
-      {t('courses.published')}
-    </Chip>
-  ) : (
-    <Chip tone="neutral" icon={<EyeSlash size={12} />}>
-      {t('dashboard.courses.home.draft')}
-    </Chip>
-  )
-
+  const state = course.published ? t('courses.published') : t('dashboard.courses.home.draft')
   return (
-    <li className="flex items-center gap-3 px-5 py-3 hover:bg-neutral-50/70 transition-colors">
-      <Link prefetch={false} href={href} className="shrink-0" tabIndex={-1} aria-hidden>
-        <ThumbnailImage src={thumbnail} alt="" className="w-16 sm:w-20 aspect-video rounded-lg ring-1 ring-black/5" />
-      </Link>
-      <div className="min-w-0 flex-1">
-        <Link
-          prefetch={false}
-          href={href}
-          dir="auto"
-          className="block text-sm font-semibold text-neutral-900 truncate hover:underline underline-offset-2"
-        >
-          {course.name}
-        </Link>
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
-          <span className="sm:hidden">{status}</span>
-          {updated && (
-            <span className="inline-flex items-center gap-1" title={course.update_date}>
-              <Clock size={12} className="text-neutral-400" />
-              {updated}
-            </span>
-          )}
-          {chapters !== undefined && chapters !== null && (
-            <span>
-              {chapters} {chapters !== 1 ? t('dashboard.home.chapters') : t('dashboard.home.chapter')}
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="hidden sm:block shrink-0">{status}</div>
+    <li>
       <Link
         prefetch={false}
-        href={`/dash/courses/course/${courseId}/content`}
-        className={`${BTN_SECONDARY_SM} shrink-0`}
-        aria-label={t('dashboard.courses.home.edit')}
-        title={t('dashboard.courses.home.edit')}
+        href={`/dash/courses/course/${id}/content`}
+        className="flex items-center gap-3 px-5 py-2 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-900/20"
       >
-        <PencilSimpleLine size={14} />
-        <span className="hidden sm:inline">{t('dashboard.courses.home.edit')}</span>
+        <ThumbnailImage src={thumbnail} alt="" className="aspect-video w-14 shrink-0 rounded-md ring-1 ring-black/5" />
+        <span className="min-w-0 flex-1">
+          <span dir="auto" className="block truncate text-sm font-medium text-neutral-900">{course.name}</span>
+          <span className="block truncate text-xs text-neutral-500">
+            {[state, formatRelative(course.update_date, i18n.language)].filter(Boolean).join(' · ')}
+          </span>
+        </span>
       </Link>
     </li>
   )

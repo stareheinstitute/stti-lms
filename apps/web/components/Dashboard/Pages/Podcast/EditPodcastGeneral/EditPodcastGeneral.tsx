@@ -12,7 +12,7 @@ import { queryKeys } from '@/lib/query/keys'
 import { useFormik } from 'formik'
 import * as Yup from 'yup'
 import { useTranslation } from 'react-i18next'
-import { Eye, Globe, ImageSquare, TextT, Trash } from '@phosphor-icons/react'
+import { Eye, Globe, ImageSquare, TextT, Trash } from '@/lib/icons'
 import toast from 'react-hot-toast'
 import { Switch } from '@components/ui/switch'
 import {

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, MagnifyingGlass, NotePencil, PaperPlaneTilt, UserPlus, UsersThree, X } from '@phosphor-icons/react'
+import { Check, MagnifyingGlass, NotePencil, PaperPlaneTilt, UserPlus, UsersThree, X } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { messagingKeys, useMessaging } from '@components/Messaging/MessagingProvider'

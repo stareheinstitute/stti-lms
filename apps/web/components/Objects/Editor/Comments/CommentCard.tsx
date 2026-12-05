@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowCounterClockwise, Check, PencilSimple, Trash } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, Check, PencilSimple, Trash } from '@/lib/icons'
 import { Button, ConfirmDialog, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import type { ActivityComment, CommentAuthor, CommentThread } from '@services/courses/activityComments'
 import { CommentAvatar, CommentBody, authorName } from './CommentBody'

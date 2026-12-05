@@ -15,7 +15,7 @@ import {
   Megaphone,
   UsersThree,
   WarningCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, Chip, EmptyState, FieldLabel, INPUT, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { SubTabPanel, SubTabs, useSubTab } from '@components/Dashboard/Shared/DashKit/SubTabs'

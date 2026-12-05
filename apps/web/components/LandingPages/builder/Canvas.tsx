@@ -6,7 +6,7 @@
  */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowDown, ArrowUp, ArrowElbowLeftUp, Copy, Plus, Trash } from '@phosphor-icons/react'
+import { ArrowDown, ArrowUp, ArrowElbowLeftUp, Copy, Plus, Trash } from '@/lib/icons'
 import { useOrgTheme } from '@/lib/theme/useOrgTheme'
 import { themeFontsHref, themeRootProps } from '@/lib/theme/orgTheme'
 import type { Breakpoint, LandingDoc, LandingNode } from '../model/types'

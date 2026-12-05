@@ -12,7 +12,7 @@
 */
 import React, { useMemo } from 'react'
 import type { Node as PMNode } from '@tiptap/pm/model'
-import { FileCode } from '@phosphor-icons/react'
+import { FileCode } from '@/lib/icons'
 import { lowlight } from '../../editorLowlight'
 import { codePreProps } from './CodeBlock'
 import { CopyButton } from './CopyButton'

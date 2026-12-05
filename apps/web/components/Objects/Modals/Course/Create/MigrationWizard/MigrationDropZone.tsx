@@ -1,6 +1,6 @@
 'use client'
 import React, { useCallback, useState } from 'react'
-import { Upload, FileVideo, FileText, Image, Music, X } from 'lucide-react'
+import { Upload, FileVideo, FileText, Image, Music, X } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 
 const ACCEPTED_EXTENSIONS = [

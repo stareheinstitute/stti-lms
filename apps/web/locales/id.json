@@ -5569,7 +5569,28 @@
       "ai_credits": "Kredit AI",
       "used": "digunakan",
       "no_credits_remaining": "Tidak ada kredit tersisa",
-      "includes_purchased": "Termasuk {{count}} yang dibeli"
+      "includes_purchased": "Termasuk {{count}} yang dibeli",
+      "waiting": {
+        "title": "Menunggu Anda",
+        "all_notifications": "Semua notifikasi",
+        "empty_title": "Tidak ada yang menunggu",
+        "empty_text": "Kiriman baru, permintaan bergabung, anggota belum diverifikasi, dan draf muncul di sini.",
+        "load_error": "Sebagian daftar Anda tidak dapat dimuat.",
+        "done": "Tandai selesai",
+        "open": "Buka",
+        "verify": "Verifikasi",
+        "review": "Tinjau",
+        "member_meta": "Email belum diverifikasi",
+        "draft_meta": "Kursus draf",
+        "site_changes": "Situs web Anda punya perubahan yang belum diterbitkan",
+        "site_unpublished": "Halaman beranda Anda belum diterbitkan",
+        "show_all": "Tampilkan semua ({{total}})",
+        "show_less": "Tampilkan lebih sedikit",
+        "copy_link": "Salin tautan",
+        "link_copied": "Tautan disalin",
+        "more_members_one": "{{count}} anggota lagi perlu diverifikasi",
+        "more_members_other": "{{count}} anggota lagi perlu diverifikasi"
+      }
     },
     "courses": {
       "title": "Kursus",

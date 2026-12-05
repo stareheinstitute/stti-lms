@@ -5569,7 +5569,28 @@
       "ai_credits": "Tín dụng AI",
       "used": "đã sử dụng",
       "no_credits_remaining": "Không còn tín dụng",
-      "includes_purchased": "Bao gồm {{count}} đã mua"
+      "includes_purchased": "Bao gồm {{count}} đã mua",
+      "waiting": {
+        "title": "Đang chờ bạn",
+        "all_notifications": "Tất cả thông báo",
+        "empty_title": "Không có gì đang chờ",
+        "empty_text": "Bài nộp mới, yêu cầu tham gia, thành viên chưa xác minh và bản nháp sẽ hiện ở đây.",
+        "load_error": "Không tải được một phần danh sách.",
+        "done": "Đánh dấu đã xong",
+        "open": "Mở",
+        "verify": "Xác minh",
+        "review": "Xem lại",
+        "member_meta": "Email chưa xác minh",
+        "draft_meta": "Khóa học nháp",
+        "site_changes": "Trang web của bạn có thay đổi chưa xuất bản",
+        "site_unpublished": "Trang chủ của bạn chưa được xuất bản",
+        "show_all": "Hiện tất cả ({{total}})",
+        "show_less": "Thu gọn",
+        "copy_link": "Sao chép liên kết",
+        "link_copied": "Đã sao chép liên kết",
+        "more_members_one": "Còn {{count}} thành viên cần xác minh",
+        "more_members_other": "Còn {{count}} thành viên cần xác minh"
+      }
     },
     "courses": {
       "title": "Khóa học",

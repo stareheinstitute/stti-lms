@@ -1,4 +1,4 @@
-import { PencilLine, Rss, TentTree } from 'lucide-react'
+import { PencilLine, Rss, TentTree } from '@/lib/icons'
 import React, { useEffect } from 'react'
 import { motion } from 'motion/react'
 import { useFormik } from 'formik'

@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle, Pause, Play } from '@phosphor-icons/react'
+import { CheckCircle, Pause, Play } from '@/lib/icons'
 import { PodcastEpisode, Podcast } from '@services/podcasts/podcasts'
 import { usePodcastPlayer } from '@components/Contexts/PodcastPlayerContext'
 import { useOrg } from '@components/Contexts/OrgContext'

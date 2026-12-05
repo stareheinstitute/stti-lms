@@ -1,7 +1,7 @@
 'use client'
 /** Newsletter signup and contact form blocks. Loaded on demand. */
 import React from 'react'
-import { CheckCircle } from '@phosphor-icons/react'
+import { CheckCircle } from '@/lib/icons'
 import { getAPIUrl } from '@services/config/config'
 import { submitLandingForm } from '@services/landing/landing'
 import type { LandingNode } from '../model/types'

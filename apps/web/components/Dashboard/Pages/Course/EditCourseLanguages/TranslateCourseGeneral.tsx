@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { Info, ListChecks, Warning } from '@phosphor-icons/react'
+import { Info, ListChecks, Warning } from '@/lib/icons'
 import { useCourse } from '@components/Contexts/CourseContext'
 import { Chip, SectionCard, StickySaveBar } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { EditorPage, EditorSkeleton, ErrorNotice } from '../courseEditorUi'

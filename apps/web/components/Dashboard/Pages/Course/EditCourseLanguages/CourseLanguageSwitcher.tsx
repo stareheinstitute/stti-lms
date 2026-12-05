@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, Check, Star, Translate } from '@phosphor-icons/react'
+import { CaretDown, Check, Star, Translate } from '@/lib/icons'
 import { localeName, localeNativeName } from '@services/courses/translations'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import {

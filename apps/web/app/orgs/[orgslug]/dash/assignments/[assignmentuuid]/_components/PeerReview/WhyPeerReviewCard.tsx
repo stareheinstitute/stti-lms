@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Lightbulb, X } from '@phosphor-icons/react'
+import { Lightbulb, X } from '@/lib/icons'
 import { Button } from '@/design'
 
 // "Why peer review works": a short, dismissible card shown when peer review

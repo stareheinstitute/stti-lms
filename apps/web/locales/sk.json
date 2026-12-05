@@ -5773,7 +5773,30 @@
       "ai_credits": "AI kredity",
       "used": "použité",
       "no_credits_remaining": "Žiadne zostávajúce kredity",
-      "includes_purchased": "Vrátane {{count}} zakúpených"
+      "includes_purchased": "Vrátane {{count}} zakúpených",
+      "waiting": {
+        "title": "Čaká na vás",
+        "all_notifications": "Všetky upozornenia",
+        "empty_title": "Nič nečaká",
+        "empty_text": "Tu sa zobrazujú nové odovzdania, žiadosti o vstup, neoverení členovia a koncepty.",
+        "load_error": "Časť zoznamu sa nepodarilo načítať.",
+        "done": "Označiť ako hotové",
+        "open": "Otvoriť",
+        "verify": "Overiť",
+        "review": "Skontrolovať",
+        "member_meta": "E-mail neoverený",
+        "draft_meta": "Kurz v koncepte",
+        "site_changes": "Váš web má nezverejnené zmeny",
+        "site_unpublished": "Vaša domovská stránka nie je zverejnená",
+        "show_all": "Zobraziť všetko ({{total}})",
+        "show_less": "Zobraziť menej",
+        "copy_link": "Kopírovať odkaz",
+        "link_copied": "Odkaz skopírovaný",
+        "more_members_one": "Ešte {{count}} člen na overenie",
+        "more_members_few": "Ešte {{count}} členovia na overenie",
+        "more_members_many": "Ešte {{count}} člena na overenie",
+        "more_members_other": "Ešte {{count}} členov na overenie"
+      }
     },
     "courses": {
       "title": "Kurzy",

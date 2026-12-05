@@ -5591,7 +5591,28 @@
       "ai_credits": "Yapay Zeka Kredileri",
       "used": "kullanılan",
       "no_credits_remaining": "Kalan kredi yok",
-      "includes_purchased": "{{count}} satın alınmış dahil"
+      "includes_purchased": "{{count}} satın alınmış dahil",
+      "waiting": {
+        "title": "Sizi bekleyenler",
+        "all_notifications": "Tüm bildirimler",
+        "empty_title": "Bekleyen bir şey yok",
+        "empty_text": "Yeni teslimler, katılma istekleri, doğrulanmamış üyeler ve taslaklar burada görünür.",
+        "load_error": "Listenizin bir bölümü yüklenemedi.",
+        "done": "Tamamlandı olarak işaretle",
+        "open": "Aç",
+        "verify": "Doğrula",
+        "review": "İncele",
+        "member_meta": "E-posta doğrulanmamış",
+        "draft_meta": "Taslak kurs",
+        "site_changes": "Web sitenizde yayımlanmamış değişiklikler var",
+        "site_unpublished": "Ana sayfanız yayımlanmamış",
+        "show_all": "Tümünü göster ({{total}})",
+        "show_less": "Daha az göster",
+        "copy_link": "Bağlantıyı kopyala",
+        "link_copied": "Bağlantı kopyalandı",
+        "more_members_one": "Doğrulanacak {{count}} üye daha",
+        "more_members_other": "Doğrulanacak {{count}} üye daha"
+      }
     },
     "courses": {
       "title": "Kurslar",

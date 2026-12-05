@@ -1,5 +1,5 @@
 import type React from 'react'
-import { Handshake, UsersThree, CurrencyCircleDollar, GraduationCap, ChatsCircle } from '@phosphor-icons/react'
+import { Handshake, UsersThree, CurrencyCircleDollar, GraduationCap, ChatsCircle } from '@/lib/icons'
 import type { OnboardingIntent } from '@components/Hooks/useOnboarding'
 
 // The welcome asks what the admin is building; the launch plan then explains

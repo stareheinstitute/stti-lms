@@ -15,7 +15,7 @@ import {
   RefreshCw,
   BookOpen,
   Layers,
-} from 'lucide-react'
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { useRouter } from 'next/navigation'
@@ -533,7 +533,7 @@ function LmsCourseImport({ orgId, orgslug, closeModal }: LmsCourseImportProps) {
               >
                 <div className="flex items-center space-x-2">
                   <span>{t('courses.import.lms_start')}</span>
-                  <ChevronRight size={18} />
+                  <ChevronRight data-dir-flip="" size={18} />
                 </div>
               </Button>
             </div>
@@ -606,7 +606,7 @@ function LmsCourseImport({ orgId, orgslug, closeModal }: LmsCourseImportProps) {
               onClick={resetToSelect}
               className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700 transition-colors"
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft data-dir-flip="" size={16} />
               <span>{t('courses.import.upload_different')}</span>
             </button>
             <Button
@@ -757,7 +757,7 @@ function LmsCourseImport({ orgId, orgslug, closeModal }: LmsCourseImportProps) {
               onClick={resetToSelect}
               className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700 transition-colors"
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft data-dir-flip="" size={16} />
               <span>{t('courses.import.upload_different')}</span>
             </button>
             <Button
@@ -770,7 +770,7 @@ function LmsCourseImport({ orgId, orgslug, closeModal }: LmsCourseImportProps) {
                 <span>
                   {t('courses.import.import_courses', { count: selectedCount })}
                 </span>
-                <ChevronRight size={18} />
+                <ChevronRight data-dir-flip="" size={18} />
               </div>
             </Button>
           </div>

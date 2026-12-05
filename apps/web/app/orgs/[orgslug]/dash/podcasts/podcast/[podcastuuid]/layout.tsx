@@ -5,7 +5,17 @@ import { useSelectedLayoutSegment } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ArrowSquareOut, Eye, EyeSlash, Headphones, Info, ListNumbers, Rss, MagnifyingGlass } from '@phosphor-icons/react'
+import {
+  ArrowLeft,
+  ArrowSquareOut,
+  Eye,
+  EyeSlash,
+  Headphones,
+  Info,
+  ListNumbers,
+  Rss,
+  MagnifyingGlass,
+} from '@/lib/icons'
 import { PodcastProvider, usePodcast } from '@components/Contexts/PodcastContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'

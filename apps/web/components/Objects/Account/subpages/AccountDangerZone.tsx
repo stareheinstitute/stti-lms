@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react'
-import { Trash, Warning } from '@phosphor-icons/react'
+import { Trash, Warning } from '@/lib/icons'
 import { Button, INPUT } from '@/design'
 import { toast } from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'

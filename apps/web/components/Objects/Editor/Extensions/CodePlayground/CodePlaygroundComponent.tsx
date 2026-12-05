@@ -14,8 +14,24 @@
 import { NodeViewWrapper } from '@tiptap/react'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ArrowCounterClockwise, BracketsCurly, CheckCircle, Code, CircleNotch, Clock, ClockCounterClockwise, Eye, Flask, FileText, GearSix, Lock, Play, Plus, Terminal, Trash, X,
-} from '@phosphor-icons/react'
+  ArrowCounterClockwise,
+  BracketsCurly,
+  CheckCircle,
+  Code,
+  CircleNotch,
+  Clock,
+  ClockCounterClockwise,
+  Eye,
+  Flask,
+  FileText,
+  GearSix,
+  Lock,
+  Play,
+  Plus,
+  Terminal,
+  Trash,
+  X,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import dynamic from 'next/dynamic'
 import { v4 as uuidv4 } from 'uuid'

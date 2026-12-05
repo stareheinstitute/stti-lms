@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckSquare, DownloadSimple, FileText, LockSimple, Square } from '@phosphor-icons/react'
+import { CheckSquare, DownloadSimple, FileText, LockSimple, Square } from '@/lib/icons'
 import { Button } from '@/design'
 import { getLanguageById } from '@components/Objects/Editor/Extensions/CodePlayground/languages'
 import { downloadPeerReviewFile, type PeerReviewTask } from '@services/courses/peerReview'

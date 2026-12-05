@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { PencilLine, Lock, UploadSimple } from '@phosphor-icons/react'
+import { PencilLine, Lock, UploadSimple } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import { PlanLevel } from '@services/plans/plans'

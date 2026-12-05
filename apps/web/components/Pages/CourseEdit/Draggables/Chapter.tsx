@@ -2,7 +2,7 @@ import React from 'react'
 
 import { Droppable, Draggable } from '@hello-pangea/dnd'
 import Activity from './Activity'
-import { Hexagon, MoreVertical, Pencil, Save, Sparkles, X } from 'lucide-react'
+import { Hexagon, MoreVertical, Pencil, Save, Sparkles, X } from '@/lib/icons'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
 import { useRouter } from 'next/navigation'
 import { updateChapter } from '@services/courses/chapters'

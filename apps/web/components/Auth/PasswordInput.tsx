@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { Eye, EyeSlash } from '@phosphor-icons/react'
+import { Eye, EyeSlash } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { AUTH_INPUT } from '@components/Auth/AuthUI'
 

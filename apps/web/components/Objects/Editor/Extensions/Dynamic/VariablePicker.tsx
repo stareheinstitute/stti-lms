@@ -1,6 +1,6 @@
 'use client'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Braces, Eye, EyeOff, Search, Settings2 } from 'lucide-react'
+import { Braces, Eye, EyeOff, Search, Settings2 } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { normalizeForSearch, searchMatchesAny } from '@/lib/search/normalize'
 import { VARIABLES, VariableDef } from './dynamicRules'

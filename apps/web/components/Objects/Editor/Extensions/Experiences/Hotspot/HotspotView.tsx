@@ -16,7 +16,7 @@ import {
   MagnifyingGlass,
   Trash,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'

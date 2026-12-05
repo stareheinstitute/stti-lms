@@ -3,7 +3,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowUpRight, ChevronDown, Loader2, MessageSquare, Plus, Send, Users } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Loader2, MessageSquare, Plus, Send, Users } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -120,7 +120,7 @@ export default function CommunityHoverCard({ communityUuid, anchor, onMouseEnter
               href={getUriWithOrg(org?.slug, communityPath)}
               className="inline-flex shrink-0 items-center gap-0.5 rounded-lg px-2 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-50"
             >
-              {t('communities.tag.open', 'Open')} <ArrowUpRight size={12} />
+              {t('communities.tag.open', 'Open')} <ArrowUpRight data-dir-flip="" size={12} />
             </Link>
           </div>
 

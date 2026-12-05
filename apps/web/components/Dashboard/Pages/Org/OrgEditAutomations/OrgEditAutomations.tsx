@@ -25,7 +25,7 @@ import {
   Trash,
   WebhooksLogo,
   XCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import {
   Button,

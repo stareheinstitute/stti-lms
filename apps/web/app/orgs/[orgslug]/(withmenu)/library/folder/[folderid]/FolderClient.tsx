@@ -15,7 +15,7 @@ import { getFolderById, removeFolderPrefix } from '@services/folders/folders'
 import { getUriWithOrg } from '@services/config/config'
 import { shareFolderLink } from '@components/Dashboard/Library/shareFolder'
 import ListShortcuts from '@components/Objects/Shortcuts/ListShortcuts'
-import { FolderSimple, LinkSimple } from '@phosphor-icons/react'
+import { FolderSimple, LinkSimple } from '@/lib/icons'
 import { FolderCard, LibraryItemCard } from '../../library-cards'
 import { useTrackView, AnalyticsEvent } from '@services/analytics'
 

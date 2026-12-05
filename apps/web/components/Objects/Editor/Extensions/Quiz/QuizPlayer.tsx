@@ -12,7 +12,14 @@
 */
 import React from 'react'
 import dynamic from 'next/dynamic'
-import { ArrowCounterClockwise, Check, CheckCircle, Lightbulb, Question as QuestionIcon, X } from '@phosphor-icons/react'
+import {
+  ArrowCounterClockwise,
+  Check,
+  CheckCircle,
+  Lightbulb,
+  Question as QuestionIcon,
+  X,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { QUIZ_RESPONSE_SINGLE } from '@/lib/quiz/modes'

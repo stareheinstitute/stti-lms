@@ -17,7 +17,7 @@ import {
   Code,
   CheckCircle,
   Garage,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { AIMarkIcon } from '@components/Objects/AI/AIBrand'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUpgradeUrl } from '@services/config/config'

@@ -1,7 +1,7 @@
 'use client'
 import React, { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, UploadSimple } from '@phosphor-icons/react'
+import { Check, UploadSimple } from '@/lib/icons'
 import { Button } from '@components/Dashboard/Shared/DashKit/DashKit'
 
 // Shared pieces for the activity forms (create and edit), so every type looks

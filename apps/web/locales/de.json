@@ -5591,7 +5591,28 @@
       "ai_credits": "KI-Guthaben",
       "used": "verwendet",
       "no_credits_remaining": "Kein Guthaben mehr vorhanden",
-      "includes_purchased": "Enthält {{count}} gekaufte"
+      "includes_purchased": "Enthält {{count}} gekaufte",
+      "waiting": {
+        "title": "Wartet auf dich",
+        "all_notifications": "Alle Benachrichtigungen",
+        "empty_title": "Nichts wartet",
+        "empty_text": "Neue Abgaben, Beitrittsanfragen, nicht verifizierte Mitglieder und Entwürfe erscheinen hier.",
+        "load_error": "Ein Teil deiner Liste konnte nicht geladen werden.",
+        "done": "Als erledigt markieren",
+        "open": "Öffnen",
+        "verify": "Verifizieren",
+        "review": "Prüfen",
+        "member_meta": "E-Mail nicht verifiziert",
+        "draft_meta": "Kursentwurf",
+        "site_changes": "Deine Website hat unveröffentlichte Änderungen",
+        "site_unpublished": "Deine Startseite ist nicht veröffentlicht",
+        "show_all": "Alle anzeigen ({{total}})",
+        "show_less": "Weniger anzeigen",
+        "copy_link": "Link kopieren",
+        "link_copied": "Link kopiert",
+        "more_members_one": "{{count}} weiteres Mitglied zu verifizieren",
+        "more_members_other": "{{count}} weitere Mitglieder zu verifizieren"
+      }
     },
     "courses": {
       "title": "Kurse",

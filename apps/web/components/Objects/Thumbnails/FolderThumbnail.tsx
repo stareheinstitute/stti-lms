@@ -11,7 +11,15 @@ import { deleteFolder, removeFolderPrefix } from '@services/folders/folders'
 import { getFolderThumbnailMediaDirectory } from '@services/media/media'
 import { folderTone } from '@components/Dashboard/Library/LibraryToolbar'
 import { shareFolderLink } from '@components/Dashboard/Library/shareFolder'
-import { FolderSimple, DotsThreeVertical, ArrowSquareOut, PencilSimple, Trash, Lock, LinkSimple } from '@phosphor-icons/react'
+import {
+  FolderSimple,
+  DotsThreeVertical,
+  ArrowSquareOut,
+  PencilSimple,
+  Trash,
+  Lock,
+  LinkSimple,
+} from '@/lib/icons'
 import Link from 'next/link'
 import React from 'react'
 import toast from 'react-hot-toast'

@@ -16,7 +16,7 @@ import {
   Smiley,
   Timer,
   Trash,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import type { CommunityModerationSettings } from '@services/communities/communities'
 import { Switch } from '@components/ui/switch'

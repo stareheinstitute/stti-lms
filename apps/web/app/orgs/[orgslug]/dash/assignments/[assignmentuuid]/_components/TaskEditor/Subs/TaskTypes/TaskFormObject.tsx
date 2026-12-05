@@ -5,7 +5,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext';
 import AssignmentBoxUI from '@components/Objects/Activities/Assignment/AssignmentBoxUI';
 import { answerInputClass } from '@components/Objects/Activities/Assignment/assignmentUI'
 import { getAssignmentTask, getAssignmentTaskSubmissionsUser, handleAssignmentTaskSubmission, updateAssignmentTask } from '@services/courses/assignments';
-import { Check, Info, Minus, Plus, PlusCircle, X, TextT } from '@phosphor-icons/react'
+import { Check, Info, Minus, Plus, PlusCircle, X, TextT } from '@/lib/icons'
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { v4 as uuidv4 } from 'uuid';

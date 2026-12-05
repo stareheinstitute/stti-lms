@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
-import { ArrowsClockwise, CheckCircle, CircleNotch, Copy, LinkSimple, WarningCircle } from '@phosphor-icons/react'
+import { ArrowsClockwise, CheckCircle, CircleNotch, Copy, LinkSimple, WarningCircle } from '@/lib/icons'
 import { Button, SectionCard } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { checkSlug, suggestSlug, updateSeoSettings, type SlugCheck } from '@services/seo/seo'
 import { revalidateTags } from '@services/utils/ts/requests'

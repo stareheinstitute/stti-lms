@@ -3,7 +3,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import { useQuery } from '@tanstack/react-query'
-import { CheckCircle, EyeSlash, GitDiff, Globe, Warning } from '@phosphor-icons/react'
+import { CheckCircle, EyeSlash, GitDiff, Globe, Warning } from '@/lib/icons'
 import { useAuth } from '@components/Contexts/AuthContext'
 import {
   isRtlLocale,

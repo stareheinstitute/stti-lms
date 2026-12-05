@@ -4,7 +4,16 @@ import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { BookOpen, Books, ChatCircleText, GlobeSimple, PencilSimple, Plus, SpinnerGap, UsersThree } from '@phosphor-icons/react'
+import {
+  BookOpen,
+  Books,
+  ChatCircleText,
+  GlobeSimple,
+  PencilSimple,
+  Plus,
+  SpinnerGap,
+  UsersThree,
+} from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { messagingKeys } from '@components/Messaging/MessagingProvider'

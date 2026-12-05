@@ -5,7 +5,7 @@
 */
 import React from 'react'
 import type { NodeViewProps } from '@tiptap/react'
-import { CaretRight, Plus, Sliders, Trash } from '@phosphor-icons/react'
+import { CaretRight, Plus, Sliders, Trash } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { deleteBlock } from '../nodeViewUtils'

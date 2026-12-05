@@ -3,7 +3,19 @@ import React, { use, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'motion/react'
 import toast from 'react-hot-toast'
-import { ArrowLeft, Medal, BookOpen, Book, ArrowSquareOut, Info, ListNumbers, CircleNotch, Circuitry as PathIcon, Users, MagnifyingGlass } from '@phosphor-icons/react'
+import {
+  ArrowLeft,
+  Medal,
+  BookOpen,
+  Book,
+  ArrowSquareOut,
+  Info,
+  ListNumbers,
+  CircleNotch,
+  Circuitry as PathIcon,
+  Users,
+  MagnifyingGlass,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'

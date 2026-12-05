@@ -2,16 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import { Draggable } from '@hello-pangea/dnd'
 import { getAPIUrl, getUriWithOrg } from '@services/config/config'
-import {
-  Video,
-  Sparkles,
-  X,
-  Pencil,
-  MoreVertical,
-  Eye,
-  Save,
-  File,
-} from 'lucide-react'
+import { Video, Sparkles, X, Pencil, MoreVertical, Eye, Save, File } from '@/lib/icons'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { revalidateTags } from '@services/utils/ts/requests'

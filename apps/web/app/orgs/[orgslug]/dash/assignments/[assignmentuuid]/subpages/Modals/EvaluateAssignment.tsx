@@ -1,5 +1,15 @@
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext';
-import { CaretDown, ChatCircleText, Check, ClipboardText, DownloadSimple, FloppyDisk, Lightbulb, UserCheck, X } from '@phosphor-icons/react';
+import {
+  CaretDown,
+  ChatCircleText,
+  Check,
+  ClipboardText,
+  DownloadSimple,
+  FloppyDisk,
+  Lightbulb,
+  UserCheck,
+  X,
+} from '@/lib/icons';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query';

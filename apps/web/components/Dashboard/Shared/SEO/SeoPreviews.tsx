@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { Globe, ImageSquare } from '@phosphor-icons/react'
+import { Globe, ImageSquare } from '@/lib/icons'
 import { clipDescription } from '@/lib/seo/meta'
 
 /** Google-style result: favicon + site + breadcrumb URL, blue title, snippet. */

@@ -2,7 +2,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { ArrowSquareOut, ShieldWarning, Warning } from '@phosphor-icons/react'
+import { ArrowSquareOut, ShieldWarning, Warning } from '@/lib/icons'
 import { Chip, ChipTone, EmptyState, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'

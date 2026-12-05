@@ -38,8 +38,8 @@ import {
   Steps,
   UsersThree,
   ChatsTeardrop,
-} from '@phosphor-icons/react'
-import type { IconProps } from '@phosphor-icons/react'
+  type IconProps,
+} from '@/lib/icons'
 import type { ComponentType } from 'react'
 
 import { PlanLevel } from '@services/plans/plans'

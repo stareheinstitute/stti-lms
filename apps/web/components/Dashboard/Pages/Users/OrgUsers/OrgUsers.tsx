@@ -33,7 +33,7 @@ import {
   Users,
   UsersThree,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'

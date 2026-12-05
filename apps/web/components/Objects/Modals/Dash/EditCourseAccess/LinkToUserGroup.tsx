@@ -4,7 +4,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext';
 import { useOrg } from '@components/Contexts/OrgContext';
 import { getUriWithOrg } from '@services/config/config';
 import { getUserGroups, linkResourcesToUserGroup } from '@services/usergroups/usergroups';
-import { ArrowSquareOut, Check, Info, LinkSimple, Users, UsersThree } from '@phosphor-icons/react';
+import { ArrowSquareOut, Check, Info, LinkSimple, Users, UsersThree } from '@/lib/icons';
 import Link from 'next/link';
 import React, { useMemo, useState } from 'react'
 import toast from 'react-hot-toast';

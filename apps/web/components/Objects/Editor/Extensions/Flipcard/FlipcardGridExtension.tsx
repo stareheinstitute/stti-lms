@@ -18,7 +18,19 @@
 */
 import { NodeViewContent, NodeViewWrapper } from '@tiptap/react'
 import React from 'react'
-import { Cards, ClipboardText, Eye, GearSix, ListBullets, PencilSimple, Plus, Rows, Shuffle, SquaresFour, Trash } from '@phosphor-icons/react'
+import {
+  Cards,
+  ClipboardText,
+  Eye,
+  GearSix,
+  ListBullets,
+  PencilSimple,
+  Plus,
+  Rows,
+  Shuffle,
+  SquaresFour,
+  Trash,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'

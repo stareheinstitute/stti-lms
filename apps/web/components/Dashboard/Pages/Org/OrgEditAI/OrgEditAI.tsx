@@ -43,7 +43,7 @@ import {
   Sparkle,
   ClipboardText,
   PencilSimpleLine,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { AIMark, aiSurface } from '@components/Objects/AI/AIBrand'
 import { Button, Chip, INPUT, SectionCard, SegmentedControl, SettingRow } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { Notice } from '@components/Dashboard/Pages/Org/OrgSettingsShared/orgSettingsUi'

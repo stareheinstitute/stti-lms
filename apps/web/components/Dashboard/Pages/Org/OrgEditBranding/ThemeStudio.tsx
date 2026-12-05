@@ -9,7 +9,16 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { ArrowCounterClockwise, CaretDown, Check, Desktop, DeviceMobile, Moon, Sun, Warning } from '@phosphor-icons/react'
+import {
+  ArrowCounterClockwise,
+  CaretDown,
+  Check,
+  Desktop,
+  DeviceMobile,
+  Moon,
+  Sun,
+  Warning,
+} from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import {
   DEFAULT_THEME_STATE, FONT_PAIRINGS, NEUTRAL_ACCENT, applyPreset, contrastRatio, deriveAccentTokens, fontStack, matchFontPairing,

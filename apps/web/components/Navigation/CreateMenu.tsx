@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { Plus } from '@phosphor-icons/react'
+import { Plus } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { createActions, type CreateRights } from '@/lib/navigation/dashboardNav'
 import {

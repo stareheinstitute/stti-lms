@@ -5,9 +5,18 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import {
-  ArrowCounterClockwise, ArrowsClockwise, ClockCounterClockwise, FilePlus, Layout, Plus, Rocket,
-  Sparkle, Tray, Trash, Warning,
-} from '@phosphor-icons/react'
+  ArrowCounterClockwise,
+  ArrowsClockwise,
+  ClockCounterClockwise,
+  FilePlus,
+  Layout,
+  Plus,
+  Rocket,
+  Sparkle,
+  Tray,
+  Trash,
+  Warning,
+} from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, Chip, EmptyState, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { AIButton } from '@components/Objects/AI/AIBrand'

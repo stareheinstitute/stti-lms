@@ -5,15 +5,7 @@ import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import {
-  Export,
-  Headphones,
-  LockSimple,
-  Pause,
-  PencilSimpleLine,
-  Play,
-  Waveform,
-} from '@phosphor-icons/react'
+import { Export, Headphones, LockSimple, Pause, PencilSimpleLine, Play, Waveform } from '@/lib/icons'
 import { queryKeys } from '@/lib/query/keys'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'

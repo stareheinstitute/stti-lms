@@ -1,5 +1,5 @@
 import React from 'react'
-import { TextAa, ClipboardText, GraduationCap, Hash, Percent, ThumbsUp } from '@phosphor-icons/react'
+import { TextAa, ClipboardText, GraduationCap, Hash, Percent, ThumbsUp } from '@/lib/icons'
 import { formatDate } from '@/lib/format'
 
 // Shared look for the teacher-side assignment screens (list, detail header,

@@ -4,7 +4,15 @@ import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { CaretDown, Check, CircleNotch, DownloadSimple, Lightbulb, Paperclip, UploadSimple } from '@phosphor-icons/react'
+import {
+  CaretDown,
+  Check,
+  CircleNotch,
+  DownloadSimple,
+  Lightbulb,
+  Paperclip,
+  UploadSimple,
+} from '@/lib/icons'
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext';
 import { useAssignmentsTask, useAssignmentsTaskDispatch } from '@components/Contexts/Assignments/AssignmentsTaskContext';
 import { useLHSession } from '@components/Contexts/LHSessionContext';

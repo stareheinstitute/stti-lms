@@ -7,7 +7,7 @@
  so it builds on the latest stored questions.
 */
 import React from 'react'
-import { Check, ListBullets, NumberSquareOne, Plus, TextAa, ToggleLeft, Trash, X } from '@phosphor-icons/react'
+import { Check, ListBullets, NumberSquareOne, Plus, TextAa, ToggleLeft, Trash, X } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { DraftText } from '../../Blocks/ui/DraftText'

@@ -28,7 +28,7 @@ import {
   Flask,
   Quotes,
   CaretDown,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import React, { useEffect, useRef, useState } from 'react'
 import type { CalloutPickerProps } from './CalloutPicker'
 import { CALLOUT_TONES, calloutAttrsFor, calloutStyleOf, calloutToneOf, type CalloutTone } from './calloutStyles'

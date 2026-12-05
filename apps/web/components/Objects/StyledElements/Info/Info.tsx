@@ -1,6 +1,6 @@
 'use client'
 import { getPlatformHomeUri } from '@services/config/config'
-import { Diamond, Home, PersonStanding } from 'lucide-react'
+import { Diamond, Home, PersonStanding } from '@/lib/icons'
 import Link from 'next/link'
 import React from 'react'
 import { useTranslation } from 'react-i18next'

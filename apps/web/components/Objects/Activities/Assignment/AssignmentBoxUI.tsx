@@ -2,7 +2,21 @@ import { useAssignments } from '@components/Contexts/Assignments/AssignmentConte
 import { useAssignmentSubmission } from '@components/Contexts/Assignments/AssignmentSubmissionContext'
 import { useAssignmentDirtyTasks } from '@components/Contexts/Assignments/AssignmentDirtyTasksContext'
 import { useAutoSave, type SaveResult } from './useAutoSave'
-import { BookPlus, BookUser, Check, Code2, FileUp, Hash, ListTodo, Loader2, MessageSquare, Pencil, Save, TriangleAlert, Type } from 'lucide-react'
+import {
+  BookPlus,
+  BookUser,
+  Check,
+  Code2,
+  FileUp,
+  Hash,
+  ListTodo,
+  Loader2,
+  MessageSquare,
+  Pencil,
+  Save,
+  TriangleAlert,
+  Type,
+} from '@/lib/icons'
 import React from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useTranslation } from 'react-i18next'

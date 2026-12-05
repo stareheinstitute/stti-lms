@@ -17,7 +17,11 @@ import {
   ArrowsClockwise as RefreshCw,
   CircleNotch as Loader2,
   DeviceMobile as Smartphone,
-} from '@phosphor-icons/react'
+  Desktop as DesktopIcon,
+  Key as KeyIcon,
+  ShieldCheck as ShieldCheckIcon,
+  Warning as WarningIcon,
+} from '@/lib/icons'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import {
   AccountButton as Button,
@@ -34,12 +38,6 @@ import * as Yup from 'yup'
 import { useTranslation } from 'react-i18next'
 import AccountDangerZone from '@components/Objects/Account/subpages/AccountDangerZone'
 import { SubTabPanel, SubTabs, useSubTab } from '@components/Dashboard/Shared/DashKit/SubTabs'
-import {
-  Desktop as DesktopIcon,
-  Key as KeyIcon,
-  ShieldCheck as ShieldCheckIcon,
-  Warning as WarningIcon,
-} from '@phosphor-icons/react'
 
 const SECTIONS = ['password', 'two-factor', 'session', 'delete'] as const
 type Section = (typeof SECTIONS)[number]

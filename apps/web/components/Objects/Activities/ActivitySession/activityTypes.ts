@@ -3,8 +3,8 @@
 // course URLs. Pure helpers, shared by ActivitySession and its hosts (the
 // board activity block).
 
-import type { Icon } from '@phosphor-icons/react'
 import {
+  type Icon,
   Article,
   Broadcast,
   ClipboardText,
@@ -16,7 +16,7 @@ import {
   Paperclip,
   PlayCircle,
   PuzzlePiece,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 
 export interface ActivityKind {
   icon: Icon

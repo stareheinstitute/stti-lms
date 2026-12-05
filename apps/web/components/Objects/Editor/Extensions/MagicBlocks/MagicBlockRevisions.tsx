@@ -1,5 +1,5 @@
 import React from 'react'
-import { ArrowCounterClockwise, ClockCounterClockwise } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ClockCounterClockwise } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { AIShimmer } from '@components/Objects/AI/AIBrand'
 import type { MagicBlockRevision } from './types'

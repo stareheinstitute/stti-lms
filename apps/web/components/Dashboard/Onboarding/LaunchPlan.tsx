@@ -16,7 +16,7 @@ import {
   RocketLaunch,
   UsersThree,
   CurrencyCircleDollar,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useOnboarding, OnboardingStep } from '@components/Hooks/useOnboarding'
 import { useOnboardingSignals } from '@components/Hooks/useOnboardingSignals'

@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Prohibit } from '@phosphor-icons/react'
+import { Prohibit } from '@/lib/icons'
 import type { AIFeatureKey } from '@/lib/ai/aiFeatures'
 
 /**

@@ -1,4 +1,4 @@
-import { Globe } from '@phosphor-icons/react'
+import { Globe } from '@/lib/icons'
 import type { SearchMeta } from '@/lib/dashboard-search/types'
 
 export const searchMetas: SearchMeta[] = [

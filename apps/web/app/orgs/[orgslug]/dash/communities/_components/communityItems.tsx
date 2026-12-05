@@ -13,7 +13,7 @@ import {
   PencilSimple,
   SlidersHorizontal,
   Trash,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import {
   DropdownMenu,
   DropdownMenuContent,

@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import BarLoader from 'react-spinners/BarLoader'
-import { ListBullets, Plus, X } from '@phosphor-icons/react'
+import { ListBullets, Plus, X } from '@/lib/icons'
 import { AIButton } from '@components/Objects/AI/AIBrand'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'

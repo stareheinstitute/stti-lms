@@ -12,7 +12,7 @@ import {
   MagnifyingGlass,
   Warning,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 

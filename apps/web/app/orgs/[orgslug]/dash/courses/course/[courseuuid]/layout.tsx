@@ -3,7 +3,20 @@ import React, { use, useEffect } from 'react'
 import { useRouter, useSearchParams, useSelectedLayoutSegment } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import Link from 'next/link'
-import { Books, ChartBar, Rows, Globe, Info, UserGear, Medal, Lock, MagnifyingGlass, CalendarCheck, Translate, HandHeart } from '@phosphor-icons/react'
+import {
+  Books,
+  ChartBar,
+  Rows,
+  Globe,
+  Info,
+  UserGear,
+  Medal,
+  Lock,
+  MagnifyingGlass,
+  CalendarCheck,
+  Translate,
+  HandHeart,
+} from '@/lib/icons'
 import { CourseProvider, useCourse } from '@components/Contexts/CourseContext'
 import { CourseOverviewTop } from '@components/Dashboard/Misc/CourseOverviewTop'
 import { useCourseRights } from '@components/Hooks/useCourseRights'

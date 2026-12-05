@@ -6,7 +6,7 @@
  */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Eye } from '@phosphor-icons/react'
+import { Eye } from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import type { PublicLandingPage } from '@services/landing/landing'

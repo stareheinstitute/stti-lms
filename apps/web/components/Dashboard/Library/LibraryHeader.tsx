@@ -4,7 +4,7 @@ import CreateFolderModal from '@components/Dashboard/Library/CreateFolderModal'
 import UploadMediaModal from '@components/Dashboard/Library/UploadMediaModal'
 import AddContentModal from '@components/Dashboard/Library/AddContentModal'
 import { Button, DashPageHeader } from '@components/Dashboard/Shared/DashKit/DashKit'
-import { FolderSimplePlus, Plus, UploadSimple } from '@phosphor-icons/react'
+import { FolderSimplePlus, Plus, UploadSimple } from '@/lib/icons'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 

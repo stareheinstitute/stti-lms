@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { ChatCircleText, CheckCircle, Flag, Lock, Scales, Target } from '@phosphor-icons/react'
+import { ChatCircleText, CheckCircle, Flag, Lock, Scales, Target } from '@/lib/icons'
 import { Button, Chip, EmptyState, Modal, StatusPill, TEXTAREA } from '@/design'
 import {
   flagPeerReview,

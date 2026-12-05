@@ -5,7 +5,21 @@ import { buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, CircleNotch, Clock, ClockCounterClockwise, FileArrowUp, Hash, ListChecks, PencilSimple, Plus, TextT, Trash, X, type Icon as PhosphorIcon } from '@phosphor-icons/react'
+import {
+  Check,
+  CircleNotch,
+  Clock,
+  ClockCounterClockwise,
+  FileArrowUp,
+  Hash,
+  ListChecks,
+  PencilSimple,
+  Plus,
+  TextT,
+  Trash,
+  X,
+  type Icon as PhosphorIcon,
+} from '@/lib/icons'
 import { AIButton, AIMark, AIShimmer, AIThinking, aiSurface } from '@components/Objects/AI/AIBrand'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'

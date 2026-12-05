@@ -1,4 +1,4 @@
-import { Medal, Trophy } from '@phosphor-icons/react'
+import { Medal, Trophy } from '@/lib/icons'
 import CertificateDesigner, { type CertificateDesignValues } from '@components/Objects/Certificates/CertificateDesigner';
 import { Switch } from '@components/ui/switch';
 import React, { useMemo, useState } from 'react';

@@ -2,7 +2,17 @@
 /** The left panel: the library (sections and elements) and the layers tree. */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, CaretRight, DotsSixVertical, EyeSlash, FilmStrip, Lock, MagnifyingGlass, Trash, UserCircle } from '@phosphor-icons/react'
+import {
+  CaretDown,
+  CaretRight,
+  DotsSixVertical,
+  EyeSlash,
+  FilmStrip,
+  Lock,
+  MagnifyingGlass,
+  Trash,
+  UserCircle,
+} from '@/lib/icons'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { useLHSession } from '@components/Contexts/LHSessionContext'

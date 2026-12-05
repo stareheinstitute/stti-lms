@@ -28,7 +28,7 @@ import {
   TreeStructure,
   UploadSimple,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useAbsoluteUrl } from '@/lib/seo/useAbsoluteUrl'
 import { useSeoT } from '@/lib/seo/i18n'
 import { buildPageTitle } from '@/lib/seo/utils'

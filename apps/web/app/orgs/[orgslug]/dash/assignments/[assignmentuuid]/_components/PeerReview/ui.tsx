@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import type { TFunction } from 'i18next'
-import { Info, Minus, Plus, Star } from '@phosphor-icons/react'
+import { Info, Minus, Plus, Star } from '@/lib/icons'
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import type { PeerReviewParty } from '@services/courses/peerReview'
 import type { Issue } from '@/lib/assignments/peerReviewRubric'

@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check } from '@phosphor-icons/react'
+import { Check } from '@/lib/icons'
 import { DISCUSSION_LABELS } from '@services/communities/discussions'
 import { FieldLabel, INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { DiscussionEditor } from './DiscussionEditor'

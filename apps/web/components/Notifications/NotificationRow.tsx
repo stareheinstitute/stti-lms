@@ -3,7 +3,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { Archive, ArrowCounterClockwise, EnvelopeOpen, EnvelopeSimple, Trash } from '@phosphor-icons/react'
+import { Archive, ArrowCounterClockwise, EnvelopeOpen, EnvelopeSimple, Trash } from '@/lib/icons'
 import { getUriWithOrg } from '@services/config/config'
 import type { BulkAction, NotificationItem } from '@services/notifications/notifications'
 import { avatarUrl, initials, seedColor, seedInk } from '@components/Messaging/utils'

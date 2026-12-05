@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { X } from '@phosphor-icons/react'
+import { X } from '@/lib/icons'
 import { useTranslation } from "react-i18next"
 
 import { cn } from "@/lib/utils"

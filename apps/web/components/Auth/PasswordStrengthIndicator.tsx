@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { Check, Circle } from 'lucide-react'
+import { Check, Circle } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 
 interface PasswordRule {

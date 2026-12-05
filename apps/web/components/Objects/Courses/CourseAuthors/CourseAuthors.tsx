@@ -1,6 +1,6 @@
 import React from 'react'
 import CourseAuthorsLine from '../CourseAuthorsLine'
-import { Rss, PencilLine, TentTree } from 'lucide-react'
+import { Rss, PencilLine, TentTree } from '@/lib/icons'
 import { useCourse } from '@components/Contexts/CourseContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useQuery, useQueryClient } from '@tanstack/react-query'

@@ -1,5 +1,5 @@
 'use client'
-import { DotsSixVertical } from '@phosphor-icons/react'
+import { DotsSixVertical } from '@/lib/icons'
 import { DragDropContext, Droppable, Draggable, type DropResult, type DraggableProvidedDragHandleProps } from '@hello-pangea/dnd'
 import React from 'react'
 import { useTranslation } from 'react-i18next'

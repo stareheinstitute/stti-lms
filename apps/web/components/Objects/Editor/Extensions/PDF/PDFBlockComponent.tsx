@@ -1,6 +1,14 @@
 import { NodeViewProps, NodeViewWrapper } from '@tiptap/react'
 import React from 'react'
-import { FileText, DownloadSimple, ArrowsOut, DotsSix, ArrowsClockwise, ArrowsVertical, Trash } from '@phosphor-icons/react'
+import {
+  FileText,
+  DownloadSimple,
+  ArrowsOut,
+  DotsSix,
+  ArrowsClockwise,
+  ArrowsVertical,
+  Trash,
+} from '@/lib/icons'
 import { getActivityBlockMediaDirectory } from '@services/media/media'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useCourse } from '@components/Contexts/CourseContext'

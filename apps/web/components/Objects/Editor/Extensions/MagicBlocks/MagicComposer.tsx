@@ -8,7 +8,7 @@
 import React from 'react'
 import { CreditsIcon } from '@components/Objects/AI/CreditCost'
 import { useTranslation } from 'react-i18next'
-import { ArrowClockwise, PaintBrush, PaperPlaneTilt, Stop, Warning, X } from '@phosphor-icons/react'
+import { ArrowClockwise, PaintBrush, PaperPlaneTilt, Stop, Warning, X } from '@/lib/icons'
 import { AIAccentLine, AIButton, AIMark, AIThinking, AI_DARK_SURFACE } from '@components/Objects/AI/AIBrand'
 import { cn } from '@/lib/utils'
 import { MAGIC_CREDIT_COST, type MagicError } from './magicModel'

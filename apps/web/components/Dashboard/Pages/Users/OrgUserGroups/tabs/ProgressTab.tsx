@@ -3,7 +3,15 @@ import React, { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { ChartBar, CheckCircle, DownloadSimple, EnvelopeSimple, Pulse, UsersThree, Warning } from '@phosphor-icons/react'
+import {
+  ChartBar,
+  CheckCircle,
+  DownloadSimple,
+  EnvelopeSimple,
+  Pulse,
+  UsersThree,
+  Warning,
+} from '@/lib/icons'
 import { Button, Chip, EmptyState, SectionCard, StatCard } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { getAPIUrl } from '@services/config/config'
 import { PersonCell, RowSkeleton } from '../../usersUi'

@@ -1,9 +1,4 @@
-import {
-  Gear,
-  IdentificationCard,
-  Lock,
-  ShoppingBag,
-} from '@phosphor-icons/react'
+import { Gear, IdentificationCard, Lock, ShoppingBag } from '@/lib/icons'
 import type { SearchMeta } from '@/lib/dashboard-search/types'
 
 export const searchMetas: SearchMeta[] = [

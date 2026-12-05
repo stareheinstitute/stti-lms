@@ -17,7 +17,7 @@ import {
   ShieldSlash,
   Users,
   Warning,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { SubTabPanel, SubTabs, useSubTab } from '@components/Dashboard/Shared/DashKit/SubTabs'
 import { getUriWithOrg } from '@services/config/config'

@@ -8,7 +8,7 @@ import { useOrg } from '@components/Contexts/OrgContext';
 import { getUserCertificates } from '@services/courses/certifications';
 import { useContentLanguage } from '@/hooks/useContentLanguage'
 import CertificatePreview from '@components/Dashboard/Pages/Course/EditCourseCertification/CertificatePreview';
-import { ArrowLeft, Download, Share2, Copy, Check } from 'lucide-react';
+import { ArrowLeft, Download, Share2, Copy, Check } from '@/lib/icons';
 import Link from 'next/link';
 import { getUriWithOrg } from '@services/config/config';
 import { useLHAnalytics, useTrackView, AnalyticsEvent } from '@services/analytics';
@@ -213,7 +213,7 @@ const CertificatePage: React.FC<CertificatePageProps> = ({ orgslug, courseid, qr
               href={getUriWithOrg(orgslug, '') + `/course/${courseid}`}
               className="lh-t-btn inline-flex items-center space-x-2 bg-blue-600 text-white px-6 py-3 rounded-full hover:bg-blue-700 transition duration-200"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft data-dir-flip="" className="w-5 h-5" />
               <span>{t('courses.back_to_course')}</span>
             </Link>
           </div>
@@ -235,7 +235,7 @@ const CertificatePage: React.FC<CertificatePageProps> = ({ orgslug, courseid, qr
               href={getUriWithOrg(orgslug, '') + `/course/${courseid}`}
               className="lh-t-btn inline-flex items-center space-x-2 bg-blue-600 text-white px-6 py-3 rounded-full hover:bg-blue-700 transition duration-200"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft data-dir-flip="" className="w-5 h-5" />
               <span>{t('courses.back_to_course')}</span>
             </Link>
           </div>
@@ -253,7 +253,7 @@ const CertificatePage: React.FC<CertificatePageProps> = ({ orgslug, courseid, qr
             href={getUriWithOrg(orgslug, '') + `/course/${courseid}`}
             className="inline-flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition duration-200"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft data-dir-flip="" className="w-5 h-5" />
             <span>{t('courses.back_to_course')}</span>
           </Link>
           

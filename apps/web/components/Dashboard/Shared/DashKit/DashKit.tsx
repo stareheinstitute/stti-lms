@@ -2,7 +2,17 @@
 import React from 'react'
 import { buttonClass, type ButtonSize, type ButtonVariant } from './buttons'
 import { useTranslation } from 'react-i18next'
-import { Warning, CaretDown, CaretRight, Info, SquaresFour, ListBullets, CircleNotch, MagnifyingGlass, X } from '@phosphor-icons/react'
+import {
+  Warning,
+  CaretDown,
+  CaretRight,
+  Info,
+  SquaresFour,
+  ListBullets,
+  CircleNotch,
+  MagnifyingGlass,
+  X,
+} from '@/lib/icons'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 

@@ -13,7 +13,7 @@ import {
   PushPin,
   PushPinSlash,
   Trash,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import {
   DiscussionWithAuthor,
   deleteDiscussion,

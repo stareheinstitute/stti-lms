@@ -18,7 +18,7 @@ import {
   PuzzlePiece,
   Radio,
   Lightning,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { ChapterEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
 import type { CourseProgressModel, ProgressActivity } from './courseProgress'
 

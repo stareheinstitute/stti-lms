@@ -15,7 +15,7 @@
 */
 import React from 'react'
 import type { NodeViewProps } from '@tiptap/react'
-import { Eye, PencilSimple } from '@phosphor-icons/react'
+import { Eye, PencilSimple } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import EditorBlockFrame from '../../../Blocks/ui/EditorBlockFrame'
 import { BLOCK_TONE, type BlockTone } from '../../../Blocks/ui/BlockChrome'

@@ -13,7 +13,17 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { ArrowSquareOut, ArrowsLeftRight, Check, GitMerge, PencilSimpleLine, Rows, Warning, X, ArrowBendUpLeft } from '@phosphor-icons/react'
+import {
+  ArrowSquareOut,
+  ArrowsLeftRight,
+  Check,
+  GitMerge,
+  PencilSimpleLine,
+  Rows,
+  Warning,
+  X,
+  ArrowBendUpLeft,
+} from '@/lib/icons'
 import { Button, Chip, EmptyState, FieldLabel, Modal, Panel, SegmentedControl, Skeleton, TEXTAREA, formatRelative } from '@/design'
 import { getUriWithOrg } from '@services/config/config'
 import {

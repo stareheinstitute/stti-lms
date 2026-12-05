@@ -14,7 +14,7 @@ import {
   Tray,
   UserList,
   UsersThree,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import {
   AvatarStack,

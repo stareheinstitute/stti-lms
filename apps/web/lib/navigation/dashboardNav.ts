@@ -37,7 +37,7 @@ import {
   UsersThree,
   Warning,
   Wrench,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import type { ComponentType } from 'react'
 import type { PlanLevel } from '@services/plans/plans'
 

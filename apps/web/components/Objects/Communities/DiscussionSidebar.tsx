@@ -2,7 +2,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, CalendarBlank, CaretUp, ChatCircleDots, CheckCircle, Garage } from '@phosphor-icons/react'
+import { ArrowLeft, CalendarBlank, CaretUp, ChatCircleDots, CheckCircle, Garage } from '@/lib/icons'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'

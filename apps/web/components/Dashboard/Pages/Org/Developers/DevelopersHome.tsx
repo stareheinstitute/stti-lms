@@ -20,7 +20,7 @@ import {
   Terminal,
   GraduationCap,
   Books,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { usePlan } from '@components/Hooks/usePlan'

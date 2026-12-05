@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChatCenteredText, PencilSimpleLine, Tray } from '@phosphor-icons/react'
+import { ChatCenteredText, PencilSimpleLine, Tray } from '@/lib/icons'
 import { DiscussionCard, DiscussionCardSkeleton } from './DiscussionCard'
 import {
   DISCUSSION_LABELS,

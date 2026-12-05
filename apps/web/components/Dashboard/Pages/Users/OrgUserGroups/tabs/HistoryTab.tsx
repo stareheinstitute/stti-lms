@@ -14,7 +14,7 @@ import {
   Ticket,
   UserMinus,
   UserPlus,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { EmptyState, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { ListPager, RowSkeleton } from '../../usersUi'
 import { personName, ugKeys, useUG, type GroupDetail } from '../groupsApi'

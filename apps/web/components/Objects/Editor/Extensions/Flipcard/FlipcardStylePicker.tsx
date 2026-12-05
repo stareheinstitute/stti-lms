@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { Check } from '@phosphor-icons/react'
+import { Check } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { Segmented } from '../../Blocks/ui/BlockChrome'

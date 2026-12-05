@@ -12,9 +12,30 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import {
-  ArrowArcLeft, ArrowArcRight, ArrowLeft, CaretDown, Check, CircleNotch, ClockCounterClockwise, CloudSlash, Desktop, DeviceMobile,
-  DeviceTablet, Eye, FilePlus, House, Layout, ListDashes, Plus, Rocket, SlidersHorizontal, Tray, Warning, X, FileText,
-} from '@phosphor-icons/react'
+  ArrowArcLeft,
+  ArrowArcRight,
+  ArrowLeft,
+  CaretDown,
+  Check,
+  CircleNotch,
+  ClockCounterClockwise,
+  CloudSlash,
+  Desktop,
+  DeviceMobile,
+  DeviceTablet,
+  Eye,
+  FilePlus,
+  House,
+  Layout,
+  ListDashes,
+  Plus,
+  Rocket,
+  SlidersHorizontal,
+  Tray,
+  Warning,
+  X,
+  FileText,
+} from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { Button } from '@components/Dashboard/Shared/DashKit/DashKit'

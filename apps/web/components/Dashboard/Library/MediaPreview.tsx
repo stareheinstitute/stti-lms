@@ -12,7 +12,7 @@ import {
   MusicNote,
   File as FileIcon,
   Play,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import PdfThumbnail from '@components/Dashboard/Library/PdfThumbnail'
 import { mediaKind } from '@/lib/media/mediaKind'
 import { youTubeId, vimeoId } from '@/lib/media/embedUrl'

@@ -2,7 +2,7 @@
 import React, { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { Bell, CircleHalf, IconContext, Notepad, Plugs, Receipt, ShieldCheck, UserCircle } from '@phosphor-icons/react'
+import { Bell, CircleHalf, Notepad, Plugs, Receipt, ShieldCheck, UserCircle } from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import UserAvatar from '@components/Objects/UserAvatar'
 import { getUriWithOrg } from '@services/config/config'
@@ -17,9 +17,6 @@ export const ACCOUNT_SECTIONS: { id: AccountSection; icon: React.ElementType; la
   { id: 'notes', icon: Notepad, labelKey: 'notes.title' },
   { id: 'ai-apps', icon: Plugs, labelKey: 'account.ai_apps' },
 ]
-
-// Tab and nav icons use Phosphor's duotone (semi-filled) weight.
-const DUOTONE = { weight: 'duotone' as const }
 
 /**
  * The account section nav: a sticky list on the start side from md up, an
@@ -45,7 +42,7 @@ export function AccountNav({ orgslug, current }: { orgslug: string; current: Acc
   }, [current])
 
   return (
-    <IconContext.Provider value={DUOTONE}>
+    <>
       {/* Desktop: identity + vertical list */}
       <div className="hidden md:block">
         <div className="flex items-center gap-3 px-1 pb-5">
@@ -100,7 +97,7 @@ export function AccountNav({ orgslug, current }: { orgslug: string; current: Acc
           })}
         </div>
       </nav>
-    </IconContext.Provider>
+    </>
   )
 }
 

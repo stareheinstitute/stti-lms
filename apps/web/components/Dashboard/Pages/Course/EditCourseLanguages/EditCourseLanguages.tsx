@@ -16,7 +16,7 @@ import {
   Translate,
   Trash,
   Warning,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useCourse } from '@components/Contexts/CourseContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'

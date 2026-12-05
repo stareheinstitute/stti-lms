@@ -13,7 +13,7 @@ import {
   SpeakerLow,
   SpeakerSlash,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { PLAYBACK_RATES, usePodcastPlayer } from '@components/Contexts/PodcastPlayerContext'
 import { useShortcut } from '@/lib/shortcuts/ShortcutsContext'
 import { useOrg, useOrgMembership } from '@components/Contexts/OrgContext'

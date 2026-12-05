@@ -5,7 +5,7 @@
 import React from 'react'
 import type { NodeViewProps } from '@tiptap/react'
 import { Fragment, type Node as PMNode } from '@tiptap/pm/model'
-import { BookOpen, CheckCircle, Flag, Key, Lightbulb, Rocket, Star, Target } from '@phosphor-icons/react'
+import { BookOpen, CheckCircle, Flag, Key, Lightbulb, Rocket, Star, Target } from '@/lib/icons'
 import type { LayoutIcon, LayoutTone } from './layoutModel'
 import { TONE_CLASSES } from './base'
 

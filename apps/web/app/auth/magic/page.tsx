@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useTranslation, Trans } from 'react-i18next'
-import { ArrowClockwise, LinkBreak, UserSwitch } from '@phosphor-icons/react'
+import { ArrowClockwise, LinkBreak, UserSwitch } from '@/lib/icons'
 import { AuthButton, AuthStatus, AuthStatusScreen, authButtonClass } from '@components/Auth/AuthUI'
 import { useAuth } from '@components/Contexts/AuthContext'
 import { removeQueryParamsFromAddressBar } from '@services/utils/ts/scrubUrl'

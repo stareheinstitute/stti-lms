@@ -3,7 +3,19 @@ import React, { useRef, useState } from 'react'
 import { useFormik } from 'formik'
 import * as Yup from 'yup'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle, Eye, Gauge, Globe, ImageSquare, Stack, Mountains, Plant, TrendUp, Trash, TextT } from '@phosphor-icons/react'
+import {
+  CheckCircle,
+  Eye,
+  Gauge,
+  Globe,
+  ImageSquare,
+  Stack,
+  Mountains,
+  Plant,
+  TrendUp,
+  Trash,
+  TextT,
+} from '@/lib/icons'
 import toast from 'react-hot-toast'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { Switch } from '@components/ui/switch'

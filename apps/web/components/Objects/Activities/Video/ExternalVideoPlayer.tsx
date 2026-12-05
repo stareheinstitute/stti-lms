@@ -11,7 +11,7 @@
 */
 import React, { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowSquareOut, VideoCamera } from '@phosphor-icons/react'
+import { ArrowSquareOut, VideoCamera } from '@/lib/icons'
 import { detectVideoLink, findVideoProvider, withTrim, type ExternalPlayerProps } from './providers/registry'
 
 const IFRAME_ALLOW = 'autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write'

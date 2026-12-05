@@ -2,7 +2,7 @@
 import type { TFunction } from 'i18next'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BookOpen, CaretRight, Exam, Pulse, SealWarning, Warning } from '@phosphor-icons/react'
+import { BookOpen, CaretRight, Exam, Pulse, SealWarning, Warning } from '@/lib/icons'
 import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import type { RiskReason } from '@services/organizations/memberPanel'
 import { P } from './panelUi'

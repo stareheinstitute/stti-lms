@@ -14,7 +14,7 @@ import {
   ClockCounterClockwise,
   Eye,
   UserFocus,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useActivityVersions } from '@components/Hooks/useActivityVersioning'
 import HeaderMenu from './HeaderMenu'
 import SaveIndicator, { type SaveState } from './SaveIndicator'

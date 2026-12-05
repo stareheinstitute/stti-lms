@@ -5672,7 +5672,28 @@
       "ai_credits": "Créditos de IA",
       "used": "usado",
       "no_credits_remaining": "No quedan créditos",
-      "includes_purchased": "Incluye {{count}} comprados"
+      "includes_purchased": "Incluye {{count}} comprados",
+      "waiting": {
+        "title": "Pendiente de ti",
+        "all_notifications": "Todas las notificaciones",
+        "empty_title": "No hay nada pendiente",
+        "empty_text": "Aquí aparecen las entregas nuevas, las solicitudes de ingreso, los miembros sin verificar y los borradores.",
+        "load_error": "No se pudo cargar parte de tu lista.",
+        "done": "Marcar como hecho",
+        "open": "Abrir",
+        "verify": "Verificar",
+        "review": "Revisar",
+        "member_meta": "Correo sin verificar",
+        "draft_meta": "Curso en borrador",
+        "site_changes": "Tu sitio web tiene cambios sin publicar",
+        "site_unpublished": "Tu página de inicio no está publicada",
+        "show_all": "Ver todo ({{total}})",
+        "show_less": "Ver menos",
+        "copy_link": "Copiar enlace",
+        "link_copied": "Enlace copiado",
+        "more_members_one": "{{count}} miembro más por verificar",
+        "more_members_other": "{{count}} miembros más por verificar"
+      }
     },
     "courses": {
       "title": "Cursos",

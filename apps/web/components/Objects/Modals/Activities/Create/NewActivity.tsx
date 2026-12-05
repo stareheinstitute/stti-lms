@@ -1,5 +1,16 @@
 import React from 'react'
-import { Browsers, PlayCircle, FileText, Backpack, MarkdownLogo, Globe, Package, Cube, VideoCamera, Lightning } from '@phosphor-icons/react'
+import {
+  Browsers,
+  PlayCircle,
+  FileText,
+  Backpack,
+  MarkdownLogo,
+  Globe,
+  Package,
+  Cube,
+  VideoCamera,
+  Lightning,
+} from '@/lib/icons'
 import { SiGoogledocs, SiGooglesheets, SiGoogleslides, SiGoogleforms, SiFigma, SiNotion, SiCanvas, SiLoom, SiMiro, SiYoutube, SiSpotify, SiAirtable, SiTypeform, SiDropbox, SiTrello } from '@icons-pack/react-simple-icons'
 import dynamic from 'next/dynamic'
 import DynamicCanvaModal from './NewActivityModal/DynamicActivityModal'

@@ -7,7 +7,7 @@
 */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowsLeftRight, PencilSimpleLine, Rows, Trash } from '@phosphor-icons/react'
+import { ArrowsLeftRight, PencilSimpleLine, Rows, Trash } from '@/lib/icons'
 import { Button, FieldLabel, Modal, SegmentedControl, TEXTAREA } from '@/design'
 import LightEditor, { type LightEditorHandle } from './LightEditor'
 import ContributionDiff, { type DiffLayout } from './ContributionDiff'

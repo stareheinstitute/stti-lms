@@ -8,9 +8,27 @@ import { useTranslation } from 'react-i18next'
 import FontPicker from './FontPicker'
 import { FONT_PAIRINGS, fontStack } from '../model/fonts'
 import {
-  ArrowDown, ArrowRight, ArrowsDownUp, BookmarkSimple, Copy, Desktop, DeviceMobile, DeviceTablet, Palette,
-  DotsSixVertical, FilmStrip, LinkBreak, Plus, Rows, SquaresFour, Trash, TextAlignCenter, TextAlignJustify, TextAlignLeft, TextAlignRight,
-} from '@phosphor-icons/react'
+  ArrowDown,
+  ArrowRight,
+  ArrowsDownUp,
+  BookmarkSimple,
+  Copy,
+  Desktop,
+  DeviceMobile,
+  DeviceTablet,
+  Palette,
+  DotsSixVertical,
+  FilmStrip,
+  LinkBreak,
+  Plus,
+  Rows,
+  SquaresFour,
+  Trash,
+  TextAlignCenter,
+  TextAlignJustify,
+  TextAlignLeft,
+  TextAlignRight,
+} from '@/lib/icons'
 import { useQuery } from '@tanstack/react-query'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'

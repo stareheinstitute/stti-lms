@@ -2,7 +2,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Circuitry } from '@phosphor-icons/react'
+import { ArrowRight, Circuitry } from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import PathThumbnail from '@components/Objects/Thumbnails/PathThumbnail'
 import { useMyPaths } from '@/hooks/queries/usePaths'

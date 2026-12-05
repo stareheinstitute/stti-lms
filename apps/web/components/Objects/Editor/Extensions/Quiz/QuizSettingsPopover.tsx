@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { GearSix } from '@phosphor-icons/react'
+import { GearSix } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { BlockPopover, Segmented } from '../../Blocks/ui/BlockChrome'
 import { ATTEMPT_OPTIONS, PASS_MARK_OPTIONS, type QuizSettings } from './quizModel'

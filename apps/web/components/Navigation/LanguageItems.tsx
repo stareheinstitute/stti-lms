@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { Check } from '@phosphor-icons/react'
+import { Check } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { changeLanguage } from '@/lib/i18n'
 import { AVAILABLE_LANGUAGES } from '@/lib/languages'

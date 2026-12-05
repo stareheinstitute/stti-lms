@@ -33,7 +33,7 @@ import {
   PencilSimple,
   Trash,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import EditorBlockFrame from '../../Blocks/ui/EditorBlockFrame'
 import { BlockPopover } from '../../Blocks/ui/BlockChrome'
 import { AIButton, AIMark, AI_DARK_SURFACE } from '@components/Objects/AI/AIBrand'

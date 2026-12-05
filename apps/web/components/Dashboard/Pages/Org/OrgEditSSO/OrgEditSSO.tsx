@@ -29,7 +29,7 @@ import {
   ShieldCheck,
   Trash,
   XCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import {
   Button,
   Chip,

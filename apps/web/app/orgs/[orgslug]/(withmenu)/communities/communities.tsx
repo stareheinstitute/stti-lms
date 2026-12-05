@@ -3,7 +3,7 @@
 import React, { useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowsDownUp, Garage, Plus, Tray } from '@phosphor-icons/react'
+import { ArrowsDownUp, Garage, Plus, Tray } from '@/lib/icons'
 import AuthenticatedClientElement from '@components/Security/AuthenticatedClientElement'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import ListShortcuts from '@components/Objects/Shortcuts/ListShortcuts'

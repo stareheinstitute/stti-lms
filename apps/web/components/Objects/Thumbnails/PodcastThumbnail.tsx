@@ -5,7 +5,16 @@ import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CircleNotch, DotsThreeVertical, GearSix, Headphones, Pause, PencilSimpleLine, Play, Trash } from '@phosphor-icons/react'
+import {
+  CircleNotch,
+  DotsThreeVertical,
+  GearSix,
+  Headphones,
+  Pause,
+  PencilSimpleLine,
+  Play,
+  Trash,
+} from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { usePodcastPlayer } from '@components/Contexts/PodcastPlayerContext'

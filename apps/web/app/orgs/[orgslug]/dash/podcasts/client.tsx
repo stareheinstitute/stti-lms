@@ -3,7 +3,7 @@
 import React, { useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowsDownUp, CheckCircle, EyeSlash, Headphones, Plus, Tray, Waveform } from '@phosphor-icons/react'
+import { ArrowsDownUp, CheckCircle, EyeSlash, Headphones, Plus, Tray, Waveform } from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useDashNavPrefetch } from '@components/Dashboard/Shared/useDashNavPrefetch'

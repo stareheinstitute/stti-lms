@@ -13,7 +13,7 @@ import {
   LinkSimple,
   Trash,
   TextT,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import toast from 'react-hot-toast'
 import { getActivityBlockMediaDirectory, hasMediaIds } from '@services/media/media'
 import { useOrg } from '@components/Contexts/OrgContext'

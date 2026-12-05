@@ -6,7 +6,7 @@
 */
 import React from 'react'
 import type { NodeViewProps } from '@tiptap/react'
-import { LinkSimple, UploadSimple } from '@phosphor-icons/react'
+import { LinkSimple, UploadSimple } from '@/lib/icons'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
 import { getActivityBlockMediaDirectory } from '@services/media/media'
 import { useOrg } from '@components/Contexts/OrgContext'

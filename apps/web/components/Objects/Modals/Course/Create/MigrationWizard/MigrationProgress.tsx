@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { CheckCircle2, XCircle, ArrowUpRight } from 'lucide-react'
+import { CheckCircle2, XCircle, ArrowUpRight } from '@/lib/icons'
 import BarLoader from 'react-spinners/BarLoader'
 import { useTranslation } from 'react-i18next'
 import { MigrationCreateResult } from '@services/courses/migration'
@@ -55,7 +55,7 @@ export default function MigrationProgress({
             className="mt-6 rounded-lg bg-black transition-all duration-100 ease-linear antialiased p-2 px-5 text-xs font-bold text-white nice-shadow flex space-x-2 items-center hover:scale-105"
           >
             <span>{t('migration.go_to_course')}</span>
-            <ArrowUpRight size={14} />
+            <ArrowUpRight data-dir-flip="" size={14} />
           </button>
         </>
       )}

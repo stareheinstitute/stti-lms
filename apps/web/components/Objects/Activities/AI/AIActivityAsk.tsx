@@ -4,9 +4,20 @@ import {
   startActivityAIChatSessionStream,
   StreamCallbacks,
 } from '@services/ai/ai'
-import { AlertTriangle, BadgeInfo, NotebookTabs, Maximize2, Minimize2, PanelRightOpen, PanelRightClose, PanelTop } from 'lucide-react'
+import {
+  AlertTriangle,
+  BadgeInfo,
+  NotebookTabs,
+  Maximize2,
+  Minimize2,
+  PanelRightOpen,
+  PanelRightClose,
+  PanelTop,
+  FlaskConical,
+  MessageCircle,
+  X,
+} from '@/lib/icons'
 import { motion, AnimatePresence } from 'motion/react'
-import { FlaskConical, MessageCircle, X } from 'lucide-react'
 import React, { useEffect, useRef } from 'react'
 import {
   AIChatBotStateTypes,
@@ -301,7 +312,7 @@ function ActivityChatMessageBox(props: ActivityChatMessageBoxProps) {
                     title={t('ai.switch_to_side_mode')}
                     aria-label={t('ai.switch_to_side_mode')}
                   >
-                    <PanelRightOpen size={18} />
+                    <PanelRightOpen data-dir-flip="" size={18} />
                   </button>
                   <button
                     onClick={toggleFullscreen}

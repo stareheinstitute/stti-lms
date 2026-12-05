@@ -3,7 +3,15 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { ArrowLeft, CheckCircle, CloudCheck, FloppyDisk, PaperPlaneTilt, UserCircle, WarningCircle } from '@phosphor-icons/react'
+import {
+  ArrowLeft,
+  CheckCircle,
+  CloudCheck,
+  FloppyDisk,
+  PaperPlaneTilt,
+  UserCircle,
+  WarningCircle,
+} from '@/lib/icons'
 import { Button, EmptyState, Skeleton } from '@/design'
 import { queryKeys } from '@/lib/query/keys'
 import {

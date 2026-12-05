@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, Check, Eye, Loader2, PencilLine, ShieldCheck, UserCog } from 'lucide-react'
+import { AlertTriangle, Check, Eye, Loader2, PencilLine, ShieldCheck, UserCog } from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
 import {

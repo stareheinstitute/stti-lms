@@ -2,19 +2,19 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-    BookOpen,
-    Buildings,
-    Check,
-    FileText,
-    FolderOpen,
-    Image as ImageIcon,
-    Lightning,
-    Minus,
-    Monitor,
-    Shield,
-    User,
-    UsersThree,
-} from '@phosphor-icons/react'
+  BookOpen,
+  Buildings,
+  Check,
+  FileText,
+  FolderOpen,
+  Image as ImageIcon,
+  Lightning,
+  Minus,
+  Monitor,
+  Shield,
+  User,
+  UsersThree,
+} from '@/lib/icons'
 import { ACTION_COLUMNS, ROLE_RESOURCES, RoleRights } from './roleRights'
 
 const RESOURCE_ICONS: Record<string, React.ElementType> = {

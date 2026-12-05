@@ -4,7 +4,20 @@ import Link from 'next/link'
 import { DragDropContext, Draggable, Droppable, DropResult } from '@hello-pangea/dnd'
 import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
-import { Medal, CheckCircle, Flag, DotsSixVertical, CircleNotch, Lock, Minus, Plus, Shuffle, Sparkle, Trophy, X } from '@phosphor-icons/react'
+import {
+  Medal,
+  CheckCircle,
+  Flag,
+  DotsSixVertical,
+  CircleNotch,
+  Lock,
+  Minus,
+  Plus,
+  Shuffle,
+  Sparkle,
+  Trophy,
+  X,
+} from '@/lib/icons'
 import toast from 'react-hot-toast'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { Switch } from '@components/ui/switch'

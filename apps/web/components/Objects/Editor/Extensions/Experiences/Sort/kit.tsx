@@ -7,7 +7,7 @@
 */
 import React from 'react'
 import { createPortal } from 'react-dom'
-import { CheckCircle, Info, Plus, Warning, XCircle } from '@phosphor-icons/react'
+import { CheckCircle, Info, Plus, Warning, XCircle } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 

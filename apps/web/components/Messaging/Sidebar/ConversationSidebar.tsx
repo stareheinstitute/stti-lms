@@ -17,7 +17,7 @@ import {
   Plus,
   PushPin,
   PushPinSlash,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Button, SearchInput } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { messagingKeys, useMessaging } from '@components/Messaging/MessagingProvider'
 import { useBroadcastTargets, useConversations } from '@components/Messaging/hooks'

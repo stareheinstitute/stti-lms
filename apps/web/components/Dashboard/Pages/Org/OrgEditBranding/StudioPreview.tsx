@@ -9,7 +9,7 @@
  */
 import React, { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BookOpen, Play, UserCircle } from '@phosphor-icons/react'
+import { BookOpen, Play, UserCircle } from '@/lib/icons'
 import {
   NEUTRAL_ACCENT, NEUTRAL_PAGE, OrgThemeState, deriveAccentTokens, hexToRgba, mixHex, readableTextOn, resolveAccent, resolveHeader,
   themeFontsHref, themeRootProps,

@@ -14,7 +14,7 @@ import {
   GlobeStand,
   Moon,
   Sun,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { planMeetsRequirement } from '@services/plans/plans'
 
 import { useCommandPalette } from './CommandPaletteContext'

@@ -10,7 +10,16 @@
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ChatCircleText, GearSix, Globe, HandHeart, PencilSimpleLine, ShieldCheck, Student, UsersThree } from '@phosphor-icons/react'
+import {
+  ChatCircleText,
+  GearSix,
+  Globe,
+  HandHeart,
+  PencilSimpleLine,
+  ShieldCheck,
+  Student,
+  UsersThree,
+} from '@/lib/icons'
 import { ChoiceCard, SectionCard, SettingRow, StatCard, SubTabs, SubTabPanel, useSubTab, recipes } from '@/design'
 import { Switch } from '@components/ui/switch'
 import { useCourse } from '@components/Contexts/CourseContext'

@@ -1,6 +1,6 @@
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext'
 import Modal from '@components/Objects/StyledElements/Modal/Modal';
-import { Code, FileArrowUp, DotsSixVertical, Hash, ListChecks, PencilSimple, Plus, TextT } from '@phosphor-icons/react'
+import { Code, FileArrowUp, DotsSixVertical, Hash, ListChecks, PencilSimple, Plus, TextT } from '@/lib/icons'
 import { AIButton, AIMark } from '@components/Objects/AI/AIBrand'
 import React, { useEffect } from 'react'
 import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd'

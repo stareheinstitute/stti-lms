@@ -23,7 +23,7 @@ import {
   FileZip,
   LinkSimple,
   Paperclip,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import EditorBlockFrame from '../../../../Blocks/ui/EditorBlockFrame'
 import { BlockPopover, BlockToolbarButton, CommitInput, SettingsField } from '../../../../Blocks/ui/BlockChrome'

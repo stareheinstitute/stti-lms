@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useQuery } from '@tanstack/react-query'
-import { PencilSimpleLine } from '@phosphor-icons/react'
+import { PencilSimpleLine } from '@/lib/icons'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import { CommunityAbout, CommunityHero } from '@components/Objects/Communities/CommunityHero'
 import { DiscussionList, type FeedSort } from '@components/Objects/Communities/DiscussionList'

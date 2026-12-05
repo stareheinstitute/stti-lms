@@ -20,7 +20,7 @@ import {
   Tag,
   Trash,
   Tray,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import {
   DropdownMenu,
   DropdownMenuContent,

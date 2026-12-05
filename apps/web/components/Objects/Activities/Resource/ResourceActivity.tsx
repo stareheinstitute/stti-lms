@@ -1,7 +1,15 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { WarningCircle, SquaresFour, Microphone, Lightning, GraduationCap, ArrowSquareOut, Garage } from '@phosphor-icons/react'
+import {
+  WarningCircle,
+  SquaresFour,
+  Microphone,
+  Lightning,
+  GraduationCap,
+  ArrowSquareOut,
+  Garage,
+} from '@/lib/icons'
 import { buildEmbedUrl, buildResourceUrl, type ResourceKind } from '@/lib/library/resourceEmbed'
 
 const KIND_META: Partial<Record<ResourceKind, { labelKey: string; icon: any; color: string }>> = {

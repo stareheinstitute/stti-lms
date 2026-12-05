@@ -11,7 +11,15 @@ import {
 import { createMedia } from '@services/media/media-resource'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { CloudArrowUp, File as FileIcon, FileArrowUp, Globe, LinkSimple, Lock, UploadSimple } from '@phosphor-icons/react'
+import {
+  CloudArrowUp,
+  File as FileIcon,
+  FileArrowUp,
+  Globe,
+  LinkSimple,
+  Lock,
+  UploadSimple,
+} from '@/lib/icons'
 import React from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'

@@ -3,15 +3,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import {
-  ArrowSquareOut,
-  Books,
-  ClipboardText,
-  FilePdf,
-  FileText,
-  Play,
-  Waveform,
-} from '@phosphor-icons/react'
+import { ArrowSquareOut, Books, ClipboardText, FilePdf, FileText, Play, Waveform } from '@/lib/icons'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@components/ui/hover-card'
 import { getUriWithOrg } from '@services/config/config'
 import { sourceLocation, sourcePath, sourceTitle, type CopilotSource } from '@/lib/copilot/sources'

@@ -15,7 +15,7 @@ import {
   Tray,
   File as FileIcon,
   Garage,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Button, Chip, INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 import MediaPreview from '@components/Dashboard/Library/MediaPreview'
 import React from 'react'

@@ -2,7 +2,16 @@
 import { NodeViewWrapper } from '@tiptap/react'
 import React from 'react'
 import Link from 'next/link'
-import { ArrowSquareOut, ArrowsClockwise, IdentificationCard, Rows, SquaresFour, User, UserSwitch, WarningCircle } from '@phosphor-icons/react'
+import {
+  ArrowSquareOut,
+  ArrowsClockwise,
+  IdentificationCard,
+  Rows,
+  SquaresFour,
+  User,
+  UserSwitch,
+  WarningCircle,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'

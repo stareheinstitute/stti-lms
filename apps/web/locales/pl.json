@@ -5773,7 +5773,30 @@
       "ai_credits": "Kredyty AI",
       "used": "wykorzystane",
       "no_credits_remaining": "Brak pozostałych kredytów",
-      "includes_purchased": "Zawiera {{count}} zakupionych"
+      "includes_purchased": "Zawiera {{count}} zakupionych",
+      "waiting": {
+        "title": "Czeka na Ciebie",
+        "all_notifications": "Wszystkie powiadomienia",
+        "empty_title": "Nic nie czeka",
+        "empty_text": "Tutaj pojawiają się nowe prace, prośby o dołączenie, niezweryfikowani członkowie i wersje robocze.",
+        "load_error": "Nie udało się wczytać części listy.",
+        "done": "Oznacz jako zrobione",
+        "open": "Otwórz",
+        "verify": "Zweryfikuj",
+        "review": "Sprawdź",
+        "member_meta": "E-mail niezweryfikowany",
+        "draft_meta": "Kurs w wersji roboczej",
+        "site_changes": "Twoja strona ma nieopublikowane zmiany",
+        "site_unpublished": "Twoja strona główna nie jest opublikowana",
+        "show_all": "Pokaż wszystko ({{total}})",
+        "show_less": "Pokaż mniej",
+        "copy_link": "Kopiuj link",
+        "link_copied": "Link skopiowany",
+        "more_members_one": "Jeszcze {{count}} członek do weryfikacji",
+        "more_members_few": "Jeszcze {{count}} członków do weryfikacji",
+        "more_members_many": "Jeszcze {{count}} członków do weryfikacji",
+        "more_members_other": "Jeszcze {{count}} członka do weryfikacji"
+      }
     },
     "courses": {
       "title": "Kursy",

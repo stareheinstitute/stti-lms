@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { motion } from 'motion/react'
-import { ArrowDown, Check } from '@phosphor-icons/react'
+import { ArrowDown, Check } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { Panel, Button } from '@/design'
 import { useOnboarding } from '@components/Hooks/useOnboarding'
@@ -22,12 +22,12 @@ const ease = [0.16, 1, 0.3, 1] as const
  */
 export default function WelcomeTourCard() {
   const { t } = useTranslation()
-  const { loaded, welcomeSeen, dismissed, markWelcomeSeen, intent, setIntent } = useOnboarding()
+  const { loaded, welcomeSeen, dismissed, allCompleted, markWelcomeSeen, intent, setIntent } = useOnboarding()
   const { track } = useLHAnalytics('dashboard')
   const session = useLHSession() as any
   const firstName = String(session?.data?.user?.first_name || '').trim().split(/\s+/)[0]
 
-  if (!loaded || welcomeSeen || dismissed) return null
+  if (!loaded || welcomeSeen || dismissed || allCompleted) return null
 
   const finish = (startPlan: boolean) => {
     track(AnalyticsEvent.OnboardingWelcomeCompleted, { intent: intent ?? 'none', started: startPlan })

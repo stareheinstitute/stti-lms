@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
-import { Check, Copy, Info, Microphone, Rss, Tag } from '@phosphor-icons/react'
+import { Check, Copy, Info, Microphone, Rss, Tag } from '@/lib/icons'
 import { Podcast } from '@services/podcasts/podcasts'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
 import UserAvatar from '@components/Objects/UserAvatar'

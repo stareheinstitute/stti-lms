@@ -6,7 +6,7 @@ import { useOrg } from '@components/Contexts/OrgContext';
 import AssignmentBoxUI from '@components/Objects/Activities/Assignment/AssignmentBoxUI'
 import { getAssignmentTask, getAssignmentTaskSubmissionsUser, handleAssignmentTaskSubmission, updateSubFile } from '@services/courses/assignments';
 import { getTaskFileSubmissionDir } from '@services/media/media';
-import { Cloud, DownloadSimple, File as FileIcon, Info, CircleNotch, Lock, CloudArrowUp } from '@phosphor-icons/react'
+import { Cloud, DownloadSimple, File as FileIcon, Info, CircleNotch, Lock, CloudArrowUp } from '@/lib/icons'
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast';

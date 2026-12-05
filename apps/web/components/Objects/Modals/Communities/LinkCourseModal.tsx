@@ -9,7 +9,7 @@ import { linkCommunityToCourse, unlinkCommunityFromCourse, Community } from '@se
 import { getAllOrgCourses } from '@services/courses/courses'
 import { revalidateTags } from '@services/utils/ts/requests'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
-import { Loader2, Link2, Unlink, Search } from 'lucide-react'
+import { Loader2, Link2, Unlink, Search } from '@/lib/icons'
 import { searchMatches } from '@/lib/search/normalize'
 
 interface LinkCourseModalProps {

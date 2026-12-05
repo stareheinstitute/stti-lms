@@ -17,7 +17,7 @@ import {
   Medal,
   PencilSimpleLine,
   SignOut,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import toast from 'react-hot-toast'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'

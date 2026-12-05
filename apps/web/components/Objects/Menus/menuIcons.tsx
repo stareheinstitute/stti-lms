@@ -1,8 +1,29 @@
 import {
-  LinkSimple, Globe, House, BookOpen, GraduationCap, FolderSimple, Headphones,
-  ChatsCircle, Cube, ShoppingBag, Star, Heart, CalendarBlank, Newspaper, Users,
-  Trophy, Lightbulb, FileText, VideoCamera, MapPin, Question, Gift, RocketLaunch, Lightning,
-} from '@phosphor-icons/react'
+  LinkSimple,
+  Globe,
+  House,
+  BookOpen,
+  GraduationCap,
+  FolderSimple,
+  Headphones,
+  ChatsCircle,
+  Cube,
+  ShoppingBag,
+  Star,
+  Heart,
+  CalendarBlank,
+  Newspaper,
+  Users,
+  Trophy,
+  Lightbulb,
+  FileText,
+  VideoCamera,
+  MapPin,
+  Question,
+  Gift,
+  RocketLaunch,
+  Lightning,
+} from '@/lib/icons'
 
 // Curated icon set selectable for custom menu links. Keyed by a stable name
 // stored on the menu item (item.icon).

@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { ArrowRight, CheckCircle, Lightbulb, Target } from '@phosphor-icons/react'
+import { ArrowRight, CheckCircle, Lightbulb, Target } from '@/lib/icons'
 import { Button, Chip, Skeleton, StatusPill } from '@/design'
 import { queryKeys } from '@/lib/query/keys'
 import {

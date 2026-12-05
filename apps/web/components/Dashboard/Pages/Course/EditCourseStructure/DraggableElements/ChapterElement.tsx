@@ -1,5 +1,5 @@
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
-import { CalendarCheck, Globe, CircleNotch, Lock, PencilSimple, Trash } from '@phosphor-icons/react'
+import { CalendarCheck, Globe, CircleNotch, Lock, PencilSimple, Trash } from '@/lib/icons'
 import React from 'react'
 import { Draggable, Droppable } from '@hello-pangea/dnd'
 import ActivityElement from './ActivityElement'

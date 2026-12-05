@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Languages, ChevronDown, Check } from 'lucide-react'
+import { Languages, ChevronDown, Check } from '@/lib/icons'
 import { AVAILABLE_LANGUAGES } from '@/lib/languages'
 import { changeLanguage } from '@/lib/i18n'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'

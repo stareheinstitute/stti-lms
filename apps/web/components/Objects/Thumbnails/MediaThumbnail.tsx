@@ -6,7 +6,18 @@ import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationMo
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import ManageAccessPopover from '@components/Dashboard/Library/ManageAccessPopover'
 import { deleteMedia, getMediaFileDirectory } from '@services/media/media-resource'
-import { FileText, Video, Image as ImageIcon, Music, Link as LinkIcon, MoreVertical, Trash2, Lock, Download, ExternalLink } from 'lucide-react'
+import {
+  FileText,
+  Video,
+  Image as ImageIcon,
+  Music,
+  Link as LinkIcon,
+  MoreVertical,
+  Trash2,
+  Lock,
+  Download,
+  ExternalLink,
+} from '@/lib/icons'
 import React from 'react'
 import toast from 'react-hot-toast'
 import {

@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowClockwise, CircleNotch, CloudCheck, CloudSlash, Eye, WarningCircle } from '@phosphor-icons/react'
+import { ArrowClockwise, CircleNotch, CloudCheck, CloudSlash, Eye, WarningCircle } from '@/lib/icons'
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import { HLABEL } from './headerStyles'
 

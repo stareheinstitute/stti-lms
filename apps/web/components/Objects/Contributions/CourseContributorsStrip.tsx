@@ -4,7 +4,7 @@
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { HandHeart } from '@phosphor-icons/react'
+import { HandHeart } from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { listCourseContributors } from '@services/courses/contributions'
 import { ContributorAvatars, contributorName } from './contributorUi'

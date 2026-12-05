@@ -5571,7 +5571,28 @@
       "ai_credits": "AIクレジット",
       "used": "使用済み",
       "no_credits_remaining": "クレジットが残っていません",
-      "includes_purchased": "購入した{{count}}件を含む"
+      "includes_purchased": "購入した{{count}}件を含む",
+      "waiting": {
+        "title": "対応待ち",
+        "all_notifications": "すべての通知",
+        "empty_title": "対応待ちはありません",
+        "empty_text": "新しい提出物、参加申請、未認証のメンバー、下書きがここに表示されます。",
+        "load_error": "リストの一部を読み込めませんでした。",
+        "done": "完了にする",
+        "open": "開く",
+        "verify": "認証する",
+        "review": "確認する",
+        "member_meta": "メール未認証",
+        "draft_meta": "下書きのコース",
+        "site_changes": "ウェブサイトに未公開の変更があります",
+        "site_unpublished": "ホームページは公開されていません",
+        "show_all": "すべて表示（{{total}}）",
+        "show_less": "一部のみ表示",
+        "copy_link": "リンクをコピー",
+        "link_copied": "コピーしました",
+        "more_members_one": "認証待ちのメンバーがあと{{count}}人",
+        "more_members_other": "認証待ちのメンバーがあと{{count}}人"
+      }
     },
     "courses": {
       "title": "コース",

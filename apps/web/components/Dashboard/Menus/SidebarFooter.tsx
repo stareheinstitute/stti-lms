@@ -14,7 +14,7 @@ import {
   SidebarSimple,
   SignOut,
   Sun,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { signOut } from '@components/Contexts/AuthContext'
 import { useColorScheme } from '@components/Contexts/ColorSchemeContext'

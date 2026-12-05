@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { ArrowsIn } from '@phosphor-icons/react'
+import { ArrowsIn } from '@/lib/icons'
 import { getUriWithOrg } from '@services/config/config'
 import { getCourseThumbnailMediaDirectory, hasMediaIds } from '@services/media/media'
 import { ShortcutHint } from '@components/Objects/Shortcuts/ShortcutHint'

@@ -11,7 +11,7 @@ import {
   SealWarning,
   ShieldCheck,
   ShieldSlash,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Button, Chip, ConfirmDialog } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { Skeleton } from '@/design'
 import { detailMessage } from '@services/utils/ts/requests'

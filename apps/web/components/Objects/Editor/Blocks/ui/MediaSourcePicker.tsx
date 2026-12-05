@@ -7,7 +7,7 @@
 */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link as LinkIcon, UploadSimple, WarningCircle, X, ArrowClockwise } from '@phosphor-icons/react'
+import { Link as LinkIcon, UploadSimple, WarningCircle, X, ArrowClockwise } from '@/lib/icons'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
 import { cn } from '@/lib/utils'
 import { MediaKind, acceptFor, formatBytes, formatHint } from '../media/mediaKinds'

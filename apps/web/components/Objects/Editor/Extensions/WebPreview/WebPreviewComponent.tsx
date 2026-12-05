@@ -2,8 +2,16 @@
 import React from 'react'
 import { NodeViewWrapper } from '@tiptap/react'
 import {
-  ArrowSquareOut, ArrowsClockwise, CircleNotch, Globe, Link as LinkIcon, PencilSimple, SlidersHorizontal, TextAa, WarningCircle,
-} from '@phosphor-icons/react'
+  ArrowSquareOut,
+  ArrowsClockwise,
+  CircleNotch,
+  Globe,
+  Link as LinkIcon,
+  PencilSimple,
+  SlidersHorizontal,
+  TextAa,
+  WarningCircle,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { getUrlPreview } from '@services/courses/activities'

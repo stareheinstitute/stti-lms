@@ -13,7 +13,7 @@ import {
   SealCheck,
   SignIn,
   SignOut,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Skeleton } from '@/design'
 import { formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import type { MemberEvent } from '@services/organizations/memberPanel'

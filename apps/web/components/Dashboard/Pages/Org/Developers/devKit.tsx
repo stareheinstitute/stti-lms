@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, Copy, Eye, EyeSlash, Warning } from '@phosphor-icons/react'
+import { Check, Copy, Eye, EyeSlash, Warning } from '@/lib/icons'
 import { Button } from '@components/Dashboard/Shared/DashKit/DashKit'
 
 // Developer-facing building blocks for the Developers space: copy buttons

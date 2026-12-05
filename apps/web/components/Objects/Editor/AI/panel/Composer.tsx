@@ -7,7 +7,7 @@
 */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowUp, CircleNotch, LinkSimple, Paperclip, Square, TextT, X } from '@phosphor-icons/react'
+import { ArrowUp, CircleNotch, LinkSimple, Paperclip, Square, TextT, X } from '@/lib/icons'
 import toast from 'react-hot-toast'
 import { type AIEditorFile, uploadAIEditorFile } from '@services/ai/aiEditor'
 import { cn } from '@/lib/utils'

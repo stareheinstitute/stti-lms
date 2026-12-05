@@ -1,6 +1,15 @@
 'use client'
 import React from 'react'
-import { CircleNotch, BookOpen, FileText, Check, CaretDown, CaretRight, Play, ArrowCounterClockwise } from '@phosphor-icons/react'
+import {
+  CircleNotch,
+  BookOpen,
+  FileText,
+  Check,
+  CaretDown,
+  CaretRight,
+  Play,
+  ArrowCounterClockwise,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import toast from 'react-hot-toast'

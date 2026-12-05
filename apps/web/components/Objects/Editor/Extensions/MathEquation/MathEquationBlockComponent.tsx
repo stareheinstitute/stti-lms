@@ -8,7 +8,7 @@ const BlockMath = lazy(() => {
   // pre-bundling (apps embedding @sttihub/react) only exposes `default`.
   return import('react-katex').then((m) => ({ default: m.BlockMath ?? (m as any).default?.BlockMath as typeof m.BlockMath }))
 })
-import { FloppyDisk, Sigma, ArrowSquareOut, CaretDown, BookOpen, Lightbulb } from '@phosphor-icons/react'
+import { FloppyDisk, Sigma, ArrowSquareOut, CaretDown, BookOpen, Lightbulb } from '@/lib/icons'
 import Link from 'next/link'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { useTranslation } from 'react-i18next'

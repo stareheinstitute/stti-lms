@@ -269,10 +269,10 @@ export const zIndex = {
 
 // ─── Icons ───────────────────────────────────────────────────────────────────
 
-/** Phosphor icons (@phosphor-icons/react). Sizes in px. */
+/** Icons come from `@/lib/icons` (Doodle Icons). Sizes in px. */
 export const icon = {
   sizes: {
-    12: 'Inside chips, deltas and meta lines (weight="bold")',
+    12: 'Inside chips, deltas and meta lines',
     14: 'Inside buttons and inline with text-sm',
     15: 'Sub-tabs, view toggle, segmented items',
     16: 'Toolbars, search, the main tab bar, card header tiles',
@@ -280,10 +280,8 @@ export const icon = {
     22: 'Empty, error and locked states',
   },
   weights: {
-    regular: 'The default',
-    bold: 'Small glyphs (12px and under) so they hold up next to text',
-    fill: 'Active or status states (a selected tab, a done check)',
-    duotone: 'Large illustrative icons only',
+    regular: 'The only line weight the set has',
+    fill: 'The filled form, for the icons that have one (star, heart, circle)',
   },
   rtl: 'Directional icons (carets, arrows) take rtl:rotate-180 (or rtl:-scale-x-100)',
 } as const

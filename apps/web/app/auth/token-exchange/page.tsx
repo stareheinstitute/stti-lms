@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { WarningCircle } from '@phosphor-icons/react'
+import { WarningCircle } from '@/lib/icons'
 import { AuthStatus, AuthStatusScreen, authButtonClass } from '@components/Auth/AuthUI'
 import { safeInternalPath } from '@services/security/url'
 import { useTranslation } from 'react-i18next'

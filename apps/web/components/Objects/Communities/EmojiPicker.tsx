@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react'
-import { X } from 'lucide-react'
+import { X } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import {
   Popover,

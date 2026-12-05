@@ -10,7 +10,7 @@ import {
   SmileySad,
   ImageSquare,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import {
   Dialog,
   DialogContent,

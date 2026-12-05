@@ -9,7 +9,14 @@
 
 import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowBendDownRight, CheckCircle, CircleNotch, MagnifyingGlass, PencilSimpleLine, WarningCircle } from '@phosphor-icons/react'
+import {
+  ArrowBendDownRight,
+  CheckCircle,
+  CircleNotch,
+  MagnifyingGlass,
+  PencilSimpleLine,
+  WarningCircle,
+} from '@/lib/icons'
 import type { AgentSource, ChatMessage } from '@services/messaging/messaging'
 import type { AgentProgress } from '@components/Messaging/MessagingProvider'
 import MessageMarkdown from './MessageMarkdown'

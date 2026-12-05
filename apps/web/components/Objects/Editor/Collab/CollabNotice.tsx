@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleNotch, LockSimple, WifiSlash } from '@phosphor-icons/react'
+import { CircleNotch, LockSimple, WifiSlash } from '@/lib/icons'
 import type { CollabState } from './useActivityCollab'
 import { collabNoticeKind } from './collabStatus'
 

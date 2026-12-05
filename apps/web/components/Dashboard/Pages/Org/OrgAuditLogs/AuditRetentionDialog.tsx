@@ -2,7 +2,7 @@
 import React from 'react'
 import toast from 'react-hot-toast'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ClockCounterClockwise, Warning } from '@phosphor-icons/react'
+import { ClockCounterClockwise, Warning } from '@/lib/icons'
 import { Button, FieldLabel, Modal, Skeleton } from '@/design'
 import { queryKeys } from '@/lib/query/keys'
 import { getAuditSettings, updateAuditSettings } from '@services/ee/audit_logs'

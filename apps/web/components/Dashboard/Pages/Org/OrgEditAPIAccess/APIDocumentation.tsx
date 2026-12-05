@@ -12,7 +12,7 @@ import {
   Key,
   PaperPlaneTilt,
   Warning,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { getAPIUrl } from '@services/config/config'
 import { fetchOpenAPISpec } from '@services/api_tokens/api_tokens'
 import { Button, Chip, EmptyState, INPUT, SearchInput, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'

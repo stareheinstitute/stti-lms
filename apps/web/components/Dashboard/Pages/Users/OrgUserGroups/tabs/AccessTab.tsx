@@ -16,7 +16,7 @@ import {
   Plus,
   Trash,
   VideoCamera,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, Chip, EmptyState, FieldLabel, INPUT, SearchInput, SegmentedControl } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { CheckBox, RowSkeleton, useDebounced } from '../../usersUi'

@@ -3,7 +3,7 @@
 import React from 'react'
 import ReactMarkdown from 'react-markdown'
 import { useTranslation } from 'react-i18next'
-import { GlobeSimple, Info, Lightbulb, Warning, WarningOctagon } from '@phosphor-icons/react'
+import { GlobeSimple, Info, Lightbulb, Warning, WarningOctagon } from '@/lib/icons'
 import { MarkdownImageLink } from '@components/Objects/Activities/AI/MarkdownImageLink'
 import {
   BASE_REMARK_PLUGINS,

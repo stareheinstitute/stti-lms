@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { Hash } from 'lucide-react'
+import { Hash } from '@/lib/icons'
 import { isCommunityUuid } from './communityTags'
 
 const CommunityHoverCard = dynamic(() => import('./CommunityHoverCard'), { ssr: false })

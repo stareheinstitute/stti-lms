@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useCallback } from 'react'
-import { CaretUp } from '@phosphor-icons/react'
+import { CaretUp } from '@/lib/icons'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'

@@ -24,7 +24,16 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Bell, BellSlash, ChartBar, CheckCircle, Lightbulb, PencilSimpleLine, TreeStructure, CalendarBlank } from '@phosphor-icons/react'
+import {
+  Bell,
+  BellSlash,
+  ChartBar,
+  CheckCircle,
+  Lightbulb,
+  PencilSimpleLine,
+  TreeStructure,
+  CalendarBlank,
+} from '@/lib/icons'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMessaging } from '@components/Messaging/MessagingProvider'
 import { cancelReminder, type Reminder } from '@services/messaging/messaging'

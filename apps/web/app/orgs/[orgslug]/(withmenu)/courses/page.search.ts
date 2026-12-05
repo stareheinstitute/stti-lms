@@ -1,4 +1,4 @@
-import { Books } from '@phosphor-icons/react'
+import { Books } from '@/lib/icons'
 import type { SitePageMeta } from '@/lib/site-search/types'
 
 export const sitePage: SitePageMeta = {

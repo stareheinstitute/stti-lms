@@ -5,7 +5,18 @@ import StarterKit from '@tiptap/starter-kit'
 import Link from '@tiptap/extension-link'
 import Placeholder from '@tiptap/extension-placeholder'
 import Youtube from '@tiptap/extension-youtube'
-import { Bold, Italic, Strikethrough, Code, Link as LinkIcon, List, ListOrdered, Heading2, Quote, MonitorPlay } from 'lucide-react'
+import {
+  Bold,
+  Italic,
+  Strikethrough,
+  Code,
+  Link as LinkIcon,
+  List,
+  ListOrdered,
+  Heading2,
+  Quote,
+  MonitorPlay,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { extractYoutubeVideoId, stripRichContent, youtubeWatchUrl } from './richContent'
 import { CommunityTag, CommunityTagSuggestion } from './Tags/CommunityTag'

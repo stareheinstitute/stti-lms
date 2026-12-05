@@ -1,14 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CaretDown,
-  CheckCircle,
-  CircleNotch,
-  Warning,
-  X,
-  UploadSimple,
-} from '@phosphor-icons/react'
+import { CaretDown, CheckCircle, CircleNotch, Warning, X, UploadSimple } from '@/lib/icons'
 import { useBackgroundTasks, type BgTask } from '@components/Contexts/BackgroundTasksContext'
 
 function StatusIcon({ status }: { status: BgTask['status'] }) {

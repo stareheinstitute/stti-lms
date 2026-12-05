@@ -13,7 +13,18 @@
 import React, { useEffect, useState } from 'react'
 import { NodeViewContent, NodeViewWrapper, NodeViewProps } from '@tiptap/react'
 import { useTranslation } from 'react-i18next'
-import { ArrowsSplit, ChatText, Code, EyeSlash, Lightning, NotePencil, SelectionSlash, SlidersHorizontal, UsersThree, Warning } from '@phosphor-icons/react'
+import {
+  ArrowsSplit,
+  ChatText,
+  Code,
+  EyeSlash,
+  Lightning,
+  NotePencil,
+  SelectionSlash,
+  SlidersHorizontal,
+  UsersThree,
+  Warning,
+} from '@/lib/icons'
 import EditorBlockFrame from '../../Blocks/ui/EditorBlockFrame'
 import { BlockPopover, CommitInput, Segmented, SettingsField, TEXTAREA_CLASS } from '../../Blocks/ui/BlockChrome'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'

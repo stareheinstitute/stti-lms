@@ -12,7 +12,7 @@
 import React from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { useTranslation } from 'react-i18next'
-import { Books } from '@phosphor-icons/react'
+import { Books } from '@/lib/icons'
 import ResourcePicker, { type SelectedResource } from '@components/Dashboard/Library/ResourcePicker'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'

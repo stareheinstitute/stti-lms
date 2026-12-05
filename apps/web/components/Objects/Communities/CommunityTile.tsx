@@ -2,7 +2,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { BookOpen, ChatCenteredText, Lock, Sparkle, Users } from '@phosphor-icons/react'
+import { BookOpen, ChatCenteredText, Lock, Sparkle, Users } from '@/lib/icons'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import { Chip, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import type { Community, CommunitySummary } from '@services/communities/communities'

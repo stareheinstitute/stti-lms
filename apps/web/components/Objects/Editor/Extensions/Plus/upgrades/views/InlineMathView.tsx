@@ -6,7 +6,7 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { Sigma, Trash } from '@phosphor-icons/react'
+import { Sigma, Trash } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { BlockPopover, CommitInput, SettingsField } from '../../../../Blocks/ui/BlockChrome'

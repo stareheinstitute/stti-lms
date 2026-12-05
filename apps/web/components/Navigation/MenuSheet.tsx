@@ -5,7 +5,7 @@
  */
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { CaretRight, Check, Globe } from '@phosphor-icons/react'
+import { CaretRight, Check, Globe } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { changeLanguage } from '@/lib/i18n'
 import { AVAILABLE_LANGUAGES } from '@/lib/languages'

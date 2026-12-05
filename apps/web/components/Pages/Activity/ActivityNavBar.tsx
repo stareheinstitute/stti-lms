@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CaretLeft, CaretRight, Flag } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, Flag } from '@/lib/icons'
 
 /*
   The course reader's bottom navigation: one slim bar with the previous

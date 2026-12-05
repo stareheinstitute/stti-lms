@@ -18,7 +18,7 @@ import {
   PlayCircle,
   PuzzlePiece,
   User,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import UserAvatar from '@components/Objects/UserAvatar'
 import { highlightParts } from '@/lib/site-search/match'
 import type { SiteResult, SiteResultType } from '@/lib/site-search/useSiteSearch'

@@ -15,7 +15,7 @@ import {
   handleAssignmentTaskSubmission,
   updateAssignmentTask,
 } from '@services/courses/assignments'
-import { CheckCircle, XCircle } from '@phosphor-icons/react'
+import { CheckCircle, XCircle } from '@/lib/icons'
 import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'

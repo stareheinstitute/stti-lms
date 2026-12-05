@@ -4,7 +4,16 @@ import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowSquareOut, Check, CheckCircle, Circle, EyeSlash, Globe, PencilSimple, Warning } from '@phosphor-icons/react'
+import {
+  ArrowSquareOut,
+  Check,
+  CheckCircle,
+  Circle,
+  EyeSlash,
+  Globe,
+  PencilSimple,
+  Warning,
+} from '@/lib/icons'
 import { useCourse } from '@components/Contexts/CourseContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'

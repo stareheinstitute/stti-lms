@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleNotch, Sparkle } from '@phosphor-icons/react'
+import { CircleNotch, Sparkle } from '@/lib/icons'
 
 // STTI Hub AI brand kit. Every AI feature wears the same mark and the same
 // navy-to-violet gradient, so learners and authors can tell at a glance that

@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useRef } from 'react'
-import { UploadCloud, Image as ImageIcon, ArrowBigUpDash } from 'lucide-react'
+import { UploadCloud, Image as ImageIcon, ArrowBigUpDash } from '@/lib/icons'
 import { useRouter } from 'next/navigation'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'

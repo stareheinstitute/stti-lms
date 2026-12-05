@@ -1,7 +1,7 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import { useMediaQuery } from 'usehooks-ts'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from '@/lib/icons'
 import { getUriWithOrg } from '@services/config/config'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
@@ -48,7 +48,7 @@ function NavigationButtons({
             disabled={!prevActivity}
             title={prevActivity ? `${t('common.previous')}: ${prevActivity.name}` : t('activities.no_previous_activity')}
           >
-            <ChevronLeft size={20} className="text-gray-800 shrink-0" />
+            <ChevronLeft data-dir-flip="" size={20} className="text-gray-800 shrink-0" />
             <Keys keys="k" tone="muted" className="hidden sm:inline-flex" />
             <div className="flex flex-col items-start">
               <span className="text-xs text-gray-500">{t('common.previous')}</span>
@@ -75,7 +75,7 @@ function NavigationButtons({
               </span>
             </div>
             <Keys keys="j" tone="muted" className="hidden sm:inline-flex" />
-            <ChevronRight size={20} className="text-gray-800 shrink-0" />
+            <ChevronRight data-dir-flip="" size={20} className="text-gray-800 shrink-0" />
           </button>
         </>
       ) : (
@@ -92,7 +92,7 @@ function NavigationButtons({
               disabled={!prevActivity}
               title={prevActivity ? `${t('common.previous')}: ${prevActivity.name}` : t('activities.no_previous_activity')}
             >
-              <ChevronLeft size={16} className="shrink-0" />
+              <ChevronLeft data-dir-flip="" size={16} className="shrink-0" />
               <Keys keys="k" tone="muted" className="hidden sm:inline-flex" />
               <div className="flex flex-col items-start">
                 <span className="text-xs text-gray-500">{t('common.previous')}</span>
@@ -125,7 +125,7 @@ function NavigationButtons({
                 </span>
               </div>
               <Keys keys="j" tone="muted" className="hidden sm:inline-flex" />
-              <ChevronRight size={16} className="shrink-0" />
+              <ChevronRight data-dir-flip="" size={16} className="shrink-0" />
             </button>
           </div>
         </>

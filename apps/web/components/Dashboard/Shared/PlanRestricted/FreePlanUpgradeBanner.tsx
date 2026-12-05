@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { StarFour } from '@phosphor-icons/react'
+import { StarFour } from '@/lib/icons'
 import { usePlan } from '@components/Hooks/usePlan'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUpgradeUrl } from '@services/config/config'

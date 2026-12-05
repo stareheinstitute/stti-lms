@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { ArrowsDownUp, CheckCircle, Medal, Plus, Circuitry as PathIcon, Users } from '@phosphor-icons/react'
+import { ArrowsDownUp, CheckCircle, Medal, Plus, Circuitry as PathIcon, Users } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import AuthenticatedClientElement from '@components/Security/AuthenticatedClientElement'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'

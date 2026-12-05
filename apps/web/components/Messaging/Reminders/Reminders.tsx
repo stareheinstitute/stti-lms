@@ -8,7 +8,7 @@
 import React, { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Bell, BellSimpleSlash, Clock } from '@phosphor-icons/react'
+import { Bell, BellSimpleSlash, Clock } from '@/lib/icons'
 import { IconButton } from '@components/Messaging/ui/kit'
 import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import { useMessaging } from '@components/Messaging/MessagingProvider'

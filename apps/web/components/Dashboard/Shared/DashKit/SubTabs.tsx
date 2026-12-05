@@ -2,7 +2,6 @@
 import React from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { TabIcon } from '../tabIcon'
 import { buildSubTabSearch, resolveSubTab, SUB_TAB_PARAM, subTabStorageKey } from './subTabsUrl'
 
 // Second-level tabs for a page that already sits under the main DashTabBar.
@@ -265,7 +264,7 @@ export function SubTabs<K extends string>({
               <span
                 className={`shrink-0 [&>svg]:size-[15px] ${active ? 'text-neutral-900' : 'text-neutral-400 group-hover:text-neutral-600'}`}
               >
-                <TabIcon icon={item.icon} />
+                {item.icon}
               </span>
             )}
             <span className={sidebar ? 'lg:flex-1 lg:text-start lg:truncate' : ''}>{item.label}</span>

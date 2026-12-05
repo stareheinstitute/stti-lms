@@ -2,7 +2,18 @@
 import React, { useMemo } from 'react'
 
 import Link from 'next/link'
-import { Crown, Shield, User, Users, SignOut, CaretDown, Globe, Check, ShoppingBag } from '@phosphor-icons/react'
+import {
+  Crown,
+  Shield,
+  User,
+  Users,
+  SignOut,
+  CaretDown,
+  Globe,
+  Check,
+  ShoppingBag,
+  DeviceMobile,
+} from '@/lib/icons'
 import UserAvatar from '@components/Objects/UserAvatar'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -30,7 +41,6 @@ import LanguageSwitcher from '@components/Utils/LanguageSwitcher'
 import GroupMenuItems from '@components/Pages/Groups/GroupMenuItems'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { getMenuColorClasses } from '@services/utils/ts/colorUtils'
-import { DeviceMobile } from '@phosphor-icons/react'
 import { AccountMenuExtras, useAccountDialogs } from './AccountMenuExtras'
 
 interface RoleInfo {

@@ -2,7 +2,7 @@
 import React, { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CircleNotch, Lightning, Plus, Trash, UsersThree } from '@phosphor-icons/react'
+import { CircleNotch, Lightning, Plus, Trash, UsersThree } from '@/lib/icons'
 import { Button, INPUT, SegmentedControl } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useDebounced } from '../usersUi'
 import { personName, useRuleOptions, useUG, type Condition, type Rules } from './groupsApi'

@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { CheckCircle, DotsThree, PencilSimple, Trash, Warning, XCircle } from '@phosphor-icons/react'
+import { CheckCircle, DotsThree, PencilSimple, Trash, Warning, XCircle } from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { DiscussionCommentWithAuthor, updateComment, deleteComment } from '@services/communities/discussions'
 import {

@@ -14,7 +14,7 @@
  - CardNav: prev / dots / next (+ add) for blocks edited one card at a time.
 */
 import React from 'react'
-import { CaretLeft, CaretRight, Check, GearSix, Key, Plus, X } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, Check, GearSix, Key, Plus, X } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { BlockPopover } from '../../../Blocks/ui/BlockChrome'
 import { cn } from '@/lib/utils'

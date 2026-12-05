@@ -7,7 +7,7 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { ListBullets, SlidersHorizontal } from '@phosphor-icons/react'
+import { ListBullets, SlidersHorizontal } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { computeHeadingIds } from '@components/Objects/Activities/DynamicCanva/headingIds'

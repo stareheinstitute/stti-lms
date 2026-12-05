@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { ArrowRight, CircleNotch, FileText, PencilLine } from '@phosphor-icons/react'
+import { ArrowRight, CircleNotch, FileText, PencilLine } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { Panel } from '@/design'
 import { AIMark } from '@components/Objects/AI/AIBrand'

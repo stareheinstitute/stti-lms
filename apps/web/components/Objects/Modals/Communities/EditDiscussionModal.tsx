@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { Info, PencilSimple, Warning } from '@phosphor-icons/react'
+import { Info, PencilSimple, Warning } from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { updateDiscussion, DiscussionWithAuthor } from '@services/communities/discussions'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'

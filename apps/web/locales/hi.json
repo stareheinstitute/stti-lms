@@ -5591,7 +5591,28 @@
       "ai_credits": "एआई क्रेडिट",
       "used": "उपयोग किया गया",
       "no_credits_remaining": "कोई क्रेडिट शेष नहीं",
-      "includes_purchased": "{{count}} खरीदे गए शामिल हैं"
+      "includes_purchased": "{{count}} खरीदे गए शामिल हैं",
+      "waiting": {
+        "title": "आपकी प्रतीक्षा में",
+        "all_notifications": "सभी सूचनाएँ",
+        "empty_title": "कुछ भी लंबित नहीं",
+        "empty_text": "नए सबमिशन, जुड़ने के अनुरोध, असत्यापित सदस्य और ड्राफ़्ट यहाँ दिखते हैं।",
+        "load_error": "आपकी सूची का कुछ हिस्सा लोड नहीं हो सका।",
+        "done": "पूरा हुआ चिह्नित करें",
+        "open": "खोलें",
+        "verify": "सत्यापित करें",
+        "review": "समीक्षा करें",
+        "member_meta": "ईमेल सत्यापित नहीं",
+        "draft_meta": "ड्राफ़्ट कोर्स",
+        "site_changes": "आपकी वेबसाइट में अप्रकाशित बदलाव हैं",
+        "site_unpublished": "आपका होम पेज प्रकाशित नहीं है",
+        "show_all": "सभी दिखाएँ ({{total}})",
+        "show_less": "कम दिखाएँ",
+        "copy_link": "लिंक कॉपी करें",
+        "link_copied": "लिंक कॉपी हो गया",
+        "more_members_one": "सत्यापन के लिए {{count}} और सदस्य",
+        "more_members_other": "सत्यापन के लिए {{count}} और सदस्य"
+      }
     },
     "courses": {
       "title": "कोर्स",

@@ -1,7 +1,16 @@
 'use client'
 import Link from 'next/link'
 import { getUriWithOrg } from '@services/config/config'
-import { Circle, Lock } from 'lucide-react'
+import {
+  Circle,
+  Lock,
+  BookCopy,
+  ChevronLeft as BackIcon,
+  ArrowsOut,
+  CheckCircle as PhCheckCircle,
+  CircleNotch,
+  PencilSimple,
+} from '@/lib/icons'
 import DripGate from '@components/Objects/Courses/DripGate'
 import { markActivityAsComplete, unmarkActivityAsComplete } from '@services/courses/activity'
 import { usePathname, useRouter } from 'next/navigation'
@@ -41,8 +50,6 @@ import AssignmentTools from '@components/Objects/Activities/Assignment/Assignmen
 import MobileActivityBar from '@components/Pages/Activity/MobileActivityBar'
 import CourseEndView from '@components/Pages/Activity/CourseEndView'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
-import { BookCopy, ChevronLeft as BackIcon } from 'lucide-react'
-import { ArrowsOut, CheckCircle as PhCheckCircle, CircleNotch, PencilSimple } from '@phosphor-icons/react'
 import { readFocusPref, useFocusPref, writeFocusPref } from '@components/Pages/Activity/focusModePref'
 import { FocusTopBar, useChromeIdle, useFocusSwipe } from './FocusChrome'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'

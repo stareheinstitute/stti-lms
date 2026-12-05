@@ -17,7 +17,7 @@ import {
   Trash,
   Users,
   WarningCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import {
   AI_DARK_SURFACE,
   AIAvatar,

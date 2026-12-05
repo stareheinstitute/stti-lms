@@ -19,7 +19,7 @@ import {
   UsersThree,
   X,
   XCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { Chip, type ChipTone } from '@components/Dashboard/Shared/DashKit/DashKit'

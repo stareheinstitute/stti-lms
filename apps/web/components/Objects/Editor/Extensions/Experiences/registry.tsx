@@ -27,7 +27,7 @@ import {
   Target,
   TextAa,
   Textbox,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import type { BlockTone } from '../../Blocks/ui/BlockChrome'
 import { newBlockId, newId } from './shared/utils'
 import { NEW_EXPERIENCE_TYPES } from './experienceTypes'

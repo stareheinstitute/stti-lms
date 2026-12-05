@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react'
-import { WarningCircle, Globe, FloppyDisk, SpinnerGap, ArrowSquareOut } from '@phosphor-icons/react'
+import { WarningCircle, Globe, FloppyDisk, SpinnerGap, ArrowSquareOut } from '@/lib/icons'
 import { updateActivity } from '@services/courses/activities'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import toast from 'react-hot-toast'

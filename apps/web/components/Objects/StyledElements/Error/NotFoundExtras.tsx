@@ -1,5 +1,5 @@
 'use client'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft } from '@/lib/icons'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import { ErrorButton } from './ErrorShell'

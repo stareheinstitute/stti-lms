@@ -5,8 +5,25 @@
 */
 import React from 'react'
 import {
-  CaretRight, CheckCircle, Circle, Clock, ClipboardText, Copy, Database, Eye, EyeSlash, FileText, Lightbulb, Lock, Memory, Plus, Terminal, Trash, WarningCircle, XCircle,
-} from '@phosphor-icons/react'
+  CaretRight,
+  CheckCircle,
+  Circle,
+  Clock,
+  ClipboardText,
+  Copy,
+  Database,
+  Eye,
+  EyeSlash,
+  FileText,
+  Lightbulb,
+  Lock,
+  Memory,
+  Plus,
+  Terminal,
+  Trash,
+  WarningCircle,
+  XCircle,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'

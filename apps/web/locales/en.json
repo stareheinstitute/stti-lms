@@ -5587,7 +5587,28 @@
       "ai_credits": "AI Credits",
       "used": "used",
       "no_credits_remaining": "No credits remaining",
-      "includes_purchased": "Includes {{count}} purchased"
+      "includes_purchased": "Includes {{count}} purchased",
+      "waiting": {
+        "title": "Waiting for you",
+        "all_notifications": "All notifications",
+        "empty_title": "Nothing is waiting",
+        "empty_text": "New submissions, join requests, unverified members and drafts show up here.",
+        "load_error": "Some of your list could not be loaded.",
+        "done": "Mark as done",
+        "open": "Open",
+        "verify": "Verify",
+        "review": "Review",
+        "member_meta": "Email not verified",
+        "draft_meta": "Draft course",
+        "site_changes": "Your website has unpublished changes",
+        "site_unpublished": "Your home page is not published",
+        "show_all": "Show all ({{total}})",
+        "show_less": "Show fewer",
+        "copy_link": "Copy link",
+        "link_copied": "Link copied",
+        "more_members_one": "{{count}} more member to verify",
+        "more_members_other": "{{count}} more members to verify"
+      }
     },
     "courses": {
       "title": "Courses",

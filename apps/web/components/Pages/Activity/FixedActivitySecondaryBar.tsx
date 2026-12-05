@@ -1,5 +1,5 @@
 'use client'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from '@/lib/icons'
 import { getUriWithOrg } from '@services/config/config'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useState, useRef, useMemo, memo } from 'react'
@@ -50,7 +50,7 @@ const NavigationButtons = memo(({
         disabled={!prevActivity}
         title={prevActivity ? `${t('common.previous')}: ${prevActivity.name}` : t('activities.no_previous_activity')}
       >
-        <ChevronLeft size={16} className="shrink-0 sm:w-5 sm:h-5" />
+        <ChevronLeft data-dir-flip="" size={16} className="shrink-0 sm:w-5 sm:h-5" />
         <Keys keys="k" tone="muted" className="hidden sm:inline-flex" />
         <div className="flex flex-col items-start hidden sm:flex">
           <span className={`text-xs ${dark ? 'text-white/50' : 'text-gray-500'}`}>{t('common.previous')}</span>
@@ -87,7 +87,7 @@ const NavigationButtons = memo(({
           </span>
         </div>
         <Keys keys="j" tone="muted" className="hidden sm:inline-flex" />
-        <ChevronRight size={16} className="shrink-0 sm:w-5 sm:h-5" />
+        <ChevronRight data-dir-flip="" size={16} className="shrink-0 sm:w-5 sm:h-5" />
       </button>
     </div>
   );

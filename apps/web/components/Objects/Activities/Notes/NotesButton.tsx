@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Notepad } from '@phosphor-icons/react'
+import { Notepad } from '@/lib/icons'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
 import { toggleNotes, useNotesState } from '@/lib/notes/notesBus'
 import { useActivityNotes } from './useNotes'

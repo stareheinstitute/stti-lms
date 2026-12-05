@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { Bell, Browser, PencilSimple, ShieldCheck, TreeStructure, UserPlus, X } from '@phosphor-icons/react'
+import { Bell, Browser, PencilSimple, ShieldCheck, TreeStructure, UserPlus, X } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import {
   Button,

@@ -2,7 +2,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, CheckCircle, Circuitry, Medal, Users } from '@phosphor-icons/react'
+import { ArrowRight, CheckCircle, Circuitry, Medal, Users } from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import { Chip, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'

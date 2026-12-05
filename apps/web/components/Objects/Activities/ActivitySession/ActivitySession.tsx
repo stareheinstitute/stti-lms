@@ -15,7 +15,7 @@
 import React, { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowSquareOut, Certificate } from '@phosphor-icons/react'
+import { ArrowSquareOut, Certificate } from '@/lib/icons'
 import { CourseProvider } from '@components/Contexts/CourseContext'
 import { AssignmentDirtyTasksProvider } from '@components/Contexts/Assignments/AssignmentDirtyTasksContext'
 import AssignmentSubmissionProvider from '@components/Contexts/Assignments/AssignmentSubmissionContext'

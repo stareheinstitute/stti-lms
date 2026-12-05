@@ -115,8 +115,7 @@ describe('globals.css', () => {
       .process(css, { from: path.join(webRoot, 'styles/globals.css') })
 
     for (const needle of [
-      'lucide-chevron-right', // directional icon mirroring
-      'data-dir-flip', // opt-in for icon libraries without per-icon classes
+      'data-dir-flip', // directional icons opt in to mirroring
       'recharts-wrapper', // charts locked to LTR
       'unicode-bidi', // per-block direction for authored content
       '--leading-tight', // Arabic line-height

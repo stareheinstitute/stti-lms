@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useEffect, useRef } from 'react'
-import { Plus, Trash2, Shield, AlertTriangle, Loader2 } from 'lucide-react'
+import { Plus, Trash2, Shield, AlertTriangle, Loader2 } from '@/lib/icons'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'

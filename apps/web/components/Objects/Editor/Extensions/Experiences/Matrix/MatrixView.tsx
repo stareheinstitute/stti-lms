@@ -16,7 +16,7 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { ArrowCounterClockwise, Check, Table, X } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, Check, Table, X } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { Segmented, SettingsField } from '../../../Blocks/ui/BlockChrome'

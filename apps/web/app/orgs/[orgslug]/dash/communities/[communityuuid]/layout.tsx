@@ -12,7 +12,7 @@ import {
   GearSix,
   WarningCircle,
   MagnifyingGlass,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { CommunityProvider, useCommunity } from '@components/Contexts/CommunityContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'

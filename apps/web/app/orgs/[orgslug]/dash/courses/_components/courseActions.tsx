@@ -5,7 +5,19 @@ import dynamic from 'next/dynamic'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { Book, Copy, DownloadSimple, Eye, EyeSlash, ArrowSquareOut, PencilSimpleLine, LinkSimple, Lock, DotsThree, SlidersHorizontal } from '@phosphor-icons/react'
+import {
+  Book,
+  Copy,
+  DownloadSimple,
+  Eye,
+  EyeSlash,
+  ArrowSquareOut,
+  PencilSimpleLine,
+  LinkSimple,
+  Lock,
+  DotsThree,
+  SlidersHorizontal,
+} from '@/lib/icons'
 import {
   DropdownMenu,
   DropdownMenuContent,

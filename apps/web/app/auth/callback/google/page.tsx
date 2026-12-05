@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { ShieldWarning, WarningCircle } from '@phosphor-icons/react'
+import { ShieldWarning, WarningCircle } from '@/lib/icons'
 import { AuthStatus, AuthStatusScreen, authButtonClass } from '@components/Auth/AuthUI'
 import { useTranslation } from 'react-i18next'
 import { decodeOAuthStatePayload, useAuth, validateOAuthState } from '@components/Contexts/AuthContext'

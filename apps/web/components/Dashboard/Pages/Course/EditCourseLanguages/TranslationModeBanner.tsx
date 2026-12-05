@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Translate, X } from '@phosphor-icons/react'
+import { Translate, X } from '@/lib/icons'
 import { localeName, localeNativeName } from '@services/courses/translations'
 import { Button } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useEditingLocale } from './useCourseLanguages'

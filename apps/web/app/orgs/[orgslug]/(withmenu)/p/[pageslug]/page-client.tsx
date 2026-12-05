@@ -3,7 +3,7 @@ import React from 'react'
 import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { FileX } from '@phosphor-icons/react'
+import { FileX } from '@/lib/icons'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 
 const BuilderLanding = dynamic(() => import('@components/LandingPages/public/BuilderLanding'))

@@ -1,7 +1,7 @@
 'use client'
 import React, { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Star } from '@phosphor-icons/react'
+import { Star } from '@/lib/icons'
 
 /** Step heading plus the one plain sentence on why the step matters. */
 export function StepIntro({ title, why, aside }: { title: string; why: string; aside?: React.ReactNode }) {

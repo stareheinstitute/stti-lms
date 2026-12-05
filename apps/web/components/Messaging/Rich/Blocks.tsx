@@ -17,7 +17,7 @@ import {
   Shuffle,
   X,
   XCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'

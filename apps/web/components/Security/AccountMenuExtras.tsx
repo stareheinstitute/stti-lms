@@ -6,7 +6,7 @@
  */
 import React, { useState } from 'react'
 import dynamic from 'next/dynamic'
-import { Book, ChatCircleDots, DeviceMobile, Globe, Question } from '@phosphor-icons/react'
+import { Book, ChatCircleDots, DeviceMobile, Globe, Question } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { DiscordIcon } from '@components/Objects/Icons/DiscordIcon'
 import {

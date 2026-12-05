@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, Check, Info, Translate } from '@phosphor-icons/react'
+import { CaretDown, Check, Info, Translate } from '@/lib/icons'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@components/ui/dropdown-menu'
 import { isRtlLocale, localeNativeName } from '@services/courses/translations'
 import { courseDefaultLocale, courseLocales, servedLocale } from '@/lib/contentLanguage'

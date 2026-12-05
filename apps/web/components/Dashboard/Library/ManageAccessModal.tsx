@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Lock } from '@phosphor-icons/react'
+import { Lock } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button } from '@components/Dashboard/Shared/DashKit/DashKit'
 import ManageAccessPopover from '@components/Dashboard/Library/ManageAccessPopover'

@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { usePathname } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { ShieldAlert, ShieldCheck, X, LogOut, ArrowRight, LogIn } from 'lucide-react'
+import { ShieldAlert, ShieldCheck, X, LogOut, ArrowRight, LogIn } from '@/lib/icons'
 import { useOrgMembership } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { signOut } from '@components/Contexts/AuthContext'
@@ -207,7 +207,7 @@ function CountdownBanner({
           className="flex items-center gap-1 text-sm font-bold bg-white/20 hover:bg-white/30 transition-colors rounded-lg px-3 py-1.5 whitespace-nowrap"
         >
           {t('mfa.policy.set_up_now', { defaultValue: 'Set up now' })}
-          <ArrowRight size={14} />
+          <ArrowRight data-dir-flip="" size={14} />
         </a>
         {!overdue && (
           <button
@@ -299,7 +299,7 @@ function BlockingInterstitial({
             }
             className="flex items-center gap-1.5 font-semibold text-gray-500 hover:text-gray-900 transition-colors"
           >
-            <LogOut size={13} />
+            <LogOut data-dir-flip="" size={13} />
             {t('common.sign_out', { defaultValue: 'Sign out' })}
           </button>
         </div>
@@ -329,7 +329,7 @@ function OrgAuthMethodBanner({
           href={getUriWithOrg(orgslug, '/login')}
           className="flex items-center gap-1 text-sm font-bold bg-white/20 hover:bg-white/30 transition-colors rounded-lg px-3 py-1.5 whitespace-nowrap"
         >
-          <LogIn size={14} />
+          <LogIn data-dir-flip="" size={14} />
           {t('mfa.policy.sign_in_to_org', {
             defaultValue: 'Sign in to this organization',
           })}

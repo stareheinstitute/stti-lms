@@ -32,7 +32,7 @@ import {
   Eye,
   type IconProps,
   Garage,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 
 type ResourceType = 'courses' | 'podcasts' | 'communities' | 'boards' | 'playgrounds' | 'media'
 

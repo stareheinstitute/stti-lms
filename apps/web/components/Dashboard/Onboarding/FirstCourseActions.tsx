@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { CircleNotch, FileText } from '@phosphor-icons/react'
+import { CircleNotch, FileText } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { buttonClass } from '@/design'
 import { AIButton } from '@components/Objects/AI/AIBrand'

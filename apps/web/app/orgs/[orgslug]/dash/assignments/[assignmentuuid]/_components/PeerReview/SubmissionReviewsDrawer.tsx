@@ -4,7 +4,16 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowCounterClockwise, Flag, GraduationCap, NotePencil, Prohibit, UserCircle, WarningCircle, X } from '@phosphor-icons/react'
+import {
+  ArrowCounterClockwise,
+  Flag,
+  GraduationCap,
+  NotePencil,
+  Prohibit,
+  UserCircle,
+  WarningCircle,
+  X,
+} from '@/lib/icons'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { AssignmentProvider } from '@components/Contexts/Assignments/AssignmentContext'
 import { AssignmentsTaskProvider } from '@components/Contexts/Assignments/AssignmentsTaskContext'

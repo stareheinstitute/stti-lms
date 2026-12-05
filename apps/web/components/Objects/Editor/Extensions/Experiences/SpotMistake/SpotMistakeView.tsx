@@ -7,7 +7,7 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { Check, Code, Flag, MagnifyingGlass, PencilSimple, TextAlignLeft, X } from '@phosphor-icons/react'
+import { Check, Code, Flag, MagnifyingGlass, PencilSimple, TextAlignLeft, X } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { Segmented, SettingsField } from '../../../Blocks/ui/BlockChrome'

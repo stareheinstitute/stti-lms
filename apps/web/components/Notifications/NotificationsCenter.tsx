@@ -13,7 +13,7 @@ import {
   GearSix,
   Trash,
   WarningCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import {
   BulkActionBar,
   BulkActionButton,

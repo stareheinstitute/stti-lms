@@ -23,7 +23,7 @@ import {
   CaretRight,
   SquaresFour,
   UsersThree,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Dialog, DialogContent, DialogTitle } from '@components/ui/dialog'
 import UserAvatar from '@components/Objects/UserAvatar'
 import { useLHSession } from '@components/Contexts/LHSessionContext'

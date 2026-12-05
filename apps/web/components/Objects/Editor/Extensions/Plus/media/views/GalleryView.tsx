@@ -8,7 +8,16 @@
 import React from 'react'
 import { createPortal } from 'react-dom'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { ArrowsOut, CaretLeft, CaretRight, Images, Plus, SlidersHorizontal, Trash, Warning } from '@phosphor-icons/react'
+import {
+  ArrowsOut,
+  CaretLeft,
+  CaretRight,
+  Images,
+  Plus,
+  SlidersHorizontal,
+  Trash,
+  Warning,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import EditorBlockFrame from '../../../../Blocks/ui/EditorBlockFrame'

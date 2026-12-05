@@ -2,7 +2,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { ArrowSquareOut, ShieldCheck, UsersThree } from '@phosphor-icons/react'
+import { ArrowSquareOut, ShieldCheck, UsersThree } from '@/lib/icons'
 import {
   DropdownMenuItem,
   DropdownMenuLabel,

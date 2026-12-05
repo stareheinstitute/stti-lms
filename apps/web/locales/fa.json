@@ -5591,7 +5591,28 @@
       "ai_credits": "اعتبار هوش مصنوعی",
       "used": "استفاده شده",
       "no_credits_remaining": "هیچ اعتباری باقی نمانده است",
-      "includes_purchased": "شامل {{count}} خریداری شده"
+      "includes_purchased": "شامل {{count}} خریداری شده",
+      "waiting": {
+        "title": "در انتظار شما",
+        "all_notifications": "همهٔ اعلان‌ها",
+        "empty_title": "چیزی در انتظار نیست",
+        "empty_text": "ارسال‌های تازه، درخواست‌های پیوستن، اعضای تأییدنشده و پیش‌نویس‌ها اینجا دیده می‌شوند.",
+        "load_error": "بخشی از فهرست شما بارگیری نشد.",
+        "done": "علامت‌گذاری به‌عنوان انجام‌شده",
+        "open": "باز کردن",
+        "verify": "تأیید",
+        "review": "بررسی",
+        "member_meta": "ایمیل تأیید نشده",
+        "draft_meta": "دورهٔ پیش‌نویس",
+        "site_changes": "وب‌سایت شما تغییرات منتشرنشده دارد",
+        "site_unpublished": "صفحهٔ اصلی شما منتشر نشده است",
+        "show_all": "نمایش همه ({{total}})",
+        "show_less": "نمایش کمتر",
+        "copy_link": "کپی پیوند",
+        "link_copied": "پیوند کپی شد",
+        "more_members_one": "{{count}} عضو دیگر برای تأیید",
+        "more_members_other": "{{count}} عضو دیگر برای تأیید"
+      }
     },
     "courses": {
       "title": "دوره‌ها",

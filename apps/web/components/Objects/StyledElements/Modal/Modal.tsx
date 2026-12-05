@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft } from '@phosphor-icons/react'
+import { ArrowLeft } from '@/lib/icons'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@components/ui/dialog"
 import { cn } from "@/lib/utils"
 import { buttonClass } from "@components/Dashboard/Shared/DashKit/buttons"

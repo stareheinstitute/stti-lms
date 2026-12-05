@@ -16,7 +16,7 @@ import {
   PencilSimpleLine,
   Sparkle,
   Users,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import { Button, Chip, buttonClass, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'

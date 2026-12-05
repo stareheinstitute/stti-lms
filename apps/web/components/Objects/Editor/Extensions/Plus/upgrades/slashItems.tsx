@@ -3,7 +3,7 @@
  the author's language) and an inline formula.
 */
 import React from 'react'
-import { CursorClick, Sigma } from '@phosphor-icons/react'
+import { CursorClick, Sigma } from '@/lib/icons'
 import i18n from '@/lib/i18n'
 import type { SlashCommandItem } from '../types'
 import { starterButtonGroup } from './upgradesModel'

@@ -6,7 +6,23 @@ import { getUserAvatarMediaDirectory } from '@services/media/media';
 import { apiFetch } from '@services/utils/ts/requests';
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query/keys';
-import { Pulse, SealCheck, ChartBar, CheckCircle, CaretDoubleUp, Clock, Fire, ChartLine, Medal, ChatsCircle, Minus, Sparkle, Target, TrendUp, Trophy } from '@phosphor-icons/react'
+import {
+  Pulse,
+  SealCheck,
+  ChartBar,
+  CheckCircle,
+  CaretDoubleUp,
+  Clock,
+  Fire,
+  ChartLine,
+  Medal,
+  ChatsCircle,
+  Minus,
+  Sparkle,
+  Target,
+  TrendUp,
+  Trophy,
+} from '@/lib/icons'
 import React, { useMemo } from 'react';
 import {
     Area,

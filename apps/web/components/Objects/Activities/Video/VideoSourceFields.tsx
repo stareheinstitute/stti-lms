@@ -7,7 +7,7 @@
 */
 import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link as LinkIcon, Play, UploadSimple } from '@phosphor-icons/react'
+import { Link as LinkIcon, Play, UploadSimple } from '@/lib/icons'
 import { INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { cn } from '@/lib/utils'
 import { detectVideoLink, videoServiceNames, type VideoLinkMatch } from './providers/registry'

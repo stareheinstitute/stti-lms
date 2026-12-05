@@ -27,7 +27,14 @@ describe('first run', () => {
 
   test('the launch plan card offers Watch and Do it with the step video', () => {
     const card = read('components/Dashboard/Onboarding/OnboardingHomeCard.tsx')
-    for (const s of ["onb2.checklist.watch", "onb2.checklist.do_it", 'onboardingVideo(', 'OnboardingVideo', 'LaunchFinale']) expect(card).toContain(s)
+    for (const s of ["onb2.checklist.watch", "onb2.checklist.do_it", 'onboardingVideo(', 'OnboardingVideo']) expect(card).toContain(s)
+  })
+
+  test('the setup cards leave the home page once setup is complete', () => {
+    const card = read('components/Dashboard/Onboarding/OnboardingHomeCard.tsx')
+    expect(card).toContain('const shown = loaded && !dismissed && !allCompleted && !!currentStep')
+    expect(card).not.toContain('LaunchFinale')
+    expect(read('components/Dashboard/Onboarding/WelcomeTourCard.tsx')).toContain('dismissed || allCompleted) return null')
   })
 
   test('every setup step has a guide video', () => {

@@ -1,4 +1,4 @@
-import { Files } from '@phosphor-icons/react'
+import { Files } from '@/lib/icons'
 import type { SearchMeta } from '@/lib/dashboard-search/types'
 
 export const searchMeta: SearchMeta = {

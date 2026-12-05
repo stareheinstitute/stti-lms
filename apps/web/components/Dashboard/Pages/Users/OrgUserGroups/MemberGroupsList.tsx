@@ -2,7 +2,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarBlank, X } from '@phosphor-icons/react'
+import { CalendarBlank, X } from '@/lib/icons'
 import { formatDate, ugKeys, useUG } from './groupsApi'
 import { GroupTile, SourceChips } from './ugUi'
 

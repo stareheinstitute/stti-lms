@@ -18,7 +18,16 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { ArrowCounterClockwise, ArrowsClockwise, Check, Image as ImageIcon, Tag, Trash, Tray, X } from '@phosphor-icons/react'
+import {
+  ArrowCounterClockwise,
+  ArrowsClockwise,
+  Check,
+  Image as ImageIcon,
+  Tag,
+  Trash,
+  Tray,
+  X,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'

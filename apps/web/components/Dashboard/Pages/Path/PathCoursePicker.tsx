@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Books, Check, Plus, MagnifyingGlass, X } from '@phosphor-icons/react'
+import { Books, Check, Plus, MagnifyingGlass, X } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import { BTN_PRIMARY, BTN_SECONDARY, Chip } from '@components/Dashboard/Shared/DashKit/DashKit'

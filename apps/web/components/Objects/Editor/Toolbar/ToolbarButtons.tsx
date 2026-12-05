@@ -1,5 +1,5 @@
-import { DividerVerticalIcon } from '@radix-ui/react-icons'
 import {
+  DividerVerticalIcon,
   ArrowCounterClockwise,
   ArrowClockwise,
   Books,
@@ -41,7 +41,7 @@ import {
   VideoCamera,
   Warning,
   XCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { SiYoutube } from '@icons-pack/react-simple-icons'
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import { EDITOR_EVENTS, emitEditorEvent } from '../Templates/templateContent'

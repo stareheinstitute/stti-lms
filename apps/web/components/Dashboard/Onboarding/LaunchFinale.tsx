@@ -1,7 +1,16 @@
 'use client'
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { CheckCircle, Copy, Check, ArrowUpRight, Certificate, ChartLineUp, PlusCircle, CaretRight } from '@phosphor-icons/react'
+import {
+  CheckCircle,
+  Copy,
+  Check,
+  ArrowUpRight,
+  Certificate,
+  ChartLineUp,
+  PlusCircle,
+  CaretRight,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getAbsoluteUriWithOrg, getUriWithOrg } from '@services/config/config'

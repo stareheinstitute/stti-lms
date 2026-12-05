@@ -4,7 +4,26 @@ import type { TFunction } from 'i18next'
 import React, { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { BellRinging, CalendarCheck, CalendarDots, Check, CaretDown, Eye, Hourglass, LinkSimple, ListChecks, Repeat, SlidersHorizontal, Star, Timer, UserCheck, Users, Lightning, Flag, TreeStructure } from '@phosphor-icons/react'
+import {
+  BellRinging,
+  CalendarCheck,
+  CalendarDots,
+  Check,
+  CaretDown,
+  Eye,
+  Hourglass,
+  LinkSimple,
+  ListChecks,
+  Repeat,
+  SlidersHorizontal,
+  Star,
+  Timer,
+  UserCheck,
+  Users,
+  Lightning,
+  Flag,
+  TreeStructure,
+} from '@/lib/icons'
 import { Switch } from '@components/ui/switch'
 import { useCourse } from '@components/Contexts/CourseContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'

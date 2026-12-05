@@ -15,7 +15,7 @@ import {
   Circuitry,
   Garage,
   Newspaper,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 
 export interface DashboardMenuItem {
   id: string

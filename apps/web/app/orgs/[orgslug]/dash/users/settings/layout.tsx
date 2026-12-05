@@ -2,7 +2,7 @@
 import React, { use } from 'react'
 import { useSelectedLayoutSegment } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { Users } from '@phosphor-icons/react'
+import { Users } from '@/lib/icons'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import { DashTabBar } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
 import { useSectionTabs } from '@components/Navigation/useSectionTabs'

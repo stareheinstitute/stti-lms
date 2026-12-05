@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { Draggable, Droppable } from '@hello-pangea/dnd'
-import { FileVideo, FileText, Image, Music, GripVertical } from 'lucide-react'
+import { FileVideo, FileText, Image, Music, GripVertical } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { UploadedFileInfo } from '@services/courses/migration'
 

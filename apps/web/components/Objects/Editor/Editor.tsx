@@ -4,7 +4,7 @@ import { useBlockTheme } from '@components/Objects/Activities/BlockTheme/BlockTh
 import dynamic from 'next/dynamic'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-// ToolbarButtons pulls in @phosphor-icons/react (~360KB) and only renders
+// ToolbarButtons is heavy and only renders
 // after the editor is interactive; defer it so it doesn't block first paint.
 const ToolbarButtons = dynamic(
   () => import('./Toolbar/ToolbarButtons').then((m) => m.ToolbarButtons),
@@ -12,7 +12,7 @@ const ToolbarButtons = dynamic(
 )
 import { motion } from 'motion/react'
 import Image from 'next/image'
-import { SlashIcon } from '@radix-ui/react-icons'
+import { SlashIcon, Eye, Warning, CircleNotch, House } from '@/lib/icons'
 import { AIButton, AIMark } from '@components/Objects/AI/AIBrand'
 import {
   AIEditorStateTypes,
@@ -31,7 +31,6 @@ import ImageBlock from './Extensions/Image/ImageBlock'
 import Youtube from '@tiptap/extension-youtube'
 import VideoBlock from './Extensions/Video/VideoBlock'
 import AudioBlock from './Extensions/Audio/AudioBlock'
-import { Eye, Warning, CircleNotch } from '@phosphor-icons/react'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import PDFBlock from './Extensions/PDF/PDFBlock'
 import H5PBlock from './Extensions/H5P/H5PBlock'
@@ -107,7 +106,6 @@ import {
 } from './unsavedChangesGuard'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import { isWhiteLabelPlan } from '@services/plans/plans'
-import { House } from '@phosphor-icons/react'
 import OrgSquareLogo, { OrgInitial } from '@components/Objects/Org/OrgSquareLogo'
 
 interface ConflictInfo {

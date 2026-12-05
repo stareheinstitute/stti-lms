@@ -1,7 +1,16 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { BookOpen, Certificate, ClockCounterClockwise, Exam, Lightning, Pulse, TrendUp, Warning } from '@phosphor-icons/react'
+import {
+  BookOpen,
+  Certificate,
+  ClockCounterClockwise,
+  Exam,
+  Lightning,
+  Pulse,
+  TrendUp,
+  Warning,
+} from '@/lib/icons'
 import { formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { Skeleton } from '@/design'
 import type { MemberSummary } from '@services/organizations/memberPanel'

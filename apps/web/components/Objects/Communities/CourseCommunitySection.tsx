@@ -6,7 +6,7 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 
 dayjs.extend(relativeTime)
-import { MessageCircle, ArrowRight, ChevronUp } from 'lucide-react'
+import { MessageCircle, ArrowRight, ChevronUp } from '@/lib/icons'
 import { getUriWithOrg } from '@services/config/config'
 import { Community, getCommunityByCourse } from '@services/communities/communities'
 import { DiscussionWithAuthor, getDiscussions } from '@services/communities/discussions'
@@ -67,7 +67,7 @@ export function CourseCommunitySection({ courseUuid, orgslug }: CourseCommunityS
             className="flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
           >
             {t('communities.course_section.view_all')}
-            <ArrowRight size={14} />
+            <ArrowRight data-dir-flip="" size={14} />
           </Link>
         </div>
 

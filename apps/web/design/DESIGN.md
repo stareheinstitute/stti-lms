@@ -109,7 +109,7 @@ A dashboard list page, top to bottom:
 
 ```tsx
 <DashPage bottom="xl">                     {/* px-4 sm:px-10, gap-5, min-w-0 */}
-  <DashPageHeader breadcrumbs={…} title={t('…')} subtitle={t('…')} actions={<Button variant="primary" icon={<Plus size={14} weight="bold" />}>…</Button>} />
+  <DashPageHeader breadcrumbs={…} title={t('…')} subtitle={t('…')} actions={<Button variant="primary" icon={<Plus size={14} />}>…</Button>} />
   <div className={recipes.statGrid}>        {/* 2 cols on phones, 4 from lg */}
     <StatCard icon={<BookOpen size={18} />} iconClass="bg-sky-50 text-sky-600" label={…} value={count ?? null} />
   </div>
@@ -152,8 +152,7 @@ cobalt only for the current page and main actions.
 - `lib/navigation/dashboardNav.ts` is the one list of dashboard destinations,
   their pages, the Create actions and who sees what. The sidebar, the phone menu
   and the settings tab bars read it; add a page there and nowhere else.
-- The current page wears `lh-nav-current` (styles/brand.css), with a filled
-  icon. Never a side bar.
+- The current page wears `lh-nav-current` (styles/brand.css). Never a side bar.
 - Every control has a visible label, except search, calendar, inbox and the
   avatar, which have tooltips and accessible names. Nothing depends on hover.
 - A list of pages appears once per screen: on desktop the open sidebar lists a
@@ -169,6 +168,31 @@ cobalt only for the current page and main actions.
 **The crest** identifies the institute. It is not decoration, an icon, a
 watermark or the AI symbol: at most one per screen, never below 28px
 (`BrandTile` chooses between it and the organization's own logo).
+
+## Icons
+
+One set: Doodle Icons, hand-drawn single-weight lines in the colour of the text
+around them. `lib/icons` is the only module that knows that: `index.ts` names
+every icon the app uses, `drawn.tsx` holds the glyphs the set lacks (plus,
+spinner, people, open book, text formatting) drawn to match. `weight="fill"`
+changes only star, heart and circle, so never rely on it to show a state: pair
+the state with colour, a background or text. Directional icons that must mirror
+in right-to-left take `rtl:rotate-180` or `data-dir-flip`.
+
+## Dashboard home
+
+The page answers one question: what is waiting for me. In order: the header, a
+single thin strip of counts, then **Waiting for you** at two thirds width with
+recent courses and a small website box beside it.
+
+- `lib/dashboard/waitingWork.ts` decides what counts as waiting and in what
+  order. Add a new kind of work there, with its row in `WaitingPanel`.
+- Every row has one action. A row leaves when the work is done (or its
+  notification is marked done), folding out; that is the page's only motion.
+- No plan, usage, feature or finished-setup cards. Counts are a strip, not
+  tiles with coloured icons. No decorative backdrop.
+- Setup panels (first course, welcome tour, setup steps) show only while the
+  school is still being set up.
 
 ## States
 
@@ -237,7 +261,9 @@ const [section, setSection] = useSubTab('general', SECTIONS)
 <CaretRight size={16} className="ml-auto" />
 ```
 
-- Do use Phosphor icons at the sizes in `tokens.icon`; don't mix icon sets.
+- Do import icons from `@/lib/icons` (the Doodle Icons set, plus a few glyphs
+  drawn to match) at the sizes in `tokens.icon`. Don't import an icon library in
+  a page or component; add a name to `lib/icons/index.ts` instead.
 - Do translate every string (`t('…')`, all 22 locales); the dev style guide is
   the only English-only page.
 - Don't add new `components/ui/*` (shadcn) looks to dashboard pages; DashKit

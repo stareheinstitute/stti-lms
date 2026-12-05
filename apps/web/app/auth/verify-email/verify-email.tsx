@@ -1,6 +1,6 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
-import { CheckCircle, WarningCircle } from '@phosphor-icons/react'
+import { CheckCircle, WarningCircle } from '@/lib/icons'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { verifyEmail } from '@services/auth/auth'

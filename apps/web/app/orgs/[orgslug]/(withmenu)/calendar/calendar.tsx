@@ -19,7 +19,7 @@ import {
   Megaphone,
   RotateCw,
   Video,
-} from 'lucide-react'
+} from '@/lib/icons'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import TypeOfContentTitle from '@components/Objects/StyledElements/Titles/TypeOfContentTitle'
 import ListShortcuts from '@components/Objects/Shortcuts/ListShortcuts'
@@ -586,7 +586,7 @@ export default function CalendarClient({ orgslug, orgId }: { orgslug: string; or
           <TypeOfContentTitle title={t('calendar.title')} type="cal" />
           <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-100 bg-gray-50/30 px-4 py-12">
             <div className="mb-4 rounded-full bg-white p-4 nice-shadow">
-              <LogIn className="h-8 w-8 text-gray-300" strokeWidth={1.5} />
+              <LogIn data-dir-flip="" className="h-8 w-8 text-gray-300" strokeWidth={1.5} />
             </div>
             <h1 className="mb-2 text-center text-xl font-bold text-gray-600">{t('calendar.sign_in_title')}</h1>
             <p className="max-w-xs text-center text-gray-400">{t('calendar.sign_in_body')}</p>
@@ -630,10 +630,10 @@ export default function CalendarClient({ orgslug, orgId }: { orgslug: string; or
         <div className="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => goTo(addMonths(cursor, -1))} className={navBtn} aria-label={t('calendar.previous_month')}>
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft data-dir-flip="" className="h-4 w-4" />
             </button>
             <button type="button" onClick={() => goTo(addMonths(cursor, 1))} className={navBtn} aria-label={t('calendar.next_month')}>
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight data-dir-flip="" className="h-4 w-4" />
             </button>
             <button
               type="button"

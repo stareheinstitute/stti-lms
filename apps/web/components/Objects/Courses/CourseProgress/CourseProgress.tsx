@@ -1,6 +1,20 @@
 import React, { useState, useEffect } from 'react'
-import { Check, Square, ArrowRight, Folder, FileText, Video, Layers, BookOpenCheck, Package, Puzzle, Globe, Radio, Zap } from 'lucide-react'
-import { MarkdownLogo } from '@phosphor-icons/react'
+import {
+  Check,
+  Square,
+  ArrowRight,
+  Folder,
+  FileText,
+  Video,
+  Layers,
+  BookOpenCheck,
+  Package,
+  Puzzle,
+  Globe,
+  Radio,
+  Zap,
+  MarkdownLogo,
+} from '@/lib/icons'
 import { getUriWithOrg } from '@services/config/config'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
@@ -110,7 +124,7 @@ const CourseProgress: React.FC<CourseProgressProps> = ({ course, orgslug, isOpen
                         </span>
                       </div>
                     </div>
-                    <ArrowRight size={16} className="text-gray-400 group-hover:text-gray-600" />
+                    <ArrowRight data-dir-flip="" size={16} className="text-gray-400 group-hover:text-gray-600" />
                   </div>
                 </Link>
               )

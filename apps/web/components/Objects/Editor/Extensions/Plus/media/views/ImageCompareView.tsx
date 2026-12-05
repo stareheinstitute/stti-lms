@@ -7,7 +7,14 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { ArrowsClockwise, ArrowsDownUp, ArrowsLeftRight, Image as ImageIcon, SlidersHorizontal, SquareSplitHorizontal } from '@phosphor-icons/react'
+import {
+  ArrowsClockwise,
+  ArrowsDownUp,
+  ArrowsLeftRight,
+  Image as ImageIcon,
+  SlidersHorizontal,
+  SquareSplitHorizontal,
+} from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import EditorBlockFrame from '../../../../Blocks/ui/EditorBlockFrame'
 import { BlockPopover, BlockToolbarButton, CommitInput, Segmented, SettingsField } from '../../../../Blocks/ui/BlockChrome'

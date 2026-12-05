@@ -5,7 +5,15 @@
  empty state.
 */
 import React from 'react'
-import { ChartBar, ChartLineUp, Images, Paperclip, Quotes, SquareSplitHorizontal, TextIndent } from '@phosphor-icons/react'
+import {
+  ChartBar,
+  ChartLineUp,
+  Images,
+  Paperclip,
+  Quotes,
+  SquareSplitHorizontal,
+  TextIndent,
+} from '@/lib/icons'
 import i18n from '@/lib/i18n'
 import type { SlashCommandItem } from '../types'
 import { sampleChartData } from './chartModel'

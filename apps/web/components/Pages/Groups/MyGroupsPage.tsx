@@ -12,7 +12,7 @@ import {
   Ticket,
   UsersThree,
   Warning,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import { Button, Chip, DashPageHeader, StatCard } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { getUriWithOrg } from '@services/config/config'

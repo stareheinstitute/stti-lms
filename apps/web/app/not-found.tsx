@@ -1,6 +1,6 @@
 import ErrorShell, { ErrorActionRows, ErrorButton } from '@components/Objects/StyledElements/Error/ErrorShell'
 import { GoBackButton, RequestedPath } from '@components/Objects/StyledElements/Error/NotFoundExtras'
-import { HomeIcon } from 'lucide-react'
+import { HomeIcon } from '@/lib/icons'
 
 // Rendered per request, not prerendered. Next 16 answers an unknown Server
 // Action posted to a missing path from the static 404 entry, finds a text/plain

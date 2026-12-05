@@ -1,10 +1,4 @@
-import {
-  Users,
-  UsersThree,
-  ShieldCheck,
-  UserPlus,
-  ClipboardText,
-} from '@phosphor-icons/react'
+import { Users, UsersThree, ShieldCheck, UserPlus, ClipboardText } from '@/lib/icons'
 import type { SearchMeta } from '@/lib/dashboard-search/types'
 
 export const searchMetas: SearchMeta[] = [

@@ -6,7 +6,7 @@
 */
 import React from 'react'
 import type { NodeViewProps } from '@tiptap/react'
-import { ArrowUDownLeft, FileCode, Highlighter, ListNumbers } from '@phosphor-icons/react'
+import { ArrowUDownLeft, FileCode, Highlighter, ListNumbers } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { normalizeHighlightLines } from './codeBlockModel'
 import { CopyButton } from './CopyButton'

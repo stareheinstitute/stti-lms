@@ -4,7 +4,16 @@ import { BlockPopover, BlockToolbarButton, CommitInput, Segmented, SettingsField
 import { safeHref } from '@services/security/url'
 import React, { lazy, Suspense } from 'react'
 const Picker = lazy(() => import('@emoji-mart/react'))
-import { ArrowRight, Link, TextAlignLeft, TextAlignCenter, TextAlignRight, Palette, Smiley, Sliders } from '@phosphor-icons/react'
+import {
+  ArrowRight,
+  Link,
+  TextAlignLeft,
+  TextAlignCenter,
+  TextAlignRight,
+  Palette,
+  Smiley,
+  Sliders,
+} from '@/lib/icons'
 import { twMerge } from 'tailwind-merge'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { useTranslation } from 'react-i18next'

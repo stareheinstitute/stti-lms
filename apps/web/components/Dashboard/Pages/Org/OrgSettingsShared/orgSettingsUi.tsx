@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Info, Warning } from '@phosphor-icons/react'
+import { Info, Warning } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 

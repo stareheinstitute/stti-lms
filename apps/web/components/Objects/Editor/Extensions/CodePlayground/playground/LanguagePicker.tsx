@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
-import { CaretDown, Check, MagnifyingGlass } from '@phosphor-icons/react'
+import { CaretDown, Check, MagnifyingGlass } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { PLAYGROUND_LANGUAGES } from '../languages'

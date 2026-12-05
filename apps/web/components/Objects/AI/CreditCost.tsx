@@ -1,13 +1,11 @@
 'use client'
 // One way to show AI credits everywhere: the same icon and wording before a
 // request ("About 12 credits") and after it ("Used 7 credits"), plus the
-// low-balance and out-of-credits notices. Numbers come from the API (prices
+// out-of-credits notice. Numbers come from the API (prices
 // table, X-AI-Credits-Used, stream `credits`); this file never invents them.
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Lightning, Warning } from '@phosphor-icons/react'
-import { useAICredits } from '@components/Hooks/useAICredits'
-import type { AIBalanceState } from '@services/ai/credits'
+import { Lightning } from '@/lib/icons'
 
 type Tone = 'light' | 'dark'
 
@@ -76,46 +74,6 @@ export function OutOfCreditsNotice({ tone = 'light', className = '' }: { tone?: 
           {t('ai_credits.out.body', { defaultValue: 'AI features are paused until you add credits or move to a plan with more.' })}
         </p>
       </div>
-    </div>
-  )
-}
-
-/**
- * Low-balance warning (<= 20% left: low, <= 5%: critical) or the out-of-credits
- * notice. Renders nothing while the balance is fine or unlimited.
- */
-export function AICreditsBalanceNotice({
-  tone = 'light',
-  className = '',
-  state: stateOverride,
-}: {
-  tone?: Tone
-  className?: string
-  state?: AIBalanceState
-}) {
-  const { t } = useTranslation()
-  const { credits, state: fetched } = useAICredits()
-  const state = stateOverride ?? fetched
-  if (state === 'empty') return <OutOfCreditsNotice tone={tone} className={className} />
-  if (state !== 'low' && state !== 'critical') return null
-  const remaining = typeof credits?.remaining_credits === 'number' ? credits.remaining_credits : null
-  const critical = state === 'critical'
-  const dark = tone === 'dark'
-  const palette = dark
-    ? critical
-      ? 'bg-rose-500/[0.08] ring-rose-300/20 text-rose-100/90'
-      : 'bg-amber-400/[0.08] ring-amber-200/20 text-amber-100/90'
-    : critical
-      ? 'bg-rose-50 ring-rose-200 text-rose-800'
-      : 'bg-amber-50 ring-amber-200 text-amber-900'
-  return (
-    <div role="status" data-testid={`credits-${state}`} className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[13px] ring-1 ring-inset ${palette} ${className}`}>
-      <Warning size={14} weight="fill" className="flex-none" />
-      <span className="flex-1 min-w-0">
-        {critical
-          ? t('ai_credits.low.critical', { count: remaining ?? 0, defaultValue: 'Almost out of AI credits: {{count}} left.' })
-          : t('ai_credits.low.warning', { count: remaining ?? 0, defaultValue: 'AI credits are running low: {{count}} left.' })}
-      </span>
     </div>
   )
 }

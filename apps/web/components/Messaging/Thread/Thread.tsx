@@ -24,7 +24,7 @@ import {
   UserPlus,
   WarningCircle,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { Button, buttonClass, useStoredState } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { MessagesPage, messageOrder, messagingKeys, useMessaging } from '@components/Messaging/MessagingProvider'
 import { useAgents, useConversations } from '@components/Messaging/hooks'

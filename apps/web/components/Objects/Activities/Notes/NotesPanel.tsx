@@ -1,7 +1,7 @@
 'use client'
 import React, { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleNotch, Clock, Lock, Notepad, Plus, WarningCircle, X } from '@phosphor-icons/react'
+import { CircleNotch, Clock, Lock, Notepad, Plus, WarningCircle, X } from '@/lib/icons'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
 import { formatRelative } from '@/lib/format'
 import { countWords, formatTimestamp, isEmptyDoc } from '@/lib/notes/noteMarkdown'

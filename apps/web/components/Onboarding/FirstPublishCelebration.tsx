@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
-import { Check, Copy, RocketLaunch, UserPlus, ArrowUpRight } from '@phosphor-icons/react'
+import { Check, Copy, RocketLaunch, UserPlus, ArrowUpRight } from '@/lib/icons'
 import { Button, INPUT, buttonClass } from '@/design'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { getUriWithOrg } from '@services/config/config'

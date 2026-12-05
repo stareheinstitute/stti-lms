@@ -4,7 +4,20 @@ import { useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { ArrowsDownUp, Books, CheckCircle, Copy, DownloadSimple, Eye, EyeSlash, Tray, Lock, Plus, Trash, Users } from '@phosphor-icons/react'
+import {
+  ArrowsDownUp,
+  Books,
+  CheckCircle,
+  Copy,
+  DownloadSimple,
+  Eye,
+  EyeSlash,
+  Tray,
+  Lock,
+  Plus,
+  Trash,
+  Users,
+} from '@/lib/icons'
 import AuthenticatedClientElement from '@components/Security/AuthenticatedClientElement'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import CatalogPagination, { useCatalogPagination } from '@components/Objects/Catalog/CatalogPagination'

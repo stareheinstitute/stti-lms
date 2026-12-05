@@ -1,8 +1,20 @@
 import { NodeViewProps, NodeViewWrapper } from '@tiptap/react'
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import {
-  Link as LinkIcon, DotsSixVertical, DotsSix, TextAlignCenter, TextAlignLeft, Code, Trash, PencilSimple, Cube, Crop, ArrowSquareOut, Scissors, VideoCamera,
-} from '@phosphor-icons/react'
+  Link as LinkIcon,
+  DotsSixVertical,
+  DotsSix,
+  TextAlignCenter,
+  TextAlignLeft,
+  Code,
+  Trash,
+  PencilSimple,
+  Cube,
+  Crop,
+  ArrowSquareOut,
+  Scissors,
+  VideoCamera,
+} from '@/lib/icons'
 import toast from 'react-hot-toast'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { sanitizeEmbedCode, urlEmbedSandboxFor } from '@/lib/media/embedSanitize'

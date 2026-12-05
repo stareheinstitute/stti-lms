@@ -10,7 +10,7 @@
 */
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Flag, FlagCheckered, Warning } from '@phosphor-icons/react'
+import { Flag, FlagCheckered, Warning } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { MAP, MapLayout, ScenarioData, ScenarioReport, choiceLetter, excerpt, isEnding, layoutScenario, startIdOf, stepById } from './scenarioModel'
 

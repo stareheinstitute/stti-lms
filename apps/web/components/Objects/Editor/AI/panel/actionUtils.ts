@@ -22,7 +22,7 @@ import {
   TextAa,
   Translate,
   Wheelchair,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import type { QuickActionId } from '../engine/actions'
 
 export const ACTION_ICONS: Record<QuickActionId, React.ComponentType<any>> = {

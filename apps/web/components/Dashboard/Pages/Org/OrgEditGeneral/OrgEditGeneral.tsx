@@ -23,7 +23,7 @@ import {
   ToggleRight,
   Translate,
   WarningCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import {
   updateOrganization,
   updateOrgDefaultLanguageConfig,

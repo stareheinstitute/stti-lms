@@ -11,7 +11,7 @@ import {
   CheckCircle,
   Info,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'

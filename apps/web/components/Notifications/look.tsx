@@ -1,7 +1,7 @@
 'use client'
 
-import type { Icon } from '@phosphor-icons/react'
 import {
+  type Icon,
   BookOpen,
   Broadcast,
   ChalkboardSimple,
@@ -24,7 +24,7 @@ import {
   UsersThree,
   VideoCamera,
   WarningCircle,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 
 // One quiet icon per category (monochrome; rows stay neutral like Messages).
 const CATEGORY_ICON: Record<string, Icon> = {

@@ -3,7 +3,7 @@ import { getPlatformHomeUri, getPlatformUrl } from '@services/config/config'
 import { signOut } from '@components/Contexts/AuthContext'
 import { openFeedbackDialog, isReportingAvailable } from '@lib/errors/report'
 import type { ResolutionKind } from '@lib/errors/types'
-import { ArrowLeft, HomeIcon, LifeBuoy, LogIn, LogOut, MessageSquareWarning, RefreshCcw } from 'lucide-react'
+import { ArrowLeft, HomeIcon, LifeBuoy, LogIn, LogOut, MessageSquareWarning, RefreshCcw } from '@/lib/icons'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -78,7 +78,7 @@ export default function ErrorActions({ resolutions, reset, eventId, loginNext }:
             icon={<RefreshCcw size={15} />} />
         )
       case 'login':
-        return <ErrorButton key={kind} href={loginHref} variant={variant} label={t('errors.actions.log_back_in')} icon={<LogIn size={15} />} />
+        return <ErrorButton key={kind} href={loginHref} variant={variant} label={t('errors.actions.log_back_in')} icon={<LogIn data-dir-flip="" size={15} />} />
       case 'home':
         return (
           <ErrorButton key={kind} href={homeHref} variant={variant} label={t('common.home')}
@@ -94,7 +94,7 @@ export default function ErrorActions({ resolutions, reset, eventId, loginNext }:
       case 'signout':
         return (
           <ErrorButton key={kind} onClick={doSignOut} disabled={signingOut} variant="subtle"
-            label={signingOut ? t('errors.actions.signing_out') : t('common.sign_out')} icon={<LogOut size={14} />} />
+            label={signingOut ? t('errors.actions.signing_out') : t('common.sign_out')} icon={<LogOut data-dir-flip="" size={14} />} />
         )
       case 'report':
         if (!isReportingAvailable()) return null

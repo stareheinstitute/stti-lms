@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Buildings, X } from '@phosphor-icons/react'
+import { Buildings, X } from '@/lib/icons'
 import {
   detailHref,
   displayUrl,

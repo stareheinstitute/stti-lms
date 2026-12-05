@@ -2,16 +2,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import {
-  MessageCircle,
-  Plus,
-  Globe,
-  Lock,
-  Settings,
-  Calendar,
-  BookOpen,
-  ChevronRight,
-} from 'lucide-react'
+import { MessageCircle, Plus, Globe, Lock, Settings, Calendar, BookOpen, ChevronRight } from '@/lib/icons'
 import { Community } from '@services/communities/communities'
 import { getCommunityThumbnailMediaDirectory, getCourseThumbnailMediaDirectory } from '@services/media/media'
 import { useCommunityRights } from '@components/Hooks/useCommunityRights'
@@ -160,7 +151,7 @@ export function CommunitySidebar({
                     </p>
                   )}
                 </div>
-                <ChevronRight size={16} className="text-gray-400 group-hover:text-indigo-600 transition-colors flex-shrink-0" />
+                <ChevronRight data-dir-flip="" size={16} className="text-gray-400 group-hover:text-indigo-600 transition-colors flex-shrink-0" />
               </div>
             </Link>
           </div>

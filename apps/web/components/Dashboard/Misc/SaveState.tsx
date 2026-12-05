@@ -8,7 +8,7 @@ import {
 } from '@components/Contexts/CourseContext'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
-import { Check, FloppyDisk, WarningCircle } from '@phosphor-icons/react'
+import { Check, FloppyDisk, WarningCircle } from '@/lib/icons'
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { updateCourse } from '@services/courses/courses'

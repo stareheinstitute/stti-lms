@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { X } from '@phosphor-icons/react';
+import { X } from '@/lib/icons';
 
 interface MiniInfoTooltipProps {
   icon?: React.ReactNode;

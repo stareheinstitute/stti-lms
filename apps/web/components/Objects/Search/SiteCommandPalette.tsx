@@ -12,7 +12,7 @@ import {
   MagnifyingGlass,
   SquaresFour,
   X,
-} from '@phosphor-icons/react'
+} from '@/lib/icons'
 
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'

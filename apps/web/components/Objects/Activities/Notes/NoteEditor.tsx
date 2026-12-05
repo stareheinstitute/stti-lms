@@ -5,7 +5,7 @@ import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import { TaskItem, TaskList } from '@tiptap/extension-list'
-import { Check, CheckSquare, LinkSimple, ListBullets, ListNumbers, TextB, TextItalic, X } from '@phosphor-icons/react'
+import { Check, CheckSquare, LinkSimple, ListBullets, ListNumbers, TextB, TextItalic, X } from '@/lib/icons'
 import type { NoteDoc } from '@services/notes/notes'
 
 /**

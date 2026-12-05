@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarClock, Hourglass, Link2, ListChecks, PlayCircle, TimerOff } from 'lucide-react'
+import { CalendarClock, Hourglass, Link2, ListChecks, PlayCircle, TimerOff } from '@/lib/icons'
 import { DripLockReason, timeUntil } from '@/lib/drip'
 
 type DripInfo = {

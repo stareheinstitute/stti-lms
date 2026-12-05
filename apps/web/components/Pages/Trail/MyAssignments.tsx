@@ -2,7 +2,15 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { Backpack, CalendarBlank, CaretRight, CheckCircle, Hourglass, PaperPlaneTilt, Warning } from '@phosphor-icons/react'
+import {
+  Backpack,
+  CalendarBlank,
+  CaretRight,
+  CheckCircle,
+  Hourglass,
+  PaperPlaneTilt,
+  Warning,
+} from '@/lib/icons'
 import { getUriWithOrg } from '@services/config/config'
 import { Chip, formatRelative, type ChipTone } from '@components/Dashboard/Shared/DashKit/DashKit'
 import type { MyAssignment } from '@services/courses/assignments'

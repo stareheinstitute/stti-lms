@@ -1,8 +1,16 @@
 import { NodeViewProps, NodeViewWrapper } from '@tiptap/react'
 import { Node } from '@tiptap/core'
 import {
-  VideoCamera, ArrowsOut, ArrowsClockwise, ArrowsHorizontal, Trash, Timer, ListNumbers, Plus, X,
-} from '@phosphor-icons/react'
+  VideoCamera,
+  ArrowsOut,
+  ArrowsClockwise,
+  ArrowsHorizontal,
+  Trash,
+  Timer,
+  ListNumbers,
+  Plus,
+  X,
+} from '@/lib/icons'
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'

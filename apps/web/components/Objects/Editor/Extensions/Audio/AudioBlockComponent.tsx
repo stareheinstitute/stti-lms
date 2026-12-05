@@ -4,9 +4,24 @@ import { CreditCost } from '@components/Objects/AI/CreditCost'
 import { useAICreditPrices, useRefreshAICredits } from '@components/Hooks/useAICredits'
 import { minutesFromText } from '@services/ai/credits'
 import {
-  CircleNotch, Headphones, UploadSimple, WarningCircle, Play, Pause, MusicNote, Radio, List,
-  SkipBack, SkipForward, Clock, Users
-} from '@phosphor-icons/react'
+  CircleNotch,
+  Headphones,
+  UploadSimple,
+  WarningCircle,
+  Play,
+  Pause,
+  MusicNote,
+  Radio,
+  List,
+  SkipBack,
+  SkipForward,
+  Clock,
+  Users,
+  ArrowsHorizontal,
+  Article,
+  Trash,
+  ArrowCounterClockwise,
+} from '@/lib/icons'
 import { AIButton, AIMark } from '@components/Objects/AI/AIBrand'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
@@ -31,7 +46,6 @@ import { normalizeUserUrl } from '../../Blocks/embeds/embedProviders'
 import { libraryMediaNodeAttrs } from '../../Blocks/media/librarySnapshot'
 import { uploadErrorText } from '../../Blocks/media/uploadMessages'
 import { deleteBlock, replaceBlock } from '../../Blocks/nodeViewUtils'
-import { ArrowsHorizontal, Article, Trash, ArrowCounterClockwise } from '@phosphor-icons/react'
 
 // The AI tab/mode icon: the brand mark sized like the Phosphor icons around it.
 const AITabIcon = ({ size = 14 }: { size?: number }) => <AIMark size={size} alt="" />

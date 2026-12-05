@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Hexagon, Smiley, Trash } from '@phosphor-icons/react'
+import { Hexagon, Smiley, Trash } from '@/lib/icons'
 import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import { EmojiPickerPanel } from '@components/Messaging/ui/EmojiPicker'
 import { Button } from '@components/Dashboard/Shared/DashKit/DashKit'

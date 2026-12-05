@@ -5,7 +5,7 @@ import { useAssignmentsTask, useAssignmentsTaskDispatch } from '@components/Cont
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal';
 import { deleteAssignmentTask } from '@services/courses/assignments';
-import { ClipboardText, TextT, Trash } from '@phosphor-icons/react'
+import { ClipboardText, TextT, Trash } from '@/lib/icons'
 import React from 'react'
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
