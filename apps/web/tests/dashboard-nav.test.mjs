@@ -7,6 +7,7 @@ import {
   currentPageId,
   developerPages,
   isCurrentPath,
+  usersPages,
 } from "../lib/navigation/dashboardNav.ts";
 import { reachableHelpLinks } from "../lib/navigation/helpLinks.ts";
 import { fitLinks } from "../lib/navigation/fitLinks.ts";
@@ -113,7 +114,7 @@ describe("one list of pages", () => {
   test("each settings tab bar is built from the same pages the sidebar shows", async () => {
     const { readFileSync } = await import("node:fs");
     const layout = (name) => readFileSync(`app/orgs/[orgslug]/dash/${name}/layout.tsx`, "utf8");
-    expect(layout("users/settings")).toContain("useSectionTabs(params.orgslug, USERS_PAGES, segment)");
+    expect(layout("users/settings")).toContain("useSectionTabs(params.orgslug, usersPages(isFeatureAvailable), segment)");
     expect(layout("org/settings")).toContain("useSectionTabs(params.orgslug, ORGANIZATION_PAGES, segment)");
     expect(layout("developers")).toContain("developerPages(isFeatureAvailable)");
   });
@@ -151,5 +152,16 @@ describe("learner header", () => {
 
   test("organizations that never chose a header style get the white header", () => {
     expect(DEFAULT_THEME_OPTIONS.header_style).toBe("white");
+  });
+});
+
+describe("usersPages", () => {
+  test("hides the audit log until the deployment ships it, and lists no provisioning page", () => {
+    const without = usersPages((feature) => feature !== "audit_logs").map((page) => page.id);
+    const withIt = usersPages(() => true).map((page) => page.id);
+
+    expect(without).not.toContain("audit-logs");
+    expect(withIt).toContain("audit-logs");
+    expect(withIt).not.toContain("provisioning");
   });
 });

@@ -15,7 +15,6 @@ import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, ChoiceCard, FieldLabel, INPUT, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
-import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 
 interface CreateCommunityModalProps {
   isOpen: boolean
@@ -110,7 +109,6 @@ export function CreateCommunityModal({ isOpen, onClose, orgId, orgSlug }: Create
   const router = useRouter()
   const queryClient = useQueryClient()
   const { track } = useLHAnalytics('learner')
-  const { handlePlanLimit } = useUpgradeModal()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const validationSchema = React.useMemo(() => buildCommunityValidationSchema(t), [t])
 
@@ -142,8 +140,6 @@ export function CreateCommunityModal({ isOpen, onClose, orgId, orgSlug }: Create
         queryClient.invalidateQueries({ queryKey: queryKeys.community.list(orgId) })
         // The public communities page is server-rendered and relies on this.
         router.refresh()
-        onClose()
-      } else if (handlePlanLimit(result, { source: 'community_create', feature: 'communities', requiredPlan: 'standard' })) {
         onClose()
       } else {
         toast.error(getErrorMessage(result?.data?.detail, t('communities.create_failed')))

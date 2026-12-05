@@ -17,7 +17,6 @@ import {
   SegmentedControl,
   TEXTAREA,
 } from '@components/Dashboard/Shared/DashKit/DashKit'
-import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import { getUriWithOrg } from '@services/config/config'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'
 import { getAllOrgCourses } from '@services/courses/courses'
@@ -378,7 +377,6 @@ export function CreateUserGroupModal({
   const access_token = session?.data?.tokens?.access_token
   const queryClient = useQueryClient()
   const { track } = useLHAnalytics('dashboard')
-  const { handlePlanLimit } = useUpgradeModal()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -406,9 +404,6 @@ export function CreateUserGroupModal({
       toast.success(t('dashboard.users.usergroups.modals.create.toasts.success'))
       close(false)
       if (res.data?.id) onCreated(res.data)
-    } else if (handlePlanLimit(res, { source: 'usergroup_create', feature: 'usergroups', requiredPlan: 'standard' })) {
-      // A free org at its quota gets the upgrade prompt instead of an error.
-      close(false)
     } else {
       toast.error(t('dashboard.users.usergroups.modals.create.toasts.error'))
     }

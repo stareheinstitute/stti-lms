@@ -55,3 +55,30 @@ test("sign-in paths that used to reach the hub land on the institute's home page
     globalThis.fetch = realFetch;
   }
 });
+
+test("no plan screen, plan badge or upgrade prompt remains on the website", () => {
+  const removed = [
+    "services/plans", "services/packs", "services/orgs/planOverview.ts", "components/Dashboard/Shared/PlanRestricted",
+    "components/Hooks/usePlan.ts", "components/Hooks/useOrgTrial.ts", "components/Hooks/useEnterprisePlan.tsx",
+  ];
+  const mentions = sourceFiles.filter((file) =>
+    /services\/(plans\/|packs\/)|PlanRestricted|PlanBadge|UpgradeModal|usePlan\b|getUpgradeUrl|planMeetsRequirement|requiresPlan/.test(
+      readFileSync(join(webRoot, file), "utf8"),
+    ),
+  );
+
+  expect(removed.filter((path) => existsSync(join(webRoot, path)) && sourceFiles.some((file) => file.startsWith(path)))).toEqual([]);
+  expect(mentions).toEqual([]);
+});
+
+test("every feature the website treats as unshipped is unshipped in the API too", () => {
+  const keys = (source) => [...source.matchAll(/'([a-z_0-9]+)'/g)].map((match) => match[1]);
+  const web = readFileSync(join(webRoot, "services/features/availability.ts"), "utf8");
+  const api = readFileSync(join(webRoot, "../api/src/core/deployment_mode.py"), "utf8");
+  const webKeys = keys(web.slice(web.indexOf("new Set(["), web.indexOf("])")));
+  const apiBlock = api.slice(api.indexOf("UNAVAILABLE_FEATURES: frozenset"));
+  const apiKeys = keys(apiBlock.slice(0, apiBlock.indexOf("})")));
+
+  expect(webKeys.length).toBeGreaterThan(0);
+  expect(webKeys.filter((key) => !apiKeys.includes(key))).toEqual([]);
+});

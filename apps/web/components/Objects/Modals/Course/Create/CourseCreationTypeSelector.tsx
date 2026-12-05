@@ -2,8 +2,6 @@
 import React from 'react'
 import { PencilLine, Lock, UploadSimple } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
-import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
-import { PlanLevel } from '@services/plans/plans'
 import { AIMark } from '@components/Objects/AI/AIBrand'
 import { useOrg } from '@components/Contexts/OrgContext'
 import useAIFeature from '@components/Hooks/useAIFeature'
@@ -11,14 +9,13 @@ import AIFeatureOffNotice from '@components/Objects/AI/AIFeatureOffNotice'
 
 interface CourseCreationTypeSelectorProps {
   onSelectType: (type: 'scratch' | 'ai' | 'migrate') => void
-  currentPlan: PlanLevel
 }
 
-function CourseCreationTypeSelector({ onSelectType, currentPlan }: CourseCreationTypeSelectorProps) {
+function CourseCreationTypeSelector({ onSelectType }: CourseCreationTypeSelectorProps) {
   const { t } = useTranslation()
   const org = useOrg() as any
   const rf = org?.config?.config?.resolved_features
-  // Off in Settings > AI: the card stays, greyed, with a short note instead of an upsell.
+  // Off in Settings > AI: the card stays, greyed, with a short note.
   const builderOn = useAIFeature('course_builder')
   const turnedOff = rf?.ai?.available !== false && !builderOn
   const canUseAI = rf?.ai?.enabled === true && builderOn
@@ -64,9 +61,6 @@ function CourseCreationTypeSelector({ onSelectType, currentPlan }: CourseCreatio
             <h3 className={`font-semibold ${canUseAI ? 'text-gray-900' : 'text-gray-500'}`}>
               {t('courses.create.with_ai')}
             </h3>
-            {!turnedOff && (
-              <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.ai?.required_plan || 'standard') as PlanLevel} size="sm" />
-            )}
           </div>
           {turnedOff && <AIFeatureOffNotice compact className="mb-1.5" />}
           <p className={`text-sm text-center ${canUseAI ? 'text-gray-500' : 'text-gray-400'}`}>

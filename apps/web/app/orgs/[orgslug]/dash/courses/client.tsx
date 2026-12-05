@@ -59,7 +59,6 @@ import {
 } from './_components/courseItems'
 import CourseCreationModals, { type CreationType } from './_components/CourseCreationModals'
 import CourseCreationTypeSelector from '@components/Objects/Modals/Course/Create/CourseCreationTypeSelector'
-import { usePlan } from '@components/Hooks/usePlan'
 
 type StatusFilter = 'all' | 'published' | 'drafts'
 type VisibilityFilter = 'all' | 'public' | 'private'
@@ -316,7 +315,6 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
   const [createOpen, setCreateOpen] = useState(() => !!searchParams.get('new'))
   // Start options shown right on the empty page (see the empty state below).
   const [startRequest, setStartRequest] = useState<{ type: CreationType; id: number } | null>(null)
-  const currentPlan = usePlan()
 
   const newCourseButton = (
     <button
@@ -507,7 +505,6 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
                             instead of behind a button and a chooser. */}
                         <div className="mt-2 w-full max-w-3xl overflow-x-auto" data-testid="courses-empty-start">
                           <CourseCreationTypeSelector
-                            currentPlan={currentPlan}
                             onSelectType={(type) => setStartRequest({ type, id: Date.now() })}
                           />
                         </div>

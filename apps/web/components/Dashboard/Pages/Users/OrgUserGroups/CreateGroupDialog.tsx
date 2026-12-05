@@ -5,10 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { Lightning, Lock, TreeStructure, UserList, UsersThree } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, FieldLabel, INPUT, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'
-import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import RuleBuilder, { emptyRules } from './RuleBuilder'
 import { GROUP_COLORS, useInvalidateGroups, useUG, type GroupFeatures, type GroupListItem, type Rules } from './groupsApi'
-import { ProChip, Toggle } from './ugUi'
+import { Toggle } from './ugUi'
 
 type Kind = 'manual' | 'smart' | 'nested'
 
@@ -28,7 +27,6 @@ export default function CreateGroupDialog({
   const { t } = useTranslation()
   const { call, orgId } = useUG()
   const invalidate = useInvalidateGroups()
-  const { handlePlanLimit, showUpgrade } = useUpgradeModal()
   const [kind, setKind] = useState<Kind | null>(null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -70,7 +68,7 @@ export default function CreateGroupDialog({
       close(false)
       onCreated(created.id)
     } catch (e: any) {
-      if (!handlePlanLimit({ data: { detail: e?.message } })) toast.error(e?.message || t('groups.errors.generic'))
+      toast.error(e?.message || t('groups.errors.generic'))
     } finally {
       setSaving(false)
     }
@@ -116,7 +114,8 @@ export default function CreateGroupDialog({
                   key={c.key}
                   type="button"
                   data-testid={`group-type-${c.key}`}
-                  onClick={() => (isLocked ? showUpgrade() : setKind(c.key))}
+                  disabled={isLocked}
+                  onClick={() => setKind(c.key)}
                   className={`group flex flex-col items-center text-center p-6 max-sm:p-4 rounded-xl border-2 bg-white transition-all duration-200 ${
                     isLocked ? 'border-neutral-100' : 'border-neutral-200 hover:border-neutral-900 hover:shadow-lg'
                   }`}
@@ -130,7 +129,6 @@ export default function CreateGroupDialog({
                   </span>
                   <span className="flex items-center gap-1.5 mb-1">
                     <span className={`font-semibold ${isLocked ? 'text-neutral-500' : 'text-neutral-900'}`}>{t(`groups.create.card_${c.key}`)}</span>
-                    {isLocked && <ProChip />}
                   </span>
                   <span className="text-sm text-neutral-500">{t(`groups.create.card_${c.key}_desc`)}</span>
                 </button>

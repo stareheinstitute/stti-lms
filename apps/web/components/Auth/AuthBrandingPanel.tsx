@@ -86,7 +86,6 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }:
                   <AuthLogoTile
                     org={org}
                     className="h-[72px] w-[72px] rounded-[20px] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.5)]"
-                    initialClassName="text-3xl"
                   />
                 </Link>
                 <h2 className="mt-5 text-2xl font-semibold tracking-tight break-words">{org?.name || 'STTI Hub'}</h2>

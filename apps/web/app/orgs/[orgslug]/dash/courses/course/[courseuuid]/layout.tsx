@@ -21,7 +21,6 @@ import { CourseProvider, useCourse } from '@components/Contexts/CourseContext'
 import { CourseOverviewTop } from '@components/Dashboard/Misc/CourseOverviewTop'
 import { useCourseRights } from '@components/Hooks/useCourseRights'
 import { getUriWithOrg } from '@services/config/config'
-import { PlanLevel } from '@services/plans/plans'
 import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
 import { EmptyState, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import {
@@ -50,7 +49,6 @@ export type CourseEditorTab = {
   label: string
   icon: React.ElementType
   requiredPermission: CourseRightsKey
-  requiresPlan?: PlanLevel
 }
 
 // The editor shell: header, tabs and the course data stay mounted here while
@@ -76,7 +74,6 @@ export default function CourseEditorLayout(props: {
       label: t('dashboard.courses.settings.tabs.schedule', 'Schedule'),
       icon: CalendarCheck,
       requiredPermission: 'update',
-      requiresPlan: 'standard',
     },
     { key: 'access', label: t('dashboard.courses.settings.tabs.access'), icon: Globe, requiredPermission: 'manage_access' },
     {
@@ -92,14 +89,12 @@ export default function CourseEditorLayout(props: {
       label: t('dashboard.courses.settings.tabs.contributions'),
       icon: HandHeart,
       requiredPermission: 'update',
-      requiresPlan: 'standard',
     },
     {
       key: 'seo',
       label: t('dashboard.courses.settings.tabs.seo'),
       icon: MagnifyingGlass,
       requiredPermission: 'update',
-      requiresPlan: 'standard',
     },
     {
       key: 'languages',
@@ -246,7 +241,6 @@ function EditorTabs({
               </div>
             </div>
           ) : undefined,
-          requiresPlan: tab.requiresPlan,
         } as DashTabItem
       })}
     />

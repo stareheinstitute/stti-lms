@@ -27,7 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@components/ui/dropdown-menu"
 import { DASHBOARD_MENU_ITEMS, DashboardMenuItem } from '@/lib/dashboard-menu-items'
-import { isFeatureAvailable } from '@services/plans/plans'
+import { isFeatureAvailable } from '@services/features/availability'
 import { getMenuColorClasses } from '@services/utils/ts/colorUtils'
 import { ensureContrast, resolveAccent, resolveHeader } from '@/lib/theme/orgTheme'
 import { useOrgTheme } from '@/lib/theme/useOrgTheme'
@@ -41,8 +41,6 @@ import {
 } from '@components/ui/tooltip'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { Keys } from '@components/Objects/Shortcuts/Kbd'
-import { isWhiteLabelPlan } from '@services/plans/plans'
-import { usePlan } from '@components/Hooks/usePlan'
 import { useFocusPref } from '@components/Pages/Activity/focusModePref'
 import ContinueButton from '@components/Navigation/ContinueButton'
 
@@ -80,7 +78,6 @@ export const OrgMenu = (props: any) => {
   // The phone tab bar is white: a pale accent is darkened until it reads.
   const tabAccentRaw = resolveAccent(theme) || theme.color
   const tabAccent = tabAccentRaw ? ensureContrast(tabAccentRaw, '#ffffff', 3) : ''
-  const whiteLabel = isWhiteLabelPlan(usePlan())
 
   // Filter dashboard menu items by resolved_features from API
   const rf = config?.resolved_features
@@ -128,10 +125,8 @@ export const OrgMenu = (props: any) => {
                       onError={() => setLogoBroken(true)}
                       className="h-full w-auto max-w-[150px] lg:max-w-[180px] shrink-0 object-contain rounded-md"
                     />
-                  ) : !whiteLabel ? (
-                    <SttiHubLogo logoFilter={colors.logoFilter} />
                   ) : (
-                    <span className={`text-lg font-bold truncate max-w-[200px] ${colors.text}`}>{org?.name}</span>
+                    <SttiHubLogo logoFilter={colors.logoFilter} />
                   )}
                 </div>
               </Link>

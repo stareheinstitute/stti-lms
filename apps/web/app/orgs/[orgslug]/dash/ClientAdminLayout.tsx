@@ -7,7 +7,6 @@ import AdminAuthorization from '@components/Security/AdminAuthorization'
 import { SessionGate } from '@components/Contexts/LHSessionContext'
 import { CommandPaletteProvider } from '@components/Dashboard/CommandPalette/CommandPaletteContext'
 import CommandPalette from '@components/Dashboard/CommandPalette/CommandPalette'
-import { UpgradeModalProvider } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import React from 'react'
 import { usePathname } from 'next/navigation'
 import { useMediaQuery } from 'usehooks-ts';
@@ -32,9 +31,7 @@ function ClientAdminLayout({
         return (
             <SessionGate>
                 <AdminAuthorization authorizationMode="page">
-                    <UpgradeModalProvider>
                         <div translate="no" className="notranslate min-h-screen bg-[#f8f8f8]">{children}</div>
-                    </UpgradeModalProvider>
                 </AdminAuthorization>
             </SessionGate>
         )
@@ -44,7 +41,6 @@ function ClientAdminLayout({
         <SessionGate>
             <AdminAuthorization authorizationMode="page">
                 <CommandPaletteProvider>
-                    <UpgradeModalProvider>
                             <SkipLink />
                             {isMobile && <DashMobileMenu />}
                             {/* Built-in page translation (Chrome/Edge/Firefox) swaps text
@@ -64,7 +60,6 @@ function ClientAdminLayout({
                                 </div>
                                 <CommandPalette />
                             </div>
-                    </UpgradeModalProvider>
                 </CommandPaletteProvider>
             </AdminAuthorization>
         </SessionGate>

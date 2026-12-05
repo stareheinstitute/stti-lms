@@ -7,26 +7,13 @@ import SlashCommandsList from './SlashCommandsList'
 import { SlashCommandItem, SlashCommandsListRef } from './types'
 import { PluginKey } from '@tiptap/pm/state'
 import { Z_INDEX } from '@/lib/z-index'
-import { PlanLevel } from '@services/plans/plans'
 
 const slashCommandsPluginKey = new PluginKey('slashCommands')
 
-interface SlashCommandsOptions {
-  currentPlan: PlanLevel
-}
-
-export const SlashCommands = Extension.create<SlashCommandsOptions>({
+export const SlashCommands = Extension.create({
   name: 'slashCommands',
 
-  addOptions() {
-    return {
-      currentPlan: 'free' as PlanLevel,
-    }
-  },
-
   addProseMirrorPlugins() {
-    const currentPlan = this.options.currentPlan
-
     return [
       Suggestion({
         editor: this.editor,
@@ -62,7 +49,6 @@ export const SlashCommands = Extension.create<SlashCommandsOptions>({
                     props.command(item)
                   },
                   editor: props.editor,
-                  currentPlan: currentPlan,
                 },
                 editor: props.editor,
               })
@@ -93,7 +79,6 @@ export const SlashCommands = Extension.create<SlashCommandsOptions>({
                   props.command(item)
                 },
                 editor: props.editor,
-                currentPlan: currentPlan,
               })
 
               if (!props.clientRect) {

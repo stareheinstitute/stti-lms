@@ -29,7 +29,6 @@ import {
     normalizeRights,
 } from '@components/Objects/Modals/Dash/OrgRoles/roleRights'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
-import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import {
     Button,
@@ -49,9 +48,7 @@ import {
 import { getAPIUrl } from '@services/config/config'
 import { deleteRole } from '@services/roles/roles'
 import { apiFetch } from '@services/utils/ts/requests'
-import { PlanLevel } from '@services/plans/plans'
 import { queryKeys } from '@/lib/query/keys'
-import { usePlan } from '@components/Hooks/usePlan'
 
 type RoleFilter = 'all' | 'custom' | 'system'
 const ITEM = 'flex items-center gap-2 cursor-pointer'
@@ -75,7 +72,6 @@ function OrgRoles() {
     const session = useLHSession() as any
     const access_token = session?.data?.tokens?.access_token
     const queryClient = useQueryClient()
-    const currentPlan = usePlan()
     const rf = org?.config?.config?.resolved_features
     const canCreateRoles = rf?.roles?.enabled === true
 
@@ -128,7 +124,6 @@ function OrgRoles() {
             <Button variant="secondary" icon={<Lock size={14} />} disabled>
                 {t('dashboard.users.roles.actions.create')}
             </Button>
-            <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.roles?.required_plan || 'pro') as PlanLevel} />
         </span>
     )
 

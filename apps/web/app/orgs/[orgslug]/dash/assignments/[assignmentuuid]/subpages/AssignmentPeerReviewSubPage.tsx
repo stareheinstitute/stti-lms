@@ -80,7 +80,7 @@ export default function AssignmentPeerReviewSubPage() {
         ]}
       >
         <SubTabPanel tab='setup'>
-          <PeerReviewSetup key={JSON.stringify(data ?? null)} assignmentUuid={assignmentUuid} settings={settings} locked={(data as any)?.feature_available === false || (!gate.loading && gate.reason === 'plan')} userKey={userKey} />
+          <PeerReviewSetup key={JSON.stringify(data ?? null)} assignmentUuid={assignmentUuid} settings={settings} locked={(data as any)?.feature_available === false || (!gate.loading && gate.reason === 'unavailable')} userKey={userKey} />
         </SubTabPanel>
         <SubTabPanel tab='monitor'>
           <PeerReviewMonitor

@@ -16,7 +16,6 @@ import {
 } from '@/lib/icons'
 import { Button, Chip, FieldLabel, TEXTAREA, INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
-import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import {
   createInvitations,
@@ -78,7 +77,6 @@ export default function InviteDialog({
   const { t, i18n } = useTranslation()
   const { orgId, token } = useInvitationAuth()
   const queryClient = useQueryClient()
-  const { handlePlanLimit } = useUpgradeModal()
   const { track } = useLHAnalytics('dashboard')
   const roleText = useRoleText()
   const { data: options, isLoading: optionsLoading, error: optionsError } = useInvitationOptions(open)
@@ -178,7 +176,7 @@ export default function InviteDialog({
         if (data.summary.member_updated) queryClient.invalidateQueries({ queryKey: ['org', orgId, 'users'] })
         if (data.summary.email_failed) toast.error(t('dashboard.users.invitations.toasts.some_failed', { count: data.summary.email_failed }))
         else toast.success(t('dashboard.users.invitations.toasts.sent'))
-      } else if (!handlePlanLimit(res, { source: 'member_invite', feature: 'members', requiredPlan: 'standard' })) {
+      } else {
         toast.error(getErrorMessage(res.data?.detail, t('dashboard.users.invitations.toasts.error')))
       }
     } finally {

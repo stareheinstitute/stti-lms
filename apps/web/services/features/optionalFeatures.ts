@@ -6,7 +6,7 @@
  *   - 'on':     in the plan and turned on; shows in the main navigation.
  *   - 'off':    in the plan but turned off, by the org (Features settings) or
  *               by the platform. Turning it back on is a settings change.
- *   - 'locked': not in the plan. Unlocking it is an upgrade, to `upgradePlan`.
+ *   - 'locked': this installation does not offer it.
  *
  * Keep the keys in sync with ORG_TOGGLEABLE_FEATURES in the API
  * (src/security/features_utils/resolve.py).
@@ -16,7 +16,6 @@ import { Garage, FolderSimple, Headphones, Circuitry, type IconProps } from '@/l
 import type { ComponentType } from 'react'
 
 import type { DisabledBy, ResolvedFeaturePayload } from '@lib/features/gateReason'
-import type { PlanLevel } from '@services/plans/plans'
 
 export type OptionalFeatureKey =
   | 'paths'
@@ -50,8 +49,6 @@ export type OptionalFeatureStatus = 'on' | 'off' | 'locked'
 
 export interface OptionalFeatureState {
   status: OptionalFeatureStatus
-  /** Plan that unlocks the feature; set when status is 'locked'. */
-  upgradePlan: PlanLevel | null
   /** Who turned it off; set when status is 'off' and the API says. */
   disabledBy: DisabledBy | null
 }
@@ -60,11 +57,10 @@ export function getOptionalFeatureState(
   resolved: ResolvedFeaturePayload | null | undefined
 ): OptionalFeatureState {
   if (resolved?.enabled === true) {
-    return { status: 'on', upgradePlan: null, disabledBy: null }
+    return { status: 'on', disabledBy: null }
   }
   if (resolved?.available === false) {
-    const plan = resolved.upgrade_plan ?? resolved.required_plan ?? null
-    return { status: 'locked', upgradePlan: plan as PlanLevel | null, disabledBy: null }
+    return { status: 'locked', disabledBy: null }
   }
-  return { status: 'off', upgradePlan: null, disabledBy: resolved?.disabled_by ?? null }
+  return { status: 'off', disabledBy: resolved?.disabled_by ?? null }
 }

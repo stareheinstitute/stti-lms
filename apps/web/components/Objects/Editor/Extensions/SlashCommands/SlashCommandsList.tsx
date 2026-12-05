@@ -18,13 +18,11 @@ import {
   categoryLabelKeys,
   groupCommandsByCategory,
 } from './slashCommandsConfig'
-import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
-import { planMeetsRequirement } from '@services/plans/plans'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { useAISettings } from '@components/Hooks/useAIFeature'
 
 const SlashCommandsList = forwardRef<SlashCommandsListRef, SlashCommandsListProps>(
-  ({ items: allItems, command, currentPlan = 'free' }, ref) => {
+  ({ items: allItems, command }, ref) => {
     const { t } = useTranslation()
     // AI items whose switch is off in Settings > AI are left out.
     const ai = useAISettings()
@@ -36,12 +34,6 @@ const SlashCommandsList = forwardRef<SlashCommandsListRef, SlashCommandsListProp
     const [selectedIndex, setSelectedIndex] = useState(0)
     const containerRef = useRef<HTMLDivElement>(null)
     const itemRefs = useRef<Map<number, HTMLButtonElement>>(new Map())
-
-    // Helper to check if a command is available based on plan
-    const isCommandAvailable = useCallback((item: SlashCommandItem) => {
-      if (!item.requiredPlan) return true
-      return planMeetsRequirement(currentPlan, item.requiredPlan)
-    }, [currentPlan])
 
     // Flatten items for keyboard navigation
     const flatItems = items
@@ -65,12 +57,12 @@ const SlashCommandsList = forwardRef<SlashCommandsListRef, SlashCommandsListProp
     const selectItem = useCallback(
       (index: number) => {
         const item = flatItems[index]
-        if (item && isCommandAvailable(item)) {
+        if (item) {
           command(item)
           track(AnalyticsEvent.EditorBlockInserted, { block_id: item.id, category: item.category })
         }
       },
-      [flatItems, command, isCommandAvailable, track]
+      [flatItems, command, track]
     )
 
     useImperativeHandle(ref, () => ({
@@ -127,7 +119,6 @@ const SlashCommandsList = forwardRef<SlashCommandsListRef, SlashCommandsListProp
               {categoryItems.map((item) => {
                 const currentIndex = overallIndex
                 overallIndex++
-                const available = isCommandAvailable(item)
                 const selected = currentIndex === selectedIndex
                 return (
                   <button
@@ -145,24 +136,20 @@ const SlashCommandsList = forwardRef<SlashCommandsListRef, SlashCommandsListProp
                     }}
                     className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start transition-colors ${
                       selected ? 'bg-neutral-100' : 'hover:bg-neutral-50'
-                    } ${!available ? 'cursor-not-allowed opacity-50' : ''}`}
-                    onClick={() => available && selectItem(currentIndex)}
+                    }`}
+                    onClick={() => selectItem(currentIndex)}
                     onMouseEnter={() => setSelectedIndex(currentIndex)}
-                    disabled={!available}
                   >
                     <span
-                      className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-white text-neutral-600 shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.03)] ${!available ? 'grayscale' : ''}`}
+                      className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-white text-neutral-600 shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.03)]`}
                     >
                       {item.icon}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2 text-[13px] font-medium leading-tight text-neutral-900">
-                        <span className={!available ? 'text-neutral-400' : ''}>{t(item.titleKey, item.title)}</span>
-                        {item.requiredPlan && (
-                          <PlanBadge currentPlan={currentPlan} requiredPlan={item.requiredPlan} size="sm" />
-                        )}
+                        <span>{t(item.titleKey, item.title)}</span>
                       </span>
-                      <span className={`mt-0.5 block truncate text-[11px] leading-tight ${!available ? 'text-neutral-300' : 'text-neutral-500'}`}>
+                      <span className="mt-0.5 block truncate text-[11px] leading-tight text-neutral-500">
                         {t(item.descriptionKey, item.description)}
                       </span>
                     </span>

@@ -1,30 +1,20 @@
 'use client'
 import React from 'react'
-import OrgSquareLogo, { OrgInitial } from '@components/Objects/Org/OrgSquareLogo'
-import { usePlan } from '@components/Hooks/usePlan'
-import { isWhiteLabelPlan } from '@services/plans/plans'
+import OrgSquareLogo from '@components/Objects/Org/OrgSquareLogo'
 import { getOrgAuthBackgroundMediaDirectory } from '@services/media/media'
 import { cn } from '@/lib/utils'
 
 /**
- * The org's logo in a white square tile. Without a logo, white-label plans
- * show the org's initial and everyone else the STTI Hub mark, the same
- * fallback chain as the dashboard sidebar.
+ * The org's logo in a white square tile, or the STTI Hub mark without one,
+ * the same fallback as the dashboard sidebar.
  */
-export function AuthLogoTile({ org, className = '', initialClassName = '' }: { org: any; className?: string; initialClassName?: string }) {
-  const isWhiteLabel = isWhiteLabelPlan(usePlan())
+export function AuthLogoTile({ org, className = '' }: { org: any; className?: string }) {
   return (
     <div className={cn('shrink-0 overflow-hidden bg-white flex items-center justify-center ring-1 ring-inset ring-black/[0.06]', className)}>
       <OrgSquareLogo
         org={org}
         wideInsetClassName="p-[14%]"
-        fallback={
-          isWhiteLabel ? (
-            <OrgInitial org={org} className={initialClassName} />
-          ) : (
-            <img src="/sttihub-crest.png" alt="STTI Hub" className="w-full h-full object-contain p-[8%]" />
-          )
-        }
+        fallback={<img src="/sttihub-crest.png" alt="STTI Hub" className="w-full h-full object-contain p-[8%]" />}
       />
     </div>
   )

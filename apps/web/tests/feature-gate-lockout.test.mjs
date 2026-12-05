@@ -12,26 +12,23 @@ import path from "node:path";
 
 import { resolveGateReason } from "../lib/features/gateReason.ts";
 
-describe("resolveGateReason: admin-disabled features", () => {
-  test("blocks with the disabled reason by default", () => {
+describe("resolveGateReason: switched-off features", () => {
+  test("blocks with the disabled reason by default and says who switched it off", () => {
     const result = resolveGateReason({
-      resolved: { enabled: false },
-      catalogPlan: "standard",
-      currentPlan: "pro",
+      resolved: { enabled: false, available: true, disabled_by: "org" },
+      shipped: true,
       orgLoaded: true,
     });
 
     expect(result.reason).toBe("disabled");
+    expect(result.disabledBy).toBe("org");
     expect(result.enabled).toBe(false);
-    expect(result.meetsPlan).toBe(true);
-    expect(result.loading).toBe(false);
   });
 
-  test("lets a host surface through when it opts in", () => {
+  test("lets the surface that hosts the switch through when it opts in", () => {
     const result = resolveGateReason({
       resolved: { enabled: false },
-      catalogPlan: "standard",
-      currentPlan: "pro",
+      shipped: true,
       orgLoaded: true,
       allowWhenDisabled: true,
     });
@@ -41,177 +38,38 @@ describe("resolveGateReason: admin-disabled features", () => {
     // know the feature is off so it can say so above the switch.
     expect(result.enabled).toBe(false);
   });
-
-  test("lets a self-hosted org back in", () => {
-    // OSS meets every requirement short of enterprise, so 'disabled' is the
-    // only reason that can ever lock these deployments out.
-    const result = resolveGateReason({
-      resolved: { enabled: false },
-      catalogPlan: "standard",
-      currentPlan: "oss",
-      orgLoaded: true,
-      allowWhenDisabled: true,
-    });
-
-    expect(result.reason).toBeUndefined();
-  });
 });
 
-describe("resolveGateReason: the escape hatch is not a paywall bypass", () => {
-  test("still demands an upgrade when the plan is too low", () => {
+describe("resolveGateReason: unavailable features", () => {
+  test("the opt-out never unlocks a feature this installation does not offer", () => {
     const result = resolveGateReason({
-      resolved: { enabled: true, required_plan: "standard" },
-      catalogPlan: "standard",
-      currentPlan: "free",
+      resolved: { enabled: false, available: false },
+      shipped: true,
       orgLoaded: true,
       allowWhenDisabled: true,
     });
 
-    expect(result.reason).toBe("plan");
-    expect(result.meetsPlan).toBe(false);
-    expect(result.requiredPlan).toBe("standard");
+    expect(result.reason).toBe("unavailable");
   });
 
-  test("prefers the plan reason when the feature is both locked and off", () => {
-    const result = resolveGateReason({
-      resolved: { enabled: false, required_plan: "pro" },
-      catalogPlan: "standard",
-      currentPlan: "personal",
-      orgLoaded: true,
-      allowWhenDisabled: true,
-    });
+  test("a feature the app does not ship is unavailable when the API says nothing", () => {
+    const result = resolveGateReason({ resolved: undefined, shipped: false, orgLoaded: true });
 
-    expect(result.reason).toBe("plan");
-  });
-});
-
-describe("resolveGateReason: granted features", () => {
-  test("returns no reason when the plan is met and the feature is on", () => {
-    const result = resolveGateReason({
-      resolved: { enabled: true, required_plan: "standard" },
-      catalogPlan: "standard",
-      currentPlan: "pro",
-      orgLoaded: true,
-    });
-
-    expect(result.reason).toBeUndefined();
-    expect(result.enabled).toBe(true);
-    expect(result.meetsPlan).toBe(true);
+    expect(result.reason).toBe("unavailable");
   });
 
-  test("treats a feature the backend never resolved as enabled", () => {
-    const result = resolveGateReason({
-      resolved: undefined,
-      catalogPlan: "free",
-      currentPlan: "free",
-      orgLoaded: true,
-    });
+  test("a shipped feature the API never resolved is granted", () => {
+    const result = resolveGateReason({ resolved: undefined, shipped: true, orgLoaded: true });
 
     expect(result.enabled).toBe(true);
-    expect(result.requiredPlan).toBeNull();
     expect(result.reason).toBeUndefined();
   });
-});
 
-describe("resolveGateReason: the catalog fallback", () => {
-  test("holds off while the org has not loaded", () => {
-    // resolved_features arrives with the org. Falling back to the catalog tier
-    // before then shows an upgrade card to orgs that are entitled to the
-    // feature, and fires the upsell analytics event for a card nobody meant to
-    // show.
-    const result = resolveGateReason({
-      resolved: undefined,
-      catalogPlan: "standard",
-      currentPlan: "free",
-      orgLoaded: false,
-    });
+  test("decides nothing while the organization is still loading", () => {
+    const result = resolveGateReason({ resolved: undefined, shipped: false, orgLoaded: false });
 
     expect(result.loading).toBe(true);
-    expect(result.requiredPlan).toBeNull();
     expect(result.reason).toBeUndefined();
-  });
-
-  test("gates by the catalog tier once the org has loaded without the feature", () => {
-    const result = resolveGateReason({
-      resolved: undefined,
-      catalogPlan: "standard",
-      currentPlan: "free",
-      orgLoaded: true,
-    });
-
-    expect(result.loading).toBe(false);
-    expect(result.requiredPlan).toBe("standard");
-    expect(result.reason).toBe("plan");
-  });
-
-  test("ignores catalog tiers that gate nothing", () => {
-    for (const catalogPlan of ["free", "oss", null, undefined]) {
-      const result = resolveGateReason({
-        catalogPlan,
-        currentPlan: "free",
-        orgLoaded: true,
-      });
-
-      expect(result.requiredPlan).toBeNull();
-      expect(result.meetsPlan).toBe(true);
-    }
-  });
-
-  test("defers to the backend's required plan over the catalog", () => {
-    const result = resolveGateReason({
-      resolved: { enabled: true, required_plan: "personal" },
-      catalogPlan: "enterprise",
-      currentPlan: "personal",
-      orgLoaded: true,
-    });
-
-    expect(result.requiredPlan).toBe("personal");
-    expect(result.reason).toBeUndefined();
-  });
-});
-
-describe("resolveGateReason: the backend's availability answer", () => {
-  test("locks a feature the plan does not include even when the nominal tier is met", () => {
-    // Boards sit in Personal but not in Standard. Comparing tiers says a
-    // Standard org meets "personal", which used to show the feature as turned
-    // off instead of locked behind Pro.
-    const result = resolveGateReason({
-      resolved: { enabled: false, available: false, required_plan: "personal", upgrade_plan: "pro" },
-      catalogPlan: "standard",
-      currentPlan: "standard",
-      orgLoaded: true,
-    });
-
-    expect(result.reason).toBe("plan");
-    expect(result.meetsPlan).toBe(false);
-    expect(result.requiredPlan).toBe("pro");
-    expect(result.disabledBy).toBeUndefined();
-  });
-
-  test("reports who turned an available feature off", () => {
-    const result = resolveGateReason({
-      resolved: { enabled: false, available: true, required_plan: "standard", disabled_by: "org" },
-      catalogPlan: "standard",
-      currentPlan: "standard",
-      orgLoaded: true,
-    });
-
-    expect(result.reason).toBe("disabled");
-    expect(result.meetsPlan).toBe(true);
-    expect(result.disabledBy).toBe("org");
-  });
-
-  test("an available feature is granted whatever the tier comparison says", () => {
-    // Comp-granted through an override: available on a plan below the tier.
-    const result = resolveGateReason({
-      resolved: { enabled: true, available: true, required_plan: "pro" },
-      catalogPlan: "pro",
-      currentPlan: "free",
-      orgLoaded: true,
-    });
-
-    expect(result.reason).toBeUndefined();
-    expect(result.meetsPlan).toBe(true);
   });
 });
 

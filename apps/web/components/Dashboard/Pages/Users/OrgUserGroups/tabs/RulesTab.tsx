@@ -6,7 +6,6 @@ import { ArrowsClockwise, At, Lightning, ListChecks, UserList } from '@/lib/icon
 import { Button, ChoiceCard, INPUT, SectionCard, StickySaveBar, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import RuleBuilder, { emptyRules } from '../RuleBuilder'
 import { useInvalidateGroups, useUG, type GroupDetail, type GroupKind, type Rules } from '../groupsApi'
-import { ProChip } from '../ugUi'
 
 export default function RulesTab({ group }: { group: GroupDetail }) {
   const { t, i18n } = useTranslation()
@@ -76,11 +75,6 @@ export default function RulesTab({ group }: { group: GroupDetail }) {
                 title={t(`groups.rules.modes.${m.key}`)}
                 description={t(`groups.rules.modes.${m.key}_desc`)}
               />
-              {m.locked && (
-                <span className="absolute top-2 end-2">
-                  <ProChip />
-                </span>
-              )}
             </div>
           ))}
         </div>

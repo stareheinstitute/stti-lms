@@ -10,8 +10,6 @@ import { constructAcceptValue } from '@/lib/constants'
 import { uploadOrgAuthBackground } from '@services/settings/org'
 import { queryKeys } from '@/lib/query/keys'
 import AIImageButton from '@components/Objects/AI/AIImageButton'
-import { usePlan } from '@components/Hooks/usePlan'
-import { isWhiteLabelPlan } from '@services/plans/plans'
 import {
   FieldLabel,
   SectionCard,
@@ -54,8 +52,6 @@ export default function AuthBrandingTab({
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
-  // Enterprise orgs do not show the STTI Hub mark on the sign-in panel.
-  const isWhiteLabel = isWhiteLabelPlan(usePlan())
   const [uploading, setUploading] = React.useState(false)
   const fileRef = React.useRef<HTMLInputElement>(null)
 

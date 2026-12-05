@@ -9,7 +9,7 @@ import { useSectionTabs } from '@components/Navigation/useSectionTabs'
 import { developerPages } from '@/lib/navigation/dashboardNav'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { DOCS } from '@components/Dashboard/Pages/Org/Developers/devKit'
-import { isFeatureAvailable } from '@services/plans/plans'
+import { isFeatureAvailable } from '@services/features/availability'
 
 type LayoutParams = { orgslug: string }
 

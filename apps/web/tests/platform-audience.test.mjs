@@ -1,10 +1,9 @@
-// Who counts as running an organization, and where an auth flow lands by default.
+// Who holds a managing role, and where an auth flow lands by default.
 
 import { describe, expect, test } from "bun:test";
 
 import {
   hasManagingRoleFromSession,
-  managesAnyOrgFromSession,
 } from "../components/Hooks/useAdminStatus.tsx";
 import { defaultPostAuthPath } from "../services/auth/redirects.ts";
 
@@ -13,33 +12,6 @@ const role = (orgId, canUpdateOrg, extra = {}) => ({
   role: { rights: { organizations: { action_update: canUpdateOrg } } },
 });
 const session = (roles, user = {}) => ({ data: { user, roles } });
-
-describe("managesAnyOrgFromSession", () => {
-  test("a member of one school does not run an organization", () => {
-    expect(managesAnyOrgFromSession(session([role(1, false)]))).toBe(false);
-  });
-
-  test("a member of several schools still does not", () => {
-    expect(managesAnyOrgFromSession(session([role(1, false), role(2, false)]))).toBe(false);
-  });
-
-  test("an admin of any organization does", () => {
-    expect(managesAnyOrgFromSession(session([role(1, false), role(2, true)]))).toBe(true);
-  });
-
-  test("the demo sandbox, which makes every visitor an admin, does not count", () => {
-    expect(managesAnyOrgFromSession(session([role(1, false), role(9, true, { is_demo: true })]))).toBe(false);
-  });
-
-  test("a backoffice staff member does", () => {
-    expect(managesAnyOrgFromSession(session([], { is_backoffice_staff: true }))).toBe(true);
-  });
-
-  test("no session, no roles", () => {
-    expect(managesAnyOrgFromSession(undefined)).toBe(false);
-    expect(managesAnyOrgFromSession(session(undefined))).toBe(false);
-  });
-});
 
 describe("hasManagingRoleFromSession", () => {
   test("only an org-managing role in that org counts, not backoffice", () => {

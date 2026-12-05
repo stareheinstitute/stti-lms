@@ -75,8 +75,6 @@ import VariableSuggestion from './Extensions/Dynamic/VariableSuggestion'
 import { CommunityTag, CommunityTagSuggestion } from '@components/Objects/Communities/Tags/CommunityTag'
 import { DynamicActivityContext, DynamicReachProvider } from './Extensions/Dynamic/DynamicReach'
 import { EDITOR_EVENTS } from './Templates/templateContent'
-import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
-import { PlanLevel } from '@services/plans/plans'
 import { useOrg } from '@components/Contexts/OrgContext'
 import './editorShell.css'
 import type { CollabSession } from './Collab/collabRuntime'
@@ -97,7 +95,6 @@ const MergeConflictModal = dynamic(() => import('./VersionHistory/MergeConflictM
 const ActivitySwitcher = dynamic(() => import('./ActivitySwitcher'), { ssr: false, loading: () => null })
 const ViewAsPreview = dynamic(() => import('./Extensions/Dynamic/ViewAsPreview'), { ssr: false, loading: () => null })
 const TemplatesModal = dynamic(() => import('./Templates/TemplatesModal'), { ssr: false, loading: () => null })
-import { usePlan } from '@components/Hooks/usePlan'
 import {
   createBeforeUnloadHandler,
   getEditorContentSnapshot,
@@ -105,8 +102,6 @@ import {
   shouldGuardNavigationClick,
 } from './unsavedChangesGuard'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
-import { isWhiteLabelPlan } from '@services/plans/plans'
-import OrgSquareLogo, { OrgInitial } from '@components/Objects/Org/OrgSquareLogo'
 
 interface ConflictInfo {
   hasConflict: boolean
@@ -217,14 +212,11 @@ function Editor(props: EditorProps) {
   const orgContext = useOrg() as any
   // Editing a translation (`?lang=`): source pane, no version history
   const editorLocale = useEditorLocale()
-  const currentPlan = usePlan()
   const rf = orgContext?.config?.config?.resolved_features
   const canUseAI = rf?.ai?.enabled === true
   const canUseVersioning = rf?.versioning?.enabled === true
-  // Settings > AI: the AI Editor panel has its own switch; the plan upsell
-  // only shows when the plan lacks AI (not when an admin turned it off).
+  // Settings > AI: the AI Editor panel has its own switch.
   const aiEditorOn = useAIFeature('ai_editor')
-  const aiPlanLocked = rf?.ai?.available === false
 
   // remove course_ from course_uuid
   const course_uuid = props.course.course_uuid.substring(7)
@@ -289,7 +281,7 @@ function Editor(props: EditorProps) {
       CodePlayground.configure({ editable: true, activity: stableActivity }),
       DragHandle,
       ToggleBlock, DividerStyle, TableControls, ...TEXT_MARKS,
-      SlashCommands.configure({ currentPlan }),
+      SlashCommands,
       PasteFileHandler.configure({
         activity: stableActivity,
         getAccessToken,
@@ -305,7 +297,7 @@ function Editor(props: EditorProps) {
       CommentMark,
       ...(props.collab?.extensions ?? []),
     ],
-    [stableActivity, currentPlan, getAccessToken, props.collab]
+    [stableActivity, getAccessToken, props.collab]
   )
 
   React.useEffect(() => {
@@ -577,12 +569,7 @@ function Editor(props: EditorProps) {
     }
   }, [editor, props.setContent, markEditorContentSaved])
 
-  const versioningControls = {
-    enabled: canUseVersioning,
-    badge: canUseVersioning ? undefined : (
-      <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.versioning?.required_plan || 'pro') as PlanLevel} size="sm" />
-    ),
-  }
+  const versioningControls = { enabled: canUseVersioning }
 
   return (
     <div className="activity-editor-page">
@@ -643,11 +630,6 @@ function Editor(props: EditorProps) {
             <div className="activity-editor-doc-section">
               <div className="activity-editor-info-wrapper">
                 <Link href="/">
-                  {isWhiteLabelPlan(currentPlan) ? (
-                    <div className="rounded-md w-[25px] h-[25px] overflow-hidden bg-white ring-1 ring-black/10">
-                      <OrgSquareLogo org={orgContext} wideInsetClassName="p-0.5" fallback={<OrgInitial org={orgContext} className="text-[11px]" />} />
-                    </div>
-                  ) : (
                     <span
                       className="flex h-[25px] w-[25px] items-center justify-center rounded-md bg-white text-neutral-600 ring-1 ring-black/10"
                       title={t('common.home')}
@@ -655,7 +637,6 @@ function Editor(props: EditorProps) {
                       <House size={14} weight="bold" aria-hidden />
                       <span className="sr-only">{t('common.home')}</span>
                     </span>
-                  )}
                 </Link>
                 <Link target="_blank" href={`/course/${course_uuid}`}>
                   <ThumbnailImage
@@ -705,15 +686,6 @@ function Editor(props: EditorProps) {
                       >
                         {t('editor.ai_editor')}
                       </AIButton>
-                    )}
-                    {aiPlanLocked && (
-                      <div
-                        className="h-9 ps-2 pe-3 rounded-lg flex items-center gap-2 text-sm font-semibold text-neutral-400 bg-neutral-100 ring-1 ring-inset ring-neutral-200 cursor-not-allowed"
-                      >
-                        <AIMark size={20} alt="" className="opacity-50 grayscale" />
-                        <span>{t('editor.ai_editor')}</span>
-                        <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.ai?.required_plan || 'standard') as PlanLevel} size="sm" />
-                      </div>
                     )}
                   </div>
                 </div>

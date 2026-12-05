@@ -6,7 +6,8 @@ import { Users } from '@/lib/icons'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import { DashTabBar } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
 import { useSectionTabs } from '@components/Navigation/useSectionTabs'
-import { USERS_PAGES } from '@/lib/navigation/dashboardNav'
+import { usersPages } from '@/lib/navigation/dashboardNav'
+import { isFeatureAvailable } from '@services/features/availability'
 
 type LayoutParams = { orgslug: string }
 
@@ -33,7 +34,6 @@ const TAB_COPY: Record<string, { title: string; subtitle: string; titleFallback?
     titleFallback: 'Sign-in',
     subtitleFallback: 'Choose how members are allowed to sign in to this organization',
   },
-  provisioning: { title: 'hr.scim.page_title', subtitle: 'hr.scim.page_subtitle' },
   'two-factor': {
     title: 'dashboard.users.settings.pages.two_factor.title',
     subtitle: 'dashboard.users.settings.pages.two_factor.subtitle',
@@ -51,7 +51,7 @@ export default function UsersSettingsLayout(props: { children: React.ReactNode; 
   // The old Invite tab redirects here; show the merged tab meanwhile.
   const segment = raw === 'add' ? 'signups' : raw
   const copy = TAB_COPY[segment] ?? TAB_COPY.users
-  const { tabs, tabBarClass, tabsHiddenOnDesktop } = useSectionTabs(params.orgslug, USERS_PAGES, segment)
+  const { tabs, tabBarClass, tabsHiddenOnDesktop } = useSectionTabs(params.orgslug, usersPages(isFeatureAvailable), segment)
 
   return (
     <div className="h-screen w-full bg-[#f8f8f8] grid grid-rows-[auto_1fr] grid-cols-1 overflow-hidden">

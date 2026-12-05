@@ -2,9 +2,6 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react'
 import Link, { type LinkProps } from 'next/link'
 import { CaretLeft, CaretRight } from '@/lib/icons'
-import { PlanLevel } from '@services/plans/plans'
-import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
-import { usePlan } from '@components/Hooks/usePlan'
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import { useTranslation } from 'react-i18next'
 
@@ -17,7 +14,6 @@ export interface DashTabItem {
   active: boolean
   disabled?: boolean
   disabledTooltip?: React.ReactNode
-  requiresPlan?: PlanLevel
   // Shows a small amber dot: the tab holds unsaved edits.
   dirty?: boolean
 }
@@ -36,7 +32,6 @@ interface DashTabBarProps {
 // gradient overlay, so the bar works on any header background.
 export function DashTabBar({ tabs, className = '', prefetch = true }: DashTabBarProps) {
   const { t } = useTranslation()
-  const currentPlan = usePlan()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [canScrollStart, setCanScrollStart] = useState(false)
   const [canScrollEnd, setCanScrollEnd] = useState(false)
@@ -129,7 +124,6 @@ export function DashTabBar({ tabs, className = '', prefetch = true }: DashTabBar
               <span className="shrink-0 [&>svg]:size-4">{tab.icon}</span>
               <span className="flex items-center whitespace-nowrap">
                 {tab.label}
-                {tab.requiresPlan && <PlanBadge currentPlan={currentPlan} requiredPlan={tab.requiresPlan} />}
               </span>
               {tab.dirty && (
                 <span

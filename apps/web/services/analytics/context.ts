@@ -3,21 +3,19 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOrg, useOrgMembership } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { usePlan } from '@components/Hooks/usePlan'
 import { getDeploymentMode } from '@services/config/config'
 
 /**
  * Standard properties auto-attached to EVERY analytics event. Call-sites must
  * never pass these; they're injected by useLHAnalytics from app context.
  *
- * All hooks used here are provider-safe (useOrg/useOrgMembership/usePlan return
+ * All hooks used here are provider-safe (useOrg/useOrgMembership return
  * defaults when their provider is absent), so this works on any surface,
  * including public/unauthenticated pages.
  */
 export interface StandardProps {
   org_id?: number
   org_slug?: string
-  plan: string
   deployment_mode: string
   surface?: string
   viewport: 'mobile' | 'tablet' | 'desktop'
@@ -53,7 +51,6 @@ export function useStandardProps(surface?: string): StandardProps {
   const org = useOrg() as any
   const { isUserPartOfTheOrg } = useOrgMembership()
   const session = useLHSession() as any
-  const plan = usePlan()
   const { i18n } = useTranslation()
 
   const isAuthenticated = session?.status === 'authenticated'
@@ -63,7 +60,6 @@ export function useStandardProps(surface?: string): StandardProps {
     () => ({
       org_id: orgId,
       org_slug: org?.slug,
-      plan,
       deployment_mode: getDeploymentMode(),
       surface,
       viewport: getViewport(),
@@ -74,6 +70,6 @@ export function useStandardProps(surface?: string): StandardProps {
       app_version: process.env.NEXT_PUBLIC_BUILD_ID || process.env.BUILD_ID || 'dev',
     }),
     // session object identity changes on every auth update; depend on stable bits
-    [orgId, org?.slug, plan, surface, isAuthenticated, isUserPartOfTheOrg, i18n?.language, session?.data?.user?.user_uuid],
+    [orgId, org?.slug, surface, isAuthenticated, isUserPartOfTheOrg, i18n?.language, session?.data?.user?.user_uuid],
   )
 }

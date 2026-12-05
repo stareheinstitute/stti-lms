@@ -9,10 +9,7 @@ import { queryKeys } from '@/lib/query/keys'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { updateOrgMenuConfig, MenuLinkItem } from '@services/settings/org'
 import { useTranslation } from 'react-i18next'
-import { PlanLevel, planMeetsRequirement } from '@services/plans/plans'
-import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
-import { usePlan } from '@components/Hooks/usePlan'
 import { Switch } from '@components/ui/switch'
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd'
 import {
@@ -190,7 +187,6 @@ const OrgEditMenu: React.FC = () => {
   const access_token = session?.data?.tokens?.access_token
   const org = useOrg() as any
   const queryClient = useQueryClient()
-  const currentPlan = usePlan()
   const { rights } = useAdminStatus()
   const canEdit = rights?.organizations?.action_update === true
 
@@ -214,13 +210,9 @@ const OrgEditMenu: React.FC = () => {
     [items, storedMenu]
   )
 
-  const featureState = (type: string) => {
+  const isFeatureOn = (type: string) => {
     const meta = BUILTIN_META[type]
-    if (!meta) return { requiredPlan: undefined as any, planAllowed: true, featureEnabled: true }
-    const requiredPlan = rf?.[meta.feature]?.required_plan
-    const planAllowed = !requiredPlan || planMeetsRequirement(currentPlan, requiredPlan as PlanLevel)
-    const featureEnabled = rf?.[meta.feature]?.enabled === true
-    return { requiredPlan, planAllowed, featureEnabled }
+    return !meta || rf?.[meta.feature]?.enabled === true
   }
 
   const onDragEnd = (result: DropResult) => {
@@ -280,8 +272,7 @@ const OrgEditMenu: React.FC = () => {
   const previewItems = items.filter((item) => {
     if (!item.enabled) return false
     if (item.type === 'custom') return true
-    const { planAllowed, featureEnabled } = featureState(item.type)
-    return planAllowed && featureEnabled
+    return isFeatureOn(item.type)
   })
 
   return (
@@ -333,11 +324,11 @@ const OrgEditMenu: React.FC = () => {
                 >
                   {items.map((item, index) => {
                     const meta = BUILTIN_META[item.type]
-                    const { requiredPlan, planAllowed, featureEnabled } = featureState(item.type)
+                    const featureEnabled = isFeatureOn(item.type)
                     const isCustom = item.type === 'custom'
                     const Icon = meta?.Icon || menuIcon(item.icon)
-                    // Gray out built-in links whose feature is plan-locked or turned off.
-                    const grayed = !isCustom && (!planAllowed || !featureEnabled)
+                    // Gray out built-in links whose feature is turned off.
+                    const grayed = !isCustom && !featureEnabled
                     const toggleDisabled = !canEdit || grayed
                     return (
                       <Draggable key={`${item.type}-${index}`} draggableId={`${item.type}-${index}`} index={index}>
@@ -378,9 +369,6 @@ const OrgEditMenu: React.FC = () => {
                                     aria-label={t('dashboard.organization.menu.label_placeholder')}
                                     className="text-sm font-semibold text-neutral-900 placeholder:text-neutral-700 bg-transparent rounded-md px-1.5 -ms-1.5 py-0.5 w-48 max-w-full hover:bg-neutral-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10"
                                   />
-                                  {requiredPlan && (
-                                    <PlanBadge currentPlan={currentPlan} requiredPlan={requiredPlan as PlanLevel} />
-                                  )}
                                 </div>
                                 {isCustom ? (
                                   <input
@@ -395,10 +383,7 @@ const OrgEditMenu: React.FC = () => {
                                 ) : (
                                   <p className="text-xs text-neutral-400 truncate">
                                     <span data-ltr-content>{meta?.link}</span>
-                                    {!planAllowed && requiredPlan && (
-                                      <span className="text-amber-600 inline-flex items-center gap-1 ms-2"><Lock size={10} />{t('dashboard.organization.menu.plan_locked', { plan: requiredPlan })}</span>
-                                    )}
-                                    {planAllowed && !featureEnabled && (
+                                    {!featureEnabled && (
                                       <span className="text-neutral-400 ms-2">· {t('dashboard.organization.menu.feature_off')}</span>
                                     )}
                                   </p>
@@ -417,7 +402,7 @@ const OrgEditMenu: React.FC = () => {
                               />
                             )}
                             <Switch
-                              checked={item.enabled && (isCustom || planAllowed)}
+                              checked={item.enabled}
                               onCheckedChange={(v) => setItem(index, { enabled: v })}
                               disabled={toggleDisabled}
                               aria-label={item.label || defaultLabel(item.type, t) || item.url}

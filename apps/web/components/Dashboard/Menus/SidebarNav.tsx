@@ -4,7 +4,6 @@ import { usePathname } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { usePlan } from '@components/Hooks/usePlan'
 import NavBranch, { type BranchPage } from '@components/Navigation/NavBranch'
 import NavRow from '@components/Navigation/NavRow'
 import NavSection from '@components/Navigation/NavSection'
@@ -31,7 +30,6 @@ function usePagesFor(openId: string | null) {
       id: page.id,
       href: page.href,
       label: t(page.labelKey, { defaultValue: page.fallback }),
-      requiresPlan: page.requiresPlan,
     }))
   }
 }
@@ -44,7 +42,6 @@ export default function SidebarNav({ collapsed, tooltipSide, noCourseYet }: {
   noCourseYet: boolean
 }) {
   const { t } = useTranslation()
-  const plan = usePlan()
   const pathname = usePathname() || ''
   const { track } = useLHAnalytics('dashboard')
   const viewer = useDashboardViewer()
@@ -69,7 +66,7 @@ export default function SidebarNav({ collapsed, tooltipSide, noCourseYet }: {
       )
     }
     return (
-      <NavBranch key={item.id} id={item.id} href={item.href} Icon={item.Icon} label={label} pages={pages} plan={plan}
+      <NavBranch key={item.id} id={item.id} href={item.href} Icon={item.Icon} label={label} pages={pages}
         current={current} currentPage={current ? currentPageId(pathname, pages as any) : undefined}
         open={openId === item.id} onToggle={() => setChoice({ at: currentId, open: openId === item.id ? null : item.id })}
         collapsed={collapsed} tooltipSide={tooltipSide}

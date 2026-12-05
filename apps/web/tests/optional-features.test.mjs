@@ -10,20 +10,8 @@ describe("getOptionalFeatureState", () => {
     expect(getOptionalFeatureState({ enabled: true, available: true }).status).toBe("on");
   });
 
-  test("a feature outside the plan is locked behind the plan that includes it", () => {
-    const state = getOptionalFeatureState({
-      enabled: false,
-      available: false,
-      required_plan: "personal",
-      upgrade_plan: "pro",
-    });
-    expect(state.status).toBe("locked");
-    expect(state.upgradePlan).toBe("pro");
-  });
-
-  test("falls back to the nominal tier when the API sends no upgrade plan", () => {
-    const state = getOptionalFeatureState({ enabled: false, available: false, required_plan: "pro" });
-    expect(state.upgradePlan).toBe("pro");
+  test("a feature this installation does not offer is locked", () => {
+    expect(getOptionalFeatureState({ enabled: false, available: false }).status).toBe("locked");
   });
 
   test("an available feature that is not enabled is off, with who turned it off", () => {

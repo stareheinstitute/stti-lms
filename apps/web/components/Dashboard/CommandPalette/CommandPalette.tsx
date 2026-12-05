@@ -15,7 +15,6 @@ import {
   Moon,
   Sun,
 } from '@/lib/icons'
-import { planMeetsRequirement } from '@services/plans/plans'
 
 import { useCommandPalette } from './CommandPaletteContext'
 import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
@@ -27,10 +26,9 @@ import {
   type ContentResultType,
 } from '@/lib/dashboard-search/useContentSearch'
 import { useOrgMembership } from '@components/Contexts/OrgContext'
-import { isFeatureAvailable } from '@services/plans/plans'
+import { isFeatureAvailable } from '@services/features/availability'
 import { normalizeForSearch } from '@/lib/search/normalize'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
-import { usePlan } from '@components/Hooks/usePlan'
 
 const CONTENT_TYPE_ICON: Record<ContentResultType, SearchMeta['icon']> = {
   course: BookOpen,
@@ -92,7 +90,6 @@ export default function CommandPalette() {
   const { t } = useTranslation()
   const { open, setOpen } = useCommandPalette()
   const { colorScheme, toggleColorScheme } = useColorScheme()
-  const plan = usePlan()
   const router = useRouter()
   const { track } = useLHAnalytics('dashboard')
   const [query, setQuery] = useState('')

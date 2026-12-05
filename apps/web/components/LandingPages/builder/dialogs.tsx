@@ -20,7 +20,6 @@ import {
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, Chip, EmptyState, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { AIButton } from '@components/Objects/AI/AIBrand'
-import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import {
   deleteLandingSubmission, getLandingSubmissions, getLandingVersion, getLandingVersions, getTemplatePreview, landingQueryKeys,
   type LandingCaps, type LandingTemplate, type LandingVersion, type TemplatePalette,
@@ -365,8 +364,7 @@ export function NewPageDialog({ open, onClose, caps, templates, onCreate, initia
           </div>
         ) : (
           <div className="flex flex-col items-start gap-3">
-            <PlanBadge currentPlan={(caps?.plan as any) || 'free'} requiredPlan={(caps?.extra_pages_plan as any) || 'standard'} alwaysShow noMargin />
-            <p className="text-[13px] text-neutral-600">{t('landingBuilder.pages.plan_gate', { plan: t(`landingBuilder.plans.${caps?.extra_pages_plan || 'standard'}`) })}</p>
+            <p className="text-[13px] text-neutral-600">{t('common.features.disabled.public.description')}</p>
           </div>
         )
       }

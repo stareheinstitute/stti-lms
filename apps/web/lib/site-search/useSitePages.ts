@@ -2,7 +2,7 @@
 import { useMemo } from 'react'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { isFeatureAvailable } from '@services/plans/plans'
+import { isFeatureAvailable } from '@services/features/availability'
 import { sitePages } from './registry'
 import type { SitePageMeta } from './types'
 

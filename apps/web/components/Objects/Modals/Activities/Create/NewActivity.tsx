@@ -22,7 +22,6 @@ import Assignment from './NewActivityModal/AssignmentActivityModal'
 import ResourceModal from './NewActivityModal/ResourceActivityModal'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useTranslation } from 'react-i18next'
-import type { PlanLevel } from '@services/plans/plans'
 
 const EMBED_SERVICES = [
   { Icon: SiGoogledocs, color: '#4285F4' },

@@ -108,7 +108,6 @@ const baseSlashCommands: SlashCommandItem[] = [
     category: 'text',
     keywords: ['ai', 'assistant', 'atlas', 'write', 'help', 'ask'],
     command: () => requestAIEditor({ action: 'open', compose: true }),
-    requiredPlan: 'standard',
     aiFeature: 'ai_editor',
   },
   {
@@ -121,7 +120,6 @@ const baseSlashCommands: SlashCommandItem[] = [
     category: 'text',
     keywords: ['ai', 'continue', 'write', 'generate', 'draft'],
     command: () => requestAIEditor({ action: 'continue' }),
-    requiredPlan: 'standard',
     aiFeature: 'ai_editor',
   },
   // Text category
@@ -363,7 +361,6 @@ const baseSlashCommands: SlashCommandItem[] = [
     command: (editor) => {
       editor.chain().focus().insertContent({ type: 'blockMagic' }).run()
     },
-    requiredPlan: 'standard',
     aiFeature: 'magic_blocks',
   },
   {

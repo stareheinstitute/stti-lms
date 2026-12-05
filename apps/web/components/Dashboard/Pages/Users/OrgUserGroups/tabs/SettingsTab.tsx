@@ -17,7 +17,7 @@ import {
 } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { PersonCell, RowSkeleton, useDebounced } from '../../usersUi'
 import { GROUP_COLORS, personName, useGroupsOverview, useInvalidateGroups, useUG, type GroupDetail } from '../groupsApi'
-import { ProChip, Toggle } from '../ugUi'
+import { Toggle } from '../ugUi'
 
 export default function SettingsTab({ group }: { group: GroupDetail }) {
   const { t } = useTranslation()
@@ -95,7 +95,6 @@ export default function SettingsTab({ group }: { group: GroupDetail }) {
           icon={<TreeStructure size={18} className="text-amber-600" />}
           title={t('groups.settings.nesting')}
           description={t('groups.settings.nesting_desc')}
-          actions={!f.nesting ? <ProChip /> : undefined}
         >
           <select className={`${INPUT} cursor-pointer`} value={parent} disabled={!f.nesting} onChange={(e) => setParent(e.target.value)} aria-label={t('groups.fields.parent')}>
             <option value="">{t('groups.settings.no_parent')}</option>
@@ -118,7 +117,6 @@ export default function SettingsTab({ group }: { group: GroupDetail }) {
           icon={<Browser size={18} className="text-violet-600" />}
           title={t('groups.settings.space')}
           description={t('groups.settings.space_desc')}
-          actions={!f.space ? <ProChip /> : undefined}
         >
           <div className="divide-y divide-neutral-100">
             <SettingRow
@@ -210,9 +208,7 @@ function ManagersCard({ group }: { group: GroupDetail }) {
       title={t('groups.managers.title')}
       description={t('groups.managers.desc')}
       actions={
-        locked ? (
-          <ProChip />
-        ) : (
+        !locked && (
           <Button size="sm" icon={<UserPlus size={13} />} onClick={() => setPicking(true)} data-testid="add-manager">
             {t('groups.managers.add')}
           </Button>

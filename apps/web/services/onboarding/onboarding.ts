@@ -34,27 +34,6 @@ export type OnboardingState = {
   milestones: Record<string, string>
 }
 
-export type PickerPlan = {
-  id: string
-  limits: { courses: number; members: number; admin_seats: number; ai_credits: number }
-  unlocks: string[]
-  contact_sales: boolean
-  current: boolean
-  /** The plan a running free trial unlocks (the org hasn't bought it yet). */
-  trial?: boolean
-  recommended: boolean
-}
-
-export type PlanPickerData = {
-  current_plan: string | null
-  trial_plan?: string | null
-  recommended_plan: string
-  goal: OnboardingGoal | null
-  can_continue_free: boolean
-  upgrades: string[]
-  plans: PickerPlan[]
-}
-
 export type HubOrg = {
   org_id: number
   role: 'admin' | 'maintainer' | 'instructor' | 'member' | 'custom'
@@ -143,9 +122,6 @@ export const recordOnboardingEvent = (token: string | undefined, orgId: number, 
     method: 'POST',
     body: JSON.stringify({ event }),
   })
-
-export const getPlanPicker = (token: string | undefined, orgId: number) =>
-  request<PlanPickerData>(`/orgs/${orgId}/plans`, token)
 
 export const getHubSummary = (token: string | undefined) => request<HubSummary>('/hub', token)
 

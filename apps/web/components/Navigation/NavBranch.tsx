@@ -4,8 +4,6 @@ import Link from 'next/link'
 import { CaretDown } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import type { NavIcon } from '@/lib/navigation/dashboardNav'
-import type { PlanLevel } from '@services/plans/plans'
-import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +19,6 @@ export interface BranchPage {
   id: string
   href: string
   label: string
-  requiresPlan?: PlanLevel
   /** A quiet heading drawn above this entry, e.g. "Recent". */
   heading?: string
 }
@@ -38,7 +35,6 @@ interface NavBranchProps {
   onToggle: () => void
   collapsed: boolean
   tooltipSide: 'left' | 'right'
-  plan: PlanLevel
 }
 
 /**
@@ -50,16 +46,7 @@ export default function NavBranch(props: NavBranchProps) {
   return props.collapsed ? <RailBranch {...props} /> : <OpenBranch {...props} />
 }
 
-function PageLabel({ page, plan }: { page: BranchPage; plan: PlanLevel }) {
-  return (
-    <>
-      <span className="min-w-0 truncate">{page.label}</span>
-      {page.requiresPlan && <PlanBadge currentPlan={plan} requiredPlan={page.requiresPlan} />}
-    </>
-  )
-}
-
-function OpenBranch({ id, href, Icon, label, pages, currentPage, current, open, onToggle, plan }: NavBranchProps) {
+function OpenBranch({ id, href, Icon, label, pages, currentPage, current, open, onToggle }: NavBranchProps) {
   const { t } = useTranslation()
   const listId = `lh-nav-pages-${id}`
   // The highlight sits on the page you are on; the row takes it when the list is shut.
@@ -100,7 +87,7 @@ function OpenBranch({ id, href, Icon, label, pages, currentPage, current, open, 
                 currentPage === page.id ? 'lh-nav-current font-medium' : NAV_IDLE
               )}
             >
-              <PageLabel page={page} plan={plan} />
+              <span className="min-w-0 truncate">{page.label}</span>
             </Link>
           </li>
         ))}
@@ -109,7 +96,7 @@ function OpenBranch({ id, href, Icon, label, pages, currentPage, current, open, 
   )
 }
 
-function RailBranch({ Icon, label, pages, currentPage, current, tooltipSide, plan }: NavBranchProps) {
+function RailBranch({ Icon, label, pages, currentPage, current, tooltipSide }: NavBranchProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -125,7 +112,7 @@ function RailBranch({ Icon, label, pages, currentPage, current, tooltipSide, pla
             {page.heading && <DropdownMenuLabel className="text-xs font-normal text-neutral-500">{page.heading}</DropdownMenuLabel>}
             <DropdownMenuItem asChild>
               <Link href={page.href} aria-current={currentPage === page.id ? 'page' : undefined} className={cn(currentPage === page.id && 'lh-nav-current')}>
-                <PageLabel page={page} plan={plan} />
+                <span className="min-w-0 truncate">{page.label}</span>
               </Link>
             </DropdownMenuItem>
           </React.Fragment>

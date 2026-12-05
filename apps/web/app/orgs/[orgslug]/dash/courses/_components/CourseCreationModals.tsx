@@ -23,7 +23,6 @@ const SttiHubCourseImport = dynamic(() => import('@components/Objects/Modals/Cou
 const LmsCourseImport = dynamic(() => import('@components/Objects/Modals/Course/Import/LmsCourseImport'))
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import { BTN_GHOST } from '@components/Dashboard/Shared/DashKit/DashKit'
-import { usePlan } from '@components/Hooks/usePlan'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
@@ -61,7 +60,6 @@ export default function CourseCreationModals({
   const { t } = useTranslation()
   const router = useRouter()
   const { track } = useLHAnalytics('dashboard')
-  const currentPlan = usePlan()
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
 
@@ -132,7 +130,7 @@ export default function CourseCreationModals({
       case 'lms':
         return <LmsCourseImport orgId={orgId} orgslug={orgslug} closeModal={closeImport} />
       default:
-        return <ImportTypeSelector onSelectType={setImportStep} currentPlan={currentPlan} />
+        return <ImportTypeSelector onSelectType={setImportStep} />
     }
   }
 
@@ -185,7 +183,7 @@ export default function CourseCreationModals({
           creationStep === 'scratch' ? (
             <CreateCourseModal closeModal={closeCreate} orgslug={orgslug} onCancel={() => setCreationStep('select')} />
           ) : (
-            <CourseCreationTypeSelector onSelectType={onSelectCreation} currentPlan={currentPlan} />
+            <CourseCreationTypeSelector onSelectType={onSelectCreation} />
           )
         }
       />

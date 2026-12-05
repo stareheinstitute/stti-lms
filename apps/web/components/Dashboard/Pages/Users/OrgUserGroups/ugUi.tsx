@@ -44,12 +44,6 @@ export function TypeChips({ types }: { types: string[] }) {
   )
 }
 
-/** "Pro" marker for features above the org's plan. */
-export function ProChip() {
-  const { t } = useTranslation()
-  return <Chip tone="violet">{t('groups.plan.pro')}</Chip>
-}
-
 export function avatarSrc(p?: Partial<Person> | null): string {
   return p?.avatar_image && p.user_uuid ? getUserAvatarMediaDirectory(p.user_uuid, p.avatar_image) : ''
 }

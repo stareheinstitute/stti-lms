@@ -13,7 +13,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
-import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import {
   BTN_PRIMARY,
   BTN_SECONDARY,
@@ -37,7 +36,6 @@ export function CreatePathModal({ isOpen, onClose, orgId, orgSlug }: CreatePathM
   const session = useLHSession() as any
   const router = useRouter()
   const queryClient = useQueryClient()
-  const { handlePlanLimit } = useUpgradeModal()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const accessToken = session?.data?.tokens?.access_token
@@ -66,8 +64,6 @@ export function CreatePathModal({ isOpen, onClose, orgId, orgSlug }: CreatePathM
         router.push(
           getUriWithOrg(orgSlug, `/dash/paths/path/${removePathPrefix(result.data.path_uuid)}/courses`)
         )
-      } else if (handlePlanLimit(result, { source: 'path_create', feature: 'paths', requiredPlan: 'pro' })) {
-        onClose()
       } else {
         toast.error(getErrorMessage(result?.data?.detail, t('paths.toasts.create_error')))
       }

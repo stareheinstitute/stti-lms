@@ -7,7 +7,6 @@
  * Pure: callers pass the facts about the viewer and the organization.
  */
 import {
-  ArrowsClockwise,
   BookOpen,
   Buildings,
   Circuitry,
@@ -39,7 +38,6 @@ import {
   Wrench,
 } from '@/lib/icons'
 import type { ComponentType } from 'react'
-import type { PlanLevel } from '@services/plans/plans'
 
 export type NavIcon = ComponentType<any>
 
@@ -49,7 +47,6 @@ export interface NavPage {
   labelKey: string
   fallback?: string
   Icon: NavIcon
-  requiresPlan?: PlanLevel
 }
 
 export interface NavDestination extends NavPage {
@@ -81,16 +78,20 @@ export interface DashboardViewer {
 const TABS = 'dashboard.organization.settings.tabs'
 const USER_TABS = 'dashboard.users.settings.tabs'
 
-export const USERS_PAGES: NavPage[] = [
+const ALL_USERS_PAGES: NavPage[] = [
   { id: 'users', href: '/dash/users/settings/users', labelKey: `${USER_TABS}.users`, Icon: Users },
-  { id: 'usergroups', href: '/dash/users/settings/usergroups', labelKey: `${USER_TABS}.usergroups`, Icon: UsersThree, requiresPlan: 'standard' },
-  { id: 'roles', href: '/dash/users/settings/roles', labelKey: `${USER_TABS}.roles`, Icon: Shield, requiresPlan: 'pro' },
+  { id: 'usergroups', href: '/dash/users/settings/usergroups', labelKey: `${USER_TABS}.usergroups`, Icon: UsersThree },
+  { id: 'roles', href: '/dash/users/settings/roles', labelKey: `${USER_TABS}.roles`, Icon: Shield },
   { id: 'signups', href: '/dash/users/settings/signups', labelKey: `${USER_TABS}.signups_invite`, Icon: UserPlus },
   { id: 'sign-in', href: '/dash/users/settings/sign-in', labelKey: `${USER_TABS}.sign_in`, fallback: 'Sign-in', Icon: Key },
-  { id: 'provisioning', href: '/dash/users/settings/provisioning', labelKey: 'hr.scim.tab', Icon: ArrowsClockwise, requiresPlan: 'business' },
   { id: 'two-factor', href: '/dash/users/settings/two-factor', labelKey: `${USER_TABS}.two_factor`, fallback: 'Two-factor', Icon: ShieldCheck },
-  { id: 'audit-logs', href: '/dash/users/settings/audit-logs', labelKey: `${USER_TABS}.audit_logs`, Icon: ClipboardText, requiresPlan: 'business' },
+  { id: 'audit-logs', href: '/dash/users/settings/audit-logs', labelKey: `${USER_TABS}.audit_logs`, Icon: ClipboardText },
 ]
+
+/** People pages this deployment ships. */
+export function usersPages(isAvailable: DashboardViewer['isAvailable']): NavPage[] {
+  return ALL_USERS_PAGES.filter((page) => page.id !== 'audit-logs' || isAvailable('audit_logs'))
+}
 
 export const ORGANIZATION_PAGES: NavPage[] = [
   { id: 'overview', href: '/dash/org/settings/overview', labelKey: `${TABS}.overview`, Icon: SquaresFour },
@@ -98,7 +99,7 @@ export const ORGANIZATION_PAGES: NavPage[] = [
   { id: 'branding', href: '/dash/org/settings/branding', labelKey: `${TABS}.branding`, Icon: Palette },
   { id: 'menu', href: '/dash/org/settings/menu', labelKey: `${TABS}.menu`, fallback: 'Menu', Icon: List },
   // The AI tab draws the AI mark; callers swap it in for this placeholder icon.
-  { id: 'ai', href: '/dash/org/settings/ai', labelKey: `${TABS}.ai`, fallback: 'AI', Icon: SlidersHorizontal, requiresPlan: 'standard' },
+  { id: 'ai', href: '/dash/org/settings/ai', labelKey: `${TABS}.ai`, fallback: 'AI', Icon: SlidersHorizontal },
   { id: 'other', href: '/dash/org/settings/other', labelKey: `${TABS}.other`, Icon: Wrench },
   { id: 'danger', href: '/dash/org/settings/danger', labelKey: `${TABS}.danger`, fallback: 'Danger Zone', Icon: Warning },
 ]
@@ -113,14 +114,14 @@ export const FEATURES_PAGE: NavPage = {
 
 const DEVELOPER_PAGES: NavPage[] = [
   { id: 'overview', href: '/dash/developers', labelKey: 'dashboard.developers.tabs.overview', Icon: House },
-  { id: 'api', href: '/dash/developers/api', labelKey: `${TABS}.api`, fallback: 'API Access', Icon: Key, requiresPlan: 'pro' },
+  { id: 'api', href: '/dash/developers/api', labelKey: `${TABS}.api`, fallback: 'API Access', Icon: Key },
   { id: 'mcp', href: '/dash/developers/mcp', labelKey: `${TABS}.mcp`, Icon: Plug },
-  { id: 'automations', href: '/dash/developers/automations', labelKey: `${TABS}.automations`, fallback: 'Automations', Icon: FlowArrow, requiresPlan: 'pro' },
-  { id: 'domains', href: '/dash/developers/domains', labelKey: `${TABS}.domains`, fallback: 'Domains', Icon: Globe, requiresPlan: 'pro' },
-  { id: 'seo', href: '/dash/developers/seo', labelKey: `${TABS}.seo`, Icon: MagnifyingGlass, requiresPlan: 'standard' },
-  { id: 'sso', href: '/dash/developers/sso', labelKey: `${TABS}.sso`, fallback: 'SSO', Icon: ShieldCheck, requiresPlan: 'business' },
-  { id: 'lti', href: '/dash/developers/lti', labelKey: 'lti.admin.tab', Icon: GraduationCap, requiresPlan: 'business' },
-  { id: 'xapi', href: '/dash/developers/xapi', labelKey: 'xapi.admin.tab', Icon: Pulse, requiresPlan: 'business' },
+  { id: 'automations', href: '/dash/developers/automations', labelKey: `${TABS}.automations`, fallback: 'Automations', Icon: FlowArrow },
+  { id: 'domains', href: '/dash/developers/domains', labelKey: `${TABS}.domains`, fallback: 'Domains', Icon: Globe },
+  { id: 'seo', href: '/dash/developers/seo', labelKey: `${TABS}.seo`, Icon: MagnifyingGlass },
+  { id: 'sso', href: '/dash/developers/sso', labelKey: `${TABS}.sso`, fallback: 'SSO', Icon: ShieldCheck },
+  { id: 'lti', href: '/dash/developers/lti', labelKey: 'lti.admin.tab', Icon: GraduationCap },
+  { id: 'xapi', href: '/dash/developers/xapi', labelKey: 'xapi.admin.tab', Icon: Pulse },
 ]
 
 /** Developer pages this deployment ships; the overview always exists. */
@@ -152,7 +153,7 @@ export function buildDashboardNav(viewer: DashboardViewer): NavSection[] {
       id: 'manage',
       labelKey: 'dashboard.nav.section_manage',
       items: [
-        ...when(viewer.canSeeUsers, destination('users', '/dash/users/settings/users', 'common.users', Users, { match: '/dash/users', pages: USERS_PAGES })),
+        ...when(viewer.canSeeUsers, destination('users', '/dash/users/settings/users', 'common.users', Users, { match: '/dash/users', pages: usersPages(viewer.isAvailable) })),
         ...when(viewer.isOrgStaff, destination('website', '/dash/website', 'website.title', Globe, { aliases: ['/dash/org/landing-builder'] })),
         ...when(viewer.isOrgStaff, destination('organization', '/dash/org/settings/overview', 'common.organization', Buildings, {
           match: '/dash/org',

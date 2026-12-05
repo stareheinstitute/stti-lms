@@ -160,19 +160,16 @@ export enum AnalyticsEvent {
   AccountDeleteInitiated = 'account_delete_initiated',
   AccountDeleted = 'account_deleted',
 
-  // ── Hub: org onboarding funnel + lifecycle + plan (SaaS) ─────────────────
+  // ── Hub: org onboarding funnel + lifecycle ─────────────────
   OnboardingStarted = 'onboarding_started',
   OnboardingUseTypeSelected = 'onboarding_use_type_selected',
-  OnboardingPlanSelected = 'onboarding_plan_selected',
   OrgFormStarted = 'onboarding_org_form_started',
   OrgCreateSubmitted = 'onboarding_org_create_submitted',
   OrgCreated = 'onboarding_org_created',
   OrgCreateFailed = 'onboarding_org_create_failed',
   OrgDeleteInitiated = 'org_delete_initiated',
   OrgDeleted = 'org_deleted',
-  PlanPageViewed = 'plan_page_viewed',
-  PlanCheckoutInitiated = 'plan_checkout_initiated',
-  // Onboarding v2: goal → name → starter → checklist → plan picker.
+  // Onboarding v2: goal → name → starter → checklist.
   OnboardingGoalSelected = 'onboarding_goal_selected',
   OnboardingSlugEdited = 'onboarding_slug_edited',
   OnboardingStarterChosen = 'onboarding_starter_chosen',
@@ -182,9 +179,6 @@ export enum AnalyticsEvent {
   OnboardingFirstPublishCelebrated = 'onboarding_first_publish_celebrated',
   OnboardingInviteLinkCopied = 'onboarding_invite_link_copied',
   OnboardingLearnersImported = 'onboarding_learners_imported',
-  PlanPickerViewed = 'plan_picker_viewed',
-  PlanPickerPlanChosen = 'plan_picker_plan_chosen',
-  PlanPickerContinuedFree = 'plan_picker_continued_free',
 
   // ── Store & checkout (buyer) ─────────────────────────────────────────────
   StoreViewed = 'store_viewed',
@@ -248,12 +242,7 @@ export enum AnalyticsEvent {
   UsergroupCreated = 'usergroup_created',
   WebhookCreated = 'webhook_created',
 
-  // ── Billing, upgrade & feature gates ─────────────────────────────────────
-  FeatureGateUpgradeShown = 'feature_gate_upgrade_shown',
-  FeatureGateUpgradeClicked = 'feature_gate_upgrade_clicked',
-  UpgradeBannerCtaClicked = 'upgrade_banner_cta_clicked',
-  UpgradeModalViewed = 'upgrade_modal_viewed',
-  UpgradePlanSelected = 'upgrade_plan_selected',
+  // ── Payments ─────────────────────────────────────
   PaymentProviderConnectClicked = 'payment_provider_connect_clicked',
   PaymentProviderConnected = 'payment_provider_connected',
   OfferCreated = 'offer_created',

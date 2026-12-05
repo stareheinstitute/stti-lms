@@ -31,7 +31,7 @@ export default function AuthMobileHeader({ org }: AuthMobileHeaderProps) {
         light ? 'focus-visible:ring-white/50' : 'focus-visible:ring-neutral-900/20'
       )}
     >
-      <AuthLogoTile org={org} className="h-9 w-9 rounded-[10px]" initialClassName="text-sm" />
+      <AuthLogoTile org={org} className="h-9 w-9 rounded-[10px]" />
       <span className="min-w-0">
         <span className={cn('block truncate text-sm font-semibold tracking-tight', light ? 'text-white' : 'text-neutral-900')}>
           {org?.name}

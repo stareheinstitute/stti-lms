@@ -42,9 +42,6 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useCourse } from '@components/Contexts/CourseContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
-import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
-import { usePlan } from '@components/Hooks/usePlan'
-import { PlanLevel } from '@services/plans/plans'
 import { getMagicBlockSession } from '@services/ai/magicblocks'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { cn } from '@/lib/utils'
@@ -186,7 +183,6 @@ function MagicEditor(props: MagicNodeViewProps) {
   const session = useLHSession() as any
   const course = useCourse() as any
   const org = useOrg() as any
-  const currentPlan = usePlan()
   const { track } = useLHAnalytics('editor')
   const accessToken: string | undefined = session?.data?.tokens?.access_token
   const rf = org?.config?.config?.resolved_features
@@ -540,7 +536,7 @@ function MagicEditor(props: MagicNodeViewProps) {
       </div>
 
       {!canUseAI && !htmlContent ? (
-        // No AI on this plan and nothing generated yet.
+        // AI is off and nothing has been generated yet.
         <div className="py-8 text-center">
           <div className="inline-flex flex-col items-center gap-3">
             <div className="rounded-full bg-white/10 p-4">
@@ -549,9 +545,8 @@ function MagicEditor(props: MagicNodeViewProps) {
             <div className="space-y-1">
               <p className="flex items-center justify-center gap-2 font-semibold text-white/80">
                 {t('editor.blocks.magic_block_content.title')}
-                <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.ai?.required_plan || 'standard') as PlanLevel} size="sm" alwaysShow />
               </p>
-              <p className="text-sm text-white/50">{t('editor.blocks.magic_block_content.upgrade_required')}</p>
+              <p className="text-sm text-white/50">{t('common.features.disabled.public.description')}</p>
             </div>
           </div>
         </div>

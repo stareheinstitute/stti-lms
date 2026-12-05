@@ -16,7 +16,6 @@ import AIImageButton from '@components/Objects/AI/AIImageButton'
 import FormTagInput from "@components/Objects/StyledElements/Form/TagInput"
 import { useTranslation } from "react-i18next"
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
-import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import {
   BTN_PRIMARY,
   BTN_SECONDARY,
@@ -49,7 +48,6 @@ function CreateCourseModal({ closeModal, orgslug, onCancel }: any) {
   const orgId = org?.id
   const [isUploading, setIsUploading] = React.useState(false)
   // A free org that hits its course limit gets the shared upgrade paywall.
-  const { handlePlanLimit } = useUpgradeModal()
 
   const validationSchema = Yup.object().shape({
     name: Yup.string()
@@ -136,16 +134,12 @@ function CreateCourseModal({ closeModal, orgslug, onCancel }: any) {
           const detail = typeof res.data?.detail === 'string' ? res.data.detail : ''
           // A free org that has hit its course limit gets a contextual upgrade
           // paywall at the moment of value, instead of a dead-end error toast.
-          if (handlePlanLimit(res, { source: 'course_create', feature: 'courses', requiredPlan: 'standard' })) {
-            closeModal()
-          } else {
-            const errorMessage = detail
-              ? detail
-              : Array.isArray(res.data?.detail)
-                ? res.data.detail.map((e: any) => e.msg).join(', ')
-                : t('courses.failed_to_create_course')
-            toast.error(errorMessage)
-          }
+          const errorMessage = detail
+            ? detail
+            : Array.isArray(res.data?.detail)
+              ? res.data.detail.map((e: any) => e.msg).join(', ')
+              : t('courses.failed_to_create_course')
+          toast.error(errorMessage)
         }
       } catch (_error) {
         toast.error(t('courses.failed_to_create_course'))

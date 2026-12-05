@@ -16,7 +16,6 @@ import { queryKeys } from '@/lib/query/keys'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { getUriWithOrg } from '@services/config/config'
-import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 
 interface CreatePodcastModalProps {
   isOpen: boolean
@@ -33,7 +32,6 @@ export function CreatePodcastModal({ isOpen, onClose, orgId, orgSlug }: CreatePo
   const router = useRouter()
   const queryClient = useQueryClient()
   const { track } = useLHAnalytics('learner')
-  const { handlePlanLimit } = useUpgradeModal()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const accessToken = session?.data?.tokens?.access_token
@@ -76,8 +74,6 @@ export function CreatePodcastModal({ isOpen, onClose, orgId, orgSlug }: CreatePo
           const uuid = result.data?.podcast_uuid
           if (uuid) router.push(getUriWithOrg(orgSlug, `/dash/podcasts/podcast/${removePodcastPrefix(uuid)}/content`))
           else router.refresh()
-        } else if (handlePlanLimit(result, { source: 'podcast_create', feature: 'podcasts', requiredPlan: 'standard' })) {
-          close()
         } else {
           toast.error(getErrorMessage(result?.data?.detail, t('podcasts.failed_to_create_podcast')))
         }

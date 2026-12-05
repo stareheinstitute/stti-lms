@@ -9,7 +9,6 @@ import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, FieldLabel, INPUT, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import { createRole, updateRole } from '@services/roles/roles'
 import { queryKeys } from '@/lib/query/keys'
 import RolePermissionsMatrix from './RolePermissionsMatrix'
@@ -42,7 +41,6 @@ export default function RoleEditorModal({
     const session = useLHSession() as any
     const access_token = session?.data?.tokens?.access_token
     const queryClient = useQueryClient()
-    const { handlePlanLimit } = useUpgradeModal()
     const isEdit = !!role
     const ns = isEdit ? 'dashboard.users.roles.modals.edit' : 'dashboard.users.roles.modals.create'
 
@@ -77,11 +75,6 @@ export default function RoleEditorModal({
                 if (res.status === 200 || res.status === 201) {
                     queryClient.invalidateQueries({ queryKey: queryKeys.org.roles(org.id) })
                     toast.success(t(`${ns}.toasts.success`), { id: toastId })
-                    onOpenChange(false)
-                } else if (handlePlanLimit(res, { source: 'role_edit', feature: 'admin_seats', requiredPlan: 'standard' })) {
-                    // Granting dashboard access can exceed the plan's admin-seat
-                    // cap: offer an upgrade instead of a dead-end error.
-                    toast.dismiss(toastId)
                     onOpenChange(false)
                 } else {
                     toast.error(t(`${ns}.toasts.error`), { id: toastId })

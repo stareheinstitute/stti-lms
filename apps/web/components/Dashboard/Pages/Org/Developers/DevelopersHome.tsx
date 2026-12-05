@@ -23,14 +23,12 @@ import {
 } from '@/lib/icons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { usePlan } from '@components/Hooks/usePlan'
 import { useResolvedFeature } from '@components/Hooks/useResolvedFeature'
-import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import { Chip, SectionCard, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { getAPIUrl, getUriWithOrg } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import { queryKeys } from '@/lib/query/keys'
-import { isFeatureAvailable, type PlanLevel } from '@services/plans/plans'
+import { isFeatureAvailable } from '@services/features/availability'
 import { listAPITokens, type APIToken } from '@services/api_tokens/api_tokens'
 import { listCustomDomains, type CustomDomain } from '@services/custom_domains/custom_domains'
 import { getMCPSettings, listMCPConnections, type MCPConnection } from '@services/mcp/mcp'
@@ -49,7 +47,6 @@ interface Step {
   href?: string
   onClick?: () => void
   state: StepState
-  requiredPlan?: PlanLevel
   // Extra status next to the title, e.g. "Verifying" for a pending domain.
   note?: string
 }
@@ -59,14 +56,13 @@ export default function DevelopersHome() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken: string | undefined = session?.data?.tokens?.access_token
-  const plan = usePlan()
   const orgId: number | undefined = org?.id
   const base = getUriWithOrg(org?.slug ?? '', '') + '/dash/developers'
   const ready = !!(orgId && accessToken)
 
   // Each step reads the same queries its tab uses, so the cache is shared and
   // opening a tab after the hub costs nothing. Gated features are not queried:
-  // the API would refuse and the step shows the plan instead.
+  // the API would refuse and the step shows as locked.
   const api = useResolvedFeature('api_access')
   const webhooks = useResolvedFeature('webhooks')
   const domains = useResolvedFeature('custom_domains')
@@ -141,7 +137,6 @@ export default function DevelopersHome() {
       description: t('dashboard.developers.home.steps.token.description'),
       href: `${base}/api`,
       state: stateFor(api, tokensQ, tokens.some((tk) => tk.is_active)),
-      requiredPlan: api.reason === 'plan' ? 'pro' : undefined,
     },
     {
       key: 'request',
@@ -150,7 +145,6 @@ export default function DevelopersHome() {
       description: t('dashboard.developers.home.steps.request.description'),
       onClick: () => document.getElementById('first-request')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
       state: stateFor(api, tokensQ, tokens.some((tk) => !!tk.last_used_at)),
-      requiredPlan: api.reason === 'plan' ? 'pro' : undefined,
     },
     {
       key: 'mcp',
@@ -167,7 +161,6 @@ export default function DevelopersHome() {
       description: t('dashboard.developers.home.steps.webhook.description'),
       href: `${base}/automations`,
       state: stateFor(webhooks, webhooksQ, hooks.length > 0),
-      requiredPlan: webhooks.reason === 'plan' ? 'pro' : undefined,
     },
     {
       key: 'domain',
@@ -180,7 +173,6 @@ export default function DevelopersHome() {
         : pendingDomain && !domains.reason
           ? 'pending'
           : stateFor(domains, domainsQ, false),
-      requiredPlan: domains.reason === 'plan' ? 'pro' : undefined,
       note: !verifiedDomain && pendingDomain ? t('dashboard.developers.home.steps.domain.pending') : undefined,
     },
     ...(ssoAvailable
@@ -192,7 +184,6 @@ export default function DevelopersHome() {
             description: t('dashboard.developers.home.steps.sso.description'),
             href: `${base}/sso`,
             state: stateFor(sso, ssoQ, !!ssoQ.data?.enabled),
-            requiredPlan: sso.reason === 'plan' ? ('business' as PlanLevel) : undefined,
           },
         ]
       : []),
@@ -275,7 +266,7 @@ export default function DevelopersHome() {
             </div>
             <ol className="divide-y divide-neutral-100">
               {steps.map((step, i) => (
-                <QuickStep key={step.key} step={step} index={i + 1} plan={plan} />
+                <QuickStep key={step.key} step={step} index={i + 1} />
               ))}
             </ol>
           </SectionCard>
@@ -382,7 +373,7 @@ export default function DevelopersHome() {
   )
 }
 
-function QuickStep({ step, index, plan }: { step: Step; index: number; plan: PlanLevel }) {
+function QuickStep({ step, index }: { step: Step; index: number }) {
   const { t } = useTranslation()
   const done = step.state === 'done'
   const inner = (
@@ -404,7 +395,6 @@ function QuickStep({ step, index, plan }: { step: Step; index: number; plan: Pla
           <span className={`text-sm font-semibold ${done ? 'text-neutral-500 line-through decoration-neutral-300' : 'text-neutral-900'}`}>
             {step.title}
           </span>
-          {step.requiredPlan && <PlanBadge currentPlan={plan} requiredPlan={step.requiredPlan} noMargin />}
           {step.note && <Chip tone="amber">{step.note}</Chip>}
           {step.state === 'loading' && <span className="h-3 w-10 rounded bg-neutral-100 animate-pulse" />}
         </span>

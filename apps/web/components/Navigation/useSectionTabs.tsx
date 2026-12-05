@@ -21,7 +21,6 @@ export function useSectionTabs(orgslug: string, pages: NavPage[], activeId: stri
     icon: page.id === 'ai' ? <AIMark size={16} alt="" /> : <page.Icon size={16} />,
     href: getUriWithOrg(orgslug, '') + page.href,
     active: page.id === activeId,
-    requiresPlan: page.requiresPlan,
   }))
   return { tabs, tabBarClass: collapsed ? 'mt-2 sm:mt-3 -mb-px' : 'mt-2 sm:mt-3 -mb-px lg:hidden', tabsHiddenOnDesktop: !collapsed }
 }

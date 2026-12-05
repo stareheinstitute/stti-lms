@@ -2,14 +2,12 @@
 import React from 'react'
 import { ArrowsLeftRight, FileArchive } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
-import { PlanLevel } from '@services/plans/plans'
 
 interface ImportTypeSelectorProps {
   onSelectType: (type: 'sttihub' | 'lms') => void
-  currentPlan: PlanLevel
 }
 
-function ImportTypeSelector({ onSelectType, currentPlan }: ImportTypeSelectorProps) {
+function ImportTypeSelector({ onSelectType }: ImportTypeSelectorProps) {
   const { t } = useTranslation()
 
   return (

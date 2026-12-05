@@ -62,7 +62,7 @@ import {
 } from '@components/ui/dropdown-menu'
 import BulkGroupActions from '@components/Dashboard/Pages/Users/OrgUserGroups/BulkGroupActions'
 import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
-import { getAPIUrl, getUriWithOrg, getUpgradeUrl } from '@services/config/config'
+import { getAPIUrl, getUriWithOrg } from '@services/config/config'
 import { removeUserFromOrg, removeUsersFromOrg, updateUserRole } from '@services/organizations/orgs'
 import { apiFetch, asArray } from '@services/utils/ts/requests'
 import { readSignupFields } from '@services/settings/org'
@@ -159,7 +159,6 @@ function OrgUsers() {
   const { canManageOrg } = useAdminStatus()
   const params = useParams() as any
   // Null in OSS/EE, where there is no billing surface to send anyone to.
-  const billingUrl = getUpgradeUrl(params.orgslug)
 
   // ---- filters ----
   const [view, setView] = useState<View>('members')
@@ -813,24 +812,6 @@ function OrgUsers() {
                 ? t('dashboard.users.dash.members.matching', { count: total })
                 : t('dashboard.users.dash.members.total', { count: total })}
             </span>
-            {/* Only surfaces once the org holds more members than its plan
-                includes; within the included seats there is nothing to
-                report. No amounts here: billing owns the numbers. */}
-            {summary && summary.members_beyond_included > 0 && (
-              <ToolTip content={t('dashboard.users.active_users.beyond_included_tooltip')} side="top">
-                {billingUrl ? (
-                  <Link href={billingUrl}>
-                    <Chip tone="amber">
-                      {t('dashboard.users.active_users.beyond_included', { count: summary.members_beyond_included })}
-                    </Chip>
-                  </Link>
-                ) : (
-                  <Chip tone="amber">
-                    {t('dashboard.users.active_users.beyond_included', { count: summary.members_beyond_included })}
-                  </Chip>
-                )}
-              </ToolTip>
-            )}
           </span>
           {hasActiveFilters && activeFilters.length === 0 && (
             <button type="button" onClick={resetFilters} className="font-semibold text-neutral-700 hover:text-neutral-900">

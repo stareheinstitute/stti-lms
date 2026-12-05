@@ -46,7 +46,6 @@ import {
 import { CopyButton } from '@components/Dashboard/Pages/Org/Developers/devKit'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
-import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 
 // Desktop table: header and rows are subgrids of the card grid.
@@ -61,7 +60,6 @@ const OrgEditDomains: React.FC = () => {
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
   const { track } = useLHAnalytics('dashboard')
-  const { handlePlanLimit } = useUpgradeModal()
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [isVerifyDialogOpen, setIsVerifyDialogOpen] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
@@ -103,12 +101,7 @@ const OrgEditDomains: React.FC = () => {
       } else {
         // Custom domains are a paid/age-gated feature → offer an upgrade
         // instead of a dead-end error when the org can't add one yet.
-        if (handlePlanLimit(response, { source: 'custom_domain_add', feature: 'custom_domains', requiredPlan: 'pro' })) {
-          toast.dismiss(loadingToast)
-          setIsAddDialogOpen(false)
-        } else {
-          toast.error(getErrorMessage(response.data?.detail, t('dashboard.organization.domains.failed_add')), { id: loadingToast })
-        }
+        toast.error(getErrorMessage(response.data?.detail, t('dashboard.organization.domains.failed_add')), { id: loadingToast })
       }
     } catch (error: any) {
       toast.error(error.message || t('dashboard.organization.domains.failed_add'), { id: loadingToast })

@@ -53,12 +53,10 @@ import {
 import UserAvatar from '@components/Objects/UserAvatar'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
-import { usePlan } from '@components/Hooks/usePlan'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { useResolvedFeature } from '@components/Hooks/useResolvedFeature'
 import { useMessaging, useMessagingEnabled } from '@components/Messaging/MessagingProvider'
 import { openInDock } from '@components/Messaging/Dock/dockBus'
-import { planMeetsRequirement } from '@services/plans/plans'
 import { getAPIUrl, getDeploymentMode, getUriWithOrg } from '@services/config/config'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
 import { createConversation } from '@services/messaging/messaging'
@@ -178,7 +176,6 @@ function PanelShell({
   const queryClient = useQueryClient()
   const invalidate = useInvalidateMember()
   const { canManageOrg } = useAdminStatus()
-  const plan = usePlan()
   const auditFeature = useResolvedFeature('audit_logs')
   const messagingEnabled = useMessagingEnabled()
   const messaging = useMessaging()

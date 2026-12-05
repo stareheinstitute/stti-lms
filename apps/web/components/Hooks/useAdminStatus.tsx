@@ -103,21 +103,6 @@ export function canManageOrgFromSession(session: any, orgId?: number): boolean {
     );
 }
 
-/**
- * Does the user run an organization of their own on this platform? This is what
- * separates an STTI Hub customer (who gets the hub: switch workspaces, create
- * one, billing) from someone who only joined a school as a member, for whom
- * all of that is noise. The demo sandbox makes every visitor an admin, so it
- * doesn't count.
- */
-export function managesAnyOrgFromSession(session: any): boolean {
-    if (session?.data?.user?.is_backoffice_staff === true) return true;
-    const roles: Role[] = session?.data?.roles || [];
-    return roles.some(
-        (r) => !r?.org?.is_demo && r?.role?.rights?.organizations?.action_update === true,
-    );
-}
-
 /** Does the user hold an org-managing role in this org (backoffice aside)? */
 export function hasManagingRoleFromSession(session: any, orgId?: number): boolean {
     const roles: Role[] = session?.data?.roles || [];

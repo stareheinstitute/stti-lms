@@ -190,26 +190,9 @@ export const getServerBackendUrl = (fallback = 'http://localhost/'): string =>
   getInternalBackendUrl() || (getConfig('NEXT_PUBLIC_STTIHUB_BACKEND_URL') || fallback).replace(/\/+$/, '')
 
 /**
- * Get the upgrade/plan URL for a given org. Null in OSS/EE, which is how this
- * app runs; callers MUST treat null as "hide the upgrade CTA".
- *
- * DEBT(prudent-deliberate): the billing screens are gone, so the SaaS branch
- * points nowhere. Remove with the plan screens (00.04 step 3).
- */
-export const getUpgradeUrl = (orgSlug: string, plan?: string | null): string | null => {
-  const mode = getDeploymentMode()
-  if (mode === 'oss' || mode === 'ee') return null
-  // Deep-link: when a target plan is given, the billing page opens the switch
-  // wizard straight at the Confirm step for that plan (?plan=), so a "Upgrade to
-  // Standard" CTA lands the user one click from checkout instead of the plan grid.
-  const planParam = plan ? `&plan=${encodeURIComponent(plan)}` : ''
-  return getMainDomainUri(`/billing?org=${encodeURIComponent(orgSlug)}${planParam}`)
-}
-
-/**
  * Build a URL on the platform domain (e.g. sttihub-app.example).
  * Use this for links that should point to the main platform site,
- * not the org subdomain (e.g. upgrade, billing, account management).
+ * not the org subdomain (e.g. account management).
  * Returns null when platform URL is not configured.
  */
 export const getPlatformUrl = (path: string): string | null => {

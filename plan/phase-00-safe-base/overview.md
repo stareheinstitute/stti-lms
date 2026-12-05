@@ -9,7 +9,7 @@ Fill this in after the Definition of Done is met. Every section is mandatory; wr
 | 00.01 Close the old system and start version control | Done | 2026-12-02 | Git started on `main`, repository test added. Owner decided on 2026-12-02 to fix the old live system; the hotfix was applied (see design decisions). |
 | 00.02 Remove website references to missing modules | Done | 2026-12-02 | No website file refers to `@ee/`; the placeholder folder is gone. Type check clean; no web test fails that did not already fail on the untouched copy; smoke test 14/14; screenshots show no page errors. |
 | 00.03 Remove backend references to the missing package | Done | 2026-12-02 | `ee_hooks` and every `ee` import are gone; the app imports cleanly. Full backend suite: 132 failed, 12496 passed, 45 skipped (13 min with 4 workers); the 129 baseline failures are unchanged and the 4 new ones were fixed afterwards. Guard tests in `src/tests/core/test_enterprise_package_removal.py`. |
-| 00.04 Remove sales and multi-organisation features | In progress | 2026-12-04 | Inventory written below. Removed: the Loops marketing sync (backend and website); website billing, hub and plan usage screens (step 2). |
+| 00.04 Remove sales and multi-organisation features | In progress | 2026-12-05 | Inventory written below. Removed: the Loops marketing sync (backend and website); website billing, hub and plan usage screens (step 2); plan badges, upgrade prompts and plan helpers (step 3). |
 | 00.05 Green test baseline and CI | In progress | 2026-12-04 | Backend part started early (see below). Website tests and CI not started. |
 
 ## What was built
@@ -24,7 +24,7 @@ Order of removal, one commit each:
 
 1. Marketing sync (Loops): backend `services/marketing`, website `services/emails/loops.ts`, `api/loops`. **Done.**
 2. Website billing: `app/(hub)`, `app/home`, `app/api/billing`, `services/billing`, `components/Billing`, `PlanPicker`, the plan usage screen, the unused org-creation helpers and the `stripe` dependency. `/home` and signed-in `/login` now lead to `/`. **Done.** `lib/payments` stays: landing pages use it. Upgrade states in `FeatureGate`, the sidebar's trial, plan and organisation-switcher blocks and the 'OSS' label went with it. Left for step 3: `getUpgradeUrl` and its callers, `getPlanPicker`, `managesAnyOrgFromSession`.
-3. Website plan screens: `services/plans/plans` (33 importers), `usePlan` (24), `PlanRestricted` (26), `useOrgTrial`.
+3. Website plan screens: `services/plans`, `services/packs`, `usePlan`, `PlanRestricted`, `useOrgTrial`. **Done 2026-12-05.** What survives is `services/features/availability.ts`, the list of features whose code is not in the app. A gate now answers 'unavailable' or 'disabled' only. The provisioning tab (it led to no page) is gone; the audit log tab is hidden until phase 07 removes `audit_logs` from that list and from the API's. Unused plan wording is still in the locale files.
 4. Backend trials, downgrades and packs: `services/plans`, `services/packs`, `routers/plans.py`, `routers/orgs/{org_plan,packs,plan_overview}.py`, their scheduler jobs in `core/events/events.py`, billing and plan emails.
 5. Backend limits: `security/features_utils/{plans,plan_check,usage,active_users}.py` (about 40 importers of `usage`, 28 of `plans`, 21 of `plan_check`), keeping the on/off switches, the unavailable-feature refusals and AI usage counting.
 6. Multi-organisation: the `saas` mode (about 60 backend files mention it), `custom_domains`, subdomain resolution in `proxy.ts` and `orgResolution.ts`, the 'OSS' sidebar label.

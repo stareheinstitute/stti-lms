@@ -2,7 +2,7 @@
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
-import { isFeatureAvailable } from '@services/plans/plans'
+import { isFeatureAvailable } from '@services/features/availability'
 import type { DashboardViewer } from '@/lib/navigation/dashboardNav'
 import type { CreateRights } from '@/lib/navigation/dashboardNav'
 

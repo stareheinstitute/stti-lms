@@ -1,6 +1,5 @@
 import { Editor, Range } from '@tiptap/react'
 import { ReactNode } from 'react'
-import { PlanLevel } from '@services/plans/plans'
 import type { AIFeatureKey } from '@/lib/ai/aiFeatures'
 
 export interface SlashCommandItem {
@@ -13,7 +12,6 @@ export interface SlashCommandItem {
   category: SlashCommandCategory
   keywords: string[]
   command: (editor: Editor) => void
-  requiredPlan?: PlanLevel
   /** Hidden when this AI switch is off in Settings > AI. */
   aiFeature?: AIFeatureKey
 }
@@ -34,7 +32,6 @@ export interface SlashCommandsListProps {
   items: SlashCommandItem[]
   command: (item: SlashCommandItem) => void
   editor: Editor
-  currentPlan?: PlanLevel
 }
 
 export interface SlashCommandsListRef {
