@@ -96,8 +96,6 @@ class Meter:
     # When True a failed request still pays for the usage it produced (Atlas: tools ran).
     keep_on_failure: bool = False
     meta: dict[str, Any] = field(default_factory=dict)
-    # The org's limits at start (settlement charges extra up to the total, never past it).
-    limits: Optional[dict[str, Any]] = None
 
     # ── usage ──────────────────────────────────────────────────────────────
     def add(self, usage: Usage) -> None:
@@ -171,7 +169,7 @@ class Meter:
         if self.settled:
             return self.credits
         self.settled = True
-        from src.security.features_utils.usage import charge_ai_credit_up_to, refund_ai_credit
+        from src.security.features_utils.usage import charge_ai_credits, refund_ai_credit
 
         if failed and not (self.keep_on_failure and self.produced):
             due = 0
@@ -189,12 +187,10 @@ class Meter:
             charged = due
         elif due > self.reserved:
             try:
-                got = charge_ai_credit_up_to(self.org_id, due - self.reserved, self.limits)
-            except Exception:  # pragma: no cover - Redis down
+                charge_ai_credits(self.org_id, due - self.reserved)
+                charged = due
+            except Exception:  # Redis down: only the reservation gets counted
                 logger.exception("ai-credits: settlement charge failed for org %s", self.org_id)
-                got = 0
-            charged = self.reserved + got
-            if charged < due:
                 self.status = "partial"
         self.credits = charged
         if self.status == "refunded":
@@ -438,7 +434,7 @@ async def start(
     """Open a meter and reserve its estimate. Pair with ``meter.settle()``
     (``charge()`` does both). ``estimate`` overrides how much to reserve up front
     (never less than the minimum)."""
-    from src.security.features_utils.usage import ai_credit_limits, reserve_ai_credit
+    from src.security.features_utils.usage import reserve_ai_credit
 
     pricing.feature(feature)  # unknown feature: fail before charging
     meter = Meter(
@@ -469,10 +465,6 @@ async def start(
             _forget_lock(meter.charge_key if charge_key else "")
             raise
     meter.reserved = amount
-    try:
-        meter.limits = await ai_credit_limits(meter.org_id, db)
-    except Exception:  # pragma: no cover - settlement then charges extra uncapped
-        meter.limits = None
     return meter
 
 

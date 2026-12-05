@@ -1,20 +1,16 @@
 """What an admin can say they are building, and what that changes.
 
-A goal never hides anything. It orders the setup checklist, picks the website
-template and starter course offered at signup, and decides which plan the
-picker recommends: the cheapest plan in plans.py that has every feature the
-goal leans on, so the recommendation can't drift from the real gates.
+A goal never hides anything. It orders the setup checklist and picks the
+website template and starter course offered at signup.
 """
 
 from typing import Optional
 
-from src.security.features_utils.plans import FEATURE_PLAN_REQUIREMENTS, PLAN_HIERARCHY
 
 # Setup steps. ``kind`` "data" completes from the org's own rows (a course, a
 # lesson, a logo...); "click" completes when the admin does it (there is no row
-# to look at). ``feature`` is the plan feature the step needs, so a step that
-# the plan doesn't include shows the plan that unlocks it instead of a page
-# that refuses. ``minutes`` is the honest time it takes.
+# to look at). A step whose ``feature`` is off for the organization is left
+# out. ``minutes`` is the honest time it takes.
 STEPS: dict[str, dict] = {
     "create_course": {"kind": "data", "feature": None, "minutes": 2},
     "add_content": {"kind": "data", "feature": None, "minutes": 5},
@@ -76,10 +72,3 @@ def steps_for(goal: Optional[str]) -> list[str]:
 
 def template_for(goal: Optional[str]) -> str:
     return GOALS[goal]["template"] if goal in GOALS else DEFAULT_TEMPLATE
-
-
-def recommended_plan(goal: Optional[str]) -> str:
-    """The cheapest plan with every feature the goal needs ("standard" without a goal)."""
-    features = GOALS[goal]["features"] if goal in GOALS else ["analytics"]
-    rank = max(PLAN_HIERARCHY.index(FEATURE_PLAN_REQUIREMENTS[f]) for f in features)
-    return PLAN_HIERARCHY[rank]

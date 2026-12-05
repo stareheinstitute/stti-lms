@@ -407,8 +407,6 @@ async def create_path(
 ) -> PathRead:
     await _require_manage(current_user, path_object.org_id, db_session, "action_create")
     # The router gate can't see the org: it's in the body.
-    from src.security.features_utils.plan_check import check_org_plan
-    await check_org_plan(path_object.org_id, "pro", "Paths", db_session)
     _validate(path_object.level, path_object.electives_required)
     name = (path_object.name or "").strip()
     if not name:
@@ -950,12 +948,7 @@ async def check_paths_for_completed_course(
         ).scalars().all()
         if not paths:
             return
-        from src.security.features_utils.plan_check import check_org_plan
 
-        try:
-            await check_org_plan(paths[0].org_id, "pro", "Paths", db_session)
-        except HTTPException:
-            return
         for path in paths:
             await check_path_completion(request, path, user_id, db_session)
     except Exception as e:

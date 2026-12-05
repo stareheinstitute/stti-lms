@@ -1,9 +1,9 @@
 """Drip schedule tools: read and set when a course's chapters open.
 
 Both wrap the drip service behind the course editor's Schedule tab
-(src/services/courses/drip.py), so the rights and the plan check are its own:
-reading or editing needs edit rights on the course, and turning drip on
-needs the plan that includes it. A partial call keeps what it leaves out
+(src/services/courses/drip.py), so the rights check is its own:
+reading or editing needs edit rights on the course.
+A partial call keeps what it leaves out
 (other chapters' rules, early access groups, required chapters).
 
 Changing the schedule of a published course hides or opens chapters for

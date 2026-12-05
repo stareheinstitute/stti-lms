@@ -175,7 +175,7 @@ describe('catalog', () => {
   })
   test('every category the API knows has a label and a hint', () => {
     const cats = [...src.matchAll(/^(?:PERSONAL|ADMIN)_CATEGORIES = \(([^)]*)\)/gms)].flatMap((m) => [...m[1].matchAll(/"([a-z]+)"/g)].map((x) => x[1]))
-    expect(cats.length).toBe(14)
+    expect(cats.length).toBe(13)
     for (const c of cats) {
       expect(en.notifications.categories[c]).toBeTruthy()
       expect(en.notifications.category_hints[c]).toBeTruthy()

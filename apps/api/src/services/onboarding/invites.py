@@ -196,17 +196,17 @@ def _invite_usergroup(r, record: dict, org_uuid: str) -> Optional[int]:
 
 
 async def join_from_invite(request: Request, db_session: AsyncSession, user: User, org: Organization, join_method: str) -> bool:
-    """Make ``user`` a member of ``org`` because they were invited: seat check,
+    """Make ``user`` a member of ``org`` because they were invited:
     membership, usage, analytics and the admins' "someone joined" notice.
     False when they turned out to be a member already (a concurrent join)."""
     from src.routers.users import _invalidate_session_cache
-    from src.security.features_utils.usage import increase_feature_usage
+    from src.security.features_utils.usage import check_feature_enabled
     from src.services.analytics import events as analytics_events
     from src.services.analytics.analytics import track
-    from src.services.orgs.invitations.apply import check_room_for_invitee, stage_membership
+    from src.services.orgs.invitations.apply import stage_membership
     from src.services.orgs.join_notifications import notify_user_joined_org
 
-    await check_room_for_invitee(org.id, db_session)
+    await check_feature_enabled("members", org.id, db_session)
     if await stage_membership(db_session, user.id, org.id, USER_ROLE_ID) is None:
         return False
     await db_session.commit()
@@ -214,7 +214,6 @@ async def join_from_invite(request: Request, db_session: AsyncSession, user: Use
     from src.services.orgs.invitations.apply import close_pending_invitations
 
     await close_pending_invitations(request, db_session, org.id, user.email, actor=user, owner_proven=_inbox_proven(user))
-    await increase_feature_usage("members", org.id, db_session)
     _invalidate_session_cache(user.id)
     await track(
         event_name=analytics_events.USER_JOINED_ORG,

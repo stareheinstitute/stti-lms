@@ -25,7 +25,6 @@ import { Switch } from '@components/ui/switch'
 import { useCourse } from '@components/Contexts/CourseContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useCourseRights } from '@components/Hooks/useCourseRights'
-import { getUriWithOrg } from '@services/config/config'
 import {
   getContributionSettings,
   getContributionSummary,
@@ -41,7 +40,7 @@ import ContributorsList from './ContributorsList'
 
 type Section = 'suggestions' | 'feedback' | 'contributors' | 'settings'
 const SECTIONS: readonly Section[] = ['suggestions', 'feedback', 'contributors', 'settings']
-type Draft = Partial<Omit<ContributionSettings, 'plan_allowed'>>
+type Draft = Partial<ContributionSettings>
 
 export const contributionKeys = {
   settings: (c: string) => ['contributions', 'settings', c],
@@ -91,7 +90,6 @@ export default function EditCourseContributions({ orgslug }: { orgslug: string }
   }
   const saved = settingsQuery.data
   const settings = { ...(saved ?? {}), ...(draft.value ?? {}) } as ContributionSettings
-  const planAllowed = saved?.plan_allowed !== false
 
   const change = (patch: Draft) => {
     const next = { ...(draft.value ?? {}), ...patch }
@@ -117,20 +115,12 @@ export default function EditCourseContributions({ orgslug }: { orgslug: string }
       actions={
         <Switch
           checked={!!settings.enabled}
-          disabled={!canManage || (!planAllowed && !saved?.enabled)}
+          disabled={!canManage}
           onCheckedChange={(v) => change({ enabled: v })}
           aria-label={t('dashboard.courses.contributions.settings.enable')}
         />
       }
     >
-      {!planAllowed && (
-        <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-inset ring-amber-600/10">
-          {t('dashboard.courses.contributions.settings.plan_required')}{' '}
-          <a className="font-semibold underline" href={getUriWithOrg(orgslug, '/dash/org/settings/plan')}>
-            {t('dashboard.courses.contributions.settings.see_plans')}
-          </a>
-        </p>
-      )}
       <div className={settings.enabled ? '' : 'pointer-events-none opacity-50'} aria-disabled={!settings.enabled}>
         <p className="mb-2 text-sm font-semibold text-neutral-800">{t('dashboard.courses.contributions.settings.audience')}</p>
         <div role="radiogroup" aria-label={t('dashboard.courses.contributions.settings.audience')} className="grid gap-3 sm:grid-cols-3">

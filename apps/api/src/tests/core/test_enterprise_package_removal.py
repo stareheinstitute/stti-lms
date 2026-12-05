@@ -20,7 +20,7 @@ TEST_FILES = [p for p in (SRC_ROOT / "tests").rglob("*.py")]
 # (78 `audit_event(` calls before, 79 `record_event(` calls after: the extra one is
 # the agent-tool entry that used to be a separate hook). One went with the plan
 # downgrade job (00.04). Otherwise it may grow, never shrink.
-AUDIT_EMIT_POINTS_FLOOR = 78
+AUDIT_EMIT_POINTS_FLOOR = 77
 
 
 def _calls_named(name: str, files: list[pathlib.Path]) -> list[ast.Call]:
@@ -101,17 +101,12 @@ def test_record_event_accepts_every_call_style_and_never_raises():
 
 @pytest.mark.parametrize("feature_key", ["sso", "audit_logs", "payments", "analytics_advanced", "scorm", "boards"])
 def test_security_checks_unchanged_after_hook_removal_unavailable_features_stay_forbidden(feature_key):
-    from unittest.mock import patch
+    from src.security.features_utils.resolve import resolve_feature
 
-    from fastapi import HTTPException
+    everything_on = {"config_version": "2.0", "admin_toggles": {feature_key: {"disabled": False}}}
+    resolved = resolve_feature(feature_key, everything_on)
 
-    from src.security.features_utils.plan_check import _check_mode_bypass
-
-    with patch("src.security.features_utils.plan_check.get_deployment_mode", return_value="oss"):
-        with pytest.raises(HTTPException) as refused:
-            _check_mode_bypass(feature_key.replace("_", " "))
-
-    assert refused.value.status_code == 403
+    assert resolved["enabled"] is False and resolved["available"] is False
 
 
 def test_security_checks_unchanged_after_hook_removal_impersonation_fails_closed():

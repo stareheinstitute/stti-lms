@@ -90,13 +90,12 @@ def import_env(monkeypatch, tmp_path):
     patches = [
         patch(f"{SERVICE}.check_resource_access", new_callable=AsyncMock),
         patch(f"{SERVICE}.require_org_create_permission", new_callable=AsyncMock),
-        patch(f"{SERVICE}.check_limits_with_usage", new_callable=AsyncMock),
-        patch(f"{SERVICE}.increase_feature_usage", new_callable=AsyncMock),
         patch(f"{SERVICE}.enqueue_course", new_callable=AsyncMock),
         patch(f"{SERVICE}.is_s3_enabled", return_value=False),
     ]
-    mocks = [p.start() for p in patches]
-    yield {"imports": imports, "limits": mocks[2], "usage": mocks[3]}
+    for p in patches:
+        p.start()
+    yield {"imports": imports}
     for p in patches:
         p.stop()
 
@@ -191,26 +190,6 @@ async def test_converted_package_imports_assignments_and_media(db, org, admin_us
     )).scalars().all()
     assert [t.assignment_type for t in hand_in_tasks] == [AssignmentTaskTypeEnum.FILE_SUBMISSION]
     assert hand_in_tasks[0].reference_file.endswith(".pdf")
-
-    # Two assignments counted against the org's usage
-    assignment_calls = [c for c in import_env["usage"].await_args_list if c.args[0] == "assignments"]
-    assert len(assignment_calls) == 2
-
-
-@pytest.mark.asyncio
-async def test_assignment_limit_fails_the_course_with_a_clear_message(db, org, admin_user, mock_request, tmp_path,
-                                                                      import_env):
-    temp_id, course_key = _write_package(tmp_path, import_env["imports"])
-
-    async def limits(feature, org_id, session):
-        if feature == "assignments":
-            raise HTTPException(status_code=403, detail="Assignments is not enabled for this organization")
-
-    import_env["limits"].side_effect = limits
-    result = await import_courses(mock_request, temp_id, org.id, ImportOptions(course_uuids=[course_key]),
-                                  admin_user, db)
-    assert result.failed == 1
-    assert "Cannot import assignment 'Checkpoint'" in result.courses[0].error
 
 
 @pytest.mark.asyncio

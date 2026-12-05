@@ -1,5 +1,5 @@
 """Edge branches across the organization services: member invites, org
-deletion side effects, plan history, live custom-domain DNS checks, joining,
+deletion side effects, live custom-domain DNS checks, joining,
 and the sign-in policy reads.
 """
 
@@ -10,16 +10,13 @@ from unittest.mock import AsyncMock, Mock, patch
 import pytest
 from fastapi import HTTPException
 
-from src.db.organization_plan_history import OrganizationPlanHistory
 from src.db.users import APITokenUser, PublicUser, User
-from src.security.features_utils.plans import get_plan_limit
 from src.services.orgs import custom_domains as cd
 from src.services.orgs import orgs as orgs_service
 from src.services.orgs import users as org_users
 from src.services.orgs.auth_policy import is_login_method_allowed
 from src.services.orgs.join import JoinOrg, join_org
 from src.services.orgs.org_config_lookup import _pinned_rows
-from src.services.orgs.plan_history import record_plan_change, resolve_plan_for_month
 
 
 _REDIS_CONFIG = SimpleNamespace(redis_config=SimpleNamespace(redis_connection_string="redis://test"))
@@ -83,31 +80,6 @@ async def test_backoffice_counts_as_org_admin(db):
     lookup.assert_not_awaited()
 
 
-# ─── plan_history.py ─────────────────────────────────────────────────────────
-
-
-async def test_record_plan_change_swallows_write_failures(db, org):
-    """Bookkeeping failures must not block the plan change itself."""
-    with patch.object(db, "flush", new=AsyncMock(side_effect=RuntimeError("db down"))):
-        assert await record_plan_change(org.id, "free", "pro", db) is False
-
-
-async def test_history_that_starts_after_the_month_falls_back_to_current_plan(db, org):
-    db.add(OrganizationPlanHistory(org_id=org.id, plan="pro", effective_from=datetime(2026, 3, 10, tzinfo=timezone.utc)))
-    await db.commit()
-    # January predates every recorded change, so nothing covers it.
-    plan, limit = await resolve_plan_for_month(org.id, 2026, 1, "free", db)
-    assert (plan, limit) == ("free", get_plan_limit("free", "members"))
-
-
-async def test_history_inside_the_month_without_an_opening_plan(db, org):
-    """A first change in the middle of a month is the only candidate."""
-    db.add(OrganizationPlanHistory(org_id=org.id, plan="pro", effective_from=datetime(2026, 3, 10, tzinfo=timezone.utc)))
-    await db.commit()
-    plan, limit = await resolve_plan_for_month(org.id, 2026, 3, "free", db)
-    assert (plan, limit) == ("pro", get_plan_limit("pro", "members"))
-
-
 # ─── custom_domains.py (live DNS check) ──────────────────────────────────────
 
 
@@ -155,7 +127,7 @@ async def test_invite_only_org_without_a_code_refuses_the_join(db, org, mock_req
     await db.commit()
     caller = PublicUser(id=40, username="joiner", first_name="J", last_name="O", email="joiner@test.com", user_uuid="user_joiner")
 
-    with patch("src.services.orgs.join.check_limits_with_usage", new_callable=AsyncMock), \
+    with patch("src.services.orgs.join.check_feature_enabled", new=AsyncMock(return_value=True)), \
          patch("src.services.orgs.join.get_org_join_mechanism", new=AsyncMock(return_value="inviteOnly")):
         with pytest.raises(HTTPException) as exc:
             await join_org(mock_request, JoinOrg(org_id=org.id, user_id=40), caller, db)

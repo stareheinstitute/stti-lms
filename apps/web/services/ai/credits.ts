@@ -8,13 +8,10 @@ import { apiFetch } from '@services/utils/ts/requests'
 export type AIBalanceState = 'ok' | 'low' | 'critical' | 'empty' | 'unlimited'
 
 export interface AICreditsSummary {
-  plan: string
   base_credits: number | string
-  purchased_credits: number
   total_credits: number | string
   used_credits: number
   remaining_credits: number | string
-  mode?: string | null
   balance_state?: AIBalanceState
   remaining_pct?: number | null
 }

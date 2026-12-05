@@ -57,13 +57,12 @@ async def test_charge_bills_real_usage_above_the_reservation(ai_credit_spy):
     assert meter.credits == 300 and meter.summary()["credits"] == 300
 
 
-async def test_settlement_stops_at_the_org_total(ai_credit_spy):
-    ai_credit_spy_up_to = MagicMock(return_value=10)
-    with patch("src.security.features_utils.usage.charge_ai_credit_up_to", ai_credit_spy_up_to):
+async def test_settlement_keeps_only_the_reservation_when_the_extra_charge_fails(ai_credit_spy):
+    with patch.object(credit_store, "charge_ai_credits", side_effect=ConnectionError("redis down")):
         async with metering.charge("magic_block", org_id=2, db=None) as meter:
             metering.record_usage(BIG)
     assert meter.status == "partial"
-    assert meter.credits == pricing.FEATURES["magic_block"].credits + 10
+    assert meter.credits == pricing.FEATURES["magic_block"].credits
 
 
 async def test_exception_refunds_everything_and_reraises(ai_credit_spy):
@@ -139,7 +138,6 @@ async def test_user_comes_from_the_ai_rate_limit_context(ai_credit_spy):
 
 async def test_charge_key_blocks_a_second_charge(redis):
     with patch("src.security.features_utils.usage.reserve_ai_credit", AsyncMock()), \
-         patch("src.security.features_utils.usage.ai_credit_limits", AsyncMock(return_value=None)), \
          patch.object(metering, "_write_ledger", AsyncMock()):
         meter = await metering.start("captions", org_id=1, db=None, charge_key="captions:a:t1")
         await meter.settle()
@@ -149,8 +147,7 @@ async def test_charge_key_blocks_a_second_charge(redis):
 
 
 async def test_refund_and_refused_reservation_release_the_key(redis):
-    with patch("src.security.features_utils.usage.ai_credit_limits", AsyncMock(return_value=None)), \
-         patch.object(metering, "_write_ledger", AsyncMock()), \
+    with patch.object(metering, "_write_ledger", AsyncMock()), \
          patch("src.security.features_utils.usage.refund_ai_credit", MagicMock()):
         with patch("src.security.features_utils.usage.reserve_ai_credit",
                    AsyncMock(side_effect=HTTPException(status_code=403, detail="out"))):
@@ -387,9 +384,7 @@ def test_use_meter_survives_a_context_switch():
 async def test_settlement_writes_a_ledger_row(engine, monkeypatch):
     factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     monkeypatch.setattr(metering, "_session_factory", lambda: factory)
-    with patch("src.security.features_utils.usage.reserve_ai_credit", AsyncMock()), \
-         patch("src.security.features_utils.usage.ai_credit_limits", AsyncMock(return_value=None)), \
-         patch("src.security.features_utils.usage.charge_ai_credit_up_to", MagicMock(return_value=10)):
+    with patch("src.security.features_utils.usage.reserve_ai_credit", AsyncMock()):
         async with metering.charge("seo_generation", org_id=1, db=None, user_id=5) as meter:
             metering.record_usage(Usage(model="gemini-3.1-flash-lite", input_tokens=1000, output_tokens=2000))
             metering.record_usage(Usage(model="gemini-3.1-flash-lite", input_tokens=10, output_tokens=0))
@@ -450,33 +445,3 @@ async def test_header_middleware_passes_other_scopes_through():
 
 
 # ── the credit store helpers ───────────────────────────────────────────────
-
-
-def test_charge_up_to_respects_the_total(redis):
-    redis.set("ai_credits_used:1", 95)
-    redis.set("ai_credits_purchased:1", 0)
-    limits = {"base": 100, "extra": 0, "unlimited": False}
-    assert credit_store.charge_ai_credit_up_to(1, 20, limits) == 5
-    assert credit_store.charge_ai_credit_up_to(1, 20, limits) == 0
-    assert credit_store.charge_ai_credit_up_to(1, 0, limits) == 0
-    # Unlimited (or unknown limits): charged in full.
-    assert credit_store.charge_ai_credit_up_to(1, 7) == 7
-    assert redis.get("ai_credits_used:1") == b"107"
-
-
-async def test_ai_credit_limits(monkeypatch):
-    cfg = SimpleNamespace(config={"config_version": "2.0", "overrides": {"ai": {"extra_limit": 50}}, "cloud": {"plan": "standard"}})
-    monkeypatch.setattr(credit_store, "_load_org_config_for_ai", AsyncMock(return_value=cfg))
-    monkeypatch.setattr(credit_store, "_is_non_saas", lambda: False)
-    monkeypatch.setattr(credit_store, "_get_org_plan", lambda c: "standard")
-    monkeypatch.setattr(credit_store, "get_ai_credit_limit", lambda plan: 1000)
-    assert await credit_store.ai_credit_limits(1, None) == {"base": 1000, "extra": 50, "unlimited": False}
-    monkeypatch.setattr(credit_store, "get_ai_credit_limit", lambda plan: -1)
-    assert (await credit_store.ai_credit_limits(1, None))["unlimited"] is True
-    cfg.config = {"config_version": "1.0"}
-    monkeypatch.setattr(credit_store, "get_ai_credit_limit", lambda plan: 20)
-    assert await credit_store.ai_credit_limits(1, None) == {"base": 20, "extra": 0, "unlimited": False}
-    monkeypatch.setattr(credit_store, "_is_non_saas", lambda: True)
-    assert (await credit_store.ai_credit_limits(1, None))["unlimited"] is True
-    monkeypatch.setattr(credit_store, "_load_org_config_for_ai", AsyncMock(return_value=None))
-    assert (await credit_store.ai_credit_limits(1, None))["unlimited"] is True

@@ -20,9 +20,6 @@ export type WaitingRow =
   | { kind: 'website'; key: string; published: boolean }
   | { kind: 'draft'; key: string; course: WaitingSources['courses'][number] }
 
-/** The app carries no plan screens, so plan notices are not work. */
-const IGNORED_CATEGORIES = new Set(['plan'])
-
 /** How many rows of one kind show before "Show all". */
 export const ROWS_PER_KIND = { notification: 6, member: 3, website: 1, draft: 3 } as const
 
@@ -35,7 +32,7 @@ const edited = (course: { update_date?: string }) => new Date(course.update_date
  */
 export function waitingWork({ notifications, unverified, homePage, courses }: WaitingSources) {
   const notices: WaitingRow[] = notifications
-    .filter((n) => !n.read && !IGNORED_CATEGORIES.has(n.category))
+    .filter((n) => !n.read)
     .sort((a, b) => Number(b.important) - Number(a.important))
     .map((item) => ({ kind: 'notification', key: item.notification_uuid, item }))
   const members: WaitingRow[] = unverified.items.map((member) => ({ kind: 'member', key: `member-${member.user.id}`, member }))

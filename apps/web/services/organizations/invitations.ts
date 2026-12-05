@@ -57,37 +57,20 @@ export type RoleOption = {
   is_global: boolean
   grantable: boolean
   refusal: 'ADMIN_ONLY' | 'ABOVE_YOUR_ROLE' | 'ABOVE_TOKEN' | null
-  occupies_seat: boolean
   code_allowed: boolean
 }
-
-export type CapacityBucket = { limit: number | null; used: number; pending: number }
-export type Capacity = { plan: string | null; members: CapacityBucket; admin_seats: CapacityBucket }
 
 export type InvitationOptions = {
   roles: RoleOption[]
   default_role_id: number
-  capacity: Capacity
   expiry: { default_days: number; max_days: number }
   max_batch_size: number
-}
-
-export type CapacityRefusal = {
-  code: 'MEMBER_LIMIT_REACHED' | 'ADMIN_SEAT_LIMIT_REACHED'
-  message: string
-  limit: number
-  used: number
-  pending: number
-  requested: number
 }
 
 export type PreviewStatus = 'new' | 'pending' | 'member' | 'invalid'
 export type InvitationPreview = {
   emails: { email: string; status: PreviewStatus }[]
   counts: Record<PreviewStatus, number>
-  capacity: Capacity
-  occupies_seat: boolean
-  blocked: CapacityRefusal | null
 }
 
 export type InviteResultStatus =

@@ -206,7 +206,8 @@ async def test_open_join_with_an_unproven_inbox_is_a_plain_join(world, mock_requ
     user = await _unproven(db, 82)
     db.add(_pending(world, "maybe@test.com", role_id=1))
     await db.commit()
-    with join_side_effects(), patch("src.services.orgs.join.increase_feature_usage", new=AsyncMock()), patch(
+    with join_side_effects(), \
+         patch(
         "src.services.orgs.join.notify_user_joined_org", new=AsyncMock()
     ):
         await join_org(mock_request, JoinOrg(org_id=world.org.id, user_id=82), _public(user), db)
@@ -258,9 +259,9 @@ async def test_code_cap_is_counted_before_the_membership(world, mock_request, db
     row.uses = 0
     db.add(row)
     await db.commit()
-    with join_side_effects(), patch("src.services.orgs.join.get_invite_code", AsyncMock(return_value=data)), patch(
-        "src.services.orgs.join.increase_feature_usage", new=AsyncMock()
-    ), patch("src.services.orgs.join.notify_user_joined_org", new=AsyncMock()):
+    with join_side_effects(), \
+         patch("src.services.orgs.join.get_invite_code", AsyncMock(return_value=data)), \
+         patch("src.services.orgs.join.notify_user_joined_org", new=AsyncMock()):
         await join_org(mock_request, JoinOrg(org_id=world.org.id, user_id=83, invite_code=code["invite_code"]), _public(sam), db)
     await db.refresh(row)
     assert row.uses == 1 and (await _membership(db, 83, world.org.id)).role_id == 9
@@ -347,7 +348,8 @@ async def test_joining_another_way_closes_pending_invitations(world, mock_reques
     token, inv = await _token_for(world, mock_request, db, "zoe@test.com", role_id=1)
     zoe = await _user(db, 85, "zoe@test.com")
     await _unproven(db, 85)
-    with join_side_effects(), patch("src.services.orgs.join.increase_feature_usage", new=AsyncMock()), patch(
+    with join_side_effects(), \
+         patch(
         "src.services.orgs.join.notify_user_joined_org", new=AsyncMock()
     ):
         await join_org(mock_request, JoinOrg(org_id=world.org.id, user_id=85, invite_code=code["invite_code"]), _public(zoe), db)
@@ -359,7 +361,8 @@ async def test_joining_another_way_closes_pending_invitations(world, mock_reques
     # invitation is accepted instead of the code.
     _t2, inv2 = await _token_for(world, mock_request, db, "yan@test.com", role_id=3)
     yan = await _user(db, 84, "yan@test.com")
-    with join_side_effects(), patch("src.services.orgs.join.increase_feature_usage", new=AsyncMock()), patch(
+    with join_side_effects(), \
+         patch(
         "src.services.orgs.join.notify_user_joined_org", new=AsyncMock()
     ):
         await join_org(mock_request, JoinOrg(org_id=world.org.id, user_id=84, invite_code=code["invite_code"]), _public(yan), db)
@@ -394,9 +397,11 @@ async def test_admin_api_provisioning_closes_pending_invitations(world, mock_req
     from src.tests.conftest import ADMIN_RIGHTS
 
     token = APITokenUser(org_id=world.org.id, rights=ADMIN_RIGHTS.model_dump(), created_by_user_id=world.admin.id)
-    with patch("src.services.admin.admin.increase_feature_usage", new=AsyncMock()), patch(
+    with patch(
         "src.services.admin.admin.dispatch_webhooks", new=AsyncMock()
-    ), patch("src.services.admin.admin.check_limits_with_usage", new=AsyncMock()), patch(
+    ), \
+         patch("src.services.admin.admin.check_feature_enabled", new=AsyncMock()), \
+         patch(
         "src.services.admin.admin.track", new=AsyncMock()
     ):
         await admin.provision_user(token, "prov@test.com", "provuser", "", "", None, 4, mock_request, db)
@@ -481,9 +486,11 @@ async def test_admin_provisioned_accounts_cannot_claim_other_orgs_invitations(wo
     ))
     await db.commit()
     token = APITokenUser(org_id=world.org.id, rights=ADMIN_RIGHTS.model_dump(), created_by_user_id=world.admin.id)
-    with patch("src.services.admin.admin.increase_feature_usage", new=AsyncMock()), patch(
+    with patch(
         "src.services.admin.admin.dispatch_webhooks", new=AsyncMock()
-    ), patch("src.services.admin.admin.check_limits_with_usage", new=AsyncMock()), patch(
+    ), \
+         patch("src.services.admin.admin.check_feature_enabled", new=AsyncMock()), \
+         patch(
         "src.services.admin.admin.track", new=AsyncMock()
     ):
         created = await admin.provision_user(token, "ceo@corp.com", "ceouser", "", "", "blue river 42 X!", 4, mock_request, db)

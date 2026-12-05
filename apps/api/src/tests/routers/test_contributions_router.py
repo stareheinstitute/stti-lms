@@ -185,7 +185,7 @@ class TestSettings:
         r = await client.get(f"{COURSE}/settings")
         assert r.json() == {
             "enabled": False, "audience": "enrolled", "allow_suggestions": True,
-            "allow_feedback": True, "trusted_publish": False, "plan_allowed": True,
+            "allow_feedback": True, "trusted_publish": False,
         }
         r = await client.put(f"{COURSE}/settings", json={"enabled": True, "audience": "members"})
         assert r.status_code == 200 and r.json()["enabled"] is True and r.json()["audience"] == "members"
@@ -196,7 +196,7 @@ class TestSettings:
 
     async def test_bad_audience_in_db_reads_as_enrolled(self, db, org, course):
         row = CourseContributionSettings(course_id=course.id, org_id=org.id, audience="weird")
-        assert svc._settings_read(row, True).audience == "enrolled"
+        assert svc._settings_read(row).audience == "enrolled"
 
     async def test_learner_cannot_change_or_read_settings(self, client, as_user, learner):
         as_user["user"] = learner
@@ -212,21 +212,6 @@ class TestSettings:
     async def test_missing_course(self, client, as_user, admin_user):
         as_user["user"] = admin_user
         assert (await client.get(f"{BASE}/courses/course_nope/settings")).status_code == 404
-
-    async def test_plan_without_contributions(self, client, as_user, admin_user, enabled, learner):
-        with saas_free():
-            as_user["user"] = admin_user
-            r = await client.put(f"{COURSE}/settings", json={"enabled": True})
-            assert r.status_code == 403
-            assert (await client.get(f"{COURSE}/settings")).json()["plan_allowed"] is False
-            # Turning it off still works on any plan.
-            assert (await client.put(f"{COURSE}/settings", json={"enabled": False})).status_code == 200
-            await client.put(f"{COURSE}/settings", json={"audience": "enrolled"})
-        enabled.enabled = True
-        with saas_free():
-            as_user["user"] = learner
-            assert (await client.get(f"{ACT}/context")).json()["enabled"] is False
-
 
 # ─── who may contribute ──────────────────────────────────────────────────────
 

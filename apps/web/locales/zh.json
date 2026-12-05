@@ -830,8 +830,7 @@
       "accepted_desc": "登录以前往 {{org}}。",
       "retry_title": "无法加载此邀请",
       "retry_desc": "请检查网络连接后重试。你的邀请链接仍然有效。",
-      "try_again": "重试",
-      "org_full": "该组织目前已满员。请联系其管理员腾出名额。"
+      "try_again": "重试"
     },
     "login_failed_reset_password": "重置密码",
     "login_failed_email_link": "给我发送登录链接",
@@ -5610,7 +5609,6 @@
       "no_courses": "尚无课程",
       "create_course_placeholder": "创建课程以添加内容",
       "no_courses_available": "尚无可用课程",
-      "limit_reached": "课程上限已达 ({{limit}})",
       "publishing": "正在发布课程...",
       "unpublishing": "正在取消发布课程...",
       "published_success": "课程发布成功",
@@ -6963,8 +6961,6 @@
           "title": "社区贡献",
           "description": "让学员像维基一样完善这门课程：他们直接在页面上建议修改或留下反馈，由你审核，每一处被采纳的修改都会署名。",
           "enable": "开启社区贡献",
-          "plan_required": "社区贡献包含在 Standard 及以上套餐中。",
-          "see_plans": "查看套餐",
           "audience": "谁可以贡献",
           "suggestions": "修改建议",
           "suggestions_hint": "贡献者可以在学员页面编辑文字和内容块，并提交审核。",
@@ -9742,7 +9738,6 @@
           "select_user": "选择 {{name}}",
           "sort_joined": "按加入日期排序",
           "stats": {
-            "active_month": "本月活跃",
             "groups": "用户组",
             "members": "成员",
             "pending_invites": "待处理的邀请",
@@ -10227,7 +10222,6 @@
           },
           "custom_roles": "自定义角色",
           "custom_description": "为该组织定义的自定义角色。",
-          "admin_seat": "管理员席位",
           "refusal_admin_only": "只有管理员可以用此角色邀请他人。",
           "refusal_above": "此角色拥有你当前角色没有的权限。",
           "refusal_code": "邀请码不能授予可管理成员或可进入仪表板的角色。"
@@ -10250,15 +10244,6 @@
           "and": "、",
           "updated_one": "{{count}} 名现有成员也会被更新。",
           "updated_other": "{{count}} 名现有成员也会被更新。"
-        },
-        "capacity": {
-          "members": "成员",
-          "admin_seats": "管理员席位",
-          "of": "{{count}} / {{limit}}",
-          "pending_note_one": "含 {{count}} 份待处理邀请",
-          "pending_note_other": "含 {{count}} 份待处理邀请",
-          "members_blocked": "你的套餐包含 {{limit}} 名成员（含待处理邀请）。如需邀请更多人，请升级套餐或撤销部分邀请。",
-          "seats_blocked": "你的套餐包含 {{limit}} 个管理员席位（含待处理邀请）。请选择学习者角色，或升级套餐以添加更多管理员。"
         },
         "results": {
           "status": {
@@ -23151,10 +23136,6 @@
       "title": "您的会话已过期",
       "description": "您已退出登录，或需要刷新登录状态。重新登录即可恢复访问。"
     },
-    "plan_limit": {
-      "title": "需要升级方案",
-      "description": "您尝试使用的功能不包含在当前方案中，或已对您的组织关闭。升级或启用后即可使用。"
-    },
     "permission": {
       "title": "您无权访问此内容",
       "description": "您的账户没有此页面或操作的权限。如果您认为应该有，组织管理员可以授予您访问权限。"
@@ -27911,7 +27892,6 @@
       "no_offer": "未关联商品",
       "nothing": "此元素没有可编辑的内容。请使用“样式”标签。",
       "newsletter_unavailable": "此组织无法使用新闻通讯。",
-      "custom_code_plan": "自定义代码需要 Pro 或更高套餐。",
       "custom_code_note": "在沙盒框架中显示：脚本不会运行，不安全的标签会在保存时移除。"
     },
     "defaults": {
@@ -27995,7 +27975,6 @@
       "sections": "区块",
       "elements": "元素",
       "sections_hint": "将现成的区块拖到页面上，或点击添加。",
-      "pro_only": "需要 Pro 套餐",
       "designed": "设计好的",
       "saved": "已保存",
       "designed_from": "来自模板的版块",
@@ -31429,8 +31408,7 @@
       "home": "替换首页草稿",
       "home_hint": "当前草稿会保留在历史记录中，随时可以恢复。",
       "new_page": "用它创建新页面",
-      "new_page_hint": "在独立地址添加页面，例如 /p/about。",
-      "new_page_plan": "额外页面适用于 Standard 及以上套餐。"
+      "new_page_hint": "在独立地址添加页面，例如 /p/about。"
     },
     "home_card": {
       "design_title": "设计你的首页",
@@ -31535,7 +31513,6 @@
       "people": "成员",
       "integrations": "集成",
       "newsletter": "新闻简报",
-      "plan": "套餐与用量",
       "automation": "Atlas 智能体"
     },
     "category_hints": {
@@ -31551,7 +31528,6 @@
       "people": "新成员、待审批的注册和加入申请。",
       "integrations": "CRM 连接和同步错误。",
       "newsletter": "活动已发送、已暂停和退信提醒。",
-      "plan": "套餐限额、试用结束、AI 额度和账单。",
       "automation": "Atlas 智能体的定时运行。"
     },
     "types": {
@@ -31599,15 +31575,9 @@
       "newsletter_sent": "活动已发送",
       "newsletter_paused": "活动已暂停",
       "newsletter_bounces": "退信率偏高",
-      "plan_limit_near": "套餐限额",
-      "poc_ending": "试用即将结束",
-      "ai_credits_low": "AI 额度不足",
-      "org_payment_failed": "订阅支付失败",
       "agent_run_finished": "智能体运行完成",
       "agent_run_failed": "智能体运行失败",
       "trial_ending": "试用即将结束",
-      "plan_downgraded": "已转为免费版",
-      "plan_restored": "方案已恢复",
       "payments_checkout_failing": "结账失败",
       "invitation_accepted": "邀请已接受",
       "peer_review_received": "收到同伴反馈",
@@ -31670,15 +31640,9 @@
       "newsletter_sent": "活动已发送：{{campaign}}",
       "newsletter_paused": "活动已暂停：{{campaign}}",
       "newsletter_bounces": "{{campaign}} 的退信率偏高",
-      "plan_limit_near": "你即将达到套餐限额：{{limit}}",
-      "poc_ending": "你的试用将在 {{days}} 天后结束",
-      "ai_credits_low": "AI 额度即将用完（剩余 {{remaining}}）",
-      "org_payment_failed": "你的订阅支付失败",
       "agent_run_finished": "{{agent}} 已完成定时运行",
       "agent_run_failed": "{{agent}} 的定时运行失败",
       "trial_ending": "你的 {{plan}} 试用将在 {{days}} 天后结束",
-      "plan_downgraded": "你现在使用的是免费版，没有删除任何内容",
-      "plan_restored": "欢迎回到 {{plan}}",
       "payments_checkout_failing": "学员目前无法购买（{{count}} 次结账失败）",
       "invitation_accepted": "{{actor}} 接受了你的邀请",
       "peer_review_received": "{{assignment}} 有新的同伴反馈",
@@ -31822,8 +31786,6 @@
       "summary": "已发送 {{sent}} · 已邀请过 {{skipped}} · 未发送 {{failed}}",
       "sent_toast": "已发送邀请：{{count}}",
       "failed": "无法发送邀请。",
-      "gated": "新的免费学院在第一周之后才能发送邀请邮件（防垃圾邮件）。在此之前请分享加入链接。",
-      "gated_until": "新的免费学院将于 {{date}} 开放邀请邮件（防垃圾邮件）。在此之前请分享加入链接。",
       "use_link": "使用加入链接",
       "count_one": "邮箱：{{count}} 个",
       "count_other": "邮箱：{{count}} 个",

@@ -17,9 +17,9 @@ so it works without the analytics pipeline. Only answers that were handed
 in count toward task and question figures; drafts do not.
 
 Who may look: instructors of the course and org admins (the people who see
-every submission). API tokens need the ``courses`` read right and a Pro
-plan, like the other learner tools, and the ``assignments`` read right for
-assignment figures.
+every submission). API tokens need the ``courses`` read right, like the
+other learner tools, and the ``assignments`` read right for assignment
+figures.
 """
 
 from __future__ import annotations
@@ -51,7 +51,6 @@ from src.services.ai.tools.learners import (
     AssignmentWork,
     _is_token,
     _parsed,
-    _require_pro_for_token,
     activity_ref,
     assignment_work,
     can_see_course_learners,
@@ -180,9 +179,7 @@ async def _get_course_stats(ctx: ToolContext, p: GetCourseStatsParams):
     else:
         course = await refs.load(ctx, "course", p.course_uuid)
 
-    if _is_token(ctx):
-        await _require_pro_for_token(ctx)
-    elif not await can_see_course_learners(ctx, course):
+    if not _is_token(ctx) and not await can_see_course_learners(ctx, course):
         raise HTTPException(
             status_code=403,
             detail="Only instructors of this course and admins can see its statistics.",

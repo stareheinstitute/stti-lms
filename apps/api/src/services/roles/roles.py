@@ -17,7 +17,6 @@ from src.db.roles import Rights, Role, RoleCreate, RoleRead, RoleUpdate, RoleTyp
 from src.db.organizations import Organization
 from fastapi import HTTPException, Request
 from datetime import datetime
-from types import SimpleNamespace
 
 
 # Fields of a role compared in its audit log entries.
@@ -302,16 +301,6 @@ async def update_role(
     # org_id is guaranteed non-None here because TYPE_GLOBAL roles are blocked above.
     await require_org_role_permission(resolve_acting_user_id(current_user), role.org_id, db_session, "roles", "action_update")
 
-    # Capture the role's admin-seat status BEFORE applying the update, so we can
-    # detect a false->true flip of dashboard.action_access (which would convert
-    # every current holder of this role into an admin seat at once).
-    from src.security.features_utils.usage import (
-        _role_grants_dashboard_access,
-        enforce_admin_seat_limit_for_role_rights_change,
-    )
-    _seat_role_id = role.id
-    _was_dashboard_role = _role_grants_dashboard_access(role)
-
     # Remove the role_id from the role_object
     del role_object.role_id
 
@@ -343,21 +332,6 @@ async def update_role(
             db_session,
             "You cannot grant a role the '{perm}' permission for '{bucket}' as you don't have this permission yourself",
         )
-
-    # Enforce the admin-seat cap if this update turns on dashboard access for a
-    # role members already hold (bulk promotion the per-assignment gate misses).
-    will_grant_dashboard = (
-        _role_grants_dashboard_access(SimpleNamespace(rights=new_rights))
-        if new_rights
-        else _was_dashboard_role
-    )
-    await enforce_admin_seat_limit_for_role_rights_change(
-        role.org_id,
-        _seat_role_id,
-        will_grant_dashboard=will_grant_dashboard,
-        currently_grants_dashboard=_was_dashboard_role,
-        db_session=db_session,
-    )
 
     role_before = snapshot(role, _ROLE_AUDIT_FIELDS)
     # Complete the role object

@@ -73,8 +73,7 @@ def signup_side_effects(mode="saas"):
     stack = ExitStack()
     mocks = {}
     for target, kwargs in [
-        ("src.services.users.users.check_limits_with_usage", {"new_callable": AsyncMock}),
-        ("src.services.users.users.increase_feature_usage", {"new_callable": AsyncMock}),
+        ("src.services.users.users.check_feature_enabled", {"new_callable": AsyncMock}),
         ("src.services.users.users.track", {"new_callable": AsyncMock}),
         ("src.services.users.users.dispatch_webhooks", {"new_callable": AsyncMock}),
         ("src.services.users.users.send_account_creation_email", {}),
@@ -91,11 +90,12 @@ def signup_side_effects(mode="saas"):
 
 @contextmanager
 def join_side_effects():
-    with patch("src.routers.users._invalidate_session_cache"), patch(
+    with patch("src.routers.users._invalidate_session_cache"), \
+         patch(
         "src.services.orgs.join_notifications.notify_user_joined_org", new=AsyncMock()
-    ), patch("src.security.features_utils.usage.check_limits_with_usage", new=AsyncMock()), patch(
-        "src.security.features_utils.usage.increase_feature_usage", new=AsyncMock()
-    ), patch("src.services.analytics.analytics.track", new=AsyncMock()):
+    ), \
+         patch("src.security.features_utils.usage.check_feature_enabled", new=AsyncMock()), \
+         patch("src.services.analytics.analytics.track", new=AsyncMock()):
         yield
 
 

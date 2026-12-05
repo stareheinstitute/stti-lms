@@ -23,8 +23,7 @@ from src.services.messaging import messaging as svc
 
 @pytest.fixture(autouse=True)
 def _ee_mode():
-    with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="ee"):
-        yield
+    yield
 
 
 @pytest.fixture(autouse=True)

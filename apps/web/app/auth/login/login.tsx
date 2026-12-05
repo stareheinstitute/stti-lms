@@ -14,11 +14,11 @@ import {
   ShieldCheck,
 } from '@/lib/icons'
 import { checkSSOEnabled, redirectToSSOLogin } from '@services/auth/sso'
+import { isFeatureAvailable } from '@services/features/availability'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useAuth } from '@components/Contexts/AuthContext'
 import { removeQueryParamsFromAddressBar } from '@services/utils/ts/scrubUrl'
-import { getDeploymentMode } from '@services/config/config'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useTranslation } from 'react-i18next'
 import { resendVerificationEmail } from '@services/auth/auth'
@@ -259,23 +259,14 @@ const LoginClient = (props: LoginClientProps) => {
     signIn('google', { callbackUrl: buildCallbackUrl() });
   };
 
-  // Check if SSO is enabled for this organization (requires enterprise plan)
+  // Check if SSO is enabled for this organization
   useEffect(() => {
     const checkSSO = async () => {
-      // The org can switch SSO off as a sign-in method regardless of its plan.
-      if (!ssoAllowed) {
+      // The app has to ship SSO, and the org can switch it off as a sign-in method.
+      if (!ssoAllowed || !isFeatureAvailable('sso')) {
         setSsoEnabled(false)
         return
       }
-      // SSO comes with the Business and Enterprise plans (or EE)
-      const orgConfig = props.org?.config?.config
-      const plan = orgConfig?.plan ?? orgConfig?.cloud?.plan
-      const mode = getDeploymentMode()
-      if (mode === 'oss' || (mode === 'saas' && plan !== 'business' && plan !== 'enterprise')) {
-        setSsoEnabled(false)
-        return
-      }
-
       if (props.org?.slug) {
         try {
           const result = await checkSSOEnabled(props.org.slug)
@@ -287,7 +278,7 @@ const LoginClient = (props: LoginClientProps) => {
       }
     }
     checkSSO()
-  }, [props.org?.slug, props.org?.config?.config?.plan, props.org?.config?.config?.cloud?.plan, ssoAllowed]) // eslint-disable-line
+  }, [props.org?.slug, ssoAllowed]) // eslint-disable-line
 
   const handleSSOLogin = async () => {
     track(AnalyticsEvent.LoginSsoClicked)

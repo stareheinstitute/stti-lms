@@ -421,9 +421,11 @@ WEAK_RIGHTS = {"users": {"action_read": True}}
 
 @pytest.fixture
 def quiet_removal():
-    with patch("src.services.orgs.users.rbac_check", new_callable=AsyncMock), patch(
+    with patch("src.services.orgs.users.rbac_check", new_callable=AsyncMock), \
+         patch(
         "src.routers.users._invalidate_session_cache"
-    ), patch("src.services.orgs.users.decrease_feature_usage"), patch(
+    ), \
+         patch(
         "src.services.orgs.users.dispatch_webhooks", new_callable=AsyncMock
     ):
         yield
@@ -548,10 +550,7 @@ class TestCustomDomainTakeover:
     async def _add(self, db, other_org, user, domain):
         from src.services.orgs.custom_domains import add_custom_domain
 
-        with patch(
-            "src.services.security.account_age.enforce_free_tier_age_gate", new_callable=AsyncMock
-        ):
-            return await add_custom_domain(_req(), db, CustomDomainCreate(domain=domain), other_org.id, user)
+        return await add_custom_domain(_req(), db, CustomDomainCreate(domain=domain), other_org.id, user)
 
     @pytest.mark.asyncio
     async def test_fresh_unverified_claim_needs_dns_proof(self, db, org, other_org, other_admin):

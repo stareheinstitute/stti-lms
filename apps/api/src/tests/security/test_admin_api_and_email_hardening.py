@@ -56,8 +56,7 @@ def token(org, admin_user):
 @pytest.fixture
 def side_effects():
     targets = [
-        "dispatch_webhooks", "track", "check_limits_with_usage",
-        "increase_feature_usage", "decrease_feature_usage", "notify_user_joined_org",
+        "dispatch_webhooks", "track", "check_feature_enabled", "notify_user_joined_org",
     ]
     patches = [patch(f"src.services.admin.admin.{t}", new_callable=AsyncMock) for t in targets]
     mocks = {t: p.start() for t, p in zip(targets, patches)}

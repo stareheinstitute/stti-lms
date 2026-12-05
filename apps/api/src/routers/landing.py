@@ -135,12 +135,12 @@ async def api_template_sections(template_id: str, current_user: Editor = Depends
     }
 
 
-@router.get("/org/{org_id}", summary="Landing pages of an organization, the home switch and plan limits")
+@router.get("/org/{org_id}", summary="Landing pages of an organization and the home switch")
 async def api_site(request: Request, org_id: int, db_session: AsyncSession = Depends(get_db_session), current_user: Editor = Depends(get_authenticated_user)) -> dict:
     return await service.site_overview(request, db_session, current_user, org_id)
 
 
-@router.post("/org/{org_id}/pages", summary="Create an extra page (Standard plan and up)")
+@router.post("/org/{org_id}/pages", summary="Create an extra page")
 async def api_create_page(request: Request, org_id: int, body: CreatePageBody, db_session: AsyncSession = Depends(get_db_session), current_user: Editor = Depends(get_authenticated_user)) -> dict:
     return await service.create_page(
         request, db_session, current_user, org_id, slug=body.slug, title=body.title, template=body.template,
@@ -231,9 +231,8 @@ async def api_restore(request: Request, version_uuid: str, db_session: AsyncSess
 async def api_validate(request: Request, org_id: int, body: ValidateBody, db_session: AsyncSession = Depends(get_db_session), current_user: Editor = Depends(get_authenticated_user)) -> dict:
     org = await service.get_org(db_session, org_id)
     await service.require_editor(request, db_session, current_user, org)
-    caps = await service.plan_caps(db_session, org_id)
     try:
-        return {"ok": True, "doc": validate_doc(body.doc, caps=service.caps_set(caps))}
+        return {"ok": True, "doc": validate_doc(body.doc)}
     except DocError as e:
         return {"ok": False, **e.as_detail()}
 

@@ -831,8 +831,7 @@
       "accepted_desc": "{{org}} sayfasına gitmek için giriş yapın.",
       "retry_title": "Bu davet yüklenemedi",
       "retry_desc": "Bağlantınızı kontrol edip tekrar deneyin. Davet bağlantınız hâlâ geçerli.",
-      "try_again": "Tekrar dene",
-      "org_full": "Bu kuruluş şu anda dolu. Yöneticisinden yer açmasını isteyin."
+      "try_again": "Tekrar dene"
     },
     "login_failed_reset_password": "Şifreyi sıfırla",
     "login_failed_email_link": "Bana giriş bağlantısı gönder",
@@ -5630,7 +5629,6 @@
       "no_courses": "Henüz kurs yok",
       "create_course_placeholder": "İçerik eklemek için bir kurs oluşturun",
       "no_courses_available": "Şu anda mevcut kurs bulunmamaktadır",
-      "limit_reached": "Kurs limitine ulaşıldı ({{limit}})",
       "publishing": "Kurs yayınlanıyor...",
       "unpublishing": "Kurs yayından kaldırılıyor...",
       "published_success": "Kurs başarıyla yayınlandı",
@@ -6983,8 +6981,6 @@
           "title": "Topluluk katkıları",
           "description": "Öğrencilerin bu kursu bir wiki gibi geliştirmesine izin verin: doğrudan sayfada düzenleme önerir veya geri bildirim bırakırlar, siz incelersiniz ve kabul edilen her düzenlemenin sahibi anılır.",
           "enable": "Topluluk katkılarını aç",
-          "plan_required": "Topluluk katkıları Standard planın ve üstünün parçasıdır.",
-          "see_plans": "Planları gör",
           "audience": "Kimler katkıda bulunabilir",
           "suggestions": "Önerilen düzenlemeler",
           "suggestions_hint": "Katkıcılar öğrenci sayfasında metni ve blokları düzenleyip değişikliği incelemeye gönderebilir.",
@@ -9770,7 +9766,6 @@
           "select_user": "{{name}} kullanıcısını seç",
           "sort_joined": "Katılım tarihine göre sırala",
           "stats": {
-            "active_month": "Bu ay etkin",
             "groups": "Kullanıcı grupları",
             "members": "Üyeler",
             "pending_invites": "Bekleyen davetler",
@@ -10255,7 +10250,6 @@
           },
           "custom_roles": "Özel roller",
           "custom_description": "Bu kuruluş için tanımlanmış özel bir rol.",
-          "admin_seat": "Yönetici yeri",
           "refusal_admin_only": "Bu rolle yalnızca yöneticiler davet gönderebilir.",
           "refusal_above": "Bu rolün, sizin rolünüzde olmayan izinleri var.",
           "refusal_code": "Davet kodları, kişileri yöneten veya panele erişim veren bir rol veremez."
@@ -10278,15 +10272,6 @@
           "and": ", ",
           "updated_one": "Mevcut {{count}} üye de güncellenecek.",
           "updated_other": "Mevcut {{count}} üye de güncellenecek."
-        },
-        "capacity": {
-          "members": "Üyeler",
-          "admin_seats": "Yönetici yerleri",
-          "of": "{{count}} / {{limit}}",
-          "pending_note_one": "Bekleyen {{count}} davet dahil",
-          "pending_note_other": "Bekleyen {{count}} davet dahil",
-          "members_blocked": "Planınız, bekleyen davetler dahil {{limit}} üye içerir. Daha fazla davet etmek için planınızı yükseltin veya bazı davetleri iptal edin.",
-          "seats_blocked": "Planınız, bekleyen davetler dahil {{limit}} yönetici yeri içerir. Öğrenci rolü seçin veya daha fazla yönetici eklemek için planınızı yükseltin."
         },
         "results": {
           "status": {
@@ -23190,10 +23175,6 @@
       "title": "Oturumunuzun süresi doldu",
       "description": "Oturumunuz kapatıldı veya girişinizin yenilenmesi gerekiyor. Tekrar oturum açmak erişiminizi geri getirir."
     },
-    "plan_limit": {
-      "title": "Bunun için plan yükseltmesi gerekiyor",
-      "description": "Kullanmaya çalıştığınız özellik mevcut planınızda yok veya organizasyonunuz için kapalı. Yükseltmek ya da etkinleştirmek erişimi açar."
-    },
     "permission": {
       "title": "Buna erişiminiz yok",
       "description": "Hesabınızın bu sayfa veya işlem için izni yok. Olması gerektiğini düşünüyorsanız organizasyonunuzun bir yöneticisi erişim verebilir."
@@ -27950,7 +27931,6 @@
       "no_offer": "Bir teklife bağlı değil",
       "nothing": "Bu öğenin düzenlenecek içeriği yok. Stil sekmesini kullanın.",
       "newsletter_unavailable": "Bültenler bu kuruluşta kullanılamıyor.",
-      "custom_code_plan": "Özel kod için Pro veya üzeri bir plan gerekir.",
       "custom_code_note": "Korumalı bir çerçevede gösterilir: betikler hiçbir zaman çalışmaz ve güvenli olmayan etiketler kaydederken kaldırılır."
     },
     "defaults": {
@@ -28034,7 +28014,6 @@
       "sections": "Bölümler",
       "elements": "Öğeler",
       "sections_hint": "Hazır bir bölümü sayfaya sürükleyin veya eklemek için tıklayın.",
-      "pro_only": "Pro planı gerekir",
       "designed": "Hazır",
       "saved": "Kaydedilenler",
       "designed_from": "Şablondaki bölümler",
@@ -31468,8 +31447,7 @@
       "home": "Ana sayfa taslağını değiştir",
       "home_hint": "Mevcut taslağınız geçmişte saklanır, böylece geri yükleyebilirsiniz.",
       "new_page": "Bununla yeni bir sayfa oluştur",
-      "new_page_hint": "/p/about gibi kendi adresine sahip bir sayfa ekler.",
-      "new_page_plan": "Ek sayfalar Standard ve üzeri planlarda kullanılabilir."
+      "new_page_hint": "/p/about gibi kendi adresine sahip bir sayfa ekler."
     },
     "home_card": {
       "design_title": "Ana sayfanızı tasarlayın",
@@ -31576,7 +31554,6 @@
       "people": "Kişiler",
       "integrations": "Entegrasyonlar",
       "newsletter": "Bülten",
-      "plan": "Plan ve kullanım",
       "automation": "Atlas ajanları"
     },
     "category_hints": {
@@ -31592,7 +31569,6 @@
       "people": "Yeni üyeler, onay bekleyen kayıtlar ve katılım istekleri.",
       "integrations": "CRM bağlantıları ve senkronizasyon hataları.",
       "newsletter": "Gönderilen ve duraklatılan kampanyalar, geri dönme uyarıları.",
-      "plan": "Plan limitleri, deneme bitişi, yapay zekâ kredileri ve faturalama.",
       "automation": "Zamanlanmış Atlas ajanı çalıştırmaları."
     },
     "types": {
@@ -31640,15 +31616,9 @@
       "newsletter_sent": "Kampanya gönderildi",
       "newsletter_paused": "Kampanya duraklatıldı",
       "newsletter_bounces": "Yüksek geri dönme oranı",
-      "plan_limit_near": "Plan limiti",
-      "poc_ending": "Deneme sona eriyor",
-      "ai_credits_low": "Yapay zekâ kredisi azaldı",
-      "org_payment_failed": "Abonelik ödemesi başarısız",
       "agent_run_finished": "Ajan çalıştırması bitti",
       "agent_run_failed": "Ajan çalıştırması başarısız",
       "trial_ending": "Deneme bitiyor",
-      "plan_downgraded": "Ücretsiz plana geçildi",
-      "plan_restored": "Plan geri yüklendi",
       "payments_checkout_failing": "Ödemeler başarısız oluyor",
       "invitation_accepted": "Davet kabul edildi",
       "peer_review_received": "Akran geri bildirimi alındı",
@@ -31711,15 +31681,9 @@
       "newsletter_sent": "Kampanya gönderildi: {{campaign}}",
       "newsletter_paused": "Kampanya duraklatıldı: {{campaign}}",
       "newsletter_bounces": "{{campaign}} kampanyasında yüksek geri dönme oranı",
-      "plan_limit_near": "Plan limitinize yaklaştınız: {{limit}}",
-      "poc_ending": "Denemeniz {{days}} gün içinde bitiyor",
-      "ai_credits_low": "Yapay zekâ kredileri azalıyor ({{remaining}} kaldı)",
-      "org_payment_failed": "Abonelik ödemeniz başarısız oldu",
       "agent_run_finished": "{{agent}} zamanlanmış çalıştırmasını bitirdi",
       "agent_run_failed": "{{agent}} ajanının zamanlanmış çalıştırması başarısız oldu",
       "trial_ending": "{{plan}} denemeniz {{days}} gün içinde bitiyor",
-      "plan_downgraded": "Artık Ücretsiz plandasınız. Hiçbir şey silinmedi",
-      "plan_restored": "{{plan}} planına tekrar hoş geldiniz",
       "payments_checkout_failing": "Öğrenciler şu anda satın alamıyor ({{count}} başarısız ödeme)",
       "invitation_accepted": "{{actor}} davetinizi kabul etti",
       "peer_review_received": "{{assignment}} için yeni akran geri bildirimi",
@@ -31864,8 +31828,6 @@
       "summary": "Gönderilen {{sent}} · zaten davetli {{skipped}} · gönderilmeyen {{failed}}",
       "sent_toast": "Gönderilen davet: {{count}}",
       "failed": "Davetler gönderilemedi.",
-      "gated": "Yeni ücretsiz akademiler ilk haftalarından sonra e-posta daveti gönderebilir (spam koruması). Bu sırada katılım bağlantını paylaş.",
-      "gated_until": "E-posta davetleri yeni ücretsiz akademiler için {{date}} tarihinde açılır (spam koruması). Bu sırada katılım bağlantını paylaş.",
       "use_link": "Katılım bağlantısını kullan",
       "count_one": "E-posta: {{count}}",
       "count_other": "E-posta: {{count}}",

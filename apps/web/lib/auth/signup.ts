@@ -30,13 +30,6 @@ export function isMalformedInviteParam(value: string | null | undefined): boolea
   return value !== null && value !== undefined && inviteTokenFrom(value) === null
 }
 
-/** The org has no seat left (any MEMBER_LIMIT_* code, including the
- *  invitee-facing variant): the invitee can't upgrade, only ask the admin. */
-export function isMemberLimitError(detail: unknown): boolean {
-  const code = detail && typeof detail === 'object' ? (detail as any).code : null
-  return typeof code === 'string' && code.startsWith('MEMBER_LIMIT')
-}
-
 /** What the invitation page does with a peek answer: 404 (or another refusal
  *  a retry can't fix) means the link is gone; no answer, 429 or 5xx is worth
  *  another try. */

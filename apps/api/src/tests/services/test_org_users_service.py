@@ -395,11 +395,11 @@ class TestOrgUsersService:
         with patch(
             "src.services.orgs.users.rbac_check",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.routers.users._invalidate_session_cache"
-        ) as invalidate_cache, patch(
-            "src.services.orgs.users.decrease_feature_usage"
-        ) as decrease_usage, patch(
+        ) as invalidate_cache, \
+             patch(
             "src.services.orgs.users.track", new_callable=AsyncMock
         ) as mock_track:
             result = await remove_batch_users_from_org(
@@ -415,7 +415,6 @@ class TestOrgUsersService:
         )
         invalidate_cache.assert_any_call(regular_user.id)
         invalidate_cache.assert_any_call(9999)
-        assert decrease_usage.call_count == 1
 
     @pytest.mark.asyncio
     async def test_remove_all_users_from_org(
@@ -431,18 +430,16 @@ class TestOrgUsersService:
         with patch(
             "src.services.orgs.users.rbac_check",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.routers.users._invalidate_session_cache"
-        ) as invalidate_cache, patch(
-            "src.services.orgs.users.decrease_feature_usage"
-        ) as decrease_usage:
+        ) as invalidate_cache:
             result = await remove_all_users_from_org(
                 mock_request, org.id, db, admin_user
             )
 
         assert result == {"detail": "1 user(s) removed from org"}
         invalidate_cache.assert_any_call(regular_user.id)
-        assert decrease_usage.call_count == 1
 
         # Caller remains a member; the other user is gone.
         remaining = (await db.exec(
@@ -1031,16 +1028,18 @@ class TestOrgUsersService:
         with patch(
             "src.services.orgs.users.rbac_check",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.routers.users._invalidate_session_cache"
-        ), patch(
-            "src.services.orgs.users.decrease_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.services.orgs.users.dispatch_webhooks",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.orgs.users.send_role_changed_email"
-        ), patch(
+        ), \
+             patch(
             "src.services.orgs.users.track", new_callable=AsyncMock
         ) as mock_track:
             updated = await update_user_role(
@@ -1096,10 +1095,9 @@ class TestOrgUsersService:
         with patch(
             "src.services.orgs.users.rbac_check",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.routers.users._invalidate_session_cache"
-        ), patch(
-            "src.services.orgs.users.decrease_feature_usage"
         ):
             result = await remove_batch_users_from_org(
                 mock_request, org.id, [regular_user.id], db, admin_user
@@ -1187,10 +1185,9 @@ class TestOrgUsersService:
         with patch(
             "src.services.orgs.users.rbac_check",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.routers.users._invalidate_session_cache"
-        ), patch(
-            "src.services.orgs.users.decrease_feature_usage"
         ):
             result = await remove_batch_users_from_org(
                 mock_request, org.id, [], db, admin_user

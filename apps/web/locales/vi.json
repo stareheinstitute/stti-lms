@@ -830,8 +830,7 @@
       "accepted_desc": "Đăng nhập để vào {{org}}.",
       "retry_title": "Không thể tải lời mời này",
       "retry_desc": "Hãy kiểm tra kết nối và thử lại. Liên kết mời của bạn vẫn còn hiệu lực.",
-      "try_again": "Thử lại",
-      "org_full": "Tổ chức này hiện đã đầy. Hãy nhờ quản trị viên dành chỗ."
+      "try_again": "Thử lại"
     },
     "login_failed_reset_password": "Đặt lại mật khẩu",
     "login_failed_email_link": "Gửi cho tôi liên kết đăng nhập",
@@ -5608,7 +5607,6 @@
       "no_courses": "Chưa có khóa học nào",
       "create_course_placeholder": "Tạo khóa học để thêm nội dung",
       "no_courses_available": "Hiện không có khóa học nào",
-      "limit_reached": "Đã đạt giới hạn khóa học ({{limit}})",
       "publishing": "Đang xuất bản khóa học...",
       "unpublishing": "Đang hủy xuất bản khóa học...",
       "published_success": "Khóa học đã được xuất bản thành công",
@@ -6961,8 +6959,6 @@
           "title": "Đóng góp từ cộng đồng",
           "description": "Để học viên cải thiện khóa học này như một wiki: họ đề xuất chỉnh sửa hoặc để lại phản hồi ngay trên trang, bạn xem xét, và mỗi chỉnh sửa được chấp nhận đều được ghi nhận.",
           "enable": "Bật đóng góp từ cộng đồng",
-          "plan_required": "Đóng góp từ cộng đồng có trong gói Standard trở lên.",
-          "see_plans": "Xem các gói",
           "audience": "Ai có thể đóng góp",
           "suggestions": "Chỉnh sửa được đề xuất",
           "suggestions_hint": "Người đóng góp có thể chỉnh sửa văn bản và các khối trên trang của học viên rồi gửi thay đổi để xem xét.",
@@ -9740,7 +9736,6 @@
           "select_user": "Chọn {{name}}",
           "sort_joined": "Sắp xếp theo ngày tham gia",
           "stats": {
-            "active_month": "Hoạt động tháng này",
             "groups": "Nhóm người dùng",
             "members": "Thành viên",
             "pending_invites": "Lời mời đang chờ",
@@ -10225,7 +10220,6 @@
           },
           "custom_roles": "Vai trò tùy chỉnh",
           "custom_description": "Một vai trò tùy chỉnh được định nghĩa cho tổ chức này.",
-          "admin_seat": "Chỗ quản trị viên",
           "refusal_admin_only": "Chỉ quản trị viên mới có thể mời người với vai trò này.",
           "refusal_above": "Vai trò này có những quyền mà vai trò của bạn không có.",
           "refusal_code": "Mã mời không thể cấp vai trò quản lý người dùng hoặc có quyền vào bảng điều khiển."
@@ -10248,15 +10242,6 @@
           "and": ", ",
           "updated_one": "{{count}} thành viên hiện có cũng sẽ được cập nhật.",
           "updated_other": "{{count}} thành viên hiện có cũng sẽ được cập nhật."
-        },
-        "capacity": {
-          "members": "Thành viên",
-          "admin_seats": "Chỗ quản trị viên",
-          "of": "{{count}} / {{limit}}",
-          "pending_note_one": "Bao gồm {{count}} lời mời đang chờ",
-          "pending_note_other": "Bao gồm {{count}} lời mời đang chờ",
-          "members_blocked": "Gói của bạn có {{limit}} thành viên, tính cả lời mời đang chờ. Hãy nâng cấp hoặc thu hồi bớt lời mời để mời thêm.",
-          "seats_blocked": "Gói của bạn có {{limit}} chỗ quản trị viên, tính cả lời mời đang chờ. Hãy chọn vai trò học viên, hoặc nâng cấp để thêm quản trị viên."
         },
         "results": {
           "status": {
@@ -23149,10 +23134,6 @@
       "title": "Phiên của bạn đã hết hạn",
       "description": "Bạn đã bị đăng xuất hoặc phiên đăng nhập cần được làm mới. Đăng nhập lại sẽ khôi phục quyền truy cập của bạn."
     },
-    "plan_limit": {
-      "title": "Cần nâng cấp gói",
-      "description": "Tính năng bạn thử dùng không có trong gói hiện tại của bạn, hoặc đã bị tắt cho tổ chức của bạn. Nâng cấp hoặc bật nó sẽ mở khóa quyền truy cập."
-    },
     "permission": {
       "title": "Bạn không có quyền truy cập mục này",
       "description": "Tài khoản của bạn không có quyền với trang hoặc thao tác này. Nếu bạn nghĩ mình nên có, quản trị viên của tổ chức có thể cấp quyền truy cập."
@@ -27909,7 +27890,6 @@
       "no_offer": "Chưa liên kết với ưu đãi",
       "nothing": "Phần tử này không có nội dung để chỉnh sửa. Hãy dùng tab Kiểu.",
       "newsletter_unavailable": "Bản tin không khả dụng cho tổ chức này.",
-      "custom_code_plan": "Mã tùy chỉnh yêu cầu gói Pro trở lên.",
       "custom_code_note": "Hiển thị trong khung sandbox: tập lệnh không bao giờ chạy và các thẻ không an toàn sẽ bị xóa khi bạn lưu."
     },
     "defaults": {
@@ -27993,7 +27973,6 @@
       "sections": "Phần",
       "elements": "Phần tử",
       "sections_hint": "Kéo một phần có sẵn vào trang, hoặc nhấp để thêm.",
-      "pro_only": "Cần gói Pro",
       "designed": "Thiết kế sẵn",
       "saved": "Đã lưu",
       "designed_from": "Các phần từ mẫu",
@@ -31427,8 +31406,7 @@
       "home": "Thay thế bản nháp trang chủ",
       "home_hint": "Bản nháp hiện tại được lưu trong lịch sử, bạn có thể khôi phục bất cứ lúc nào.",
       "new_page": "Tạo trang mới từ mẫu này",
-      "new_page_hint": "Thêm một trang với địa chỉ riêng, như /p/about.",
-      "new_page_plan": "Trang bổ sung có trong gói Standard trở lên."
+      "new_page_hint": "Thêm một trang với địa chỉ riêng, như /p/about."
     },
     "home_card": {
       "design_title": "Thiết kế trang chủ",
@@ -31533,7 +31511,6 @@
       "people": "Thành viên",
       "integrations": "Tích hợp",
       "newsletter": "Bản tin",
-      "plan": "Gói và mức dùng",
       "automation": "Tác nhân Atlas"
     },
     "category_hints": {
@@ -31549,7 +31526,6 @@
       "people": "Thành viên mới, đăng ký chờ duyệt và yêu cầu tham gia.",
       "integrations": "Kết nối CRM và lỗi đồng bộ.",
       "newsletter": "Chiến dịch đã gửi, tạm dừng và cảnh báo email bị trả lại.",
-      "plan": "Giới hạn gói, kết thúc dùng thử, tín dụng AI và thanh toán.",
       "automation": "Các lần chạy theo lịch của tác nhân Atlas."
     },
     "types": {
@@ -31597,15 +31573,9 @@
       "newsletter_sent": "Đã gửi chiến dịch",
       "newsletter_paused": "Chiến dịch bị tạm dừng",
       "newsletter_bounces": "Tỷ lệ trả lại cao",
-      "plan_limit_near": "Giới hạn gói",
-      "poc_ending": "Sắp hết dùng thử",
-      "ai_credits_low": "Tín dụng AI sắp hết",
-      "org_payment_failed": "Thanh toán đăng ký thất bại",
       "agent_run_finished": "Tác nhân đã chạy xong",
       "agent_run_failed": "Tác nhân chạy thất bại",
       "trial_ending": "Sắp hết dùng thử",
-      "plan_downgraded": "Đã chuyển sang Miễn phí",
-      "plan_restored": "Đã khôi phục gói",
       "payments_checkout_failing": "Thanh toán thất bại",
       "invitation_accepted": "Lời mời đã được chấp nhận",
       "peer_review_received": "Đã nhận nhận xét từ bạn học",
@@ -31668,15 +31638,9 @@
       "newsletter_sent": "Đã gửi chiến dịch: {{campaign}}",
       "newsletter_paused": "Chiến dịch bị tạm dừng: {{campaign}}",
       "newsletter_bounces": "Tỷ lệ trả lại cao ở {{campaign}}",
-      "plan_limit_near": "Bạn sắp chạm giới hạn gói: {{limit}}",
-      "poc_ending": "Bản dùng thử của bạn kết thúc sau {{days}} ngày",
-      "ai_credits_low": "Tín dụng AI sắp hết (còn {{remaining}})",
-      "org_payment_failed": "Thanh toán đăng ký của bạn thất bại",
       "agent_run_finished": "{{agent}} đã chạy xong theo lịch",
       "agent_run_failed": "{{agent}} chạy theo lịch thất bại",
       "trial_ending": "Thời gian dùng thử {{plan}} sẽ kết thúc sau {{days}} ngày",
-      "plan_downgraded": "Bạn đang dùng gói Miễn phí. Không có gì bị xóa",
-      "plan_restored": "Chào mừng bạn quay lại {{plan}}",
       "payments_checkout_failing": "Học viên hiện không thể mua ({{count}} lượt thanh toán thất bại)",
       "invitation_accepted": "{{actor}} đã chấp nhận lời mời của bạn",
       "peer_review_received": "Nhận xét mới từ bạn học về {{assignment}}",
@@ -31820,8 +31784,6 @@
       "summary": "Đã gửi {{sent}} · đã mời trước {{skipped}} · chưa gửi {{failed}}",
       "sent_toast": "Đã gửi lời mời: {{count}}",
       "failed": "Không gửi được lời mời.",
-      "gated": "Học viện miễn phí mới có thể gửi lời mời qua email sau tuần đầu tiên (chống thư rác). Trong lúc đó, hãy chia sẻ liên kết tham gia.",
-      "gated_until": "Lời mời qua email mở cho học viện miễn phí mới vào {{date}} (chống thư rác). Trong lúc đó, hãy chia sẻ liên kết tham gia.",
       "use_link": "Dùng liên kết tham gia",
       "count_one": "Email: {{count}}",
       "count_other": "Email: {{count}}",

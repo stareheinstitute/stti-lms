@@ -8,10 +8,7 @@ from src.db.user_organizations import UserOrganization
 from src.db.users import AnonymousUser, PublicUser, User
 from src.services.analytics import events as analytics_events
 from src.services.analytics.analytics import track
-from src.security.features_utils.usage import (
-    check_limits_with_usage,
-    increase_feature_usage,
-)
+from src.security.features_utils.usage import check_feature_enabled
 from src.services.orgs.invites import get_invite_code
 from src.services.orgs.join_notifications import notify_user_joined_org
 from src.services.orgs.orgs import get_org_join_mechanism
@@ -43,7 +40,7 @@ async def join_org(
             detail="Organization not found",
         )
 
-    await check_limits_with_usage("members", org.id, db_session)
+    await check_feature_enabled("members", org.id, db_session)
 
     join_method = await get_org_join_mechanism(
         request, args.org_id, current_user, db_session
@@ -133,7 +130,6 @@ async def join_org(
             await db_session.commit()
             await close_pending_invitations(request, db_session, org.id, user.email, actor=user, owner_proven=_inbox_proven(user))
 
-            await increase_feature_usage("members", org.id, db_session)
 
             from src.routers.users import _invalidate_session_cache
             _invalidate_session_cache(user.id)
@@ -168,7 +164,6 @@ async def join_org(
             from src.routers.users import _invalidate_session_cache
             _invalidate_session_cache(user.id)
 
-            await increase_feature_usage("members", org.id, db_session)
 
             await track(
                 event_name=analytics_events.USER_JOINED_ORG,

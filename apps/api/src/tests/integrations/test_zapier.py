@@ -170,20 +170,6 @@ def request_obj(mock_request):
     return mock_request
 
 
-def _patch_plan_pro():
-    return patch(
-        "src.routers.integrations.zapier.get_org_plan",
-        return_value="pro",
-    )
-
-
-def _patch_plan_free():
-    return patch(
-        "src.routers.integrations.zapier.get_org_plan",
-        return_value="free",
-    )
-
-
 # ── _require_api_token ─────────────────────────────────────────────────────
 
 
@@ -215,8 +201,7 @@ class TestRequireApiToken:
 
 class TestZapierMe:
     async def test_me_returns_org_context(self, db, token_user, org):
-        with _patch_plan_pro():
-            result = await zapier_me(ctx=(token_user, db))
+        result = await zapier_me(ctx=(token_user, db))
         assert result.org_id == org.id
         assert result.org_slug == org.slug
         assert result.org_name == org.name
@@ -231,39 +216,15 @@ class TestZapierMe:
             token_name="Orphan",
             created_by_user_id=user.id,
         )
-        with _patch_plan_pro():
-            with pytest.raises(HTTPException) as exc:
-                await zapier_me(ctx=(orphan_token, db))
+        with pytest.raises(HTTPException) as exc:
+            await zapier_me(ctx=(orphan_token, db))
         assert exc.value.status_code == 404
-
-    async def test_me_rejects_free_plan(self, db, token_user):
-        from src.routers.integrations.zapier import _require_pro_plan
-        with _patch_plan_free(), patch(
-            "src.routers.integrations.zapier.plan_meets_requirement",
-            return_value=False,
-        ):
-            with pytest.raises(HTTPException) as exc:
-                await _require_pro_plan(token_user.org_id, db)
-        assert exc.value.status_code == 403
-        assert "Pro plan" in exc.value.detail
-
-    async def test_require_pro_plan_passes_on_pro(self, db, token_user):
-        from src.routers.integrations.zapier import _require_pro_plan
-        with _patch_plan_pro(), patch(
-            "src.routers.integrations.zapier.plan_meets_requirement",
-            return_value=True,
-        ):
-            assert await _require_pro_plan(token_user.org_id, db) is None
 
     async def test_zapier_context_returns_api_user_and_session(self, db, token_user):
         from src.routers.integrations.zapier import _zapier_context
-        with _patch_plan_pro(), patch(
-            "src.routers.integrations.zapier.plan_meets_requirement",
-            return_value=True,
-        ):
-            api_user, session = await _zapier_context(
-                current_user=token_user, db_session=db
-            )
+        api_user, session = await _zapier_context(
+            current_user=token_user, db_session=db
+        )
         assert api_user is token_user
         assert session is db
 
@@ -273,8 +234,7 @@ class TestZapierMe:
 
 class TestZapierEvents:
     async def test_events_returns_registry(self, db, token_user):
-        with _patch_plan_pro():
-            result = await zapier_list_events(ctx=(token_user, db))
+        result = await zapier_list_events(ctx=(token_user, db))
         assert "events" in result
         assert "course_completed" in result["events"]
         assert "ping" in result["events"]
@@ -301,16 +261,14 @@ class TestZapierCourses:
         db.add(other_course)
         await db.commit()
 
-        with _patch_plan_pro():
-            result = await zapier_list_courses(limit=100, ctx=(token_user, db))
+        result = await zapier_list_courses(limit=100, ctx=(token_user, db))
         assert len(result) == 1
         assert result[0].course_uuid == "course_test"
 
 
 class TestZapierUsers:
     async def test_lists_org_members(self, db, token_user, user):
-        with _patch_plan_pro():
-            result = await zapier_list_users(limit=100, ctx=(token_user, db))
+        result = await zapier_list_users(limit=100, ctx=(token_user, db))
         assert len(result) == 1
         assert result[0].email == "test@example.com"
 
@@ -319,15 +277,14 @@ class TestZapierTokenRights:
     async def test_token_without_read_rights_cannot_list_members(self, db, token_user, user):
         """A token scoped to, say, webhooks only must not export member emails."""
         no_rights = token_user.model_copy(update={"rights": {}})
-        with _patch_plan_pro(), pytest.raises(HTTPException) as exc:
+        with pytest.raises(HTTPException) as exc:
             await zapier_list_users(limit=100, ctx=(no_rights, db))
         assert exc.value.status_code == 403
 
 
 class TestZapierUsergroups:
     async def test_lists_org_groups(self, db, token_user, usergroup):
-        with _patch_plan_pro():
-            result = await zapier_list_usergroups(limit=100, ctx=(token_user, db))
+        result = await zapier_list_usergroups(limit=100, ctx=(token_user, db))
         assert len(result) == 1
         assert result[0].name == "Students"
 
@@ -343,12 +300,11 @@ class TestZapierSubscriptions:
             zap_id="zap_abc",
             zap_name="My Zap",
         )
-        with _patch_plan_pro():
-            result = await zapier_create_subscription(
-                request=request_obj,
-                payload=payload,
-                ctx=(token_user, db),
-            )
+        result = await zapier_create_subscription(
+            request=request_obj,
+            payload=payload,
+            ctx=(token_user, db),
+        )
 
         assert result.id > 0
         assert result.target_url == payload.target_url
@@ -378,29 +334,27 @@ class TestZapierSubscriptions:
             target_url="https://hooks.zapier.com/hooks/catch/1/x",
             event="nonexistent_event",
         )
-        with _patch_plan_pro():
-            with pytest.raises(HTTPException) as exc:
-                await zapier_create_subscription(
-                    request=request_obj,
-                    payload=payload,
-                    ctx=(token_user, db),
-                )
+        with pytest.raises(HTTPException) as exc:
+            await zapier_create_subscription(
+                request=request_obj,
+                payload=payload,
+                ctx=(token_user, db),
+            )
         assert exc.value.status_code == 400
 
     async def test_list_subscriptions_only_own_org_and_zapier_source(
         self, db, token_user, other_token, request_obj
     ):
         # Create one via the router under our token
-        with _patch_plan_pro():
-            await zapier_create_subscription(
-                request=request_obj,
-                payload=ZapierSubscriptionCreate(
-                    target_url="https://hooks.zapier.com/hooks/catch/1/a",
-                    event="ping",
-                    zap_name="A",
-                ),
-                ctx=(token_user, db),
-            )
+        await zapier_create_subscription(
+            request=request_obj,
+            payload=ZapierSubscriptionCreate(
+                target_url="https://hooks.zapier.com/hooks/catch/1/a",
+                event="ping",
+                zap_name="A",
+            ),
+            ctx=(token_user, db),
+        )
 
         # A manual (non-Zapier) webhook in the same org, which should NOT appear
         db.add(
@@ -436,25 +390,23 @@ class TestZapierSubscriptions:
         )
         await db.commit()
 
-        with _patch_plan_pro():
-            result = await zapier_list_subscriptions(ctx=(token_user, db))
+        result = await zapier_list_subscriptions(ctx=(token_user, db))
         assert len(result) == 1
         assert result[0].zap_name == "A"
 
     async def test_delete_subscription_removes_row(self, db, token_user, request_obj):
-        with _patch_plan_pro():
-            created = await zapier_create_subscription(
-                request=request_obj,
-                payload=ZapierSubscriptionCreate(
-                    target_url="https://hooks.zapier.com/hooks/catch/1/a",
-                    event="ping",
-                ),
-                ctx=(token_user, db),
-            )
-            await zapier_delete_subscription(
-                subscription_id=created.id,
-                ctx=(token_user, db),
-            )
+        created = await zapier_create_subscription(
+            request=request_obj,
+            payload=ZapierSubscriptionCreate(
+                target_url="https://hooks.zapier.com/hooks/catch/1/a",
+                event="ping",
+            ),
+            ctx=(token_user, db),
+        )
+        await zapier_delete_subscription(
+            subscription_id=created.id,
+            ctx=(token_user, db),
+        )
 
         remaining = (
             await db.execute(
@@ -466,17 +418,16 @@ class TestZapierSubscriptions:
     async def test_delete_works_for_a_token_without_users_read(self, db, token_user, request_obj):
         # Tokens minted before subscriptions needed users read must still be
         # able to switch off the feeds they created.
-        with _patch_plan_pro():
-            created = await zapier_create_subscription(
-                request=request_obj,
-                payload=ZapierSubscriptionCreate(
-                    target_url="https://hooks.zapier.com/hooks/catch/1/b",
-                    event="ping",
-                ),
-                ctx=(token_user, db),
-            )
-            legacy_token = token_user.model_copy(update={"rights": {}})
-            await zapier_delete_subscription(subscription_id=created.id, ctx=(legacy_token, db))
+        created = await zapier_create_subscription(
+            request=request_obj,
+            payload=ZapierSubscriptionCreate(
+                target_url="https://hooks.zapier.com/hooks/catch/1/b",
+                event="ping",
+            ),
+            ctx=(token_user, db),
+        )
+        legacy_token = token_user.model_copy(update={"rights": {}})
+        await zapier_delete_subscription(subscription_id=created.id, ctx=(legacy_token, db))
 
         remaining = (
             await db.execute(select(WebhookEndpoint).where(WebhookEndpoint.id == created.id))
@@ -487,27 +438,21 @@ class TestZapierSubscriptions:
         self, db, token_user, other_token, request_obj
     ):
         # Create a Zapier webhook in other org
-        with _patch_plan_pro():
-            with patch(
-                "src.routers.integrations.zapier.get_org_plan",
-                return_value="pro",
-            ):
-                created = await zapier_create_subscription(
-                    request=request_obj,
-                    payload=ZapierSubscriptionCreate(
-                        target_url="https://hooks.zapier.com/hooks/catch/2/x",
-                        event="ping",
-                    ),
-                    ctx=(other_token, db),
-                )
+        created = await zapier_create_subscription(
+            request=request_obj,
+            payload=ZapierSubscriptionCreate(
+                target_url="https://hooks.zapier.com/hooks/catch/2/x",
+                event="ping",
+            ),
+            ctx=(other_token, db),
+        )
 
         # Our token tries to delete; should 404 (not leak existence)
-        with _patch_plan_pro():
-            with pytest.raises(HTTPException) as exc:
-                await zapier_delete_subscription(
-                    subscription_id=created.id,
-                    ctx=(token_user, db),
-                )
+        with pytest.raises(HTTPException) as exc:
+            await zapier_delete_subscription(
+                subscription_id=created.id,
+                ctx=(token_user, db),
+            )
         assert exc.value.status_code == 404
 
     async def test_delete_refuses_manual_webhook(self, db, token_user):
@@ -529,10 +474,9 @@ class TestZapierSubscriptions:
         await db.commit()
         await db.refresh(wh)
 
-        with _patch_plan_pro():
-            with pytest.raises(HTTPException) as exc:
-                await zapier_delete_subscription(
-                    subscription_id=wh.id,
-                    ctx=(token_user, db),
-                )
+        with pytest.raises(HTTPException) as exc:
+            await zapier_delete_subscription(
+                subscription_id=wh.id,
+                ctx=(token_user, db),
+            )
         assert exc.value.status_code == 404

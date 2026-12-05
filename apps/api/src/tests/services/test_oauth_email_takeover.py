@@ -198,15 +198,14 @@ async def test_existing_user_with_org_id_creates_membership(db, mock_request, or
     with patch(
         "src.services.auth.utils.get_google_user_info",
         new=AsyncMock(return_value=google_payload),
-    ), patch(
+    ), \
+         patch(
         "src.services.auth.utils.update_login_info", return_value=None
-    ), patch(
-        "src.security.features_utils.usage.check_limits_with_usage",
+    ), \
+         patch(
+        "src.security.features_utils.usage.check_feature_enabled",
         new=AsyncMock(return_value=True),
-    ) as check_mock, patch(
-        "src.security.features_utils.usage.increase_feature_usage",
-        new=AsyncMock(return_value=None),
-    ) as increase_mock:
+    ) as check_mock:
         outcome: dict = {}
         result = await signWithGoogle(
             mock_request,
@@ -222,7 +221,6 @@ async def test_existing_user_with_org_id_creates_membership(db, mock_request, or
     # The caller learns this sign-in made the account a member.
     assert outcome == {"joined": True}
     check_mock.assert_awaited_once()
-    increase_mock.assert_awaited_once()
 
     membership = (await db.execute(
         select(UserOrganization).where(
@@ -252,15 +250,14 @@ async def test_existing_user_with_org_id_skips_when_already_member(
     with patch(
         "src.services.auth.utils.get_google_user_info",
         new=AsyncMock(return_value=google_payload),
-    ), patch(
+    ), \
+         patch(
         "src.services.auth.utils.update_login_info", return_value=None
-    ), patch(
-        "src.security.features_utils.usage.check_limits_with_usage",
+    ), \
+         patch(
+        "src.security.features_utils.usage.check_feature_enabled",
         new=AsyncMock(return_value=True),
-    ) as check_mock, patch(
-        "src.security.features_utils.usage.increase_feature_usage",
-        new=AsyncMock(return_value=None),
-    ) as increase_mock:
+    ) as check_mock:
         outcome: dict = {}
         result = await signWithGoogle(
             mock_request,
@@ -275,7 +272,6 @@ async def test_existing_user_with_org_id_skips_when_already_member(
     assert result.email == admin_user.email
     assert outcome == {"joined": False}
     check_mock.assert_not_awaited()
-    increase_mock.assert_not_awaited()
 
 
 @pytest.mark.asyncio

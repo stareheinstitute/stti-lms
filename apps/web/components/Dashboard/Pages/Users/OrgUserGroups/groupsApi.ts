@@ -9,7 +9,6 @@ import { getAPIUrl } from '@services/config/config'
 import { detailMessage } from '@services/utils/ts/requests'
 
 export type GroupKind = 'manual' | 'smart' | 'hybrid'
-export type GroupFeatures = { smart: boolean; nesting: boolean; managers: boolean; space: boolean; messaging: boolean }
 export type Person = {
   id: number
   user_uuid: string
@@ -67,7 +66,6 @@ export type GroupDetail = {
   creation_date: string
   last_synced_at: string | null
   capabilities: Capabilities
-  features: GroupFeatures
 }
 
 export class ApiError extends Error {
@@ -125,7 +123,7 @@ export function useGroupsOverview() {
   const { orgId, call, ready } = useUG()
   return useQuery({
     queryKey: ugKeys.overview(orgId),
-    queryFn: () => call<{ items: GroupListItem[]; features: GroupFeatures; can_admin: boolean }>('GET', `org/${orgId}/overview`),
+    queryFn: () => call<{ items: GroupListItem[]; can_admin: boolean }>('GET', `org/${orgId}/overview`),
     enabled: ready,
     staleTime: 30_000,
   })

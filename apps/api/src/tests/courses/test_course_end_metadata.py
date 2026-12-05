@@ -190,8 +190,6 @@ class TestCreateCourseCompletionScreen:
         return (
             _bypass_access(),
             patch(f"{COURSES_MOD}.require_org_create_permission", new_callable=AsyncMock),
-            patch(f"{COURSES_MOD}.check_limits_with_usage"),
-            patch(f"{COURSES_MOD}.increase_feature_usage"),
             patch(f"{COURSES_MOD}.dispatch_webhooks", new_callable=AsyncMock),
         )
 
@@ -208,8 +206,8 @@ class TestCreateCourseCompletionScreen:
 
     @pytest.mark.asyncio
     async def test_create_normalizes_course_end(self, db, org, admin_user, mock_request):
-        a, b, c, d, e = self._patches()
-        with a, b, c, d, e:
+        a, b, c = self._patches()
+        with a, b, c:
             created = await create_course(
                 mock_request,
                 org.id,
@@ -221,8 +219,8 @@ class TestCreateCourseCompletionScreen:
 
     @pytest.mark.asyncio
     async def test_create_rejects_unsafe_link(self, db, org, admin_user, mock_request):
-        a, b, c, d, e = self._patches()
-        with a, b, c, d, e, pytest.raises(HTTPException) as exc:
+        a, b, c = self._patches()
+        with a, b, c, pytest.raises(HTTPException) as exc:
             await create_course(
                 mock_request,
                 org.id,

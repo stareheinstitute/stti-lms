@@ -129,54 +129,6 @@ class TestAICreditsRouter:
         assert response.status_code == 403
         assert "not scoped" in response.json()["detail"]
 
-    async def test_add_org_ai_credits_success_and_validation(self, client, org):
-        # Adding "purchased" credits has no payment check, so it is backoffice-only.
-        with patch(
-            "src.routers.orgs.ai_credits.is_user_backoffice_staff",
-            new_callable=AsyncMock,
-            return_value=True,
-        ), patch(
-            "src.routers.orgs.ai_credits.add_ai_credits",
-            return_value=250,
-        ):
-            response = await client.post(
-                f"/api/v1/orgs/{org.id}/ai-credits/add",
-                json={"amount": 50},
-            )
-
-        assert response.status_code == 200
-        assert response.json()["new_purchased_total"] == 250
-
-        with patch(
-            "src.routers.orgs.ai_credits.is_user_backoffice_staff",
-            new_callable=AsyncMock,
-            return_value=True,
-        ):
-            response = await client.post(
-                f"/api/v1/orgs/{org.id}/ai-credits/add",
-                json={"amount": 0},
-            )
-
-        assert response.status_code == 400
-
-        response = await client.post(
-            "/api/v1/orgs/9999/ai-credits/add",
-            json={"amount": 10},
-        )
-        assert response.status_code == 404
-
-        # A mere org admin (non-backoffice staff member) must be rejected.
-        with patch(
-            "src.routers.orgs.ai_credits.is_user_backoffice_staff",
-            new_callable=AsyncMock,
-            return_value=False,
-        ):
-            response = await client.post(
-                f"/api/v1/orgs/{org.id}/ai-credits/add",
-                json={"amount": 10},
-            )
-        assert response.status_code == 403
-
     async def test_reset_org_ai_credits_success_and_forbidden(self, client, org):
         with patch(
             "src.routers.orgs.ai_credits.is_user_backoffice_staff",
@@ -200,52 +152,6 @@ class TestAICreditsRouter:
 
         response = await client.post("/api/v1/orgs/9999/ai-credits/reset")
         assert response.status_code == 404
-
-    async def test_set_org_ai_credits_backoffice_and_errors(self, client, org):
-        with patch(
-            "src.routers.orgs.ai_credits.is_user_backoffice_staff",
-            new_callable=AsyncMock,
-            return_value=True,
-        ), patch(
-            "src.routers.orgs.ai_credits.set_ai_credits",
-            return_value=500,
-        ):
-            response = await client.post(
-                f"/api/v1/orgs/{org.id}/ai-credits/set",
-                json={"amount": 500},
-            )
-
-        assert response.status_code == 200
-        assert response.json()["purchased_total"] == 500
-
-        with patch(
-            "src.routers.orgs.ai_credits.is_user_backoffice_staff",
-            new_callable=AsyncMock,
-            return_value=False,
-        ):
-            response = await client.post(
-                f"/api/v1/orgs/{org.id}/ai-credits/set",
-                json={"amount": 100},
-            )
-        assert response.status_code == 403
-
-        response = await client.post(
-            "/api/v1/orgs/9999/ai-credits/set",
-            json={"amount": 100},
-        )
-        assert response.status_code == 404
-
-        with patch(
-            "src.routers.orgs.ai_credits.is_user_backoffice_staff",
-            new_callable=AsyncMock,
-            return_value=True,
-        ):
-            response = await client.post(
-                f"/api/v1/orgs/{org.id}/ai-credits/set",
-                json={"amount": -1},
-            )
-        assert response.status_code == 400
-
 
 class TestAICreditsQueryCount:
     async def test_org_config_is_loaded_once_per_request(self, client, db, org, engine):
@@ -283,14 +189,9 @@ class TestAICreditsOSSGate:
 
     async def test_mutators_403_in_oss(self, client, org):
         with patch("src.core.deployment_mode.get_deployment_mode", return_value="oss"):
-            for path, payload in (
-                (f"/api/v1/orgs/{org.id}/ai-credits/add", {"amount": 10}),
-                (f"/api/v1/orgs/{org.id}/ai-credits/reset", {}),
-                (f"/api/v1/orgs/{org.id}/ai-credits/set", {"amount": 10}),
-            ):
-                response = await client.post(path, json=payload)
-                assert response.status_code == 403, path
-                assert response.json()["detail"]["error"] == "ee_required", path
+            response = await client.post(f"/api/v1/orgs/{org.id}/ai-credits/reset", json={})
+            assert response.status_code == 403
+            assert response.json()["detail"]["error"] == "ee_required"
 
     async def test_get_still_works_in_oss(self, client, org):
         # Regression guard: three non-admin billing and usage surfaces read
@@ -314,5 +215,3 @@ class TestAICreditsOSSGate:
             response = await client.get(f"/api/v1/orgs/{org.id}/ai-credits")
         assert response.status_code == 200
         assert response.json()["remaining_credits"] == 100
-
-

@@ -20,8 +20,7 @@ from src.security.api_token_utils import get_authenticated_non_api_token_user
 
 @pytest.fixture(autouse=True)
 def _ee():
-    with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="ee"), \
-         patch("src.services.messaging.messaging.enforce_org_mfa", new=AsyncMock()), \
+    with patch("src.services.messaging.messaging.enforce_org_mfa", new=AsyncMock()), \
          patch("src.services.security.rate_limiting.check_rate_limit", return_value=(True, 0, 0)):
         yield
 
@@ -46,8 +45,7 @@ B = "/api/v1/messaging"
 
 
 async def test_oss_serves_messaging(client, org):
-    with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="oss"):
-        r = await client.get(f"{B}/conversations", params={"org_id": org.id})
+    r = await client.get(f"{B}/conversations", params={"org_id": org.id})
     assert r.status_code == 200
 
 

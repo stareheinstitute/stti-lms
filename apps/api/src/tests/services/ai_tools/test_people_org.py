@@ -96,17 +96,26 @@ def environment(fake_redis):
     send = AsyncMock(return_value=True)
     with patch(
         "src.services.orgs.invites.get_sttihub_config", return_value=cfg
-    ), patch("src.core.redis.get_redis_client", return_value=fake_redis), patch(
+    ), \
+         patch("src.core.redis.get_redis_client", return_value=fake_redis), \
+         patch(
         "src.services.orgs.invites._get_redis", return_value=fake_redis
-    ), patch("src.services.orgs.invitations.service._send_email", send), patch("src.services.webhooks.dispatch.dispatch_webhooks", AsyncMock()), patch(
+    ), \
+         patch("src.services.orgs.invitations.service._send_email", send), \
+         patch("src.services.webhooks.dispatch.dispatch_webhooks", AsyncMock()), \
+         patch(
         "src.services.security.rate_limiting.enforce_invite_rate_limit", Mock()
-    ), patch("src.services.orgs.users.dispatch_webhooks", AsyncMock()), patch(
+    ), \
+         patch("src.services.orgs.users.dispatch_webhooks", AsyncMock()), \
+         patch(
         "src.services.users.usergroups.dispatch_webhooks", AsyncMock()
-    ), patch("src.services.orgs.orgs.dispatch_webhooks", AsyncMock()), patch(
+    ), \
+         patch("src.services.orgs.orgs.dispatch_webhooks", AsyncMock()), \
+         patch(
         "src.routers.users._invalidate_session_cache", Mock()
-    ), patch("src.services.orgs.cache.get_redis_client", return_value=None), patch(
-        "src.services.users.usergroups.increase_feature_usage", AsyncMock()
-    ), patch("src.services.users.usergroups.decrease_feature_usage", AsyncMock()), patch(
+    ), \
+         patch("src.services.orgs.cache.get_redis_client", return_value=None), \
+         patch(
         "src.services.ai.tools.refs.web_base", AsyncMock(return_value=BASE)
     ):
         yield SimpleNamespace(send=send)
@@ -724,7 +733,7 @@ async def _org_config(db, org) -> dict:
 async def test_get_org_settings(registry, db, org, admin_user, regular_user, setup):
     out = ok(await call(registry, "get_org_settings", {}, _ctx(db, org, admin_user)))
     assert out["profile"]["name"] == "Test Org" and out["profile"]["email"] == "test@org.com"
-    assert out["signup"]["mode"] == "open" and out["plan"] == "enterprise"
+    assert out["signup"]["mode"] == "open" and "plan" not in out
     assert out["branding"]["color"] == "#111111"
     assert out["landing"] == {"home_published": False, "home_sections": 0, "extra_pages": [], "edit_with": "get_landing_page and the other landing page tools"}
     assert "scripts" not in json.dumps(out["profile"])

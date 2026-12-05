@@ -27,12 +27,11 @@ describe('what is waiting on the dashboard', () => {
     expect(work.total).toBe(6)
   })
 
-  test('read notifications and plan notices are not work', () => {
+  test('read notifications are not work', () => {
     const work = waitingWork({
       ...nothing,
       notifications: [
         { notification_uuid: 'seen', category: 'teaching', read: true, important: false },
-        { notification_uuid: 'plan', category: 'plan', read: false, important: true },
       ],
     })
     expect(work.rows).toEqual([])

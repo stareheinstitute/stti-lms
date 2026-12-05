@@ -493,17 +493,13 @@ def mock_admin_side_effects():
     patches = [
         patch("src.services.admin.admin.dispatch_webhooks", new_callable=AsyncMock),
         patch("src.services.admin.admin.track", new_callable=AsyncMock),
-        patch("src.services.admin.admin.check_limits_with_usage", new_callable=AsyncMock, return_value=True),
-        patch("src.services.admin.admin.increase_feature_usage", new_callable=AsyncMock, return_value=True),
-        patch("src.services.admin.admin.decrease_feature_usage", new_callable=AsyncMock, return_value=True),
+        patch("src.services.admin.admin.check_feature_enabled", new_callable=AsyncMock, return_value=True),
     ]
     started = [p.start() for p in patches]
     yield {
         "dispatch_webhooks": started[0],
         "track": started[1],
-        "check_limits_with_usage": started[2],
-        "increase_feature_usage": started[3],
-        "decrease_feature_usage": started[4],
+        "check_feature_enabled": started[2],
     }
     for p in patches:
         p.stop()
@@ -511,19 +507,9 @@ def mock_admin_side_effects():
 
 # ── Helper: patch plan check ────────────────────────────────────────────────
 
-def _patch_plan():
-    """Patch plan check to always allow (returns 'pro')."""
-    return patch(
-        "src.services.admin.admin.get_org_plan",
-        return_value="pro",
-    )
-
-
 def _patch_plan_and_meets():
     """Patch both plan functions for _resolve_org_slug."""
     return [
-        patch("src.services.admin.admin.get_org_plan", return_value="pro"),
-        patch("src.services.admin.admin.plan_meets_requirement", return_value=True),
     ]
 
 
@@ -558,8 +544,7 @@ class TestRequireApiToken:
 class TestResolveOrgSlug:
 
     async def test_resolves_matching_org(self, token_user, org, db):
-        with _patch_plan(), patch("src.services.admin.admin.plan_meets_requirement", return_value=True):
-            result = await _resolve_org_slug("test-org", token_user, db)
+        result = await _resolve_org_slug("test-org", token_user, db)
         assert result.id == org.id
 
     async def test_rejects_unknown_slug(self, token_user, db):
@@ -568,19 +553,9 @@ class TestResolveOrgSlug:
         assert exc.value.status_code == 404
 
     async def test_rejects_mismatched_org(self, other_org_token, org, db):
-        with _patch_plan(), patch("src.services.admin.admin.plan_meets_requirement", return_value=True):
-            with pytest.raises(HTTPException) as exc:
-                await _resolve_org_slug("test-org", other_org_token, db)
-            assert exc.value.status_code == 403
-
-    async def test_rejects_insufficient_plan(self, token_user, org, db):
-        with patch("src.services.admin.admin.get_org_plan", return_value="free"), \
-             patch("src.services.admin.admin.plan_meets_requirement", return_value=False):
-            with pytest.raises(HTTPException) as exc:
-                await _resolve_org_slug("test-org", token_user, db)
-            assert exc.value.status_code == 403
-            assert "Pro plan" in exc.value.detail
-
+        with pytest.raises(HTTPException) as exc:
+            await _resolve_org_slug("test-org", other_org_token, db)
+        assert exc.value.status_code == 403
 
 class TestGetUserInOrg:
 
@@ -1186,33 +1161,13 @@ class TestProvisionUser:
         )).scalars().first()
         assert membership is not None
         assert membership.role_id == 4
-        mock_admin_side_effects["check_limits_with_usage"].assert_called_once()
-        mock_admin_side_effects["increase_feature_usage"].assert_called_once()
+        mock_admin_side_effects["check_feature_enabled"].assert_called_once()
         mock_admin_side_effects["track"].assert_any_await(
             event_name="user_joined_org",
             org_id=token_user.org_id,
             user_id=result.id,
             properties={"join_method": "admin_api"},
         )
-
-    async def test_dashboard_role_provision_enforces_admin_seat(
-        self, token_user, student_role, mock_request, db, mock_admin_side_effects
-    ):
-        # When the provisioned role grants dashboard access, the admin-seat cap
-        # is checked (a new membership always consumes a seat).
-        with patch(
-            "src.services.admin.admin._role_grants_dashboard_access", return_value=True
-        ), patch(
-            "src.services.admin.admin.check_admin_seat_limit", new_callable=AsyncMock
-        ) as seat_check:
-            await provision_user(
-                token_user=token_user,
-                email="seat@example.com",
-                username="seatuser",
-                first_name="", last_name="", password=None, role_id=4,
-                request=mock_request, db_session=db,
-            )
-        seat_check.assert_awaited_once()
 
     async def test_duplicate_email_in_org_rejected(self, token_user, user, student_role, mock_request, db, mock_admin_side_effects):
         # `user` is already a member of token_user's org via the fixture
@@ -1262,7 +1217,6 @@ class TestProvisionUser:
             )
         )).scalars().first()
         assert membership is None
-        mock_admin_side_effects["increase_feature_usage"].assert_not_called()
 
     async def test_orgless_user_is_refused(self, token_user, student_role, mock_request, db, mock_admin_side_effects):
         # An account with no org (e.g. a platform signup) is still someone's.
@@ -1310,20 +1264,6 @@ class TestProvisionUser:
                 request=mock_request, db_session=db,
             )
         assert exc.value.status_code == 400
-
-    async def test_member_limit_enforced(self, token_user, student_role, mock_request, db, mock_admin_side_effects):
-        mock_admin_side_effects["check_limits_with_usage"].side_effect = HTTPException(
-            status_code=403, detail="Usage Limit has been reached for Members"
-        )
-        with pytest.raises(HTTPException) as exc:
-            await provision_user(
-                token_user=token_user,
-                email="over@example.com",
-                username="overuser",
-                first_name="", last_name="", password=None, role_id=4,
-                request=mock_request, db_session=db,
-            )
-        assert exc.value.status_code == 403
 
     async def test_unknown_role_rejected(self, token_user, mock_request, db, mock_admin_side_effects):
         # No role with id=999 exists, so this must 400 before any user record is created.

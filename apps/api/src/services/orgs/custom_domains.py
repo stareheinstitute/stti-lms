@@ -348,16 +348,6 @@ async def add_custom_domain(
         acting_user_id, org_id, db_session, "organizations", "action_update"
     )
 
-    # VERIFICATION 4b: Free-tier abuse gate. Custom domains are an unenforced,
-    # unlimited surface and a phishing/brand-impersonation amplifier, so a
-    # free org (and the acting user) must be at least FREE_TIER_MIN_AGE_DAYS
-    # old before attaching one. Paid orgs are exempt.
-    from src.services.security.account_age import enforce_free_tier_age_gate
-
-    await enforce_free_tier_age_gate(
-        org_id, acting_user_id, db_session, action="add a custom domain"
-    )
-
     # VERIFICATION 5: Validate domain format
     domain = domain_data.domain.lower().strip()
 
@@ -887,25 +877,6 @@ async def custom_domain_points_at_platform(domain: str, org_slug: str = "") -> b
     return await asyncio.to_thread(domain_points_at_platform, domain, org_slug)
 
 
-async def _org_plan_includes_custom_domains(org_id: int, db_session: AsyncSession) -> bool:
-    """Stop routing a domain once the org's plan no longer includes it.
-
-    Same plan level as the management routes (router.py). A plan lookup that
-    errors for any reason other than a definite "not entitled" serves the
-    domain: a transient DB/config hiccup must not take a paying org offline,
-    and the domain was verified while the org was entitled.
-    """
-    from src.security.features_utils.plan_check import check_org_plan
-
-    try:
-        await check_org_plan(org_id, "pro", "Custom Domains", db_session)
-    except HTTPException as exc:
-        return exc.status_code != status.HTTP_403_FORBIDDEN
-    except Exception:
-        logger.warning("Plan lookup failed for custom domain of org %s", org_id, exc_info=True)
-    return True
-
-
 async def resolve_org_by_domain(
     db_session: AsyncSession,
     domain: str,
@@ -936,9 +907,6 @@ async def resolve_org_by_domain(
     organization = (await db_session.execute(statement)).scalars().first()
 
     if not organization:
-        return None
-
-    if not await _org_plan_includes_custom_domains(organization.id, db_session):
         return None
 
     if for_auth and not await custom_domain_points_at_platform(domain, organization.slug):

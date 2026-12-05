@@ -299,8 +299,9 @@ async def test_leaving_org_purges_notes(client, as_user, learner, db, org, mock_
     from src.services.orgs import users as org_users
 
     await _create(client, as_user, learner)
-    with patch.object(org_users, "track"), patch.object(org_users, "dispatch_webhooks"), \
-            patch.object(org_users, "decrease_feature_usage"), patch.object(org_users, "record_event"):
+    with patch.object(org_users, "track"), \
+         patch.object(org_users, "dispatch_webhooks"), \
+         patch.object(org_users, "record_event"):
         await org_users.leave_org(mock_request, org.id, db, learner)
     assert (await db.execute(select(LearnerNote))).scalars().all() == []
 

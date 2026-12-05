@@ -43,14 +43,12 @@ def quiet_services():
     """Keep analytics, webhooks, audit rows and links local; run the plan gate
     as on the cloud (SaaS mode), with the org on Pro."""
     hooks = AsyncMock()
-    with patch(f"{PLAN}._check_mode_bypass", return_value=None), \
-            patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), \
-            patch(f"{PLAN}.get_org_plan", new=AsyncMock(return_value="pro")), \
-            patch(f"{CERTS}.track", new=AsyncMock()), \
-            patch(f"{CERTS}.dispatch_webhooks", new=hooks), \
-            patch(f"{CERTS}.record_audit_event", new=AsyncMock()), \
-            patch("src.services.courses.contributors.dispatch_webhooks", new=AsyncMock()), \
-            patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
+    with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), \
+         patch(f"{CERTS}.track", new=AsyncMock()), \
+         patch(f"{CERTS}.dispatch_webhooks", new=hooks), \
+         patch(f"{CERTS}.record_audit_event", new=AsyncMock()), \
+         patch("src.services.courses.contributors.dispatch_webhooks", new=AsyncMock()), \
+         patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
         yield hooks
 
 
@@ -307,19 +305,6 @@ async def test_certificate_refused_without_rights(registry, db, org, admin_user,
         "course_uuid": course.course_uuid,
     }))
     assert seen["certificate"]["enabled"] is True and "issued_count" not in seen["certificate"]
-
-
-async def test_certificate_needs_pro_plan(registry, db, org, admin_user, course):
-    with patch(f"{PLAN}.get_org_plan", new=AsyncMock(return_value="standard")):
-        out = await call(registry, ctx_for(db, org, admin_user), "set_course_certificate", {
-            "course_uuid": course.course_uuid, "enabled": True,
-        })
-        assert out.denied_code == "http_403" and "Pro plan" in out.reason
-        read = ok(await call(registry, ctx_for(db, org, admin_user), "get_course_admin", {
-            "course_uuid": course.course_uuid,
-        }))
-    assert read["certificate"]["available"] is False
-    assert await _cert(db) is None
 
 
 # ─── contributors ────────────────────────────────────────────────────────────

@@ -108,7 +108,7 @@ function ThemeGlance({ org }: { org: any }) {
 }
 
 /** Where a template goes: the home page draft, or a new page. */
-function ApplyTemplateDialog({ open, onClose, onHome, onNewPage, extraPages }: { open: boolean; onClose: () => void; onHome: () => Promise<void>; onNewPage: () => void; extraPages: boolean }) {
+function ApplyTemplateDialog({ open, onClose, onHome, onNewPage }: { open: boolean; onClose: () => void; onHome: () => Promise<void>; onNewPage: () => void }) {
   const { t } = useTranslation()
   const [busy, setBusy] = React.useState(false)
   return (
@@ -125,9 +125,9 @@ function ApplyTemplateDialog({ open, onClose, onHome, onNewPage, extraPages }: {
             <House size={18} className="mt-0.5 text-neutral-600" />
             <span><span className="block text-[13px] font-semibold text-neutral-900">{t('website.apply.home')}</span><span className="block text-[12px] text-neutral-500">{t('website.apply.home_hint')}</span></span>
           </button>
-          <button type="button" disabled={busy || !extraPages} onClick={onNewPage} className="flex items-start gap-3 rounded-xl bg-white p-3 text-start ring-1 ring-inset ring-neutral-200 hover:bg-neutral-50 disabled:opacity-60" data-testid="apply-new-page">
+          <button type="button" disabled={busy} onClick={onNewPage} className="flex items-start gap-3 rounded-xl bg-white p-3 text-start ring-1 ring-inset ring-neutral-200 hover:bg-neutral-50 disabled:opacity-60" data-testid="apply-new-page">
             <FilePlus size={18} className="mt-0.5 text-neutral-600" />
-            <span><span className="block text-[13px] font-semibold text-neutral-900">{t('website.apply.new_page')}</span><span className="block text-[12px] text-neutral-500">{extraPages ? t('website.apply.new_page_hint') : t('website.apply.new_page_plan')}</span></span>
+            <span><span className="block text-[13px] font-semibold text-neutral-900">{t('website.apply.new_page')}</span><span className="block text-[12px] text-neutral-500">{t('website.apply.new_page_hint')}</span></span>
           </button>
         </div>
       }
@@ -290,14 +290,12 @@ export default function WebsiteHome() {
       <ApplyTemplateDialog
         open={!!pending}
         onClose={() => setPending(null)}
-        extraPages={!!site?.caps.extra_pages}
         onHome={applyToHome}
         onNewPage={() => { if (pending) setNewPage({ template: pending.id, palette: pending.palette }); setPending(null) }}
       />
       <NewPageDialog
         open={!!newPage}
         onClose={() => setNewPage(null)}
-        caps={site?.caps}
         templates={library?.templates ?? []}
         initialTemplate={newPage?.template || ''}
         hasNav={!!liveDoc && JSON.stringify(liveDoc.root).includes('"type":"navbar"')}

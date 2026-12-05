@@ -1,15 +1,14 @@
-"""The signup-to-paid funnel, for the platform console.
+"""The signup funnel, for the platform console.
 
 A cohort is every account created in the window. Each step counts the
 accounts (or the orgs they created) that got that far, from live rows, so the
 numbers are right even for orgs whose admins never reopened the dashboard:
 
 signed up → verified email → created an org → picked a goal → made a course
-→ published a course → has a learner → on a paid plan.
+→ published a course → has a learner.
 
 Side counts come from the milestones the onboarding flow stamps (starter
-applied, plan picker seen, continued free, checkout started), with a split
-by goal. Demo visitors and the shared demo org are left out.
+applied, checklist dismissed), with a split by goal. Demo visitors and the shared demo org are left out.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -20,17 +19,15 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.courses.courses import Course
 from src.db.org_onboarding import OrgOnboarding
-from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
 from src.db.users import User
-from src.security.features_utils.resolve import _get_plan_from_config
 from src.services.demo.flags import is_demo_email
 from src.services.onboarding.goals import GOAL_IDS
 
 ADMIN_ROLE_ID = 1
 MAX_DAYS = 365
-SIDE_EVENTS = ("starter_applied", "plan_picker_viewed", "continued_free", "checkout_started", "checklist_dismissed")
+SIDE_EVENTS = ("starter_applied", "checklist_dismissed")
 
 
 def _since(days: int) -> str:
@@ -77,11 +74,6 @@ async def compute_funnel(db_session: AsyncSession, days: int = 30) -> dict:
         .group_by(UserOrganization.org_id)
         .having(func.count() > 1)
     )
-    configs = (await db_session.execute(
-        select(OrganizationConfig.org_id, OrganizationConfig.config).where(OrganizationConfig.org_id.in_(org_ids))
-    )).all() if org_ids else []
-    paid = {oid for oid, cfg in configs if _get_plan_from_config(cfg or {}) not in ("free", "oss")}
-
     onboarding = (await db_session.execute(
         select(OrgOnboarding).where(OrgOnboarding.org_id.in_(org_ids))
     )).scalars().all() if org_ids else []
@@ -100,7 +92,6 @@ async def compute_funnel(db_session: AsyncSession, days: int = 30) -> dict:
         ("first_course", len(with_course)),
         ("published", len(published)),
         ("first_learner", len(with_learner)),
-        ("paid", len(paid)),
     ]
     top = steps[0][1] or 0
     return {

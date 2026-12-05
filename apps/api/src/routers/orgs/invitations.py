@@ -42,7 +42,7 @@ async def api_list_invitations(
 @router.get(
     "/{org_id}/invitations/options",
     summary="Invitation options",
-    description="The roles the caller may grant (and which take an admin seat or may go on an invite code), plan capacity and expiry bounds.",
+    description="The roles the caller may grant (and which may go on an invite code) and expiry bounds.",
     responses={200: {"description": "Options."}, **_AUTH},
 )
 async def api_invitation_options(

@@ -742,19 +742,19 @@ class TestImportHelpers:
         with patch(
             "src.services.courses.transfer.import_service.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.transfer.import_service.check_limits_with_usage"
-        ) as check_limits, patch(
-            "src.services.courses.transfer.import_service.increase_feature_usage"
-        ) as increase_usage, patch(
+        ), \
+             patch(
             "src.services.courses.transfer.import_service.delete_storage_directory"
-        ) as delete_storage_directory, patch(
+        ) as delete_storage_directory, \
+             patch(
             "src.services.courses.transfer.import_service._import_single_course",
             side_effect=import_side_effect,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.import_service.uuid4",
             side_effect=lambda: next(new_uuid_sequence),
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.import_service.track",
             new_callable=AsyncMock,
         ) as mock_track:
@@ -780,8 +780,6 @@ class TestImportHelpers:
         assert "Course not found in package" in result.courses[1].error
         assert result.courses[2].success is False
         assert "boom" in result.courses[2].error
-        assert check_limits.call_count == 2
-        increase_usage.assert_called_once_with("courses", expected_org_id, db)
         # Only the course that actually imported is counted.
         mock_track.assert_awaited_once_with(
             event_name="course_created",

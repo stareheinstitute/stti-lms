@@ -52,12 +52,3 @@ class TestDemoVisitorCapStoreErrors:
         assert 0 < r.ttl(key) <= usage._DEMO_AI_DAILY_TTL_SECONDS
 
 
-class TestSetAiCredits:
-    def test_overwrites_the_purchased_balance(self):
-        r = fakeredis.FakeRedis()
-        r.set("ai_credits_purchased:3", 500)
-
-        with patch.object(usage, "_get_redis_client", return_value=r):
-            assert usage.set_ai_credits(3, 120) == 120
-
-        assert int(r.get("ai_credits_purchased:3")) == 120

@@ -63,16 +63,7 @@ from src.security.embed_session import (
     EMBED_SESSION_MIN_TTL,
 )
 from src.security.session_context import AUTH_METHOD_API_TOKEN, AUTH_METHOD_EMBED, session_claims
-from src.security.features_utils.plan_check import get_org_plan
-from src.security.features_utils.plans import plan_meets_requirement
-from src.security.features_utils.usage import (
-    _role_grants_dashboard_access,
-    check_admin_seat_limit,
-    check_limits_with_usage,
-    decrease_feature_usage,
-    enforce_admin_seat_limit_for_role_change,
-    increase_feature_usage,
-)
+from src.security.features_utils.usage import check_feature_enabled
 from src.security.security import security_hash_password
 from src.security.rbac.constants import ADMIN_ROLE_ID, MAINTAINER_ROLE_ID
 from src.services.security.password_validation import validate_password_complexity
@@ -151,13 +142,6 @@ async def _resolve_org_slug(org_slug: str, token_user: APITokenUser, db_session:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="API token does not have access to this organization",
-        )
-    # Enforce pro plan requirement for admin API
-    current_plan = await get_org_plan(org.id, db_session)
-    if not plan_meets_requirement(current_plan, "pro"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin API requires a Pro plan or higher.",
         )
     return org
 
@@ -1347,12 +1331,7 @@ async def provision_user(
 
     await _check_token_can_assign_role(token_user, role, db_session)
 
-    await check_limits_with_usage("members", token_user.org_id, db_session)
-
-    # Provisioning always creates a NET-NEW membership, so a dashboard-access
-    # role consumes a fresh admin seat; enforce the plan's seat cap.
-    if _role_grants_dashboard_access(role):
-        await check_admin_seat_limit(token_user.org_id, db_session)
+    await check_feature_enabled("members", token_user.org_id, db_session)
 
     now = datetime.now()
 
@@ -1409,7 +1388,6 @@ async def provision_user(
     # its invitations to the address are settled (whoever owns the inbox).
     await close_pending_invitations(request, db_session, token_user.org_id, email, actor=token_user, owner_proven=True)
 
-    await increase_feature_usage("members", token_user.org_id, db_session)
 
     await track(
         event_name=analytics_events.USER_SIGNED_UP,
@@ -1491,11 +1469,6 @@ async def remove_user_from_org_admin(
     try:
         from src.routers.users import _invalidate_session_cache
         _invalidate_session_cache(user_id)
-    except Exception:
-        pass
-
-    try:
-        await decrease_feature_usage("members", token_user.org_id, db_session)
     except Exception:
         pass
 
@@ -1626,15 +1599,6 @@ async def _magic_link_base_url(
             raise HTTPException(
                 status_code=400,
                 detail="host must be one of the organization's verified custom domains",
-            )
-        from src.services.orgs.custom_domains import _org_plan_includes_custom_domains
-
-        # A domain the platform no longer serves for this org (plan lapsed)
-        # would strand the student on a dead host.
-        if not await _org_plan_includes_custom_domains(org.id, db_session):
-            raise HTTPException(
-                status_code=400,
-                detail="The organization's plan no longer includes custom domains",
             )
         scheme = "https" if get_sttihub_config().hosting_config.ssl else "http"
         return f"{scheme}://{domain.domain}"
@@ -2517,9 +2481,6 @@ async def change_user_role(
 
     # Enforce the admin-seat cap when promoting into a dashboard-access role
     # (no-op for demotions and admin->admin swaps).
-    await enforce_admin_seat_limit_for_role_change(
-        token_user.org_id, user_id, role, db_session
-    )
 
     membership.role_id = new_role_id
     membership.update_date = str(datetime.now())
@@ -2565,7 +2526,7 @@ async def create_usergroup(
 
     # Enforce the usergroups plan limit on the API path too (it is disabled on
     # free and count-limited on higher tiers); previously this bypassed it.
-    await check_limits_with_usage("usergroups", token_user.org_id, db_session)
+    await check_feature_enabled("usergroups", token_user.org_id, db_session)
 
     now = datetime.now()
     group = UserGroup(

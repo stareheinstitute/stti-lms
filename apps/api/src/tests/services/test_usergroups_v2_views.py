@@ -28,9 +28,7 @@ from src.tests.services.test_usergroups_v2_core import NOW, members, mkgroup, mk
 def quiet():
     """Webhooks and the usage counters (Redis) are not under test here."""
     with patch("src.services.webhooks.dispatch.dispatch_webhooks", new_callable=AsyncMock), \
-         patch("src.services.users.usergroups.check_limits_with_usage", new_callable=AsyncMock), \
-         patch("src.services.users.usergroups.increase_feature_usage", new_callable=AsyncMock), \
-         patch("src.services.users.usergroups.decrease_feature_usage", new_callable=AsyncMock), \
+         patch("src.services.users.usergroups.check_feature_enabled", new_callable=AsyncMock), \
          patch("src.services.users.usergroups.dispatch_webhooks", new_callable=AsyncMock):
         yield
 
@@ -86,9 +84,6 @@ async def test_overview_for_admins_and_managers(db, world):
     with pytest.raises(HTTPException) as e:
         await groups.overview(None, db, world["ben"], 1)
     assert e.value.status_code == 403
-    # Managers lose the view below the plan.
-    with patch("src.services.usergroups.groups.advanced_enabled", AsyncMock(return_value=False)), pytest.raises(HTTPException):
-        await groups.overview(None, db, world["ana"], 1)
 
 
 async def test_create_detail_and_settings(db, world):
@@ -111,27 +106,6 @@ async def test_create_detail_and_settings(db, world):
         await groups.update_settings(None, db, world["regular"], gid, groups.GroupSettingsBody(name="x"))
     hist = await groups.history(None, db, admin, gid)
     assert hist["total"] >= 2 and hist["items"][0]["action"] in ("settings_updated", "rules_synced")
-
-
-async def test_plan_gates_for_advanced_parts(db, world):
-    admin = world["admin"]
-    with patch("src.security.features_utils.plan_check._check_mode_bypass", return_value=None), \
-         patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), \
-         patch("src.security.features_utils.usage.check_limits_with_usage", AsyncMock()), \
-         patch("src.services.users.usergroups.check_limits_with_usage", AsyncMock()), \
-         patch("src.services.users.usergroups.increase_feature_usage", AsyncMock()), \
-         patch("src.security.features_utils.plan_check.get_org_plan", AsyncMock(return_value="standard")):
-        for body in (groups.GroupCreateBody(name="s", kind="smart"), groups.GroupCreateBody(name="n", parent_uuid="usergroup_10")):
-            with pytest.raises(HTTPException) as e:
-                await groups.create_group(None, db, admin, 1, body)
-            assert e.value.status_code == 403
-        with pytest.raises(HTTPException):
-            await groups.update_settings(None, db, admin, 11, groups.GroupSettingsBody(settings={"space_enabled": True}))
-        with pytest.raises(HTTPException):
-            await groups.set_manager(None, db, admin, 11, groups.ManagerBody(user_id=4))
-        assert (await groups.features(db, 1))["smart"] is False
-        # Basic things stay on Standard.
-        assert (await groups.create_group(None, db, admin, 1, groups.GroupCreateBody(name="plain")))["kind"] == "manual"
 
 
 async def test_rule_preview_and_options(db, world):
@@ -579,14 +553,11 @@ async def test_overview_counts_and_member_list_edges(db, world, course):
         await common.load_group_by_uuid(db, 1, "usergroup_missing")
 
 
-async def test_manager_needs_org_membership_and_plan(db, world):
+async def test_manager_needs_org_membership(db, world):
     eve = person(await db.get(User, 7))
     db.add(UserGroupManager(usergroup_id=10, user_id=7, org_id=1))
     await db.commit()
     assert await common.manager_can(db, eve, world["a"], "members") is False
-    with patch("src.services.usergroups.common.advanced_enabled", AsyncMock(return_value=False)):
-        assert await common.manager_can(db, world["ana"], world["a"], "members") is False
-    assert await common.manager_can(db, world["ana"], world["a"], "admin") is False
 
 
 async def test_corrupt_parent_loops_are_bounded(db, world):

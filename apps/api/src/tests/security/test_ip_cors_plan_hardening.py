@@ -1,41 +1,13 @@
-"""Regression tests: client-IP spoofing, CSRF service-key skip, and plan gates
-(org_id override, body-org creation, assignments limit)."""
+"""Regression tests: client-IP spoofing and the CSRF service-key skip."""
 
 from datetime import datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
-from urllib.parse import urlencode
 
-import pytest
-from fastapi import HTTPException
-from sqlmodel import select
-from starlette.requests import Request
 
-from src.db.courses.certifications import CertificationCreate, Certifications
-from src.db.organization_config import OrganizationConfig
-from src.db.usergroups import UserGroup, UserGroupCreate
-from src.security.features_utils.plan_check import require_plan_for_usergroups
-from src.security.features_utils.resolve import resolve_feature
 from src.services.security.rate_limiting import get_client_ip
 
 CATCH_ALL = r"\b((?:https?://)[^\s/$.?#].[^\s]*)\b"
-SAAS = "src.security.features_utils.plan_check.get_deployment_mode"
-
-
-class _saas:
-    """Pin 'saas' for plan_check and plan_meets_requirement's lazy import."""
-
-    def __enter__(self):
-        self._ps = [
-            patch(SAAS, return_value="saas"),
-            patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"),
-        ]
-        for p in self._ps:
-            p.start()
-
-    def __exit__(self, *exc):
-        for p in self._ps:
-            p.stop()
 
 
 # ---------------------------------------------------------------------------
@@ -140,128 +112,3 @@ class TestCsrfServiceKeySkip:
 # ---------------------------------------------------------------------------
 # Plan gates
 # ---------------------------------------------------------------------------
-
-
-async def _set_plan(db, org_id, plan):
-    db.add(
-        OrganizationConfig(
-            org_id=org_id,
-            config={"config_version": "2.0", "plan": plan},
-            creation_date=str(datetime.now()),
-            update_date=str(datetime.now()),
-        )
-    )
-    await db.commit()
-
-
-def _plan_request(path_params=None, query_params=None):
-    return Request(
-        {
-            "type": "http",
-            "method": "GET",
-            "path": "/",
-            "headers": [],
-            "query_string": urlencode(query_params or {}).encode(),
-            "path_params": path_params or {},
-        }
-    )
-
-
-class TestPlanGates:
-    @pytest.mark.asyncio
-    async def test_paid_org_id_query_does_not_unlock_free_usergroup(self, db, org, other_org):
-        await _set_plan(db, org.id, "free")
-        await _set_plan(db, other_org.id, "enterprise")
-        ug = UserGroup(
-            name="UG", description="", org_id=org.id, usergroup_uuid="usergroup_free",
-            creation_date="", update_date="",
-        )
-        db.add(ug)
-        await db.commit()
-        await db.refresh(ug)
-
-        dep = require_plan_for_usergroups("standard", "User Groups")
-        with _saas():
-            with pytest.raises(HTTPException) as exc:
-                await dep(
-                    _plan_request({"usergroup_id": str(ug.id)}, {"org_id": str(other_org.id)}),
-                    db,
-                )
-            assert exc.value.status_code == 403
-            assert "does not match" in exc.value.detail
-
-            # Without the query the free org's own plan applies and still blocks.
-            with pytest.raises(HTTPException) as exc:
-                await dep(_plan_request({"usergroup_id": str(ug.id)}), db)
-            assert exc.value.status_code == 403
-
-    @pytest.mark.asyncio
-    async def test_create_usergroup_on_free_plan_forbidden(self, db, org, admin_user, mock_request):
-        from src.services.users.usergroups import create_usergroup
-
-        await _set_plan(db, org.id, "free")
-        with _saas(), patch(
-            "src.services.users.usergroups.rbac_check", new_callable=AsyncMock
-        ), patch(
-            "src.services.users.usergroups.require_org_membership", new_callable=AsyncMock
-        ):
-            with pytest.raises(HTTPException) as exc:
-                await create_usergroup(
-                    mock_request, db, admin_user,
-                    UserGroupCreate(name="UG", description="d", org_id=org.id),
-                )
-        assert exc.value.status_code == 403
-        assert (await db.execute(select(UserGroup))).scalars().all() == []
-
-    @pytest.mark.asyncio
-    async def test_create_certification_on_free_plan_forbidden(
-        self, db, org, course, admin_user, mock_request
-    ):
-        from src.services.courses.certifications import create_certification
-
-        await _set_plan(db, org.id, "free")
-        with _saas(), patch(
-            "src.services.courses.certifications.check_resource_access",
-            new_callable=AsyncMock,
-        ):
-            with pytest.raises(HTTPException) as exc:
-                await create_certification(
-                    mock_request, CertificationCreate(course_id=course.id), admin_user, db
-                )
-        assert exc.value.status_code == 403
-        assert (await db.execute(select(Certifications))).scalars().all() == []
-
-    def test_free_plan_assignments_limit_is_five(self):
-        with patch(
-            "src.security.features_utils.resolve.get_deployment_mode", return_value="saas"
-        ):
-            resolved = resolve_feature("assignments", {"config_version": "2.0", "plan": "free"})
-            assert resolved["limit"] == 5
-            assert resolve_feature(
-                "assignments", {"config_version": "2.0", "plan": "pro"}
-            )["limit"] == 0
-
-    @pytest.mark.asyncio
-    async def test_free_org_sixth_assignment_blocked(self, db, org):
-        from src.security.features_utils import usage
-
-        await _set_plan(db, org.id, "free")
-        # Bypass the Redis org-config cache so another test's config can't leak in
-        no_cache = (
-            patch("src.services.orgs.cache.get_cached_org_config", return_value=None),
-            patch("src.services.orgs.cache.set_cached_org_config"),
-        )
-        for p in no_cache:
-            p.start()
-        with patch(
-            "src.security.features_utils.resolve.get_deployment_mode", return_value="saas"
-        ), patch.object(usage, "_get_actual_usage", AsyncMock(return_value=4)):
-            assert await usage.check_limits_with_usage("assignments", org.id, db) is True
-        with patch(
-            "src.security.features_utils.resolve.get_deployment_mode", return_value="saas"
-        ), patch.object(usage, "_get_actual_usage", AsyncMock(return_value=5)):
-            with pytest.raises(HTTPException) as exc:
-                await usage.check_limits_with_usage("assignments", org.id, db)
-        for p in no_cache:
-            p.stop()
-        assert exc.value.status_code == 403

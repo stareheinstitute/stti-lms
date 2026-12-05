@@ -13,11 +13,6 @@ from src.db.organizations import Organization
 from src.db.organization_config import OrganizationConfig
 from src.db.roles import Role
 from src.db.user_organizations import UserOrganization
-from src.security.features_utils.usage import (
-    check_limits_with_usage,
-    decrease_feature_usage,
-    increase_feature_usage,
-)
 from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipEnum, ResourceAuthorshipStatusEnum
 from src.db.users import PublicUser, AnonymousUser, User, UserReadAuthor, APITokenUser
 from src.db.courses.courses import (
@@ -847,7 +842,6 @@ async def create_course(
     await require_org_create_permission(current_user, org_id, db_session, "courses")
 
     # Usage check
-    await check_limits_with_usage("courses", org_id, db_session)
 
     # Complete course object
     course.org_id = org_id
@@ -934,7 +928,6 @@ async def create_course(
     ]
 
     # Feature usage
-    await increase_feature_usage("courses", course.org_id, db_session)
 
     await track(
         event_name=analytics_events.COURSE_CREATED,
@@ -1039,38 +1032,6 @@ async def update_course_thumbnail(
     return course
 
 
-async def _enforce_public_course_cap(course: Course, db_session: AsyncSession) -> None:
-    """Refuse making ``course`` public when its org already has as many public
-    courses as its plan allows (SaaS; the Free plan allows one)."""
-    from src.security.features_utils.plan_check import get_org_plan
-    from src.security.features_utils.plans import get_plan_limit
-
-    cap = get_plan_limit(await get_org_plan(course.org_id, db_session), "courses")
-    if not cap:
-        return
-    public = (
-        await db_session.execute(
-            select(func.count(Course.id)).where(
-                Course.org_id == course.org_id,
-                Course.public == True,  # noqa: E712
-                Course.id != course.id,
-            )
-        )
-    ).scalar_one()
-    if public >= cap:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": "PUBLIC_COURSE_LIMIT",
-                "message": (
-                    f"Your plan allows {cap} public course{'s' if cap != 1 else ''}. "
-                    "Make another course private first, or upgrade to make every course public."
-                ),
-                "limit": cap,
-            },
-        )
-
-
 async def update_course(
     request: Request,
     course_object: CourseUpdate,
@@ -1162,11 +1123,6 @@ async def update_course(
     )
     if course_object.seo is not None:
         course_object.seo = _validate_course_seo(course_object.seo)
-
-    # The Free plan allows one public course; a downgraded org keeps its
-    # other courses, privately, until it upgrades.
-    if course_object.public and not course.public:
-        await _enforce_public_course_cap(course, db_session)
 
     # Track published state before update for webhook
     old_published = course.published
@@ -1393,7 +1349,6 @@ async def delete_course(
     # before the delete meant a failed delete/commit (or storage error) left the
     # org's course count permanently under-counted, letting them create an extra
     # course past their plan limit.
-    await decrease_feature_usage("courses", course_org_id, db_session)
 
     await dispatch_webhooks(
         event_name="course_deleted",
@@ -1822,7 +1777,6 @@ async def clone_course(
     await require_org_create_permission(current_user, original_course.org_id, db_session, "courses")
 
     # Usage check for creating new course
-    await check_limits_with_usage("courses", original_course.org_id, db_session)
 
     # Get organization for file operations
     org_statement = select(Organization).where(Organization.id == original_course.org_id)
@@ -2000,7 +1954,6 @@ async def clone_course(
     await enqueue_course(new_course.id, db_session)
 
     # Increase feature usage for the new course
-    await increase_feature_usage("courses", new_course.org_id, db_session)
 
     await track(
         event_name=analytics_events.COURSE_CREATED,

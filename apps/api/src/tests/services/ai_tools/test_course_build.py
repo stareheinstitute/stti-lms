@@ -46,11 +46,8 @@ def quiet_assignments():
     from src.services.ai.tools import assignments
 
     with patch("src.services.courses.activities.versioning.dispatch_webhooks", new=AsyncMock()), \
-            patch(f"{SVC}.check_limits_with_usage", new=AsyncMock()), \
-            patch.object(assignments, "check_limits_with_usage", new=AsyncMock()), \
-            patch(f"{SVC}.increase_feature_usage", new=AsyncMock()), \
-            patch(f"{SVC}.dispatch_webhooks", new=AsyncMock()), \
-            patch(f"{SVC}.record_audit_event", new=AsyncMock()):
+         patch(f"{SVC}.dispatch_webhooks", new=AsyncMock()), \
+         patch(f"{SVC}.record_audit_event", new=AsyncMock()):
         yield
 
 
@@ -343,7 +340,7 @@ async def test_update_mode_media_pages_refetch(db, org, admin_user, course, chap
     assert step["action"] == "update" and step["files_to_fetch"] == ["https://i.test/a.png"]
 
 
-async def test_permissions_scope_tokens_and_plan(db, org, admin_user, regular_user):
+async def test_permissions_scope_and_tokens(db, org, admin_user, regular_user):
     spec = {"course": {"name": "x"}}
     assert (await build(db, org, regular_user, spec)).denied_code in ("http_403", "rbac_denied")
     ro = ctx_for(db, org, admin_user)
@@ -351,8 +348,6 @@ async def test_permissions_scope_tokens_and_plan(db, org, admin_user, regular_us
     assert (await run_tool(get_mcp_registry(), "build_course", spec, ro)).denied_code == "insufficient_scope"
     token = APITokenUser(id=9, org_id=org.id, rights={"courses": {"action_create": False}}, created_by_user_id=admin_user.id)
     assert (await build(db, org, token, spec)).denied_code == "missing_right"
-    with patch("src.services.courses.courses.check_limits_with_usage", new=AsyncMock(side_effect=HTTPException(status_code=403, detail="Usage limit reached for courses"))):
-        assert (await build(db, org, admin_user, spec)).denied_code == "plan_limit"
     # Updating someone else's org course: not found, never confirmed.
     assert (await build(db, org, admin_user, {"course_uuid": "course_nowhere"})).denied_code == "http_404"
 

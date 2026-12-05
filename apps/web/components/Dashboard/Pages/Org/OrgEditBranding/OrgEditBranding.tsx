@@ -64,7 +64,6 @@ export default function OrgEditBranding() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
-  const plan = org?.config?.config?.plan || org?.config?.config?.cloud?.plan
 
   const [section, setSection] = useSubTab<Section>('theme', SECTIONS, { rememberAs: 'org-settings:branding' })
   const uploads = useLogoUploads()
@@ -181,7 +180,6 @@ export default function OrgEditBranding() {
                         squareUrl={uploads.squareUrl}
                         wideUrl={uploads.wideUrl}
                         name={org?.name}
-                        plan={plan}
                         label={t('dashboard.organization.branding.vignettes.sidebar')}
                       />
                     </div>

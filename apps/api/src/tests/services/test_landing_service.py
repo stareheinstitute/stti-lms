@@ -62,29 +62,12 @@ async def config(db, org):
     return cfg
 
 
-@pytest.fixture
-def saas_plans(monkeypatch):
-    """Plan checks as on SaaS (the suite runs in OSS mode, where most pass)."""
-    order = ["free", "personal", "personal-family", "standard", "pro", "enterprise"]
-
-    def meets(current, required):
-        return order.index(current if current in order else "free") >= order.index(required)
-
-    monkeypatch.setattr(service, "plan_meets_requirement", meets)
-
-
-async def _set_plan(db, cfg, plan):
-    cfg.config = {**cfg.config, "plan": plan}
-    db.add(cfg)
-    await db.commit()
-
-
 # ─── service ──────────────────────────────────────────────────────────────────
 
 
 async def test_site_overview_creates_the_home_page(db, org, config, mock_request, admin_user, regular_user):
     site = await service.site_overview(mock_request, db, admin_user, org.id)
-    assert set(site) == {"pages", "caps"}
+    assert set(site) == {"pages"}
     # A new home starts from the classic landing, converted.
     home = await service.get_page_row(db, site["pages"][0]["page_uuid"])
     assert len(home.draft["root"]) == 2
@@ -100,10 +83,8 @@ async def test_site_overview_creates_the_home_page(db, org, config, mock_request
 
 
 async def test_v1_config_and_missing_config(db, org, mock_request, admin_user):
-    assert service._plan_of({"cloud": {"plan": "pro"}}) == "pro"
     assert service._legacy_landing({"landing": {"enabled": True}}) == {"enabled": True}
     assert service._legacy_landing({"landing": "x"}) == {}
-    assert (await service.plan_caps(db, org.id))["plan"] == "free"
     site = await service.site_overview(mock_request, db, admin_user, org.id)
     # No config at all: the default template (compact hero + course catalog).
     home = await service.get_page_row(db, site["pages"][0]["page_uuid"])
@@ -249,7 +230,7 @@ async def test_public_home_falls_back_until_published(db, org, config, mock_requ
     assert (await service.public_page(db, org.slug, ""))["mode"] == "published"
 
 
-async def test_extra_pages_and_plan_gates(db, org, config, mock_request, admin_user, saas_plans):
+async def test_extra_pages_and_custom_code(db, org, config, mock_request, admin_user):
     created = await service.create_page(mock_request, db, admin_user, org.id, slug="About-Us", title="", template="creator")
     assert created["slug"] == "about-us" and created["title"] == "About us" and created["draft"]["root"]
     for slug, code in (("", 400), ("bad slug", 400), ("dash", 400), ("about-us", 409)):
@@ -273,36 +254,14 @@ async def test_extra_pages_and_plan_gates(db, org, config, mock_request, admin_u
         await service.delete_page(mock_request, db, admin_user, home.page_uuid)
     assert e.value.status_code == 400
     assert (await service.delete_page(mock_request, db, admin_user, second["page_uuid"]))["detail"]
-    # Custom code: Standard refuses it, Pro allows it.
+    # Custom code publishes on an extra page.
     html_doc = _page_doc()
     html_doc["root"][0]["children"].append({"id": "code", "type": "html", "props": {"html": "<b>x</b>"}})
-    with pytest.raises(HTTPException) as e:
-        await service.save_draft(mock_request, db, admin_user, created["page_uuid"], html_doc, None)
-    assert e.value.status_code == 422
-    await _set_plan(db, config, "pro")
-    assert (await service.plan_caps(db, org.id))["custom_code"]
     await service.save_draft(mock_request, db, admin_user, created["page_uuid"], html_doc, None)
     await service.publish(mock_request, db, admin_user, created["page_uuid"])
     public = await service.public_page(db, org.slug, "new-about")
     assert public["mode"] == "published"
-    # A downgrade stops serving extra pages and blocks publishing custom code.
-    await _set_plan(db, config, "free")
-    with pytest.raises(HTTPException) as e:
-        await service.public_page(db, org.slug, "new-about")
-    assert e.value.status_code == 404
-    with pytest.raises(HTTPException) as e:
-        await service.publish(mock_request, db, admin_user, created["page_uuid"])
-    assert e.value.status_code == 422
-    with pytest.raises(HTTPException) as e:
-        await service.create_page(mock_request, db, admin_user, org.id, slug="third")
-    assert e.value.status_code == 403
-    caps = await service.plan_caps(db, org.id)
-    assert caps == {"plan": "free", "custom_code": False, "extra_pages": False, "max_extra_pages": 0, "custom_code_plan": "pro", "extra_pages_plan": "standard"}
-    # An extra page without custom code still cannot be published on Free.
-    await service.save_draft(mock_request, db, admin_user, created["page_uuid"], _page_doc(), None)
-    with pytest.raises(HTTPException) as e:
-        await service.publish(mock_request, db, admin_user, created["page_uuid"])
-    assert e.value.status_code == 403
+
 
 
 async def test_extra_page_limit(db, org, config, mock_request, admin_user, monkeypatch):

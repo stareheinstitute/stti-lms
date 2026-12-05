@@ -564,8 +564,6 @@ class TestDeleteCourse:
         self, db, org, course, admin_user, mock_request, bypass_rbac, bypass_webhooks
     ):
         with patch(
-            "src.services.courses.courses.decrease_feature_usage"
-        ), patch(
             "src.services.courses.courses.delete_storage_directory",
             create=True,
         ):
@@ -593,8 +591,6 @@ class TestDeleteCourse:
         db.add(OrganizationConfig(org_id=1, config=config))
         await db.commit()
         with patch(
-            "src.services.courses.courses.decrease_feature_usage"
-        ), patch(
             "src.services.courses.courses.delete_storage_directory",
             create=True,
         ):
@@ -650,11 +646,10 @@ class TestDeleteCourse:
         self, db, org, course, admin_user, mock_request, bypass_rbac, bypass_webhooks
     ):
         with patch(
-            "src.services.courses.courses.decrease_feature_usage"
-        ), patch(
             "src.services.courses.courses.delete_storage_directory",
             create=True,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses._remove_course_from_org_landing",
             new=AsyncMock(side_effect=RuntimeError("boom")),
         ):
@@ -687,7 +682,6 @@ class TestDeleteCourse:
         with patch(f"{mod}.check_resource_access", new_callable=AsyncMock), \
              patch(f"{mod}.authorization_verify_based_on_org_admin_status", new=AsyncMock(return_value=admin)), \
              patch(f"{mod}.authorization_verify_based_on_roles", new=AsyncMock(return_value=role)) as roles, \
-             patch(f"{mod}.decrease_feature_usage"), \
              patch(f"{mod}.delete_storage_directory", create=True):
             try:
                 return await delete_course(mock_request, course.course_uuid, user, db), roles
@@ -758,17 +752,16 @@ class TestCourseMutationsAndRights:
         with patch(
             "src.services.courses.courses.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.courses.check_limits_with_usage"
-        ), patch(
-            "src.services.courses.courses.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses.upload_thumbnail",
             new_callable=AsyncMock,
-        ) as mock_upload, patch(
+        ) as mock_upload, \
+             patch(
             "src.services.courses.courses.dispatch_webhooks",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses.track", new_callable=AsyncMock
         ) as mock_track:
             created = await create_course(
@@ -804,11 +797,8 @@ class TestCourseMutationsAndRights:
         with patch(
             "src.services.courses.courses.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.courses.check_limits_with_usage"
-        ), patch(
-            "src.services.courses.courses.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses.upload_thumbnail",
             new_callable=AsyncMock,
             return_value="thumb.png",
@@ -1090,15 +1080,13 @@ class TestCourseMutationsAndRights:
         with patch(
             "src.services.courses.courses.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.courses.check_limits_with_usage"
-        ), patch(
-            "src.services.courses.courses.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses.upload_thumbnail",
             new_callable=AsyncMock,
             return_value="thumb.mp4",
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses.dispatch_webhooks",
             new_callable=AsyncMock,
         ) as mock_webhooks:
@@ -1266,28 +1254,32 @@ class TestCourseMutationsAndRights:
         with patch(
             "src.services.courses.courses.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.courses.check_limits_with_usage"
-        ), patch(
-            "src.services.courses.courses.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.is_s3_enabled",
             return_value=False,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.file_exists",
             return_value=True,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.list_directory",
             return_value=["asset.txt"],
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses._copy_storage_file"
-        ) as mock_copy_file, patch(
+        ) as mock_copy_file, \
+             patch(
             "src.services.courses.courses._delete_storage_file"
-        ) as mock_delete_file, patch(
+        ) as mock_delete_file, \
+             patch(
             "src.services.courses.courses._copy_storage_directory"
-        ) as mock_copy_dir, patch(
+        ) as mock_copy_dir, \
+             patch(
             "os.makedirs"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses.track", new_callable=AsyncMock
         ) as mock_track:
             cloned = await clone_course(
@@ -1335,8 +1327,6 @@ class TestCourseMutationsAndRights:
         with patch(
             "src.services.courses.courses.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.courses.check_limits_with_usage"
         ):
             with pytest.raises(HTTPException) as missing_course_exc:
                 await clone_course(
@@ -1366,8 +1356,6 @@ class TestCourseMutationsAndRights:
         with patch(
             "src.services.courses.courses.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.courses.check_limits_with_usage"
         ):
             with pytest.raises(HTTPException) as missing_org_exc:
                 await clone_course(
@@ -1389,26 +1377,29 @@ class TestCourseMutationsAndRights:
         with patch(
             "src.services.courses.courses.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses.require_org_create_permission",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.courses.check_limits_with_usage"
-        ), patch(
-            "src.services.courses.courses.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.is_s3_enabled",
             return_value=False,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.file_exists",
             return_value=False,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses._copy_storage_file"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses._delete_storage_file"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses._copy_storage_directory"
-        ), patch(
+        ), \
+             patch(
             "os.makedirs"
         ):
             cloned = await clone_course(
@@ -1516,31 +1507,36 @@ class TestCourseMutationsAndRights:
         with patch(
             "src.services.courses.courses.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.courses.check_limits_with_usage"
-        ), patch(
-            "src.services.courses.courses.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.is_s3_enabled",
             return_value=False,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.file_exists",
             return_value=True,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.list_directory",
             return_value=["asset.txt"],
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses._copy_storage_file"
-        ) as mock_copy_file, patch(
+        ) as mock_copy_file, \
+             patch(
             "src.services.courses.courses._delete_storage_file"
-        ) as mock_delete_file, patch(
+        ) as mock_delete_file, \
+             patch(
             "src.services.courses.courses._copy_storage_directory"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses.logger.error"
-        ), patch(
+        ), \
+             patch(
             "ast.literal_eval",
             side_effect=ValueError("bad literal"),
-        ), patch(
+        ), \
+             patch(
             "os.makedirs"
         ):
             cloned = await clone_course(
@@ -1649,26 +1645,29 @@ class TestCourseMutationsAndRights:
         with patch(
             "src.services.courses.courses.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.courses.check_limits_with_usage"
-        ), patch(
-            "src.services.courses.courses.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.is_s3_enabled",
             return_value=False,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.file_exists",
             return_value=False,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.list_directory",
             return_value=["block_file_old.png"],
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses._copy_storage_file"
-        ) as mock_copy_file, patch(
+        ) as mock_copy_file, \
+             patch(
             "src.services.courses.courses._delete_storage_file"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses._copy_storage_directory"
-        ), patch(
+        ), \
+             patch(
             "os.makedirs"
         ):
             cloned = await clone_course(
@@ -1751,25 +1750,31 @@ class TestCourseMutationsAndRights:
 
         with patch(
             "src.services.courses.courses.check_resource_access", new_callable=AsyncMock,
-        ), patch("src.services.courses.courses.check_limits_with_usage"), patch(
-            "src.services.courses.courses.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.is_s3_enabled", return_value=False,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.file_exists", return_value=False,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.list_directory",
             # Extra files around the block's own file must not take its place.
             return_value=["block_extra_a.vtt", "block_media_old.mp3", "block_extra_b.vtt"],
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses._copy_storage_file"
-        ) as mock_copy_file, patch(
+        ) as mock_copy_file, \
+             patch(
             "src.services.courses.courses._delete_storage_file"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.courses._copy_storage_directory"
-        ) as mock_copy_dir, patch(
+        ) as mock_copy_dir, \
+             patch(
             "src.services.courses.courses._delete_storage_directory"
-        ) as mock_delete_dir, patch("os.makedirs"):
+        ) as mock_delete_dir, \
+             patch("os.makedirs"):
             cloned = await clone_course(mock_request, course.course_uuid, admin_user, db)
 
         new_activity = (await db.execute(
@@ -2262,10 +2267,6 @@ class TestGetUserCoursesAndRights:
         with patch(
             "src.services.courses.courses.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.courses.check_limits_with_usage"
-        ), patch(
-            "src.services.courses.courses.increase_feature_usage"
         ):
             with pytest.raises(Exception, match="DB constraint violation"):
                 await create_course(

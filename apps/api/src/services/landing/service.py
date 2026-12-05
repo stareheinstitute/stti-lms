@@ -9,12 +9,7 @@ Rights: building pages is an organization setting, so every write (and every
 draft read) needs the org ``update`` right, like the legacy landing route.
 Visitors read published pages; a preview link reads the draft.
 
-Plan gates (decided here, shown in the builder):
-
-* every plan: the builder, every element except custom code, templates,
-  drafts, history, preview links, contact forms and Atlas/AI tools;
-* Standard and up: extra pages (/p/<slug>), up to MAX_EXTRA_PAGES;
-* Pro and up: the custom HTML/CSS element.
+An organization can have up to MAX_EXTRA_PAGES extra pages (/p/<slug>).
 """
 
 from __future__ import annotations
@@ -35,15 +30,12 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.landing_pages import LandingFormSubmission, LandingPage, LandingPageVersion, LandingSavedSection
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
-from src.security.features_utils.plans import plan_meets_requirement
 from src.services.landing import recipes
 from src.services.landing.convert import convert_landing
 from src.services.landing.schema import DocError, check_slug, element_types_used, empty_doc, validate_doc
 
 logger = logging.getLogger(__name__)
 
-CUSTOM_CODE_PLAN = "pro"
-EXTRA_PAGES_PLAN = "standard"
 MAX_EXTRA_PAGES = 20
 MAX_VERSIONS = 100
 CHECKPOINT_EVERY = timedelta(minutes=10)
@@ -64,7 +56,7 @@ def _user_id(user: Any) -> Optional[int]:
     return uid if isinstance(uid, int) and uid > 0 else None
 
 
-# ─── org, rights, plan ────────────────────────────────────────────────────────
+# ─── org and rights ──────────────────────────────────────────────────────────
 
 
 async def get_org(db: AsyncSession, org_id: int) -> Organization:
@@ -82,30 +74,6 @@ async def require_editor(request: Request, db: AsyncSession, user: Any, org: Org
 
 async def _org_config(db: AsyncSession, org_id: int) -> Optional[OrganizationConfig]:
     return (await db.execute(select(OrganizationConfig).where(OrganizationConfig.org_id == org_id))).scalars().first()
-
-
-def _plan_of(config: dict) -> str:
-    if str(config.get("config_version", "1.0")).startswith("2"):
-        return config.get("plan", "free") or "free"
-    return (config.get("cloud") or {}).get("plan", "free") or "free"
-
-
-async def plan_caps(db: AsyncSession, org_id: int) -> dict:
-    cfg = await _org_config(db, org_id)
-    plan = _plan_of((cfg.config if cfg else None) or {})
-    extra = plan_meets_requirement(plan, EXTRA_PAGES_PLAN)
-    return {
-        "plan": plan,
-        "custom_code": plan_meets_requirement(plan, CUSTOM_CODE_PLAN),
-        "extra_pages": extra,
-        "max_extra_pages": MAX_EXTRA_PAGES if extra else 0,
-        "custom_code_plan": CUSTOM_CODE_PLAN,
-        "extra_pages_plan": EXTRA_PAGES_PLAN,
-    }
-
-
-def caps_set(caps: dict) -> set[str]:
-    return {"custom_code"} if caps.get("custom_code") else set()
 
 
 def _legacy_landing(config: dict) -> dict:
@@ -343,7 +311,6 @@ async def site_overview(request: Request, db: AsyncSession, user: Any, org_id: i
     await ensure_home(db, org, user)
     return {
         "pages": [page_summary(p) for p in await _pages(db, org_id)],
-        "caps": await plan_caps(db, org_id),
     }
 
 
@@ -361,9 +328,6 @@ async def create_page(
         raise HTTPException(status_code=400, detail="The home page already exists; give the new page an address like 'about'.")
     if slug in RESERVED_SLUGS:
         raise HTTPException(status_code=400, detail=f"'{slug}' is reserved; pick another address.")
-    caps = await plan_caps(db, org_id)
-    if not caps["extra_pages"]:
-        raise HTTPException(status_code=403, detail=f"Extra pages need the {EXTRA_PAGES_PLAN.capitalize()} plan or higher.")
     extra = [p for p in await _pages(db, org_id) if p.slug]
     if len(extra) >= MAX_EXTRA_PAGES:
         raise HTTPException(status_code=403, detail=f"An organization can have up to {MAX_EXTRA_PAGES} extra pages.")
@@ -374,7 +338,7 @@ async def create_page(
         doc = await template_for_org(db, org, template, palette)
     home = await _home(db, org_id)
     if copy_chrome and home is not None:
-        doc = validate_doc(with_chrome(doc, home.draft), caps=caps_set(caps))
+        doc = validate_doc(with_chrome(doc, home.draft))
     page_title = (title or slug.replace("-", " ").capitalize())[:120]
     page = _new_page(org_id, slug, page_title, doc, _user_id(user))
     db.add(page)
@@ -383,7 +347,7 @@ async def create_page(
     if add_to_nav and home is not None:
         linked = add_nav_link(home.draft, page_title, f"/p/{slug}")
         if linked is not None:
-            await write_draft(db, home, validate_doc(linked, caps=caps_set(caps)), _user_id(user), checkpoint=True)
+            await write_draft(db, home, validate_doc(linked), _user_id(user), checkpoint=True)
     return page_detail(page)
 
 
@@ -433,9 +397,8 @@ async def delete_page(request: Request, db: AsyncSession, user: Any, page_uuid: 
 
 
 async def _validated(db: AsyncSession, org_id: int, doc: Any) -> dict:
-    caps = await plan_caps(db, org_id)
     try:
-        return validate_doc(doc, caps=caps_set(caps))
+        return validate_doc(doc)
     except DocError as e:
         raise HTTPException(status_code=422, detail=e.as_detail())
 
@@ -530,10 +493,7 @@ async def publish(request: Request, db: AsyncSession, user: Any, page_uuid: str,
     await require_editor(request, db, user, org)
     if base_revision is not None and base_revision != page.draft_revision:
         raise _revision_conflict(page)
-    # Re-validated against today's plan: a downgrade must not keep custom code live.
     clean = await _validated(db, page.org_id, page.draft)
-    if page.slug and not (await plan_caps(db, page.org_id))["extra_pages"]:
-        raise HTTPException(status_code=403, detail=f"Extra pages need the {EXTRA_PAGES_PLAN.capitalize()} plan or higher.")
     return page_detail(await publish_doc(db, page, clean, _user_id(user), label=label))
 
 
@@ -628,7 +588,7 @@ async def apply_template(request: Request, db: AsyncSession, user: Any, page_uui
     doc = await template_for_org(db, org, template, palette)
     if keep_chrome:
         # The page's own navigation and footer survive a change of template.
-        doc = validate_doc(with_chrome(doc, page.draft), caps=caps_set(await plan_caps(db, page.org_id)))
+        doc = validate_doc(with_chrome(doc, page.draft))
     # Reusable components the page already had stay available.
     if page.draft.get("symbols") and not doc.get("symbols"):
         doc["symbols"] = copy.deepcopy(page.draft["symbols"])
@@ -822,8 +782,6 @@ async def public_page(db: AsyncSession, org_slug: str, slug: str = "", preview: 
         doc, mode = page.draft, "preview"
     else:
         if page.published is None:
-            raise HTTPException(status_code=404, detail="Not found")
-        if slug and not (await plan_caps(db, org.id))["extra_pages"]:
             raise HTTPException(status_code=404, detail="Not found")
         doc, mode = page.published, "published"
     return {

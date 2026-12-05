@@ -42,12 +42,6 @@ async def _org_config(ctx: ToolContext) -> dict:
     return (row.config or {}) if row else {}
 
 
-def _plan(config: dict) -> str:
-    if str(config.get("config_version", "1.0")).startswith("2"):
-        return config.get("plan", "free")
-    return config.get("cloud", {}).get("plan", "free")
-
-
 async def _is_staff(ctx: ToolContext) -> bool:
     """Admins and maintainers (and API tokens, bounded by their own rights)."""
     if isinstance(ctx.user, APITokenUser):
@@ -118,7 +112,7 @@ async def _ai_credits(ctx: ToolContext) -> dict | None:
 
 async def _get_context(ctx: ToolContext, _p: GetContextParams):
     config = await _org_config(ctx)
-    features = resolve_all_features(config, ctx.org.id)
+    features = resolve_all_features(config)
     acting_user_id = resolve_acting_user_id(ctx.user)
 
     if isinstance(ctx.user, APITokenUser):
@@ -154,7 +148,6 @@ async def _get_context(ctx: ToolContext, _p: GetContextParams):
             "name": ctx.org.name,
             "slug": ctx.org.slug,
             "uuid": ctx.org.org_uuid,
-            "plan": _plan(config),
             "url": base or None,
             "dashboard_url": f"{base}/dash" if base else None,
         },
@@ -409,7 +402,7 @@ _PEOPLE_KINDS = {"usergroup": "usergroups", "role": "roles"}
 
 async def _people_kinds(ctx: ToolContext, wanted: set[str]) -> set[str]:
     """The people kinds this caller may search: admin connections of staff,
-    or API tokens holding that bucket's read right, and only while the plan
+    or API tokens holding that bucket's read right, and only while the
     feature is on (as for the list tools)."""
     kinds = wanted & set(_PEOPLE_KINDS)
     if not kinds or not ctx.can_admin:
@@ -423,7 +416,7 @@ async def _people_kinds(ctx: ToolContext, wanted: set[str]) -> set[str]:
         return set()
     if kinds:
         config = await _org_config(ctx)
-        kinds = {k for k in kinds if resolve_feature(_PEOPLE_KINDS[k], config, ctx.org.id)["enabled"]}
+        kinds = {k for k in kinds if resolve_feature(_PEOPLE_KINDS[k], config)["enabled"]}
     return kinds
 
 
@@ -453,7 +446,7 @@ async def _people_admin(ctx: ToolContext, p: SearchParams, wanted: set[str]) -> 
 
 
 async def _path_items(ctx: ToolContext, p: SearchParams, wanted: set[str]) -> list[dict]:
-    """Learning paths by name, while the plan has them, and only those the
+    """Learning paths by name, while the feature is on, and only those the
     caller may see: drafts for authors, members-only paths for members."""
     if "path" not in wanted:
         return []
@@ -461,7 +454,7 @@ async def _path_items(ctx: ToolContext, p: SearchParams, wanted: set[str]) -> li
         ctx.user.rights, "courses", AccessAction.READ
     ):
         return []
-    if not resolve_feature("paths", await _org_config(ctx), ctx.org.id)["enabled"]:
+    if not resolve_feature("paths", await _org_config(ctx))["enabled"]:
         return []
     from src.db.paths import Path
     from src.services.paths.paths import _can_manage, _is_member
@@ -662,7 +655,7 @@ SPECS: list[ToolSpec] = [
         name="get_context",
         title="Get context",
         description=(
-            "Start here. Returns the organization (name, plan, web address), who you act "
+            "Start here. Returns the organization (name and web address), who you act "
             "as and their role, what this connection may do (read, write or admin), which "
             "features are on, how much the organization holds, its AI credits (used, limit, "
             "remaining; null when unknown or unlimited), and how content is organized."

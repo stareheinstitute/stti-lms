@@ -509,23 +509,6 @@ class TestScheduleService:
             await update_drip_schedule(mock_request, course.course_uuid, payload, admin_user, db)
         assert exc.value.status_code == 400
 
-    async def test_plan_checked_only_when_enabling(self, db, course, admin_user, mock_request, allow_update):
-        denied = AsyncMock(side_effect=HTTPException(status_code=403, detail="plan"))
-        with patch("src.services.courses.drip.check_org_plan", denied):
-            with pytest.raises(HTTPException) as exc:
-                await update_drip_schedule(
-                    mock_request, course.course_uuid, DripScheduleUpdate(settings=_settings()), admin_user, db,
-                )
-            assert exc.value.status_code == 403
-            denied.assert_awaited_once_with(course.org_id, "standard", "Drip content", db)
-
-            off = await update_drip_schedule(
-                mock_request, course.course_uuid, DripScheduleUpdate(settings=CourseDripSettings()), admin_user, db,
-            )
-            assert not off.settings.enabled
-            assert denied.await_count == 1
-
-
 # ── Router ──────────────────────────────────────────────────────────────────
 
 

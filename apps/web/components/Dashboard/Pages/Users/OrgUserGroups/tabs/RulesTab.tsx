@@ -17,7 +17,6 @@ export default function RulesTab({ group }: { group: GroupDetail }) {
   const [domains, setDomains] = useState((group.settings.auto_join_domains || []).join(', '))
   const [saving, setSaving] = useState(false)
   const [syncing, setSyncing] = useState(false)
-  const smartAllowed = group.features.smart
 
   const dirty =
     kind !== group.kind ||
@@ -54,10 +53,10 @@ export default function RulesTab({ group }: { group: GroupDetail }) {
     }
   }
 
-  const modes: { key: GroupKind; icon: React.ReactNode; locked: boolean }[] = [
-    { key: 'manual', icon: <UserList size={18} />, locked: false },
-    { key: 'smart', icon: <Lightning size={18} weight="fill" />, locked: !smartAllowed },
-    { key: 'hybrid', icon: <ListChecks size={18} />, locked: !smartAllowed },
+  const modes: { key: GroupKind; icon: React.ReactNode }[] = [
+    { key: 'manual', icon: <UserList size={18} /> },
+    { key: 'smart', icon: <Lightning size={18} weight="fill" /> },
+    { key: 'hybrid', icon: <ListChecks size={18} /> },
   ]
 
   return (
@@ -70,7 +69,7 @@ export default function RulesTab({ group }: { group: GroupDetail }) {
             <div key={m.key} className="relative grid [&>button]:w-full [&>button]:h-full [&>button]:pe-12">
               <ChoiceCard
                 selected={kind === m.key}
-                onClick={() => !m.locked && setKind(m.key)}
+                onClick={() => setKind(m.key)}
                 icon={m.icon}
                 title={t(`groups.rules.modes.${m.key}`)}
                 description={t(`groups.rules.modes.${m.key}_desc`)}

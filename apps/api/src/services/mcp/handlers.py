@@ -671,7 +671,7 @@ class Handlers:
             return lambda p: False
         org_id, config, rights = opened
         features = {
-            p.feature: bool(resolve_feature(p.feature, config, org_id)["enabled"])
+            p.feature: bool(resolve_feature(p.feature, config)["enabled"])
             for p in PROMPTS.values()
             if p.feature
         }

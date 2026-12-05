@@ -474,20 +474,6 @@ class TestCompletion:
         await check_course_completion_and_create_certificate(None, regular_user.id, a.id, db)
         assert (await db.execute(select(PathCertificate))).scalars().one()
 
-    async def test_plan_below_pro_skips_issuance(self, db, org, admin_user, regular_user):
-        a = await _course(db, org, 1)
-        read = await _path(db, org, admin_user, [(a, True)], certificate_enabled=True)
-        await svc.enroll_in_path(None, read.path_uuid, regular_user, db)
-        await _complete(db, org, a, regular_user.id)
-        with patch(
-            "src.security.features_utils.plan_check.check_org_plan",
-            new_callable=AsyncMock,
-            side_effect=HTTPException(status_code=403, detail="pro"),
-        ):
-            await svc.check_paths_for_completed_course(None, regular_user.id, a.id, db)
-        assert not (await db.execute(select(PathCertificate))).scalars().all()
-
-
 # ----------------------------------------------------------------------------
 # Edge cases: validation, API tokens, races and best-effort side effects
 # ----------------------------------------------------------------------------

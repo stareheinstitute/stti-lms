@@ -1,4 +1,4 @@
-"""Tests for active-user tracking + billing (src/security/features_utils/active_users.py)."""
+"""Tests for recording and counting the days members were active."""
 
 from contextlib import ExitStack
 from datetime import date
@@ -8,33 +8,17 @@ import pytest
 
 from src.db.user_activity import UserActivityDay
 from src.db.user_organizations import UserOrganization
-from src.security.features_utils.active_users import (
-    ACTIVE_USER_OVERAGE_PRICE_USD,
-    calculate_active_user_overage,
-    count_active_users,
-    get_active_user_summary,
-    get_all_orgs_with_active_user_overage,
-    get_member_active_status,
-    get_visit_days_for_users,
-)
+from src.security.features_utils.active_users import get_visit_days_for_users
 
 ORG = 1
 OTHER_ORG = 2
 
 
 def _mode(mode: str):
-    """Patch deployment mode everywhere it is resolved.
-
-    usage.py binds get_deployment_mode at import time (module attr), while
-    plans.py imports it per-call (source attr); patch both so limits and the
-    saas gate agree.
-    """
+    """Patch the deployment mode."""
     stack = ExitStack()
     stack.enter_context(
         patch("src.core.deployment_mode.get_deployment_mode", return_value=mode)
-    )
-    stack.enter_context(
-        patch("src.security.features_utils.usage.get_deployment_mode", return_value=mode)
     )
     return stack
 
@@ -54,9 +38,6 @@ async def _add_days(db, org_id, user_id, days: list[date]):
 
 
 async def _add_member(db, org_id, user_id, creation_date="2026-01-01"):
-    """Add a member. Join order decides which members the plan's seats cover,
-    so callers that care about the cohort pass an explicit creation_date;
-    otherwise insertion order (the id tie-break) settles it."""
     db.add(
         UserOrganization(
             user_id=user_id, org_id=org_id, role_id=1,
@@ -66,160 +47,13 @@ async def _add_member(db, org_id, user_id, creation_date="2026-01-01"):
     await db.commit()
 
 
-class TestCountActiveUsers:
-    async def test_threshold_two_distinct_days(self, db):
-        for uid in (10, 11, 12):
-            await _add_member(db, ORG, uid)
-        await _add_days(db, ORG, 10, [date(2026, 7, 1), date(2026, 7, 2)])   # active
-        await _add_days(db, ORG, 11, [date(2026, 7, 5)])                      # 1 day -> not
-        await _add_days(db, ORG, 12, [date(2026, 7, 3), date(2026, 7, 9), date(2026, 7, 20)])  # active
-        assert await count_active_users(ORG, 2026, 7, db) == 2
-
-    async def test_month_boundary_is_respected(self, db):
-        # One day in July, one in August -> not active in either month.
-        await _add_days(db, ORG, 20, [date(2026, 7, 31), date(2026, 8, 1)])
-        assert await count_active_users(ORG, 2026, 7, db) == 0
-        assert await count_active_users(ORG, 2026, 8, db) == 0
-
-    async def test_org_scoped(self, db):
-        await _add_member(db, ORG, 30)
-        await _add_member(db, OTHER_ORG, 30)
-        await _add_days(db, ORG, 30, [date(2026, 7, 1), date(2026, 7, 2)])
-        await _add_days(db, OTHER_ORG, 30, [date(2026, 7, 1), date(2026, 7, 2)])
-        assert await count_active_users(ORG, 2026, 7, db) == 1
-        assert await count_active_users(OTHER_ORG, 2026, 7, db) == 1
-
-    async def test_same_day_is_deduped_by_unique_constraint(self, db):
-        from sqlalchemy.exc import IntegrityError
-        await _add_days(db, ORG, 40, [date(2026, 7, 1)])
-        db.add(UserActivityDay(org_id=ORG, user_id=40, activity_date=date(2026, 7, 1)))
-        with pytest.raises(IntegrityError):
-            await db.commit()
-        await db.rollback()
-        # Still just one day -> not active.
-        assert await count_active_users(ORG, 2026, 7, db) == 0
-
-
 class TestMemberActiveStatus:
-    async def test_zero_visit_members_appear(self, db):
-        await _add_member(db, ORG, 100)   # no activity
-        await _add_member(db, ORG, 101)   # active
-        await _add_days(db, ORG, 101, [date(2026, 7, 1), date(2026, 7, 4)])
-
-        status = await get_member_active_status(ORG, 2026, 7, db)
-        assert status[100] == {"visit_days": 0, "is_active": False}
-        assert status[101] == {"visit_days": 2, "is_active": True}
 
     async def test_visit_days_for_users_targeted(self, db):
         await _add_days(db, ORG, 200, [date(2026, 7, 1), date(2026, 7, 2), date(2026, 7, 3)])
         await _add_days(db, ORG, 201, [date(2026, 7, 1)])
         result = await get_visit_days_for_users(ORG, [200, 201, 999], 2026, 7, db)
         assert result == {200: 3, 201: 1}  # 999 absent (no activity)
-
-
-class TestOverage:
-    """The plan's included seats are paid for by the subscription whatever their
-    holders do. Only members held BEYOND those seats can ever cost anything, and
-    only if they were active."""
-
-    async def test_only_the_members_past_the_included_seats_are_billed(self, db):
-        # 5 members, all active. With 3 included, the last 2 to join are billable.
-        for uid in range(300, 305):
-            await _add_member(db, ORG, uid)
-            await _add_days(db, ORG, uid, [date(2026, 7, 1), date(2026, 7, 2)])
-        out = await calculate_active_user_overage(ORG, 2026, 7, plan_limit=3, db_session=db)
-        assert out["active_users"] == 5
-        assert out["members_beyond_included"] == 2
-        assert out["overage_units"] == 2
-        assert out["overage_usd"] == 2 * ACTIVE_USER_OVERAGE_PRICE_USD
-
-    async def test_dormant_members_past_the_seats_cost_nothing(self, db):
-        # 5 members, 3 included. The 2 beyond the seats never showed up.
-        for uid in range(330, 335):
-            await _add_member(db, ORG, uid)
-        for uid in range(330, 333):  # only the included ones are active
-            await _add_days(db, ORG, uid, [date(2026, 7, 1), date(2026, 7, 2)])
-        out = await calculate_active_user_overage(ORG, 2026, 7, plan_limit=3, db_session=db)
-        assert out["members_beyond_included"] == 2
-        assert out["overage_units"] == 0
-
-    async def test_activity_inside_the_seats_does_not_offset_the_excess(self, db):
-        """The included seats are not a pool that busy members eat into: an org
-        over its member count pays for its active extras regardless."""
-        for uid in range(340, 346):  # 6 members
-            await _add_member(db, ORG, uid)
-        for uid in (340, 341, 345):  # 2 included active, 1 beyond active
-            await _add_days(db, ORG, uid, [date(2026, 7, 1), date(2026, 7, 2)])
-        out = await calculate_active_user_overage(ORG, 2026, 7, plan_limit=5, db_session=db)
-        assert out["active_users"] == 3
-        assert out["overage_units"] == 1
-
-    async def test_within_the_included_count_nothing_is_billable(self, db):
-        """However active a small org is, it owes nothing while it fits its plan."""
-        for uid in range(310, 315):
-            await _add_member(db, ORG, uid)
-            await _add_days(db, ORG, uid, [date(2026, 7, i) for i in range(1, 20)])
-        out = await calculate_active_user_overage(ORG, 2026, 7, plan_limit=200, db_session=db)
-        assert out["members_beyond_included"] == 0
-        assert out["overage_units"] == 0
-        assert out["overage_usd"] == 0
-
-    async def test_unlimited_plan_never_overages(self, db):
-        for uid in range(320, 325):
-            await _add_member(db, ORG, uid)
-            await _add_days(db, ORG, uid, [date(2026, 7, 1), date(2026, 7, 2)])
-        out = await calculate_active_user_overage(ORG, 2026, 7, plan_limit=0, db_session=db)
-        assert out["overage_units"] == 0
-        assert out["limit"] == "unlimited"
-
-    async def test_members_who_joined_after_the_month_are_not_ranked(self, db):
-        """Billing a past month must not rank people who weren't there yet."""
-        from src.security.features_utils.active_users import get_members_beyond_included
-
-        for uid in range(350, 353):
-            await _add_member(db, ORG, uid, creation_date="2026-07-02 10:00:00")
-        for uid in range(360, 366):
-            await _add_member(db, ORG, uid, creation_date="2026-09-01 10:00:00")
-        excess = await get_members_beyond_included(ORG, 2026, 7, plan_limit=2, db_session=db)
-        # Only the three July members are ranked; one sits beyond the 2 included.
-        assert excess == [352]
-
-
-class TestSummaryAndBatch:
-    async def test_summary_non_saas_has_no_overage(self, db):
-        for uid in range(400, 415):  # 15 active users
-            await _add_days(db, ORG, uid, [date(2026, 7, 1), date(2026, 7, 2)])
-        with _oss():
-            summary = await get_active_user_summary(ORG, db, year=2026, month=7)
-        assert summary["plan_limit"] == 0
-        assert summary["overage_units"] == 0
-
-    async def test_summary_saas_free_plan_limit(self, db):
-        # No org config row -> plan falls back to "free" (10 included members).
-        for uid in range(500, 512):  # 12 members, all active
-            await _add_member(db, ORG, uid)
-            await _add_days(db, ORG, uid, [date(2026, 7, 1), date(2026, 7, 2)])
-        with _saas():
-            summary = await get_active_user_summary(ORG, db, year=2026, month=7)
-        assert summary["plan"] == "free"
-        assert summary["plan_limit"] == 10
-        assert summary["active_users"] == 12
-        assert summary["members_beyond_included"] == 2
-        assert summary["overage_units"] == 2
-
-    async def test_batch_only_returns_orgs_over_limit(self, db):
-        # ORG holds more members than free includes (12 > 10); OTHER_ORG fits (3).
-        for uid in range(600, 612):
-            await _add_member(db, ORG, uid)
-            await _add_days(db, ORG, uid, [date(2026, 7, 1), date(2026, 7, 2)])
-        for uid in range(700, 703):
-            await _add_member(db, OTHER_ORG, uid)
-            await _add_days(db, OTHER_ORG, uid, [date(2026, 7, 1), date(2026, 7, 2)])
-        with _saas():
-            rows = await get_all_orgs_with_active_user_overage(2026, 7, db)
-        org_ids = {r["org_id"] for r in rows}
-        assert ORG in org_ids
-        assert OTHER_ORG not in org_ids
 
 
 class TestRecordActivity:
@@ -538,146 +372,13 @@ class TestAuthActivityHooks:
         await asyncio.sleep(0.01)
 
 
-# ---------------------------------------------------------------------------
-# Plan history (src/services/orgs/plan_history.py)
-# ---------------------------------------------------------------------------
-
-from datetime import datetime, timezone  # noqa: E402
-
-from src.db.organization_plan_history import OrganizationPlanHistory  # noqa: E402
-
-
-async def _add_plan_change(db, org_id, plan, when: datetime):
-    db.add(OrganizationPlanHistory(org_id=org_id, plan=plan, effective_from=when))
-    await db.commit()
-
-
-def _utc(year, month, day, hour=12):
-    return datetime(year, month, day, hour, tzinfo=timezone.utc)
-
-
-class TestPlanHistory:
-    """Overage is billed in arrears, so a past month must resolve to the plan
-    that applied during it, not whatever the org is on today. Paid business
-    plans include unlimited members, so these use the plans that still cap
-    them: Free (10) and Family (4)."""
-
-    async def test_no_history_falls_back_to_current_plan(self, db):
-        from src.services.orgs.plan_history import resolve_plan_for_month
-        with _saas():
-            assert await resolve_plan_for_month(ORG, 2026, 7, "free", db) == ("free", 10)
-
-    async def test_downgrade_after_the_month_bills_the_old_plan(self, db):
-        """Free through July, moved to Family in August: July is still a Free month."""
-        from src.services.orgs.plan_history import resolve_plan_for_month
-        await _add_plan_change(db, ORG, "free", _utc(2026, 3, 1))
-        await _add_plan_change(db, ORG, "personal-family", _utc(2026, 8, 10))
-        with _saas():
-            assert await resolve_plan_for_month(ORG, 2026, 7, "personal-family", db) == ("free", 10)
-
-    async def test_downgrade_inside_the_month_keeps_the_higher_limit(self, db):
-        from src.services.orgs.plan_history import resolve_plan_for_month
-        await _add_plan_change(db, ORG, "free", _utc(2026, 3, 1))
-        await _add_plan_change(db, ORG, "personal-family", _utc(2026, 7, 20))
-        with _saas():
-            assert await resolve_plan_for_month(ORG, 2026, 7, "personal-family", db) == ("free", 10)
-
-    async def test_upgrade_inside_the_month_keeps_the_higher_limit(self, db):
-        from src.services.orgs.plan_history import resolve_plan_for_month
-        await _add_plan_change(db, ORG, "personal-family", _utc(2026, 3, 1))
-        await _add_plan_change(db, ORG, "free", _utc(2026, 7, 28))
-        with _saas():
-            assert await resolve_plan_for_month(ORG, 2026, 7, "free", db) == ("free", 10)
-
-    async def test_unlimited_plan_wins_over_a_numeric_limit(self, db):
-        from src.services.orgs.plan_history import resolve_plan_for_month
-        await _add_plan_change(db, ORG, "free", _utc(2026, 3, 1))
-        await _add_plan_change(db, ORG, "standard", _utc(2026, 7, 15))
-        with _saas():
-            plan, limit = await resolve_plan_for_month(ORG, 2026, 7, "standard", db)
-        assert (plan, limit) == ("standard", 0)  # 0 == unlimited
-
-    async def test_history_starting_after_the_month_falls_back(self, db):
-        """An org whose first recorded change is later than the billed month."""
-        from src.services.orgs.plan_history import resolve_plan_for_month
-        await _add_plan_change(db, ORG, "free", _utc(2026, 9, 1))
-        with _saas():
-            assert await resolve_plan_for_month(ORG, 2026, 7, "personal-family", db) == (
-                "personal-family", 4,
-            )
-
-    async def test_history_is_org_scoped(self, db):
-        from src.services.orgs.plan_history import resolve_plan_for_month
-        await _add_plan_change(db, OTHER_ORG, "pro", _utc(2026, 3, 1))
-        with _saas():
-            assert await resolve_plan_for_month(ORG, 2026, 7, "free", db) == ("free", 10)
-
-    async def test_change_on_the_first_instant_of_the_month_counts(self, db):
-        from src.services.orgs.plan_history import resolve_plan_for_month
-        await _add_plan_change(db, ORG, "personal-family", _utc(2026, 1, 1))
-        await _add_plan_change(db, ORG, "free", datetime(2026, 7, 1, 0, 0, tzinfo=timezone.utc))
-        with _saas():
-            assert await resolve_plan_for_month(ORG, 2026, 7, "free", db) == ("free", 10)
-
-
-class TestRecordPlanChange:
-    async def test_records_only_real_changes(self, db, org):
-        from src.services.orgs.plan_history import record_plan_change
-        assert await record_plan_change(ORG, "standard", "standard", db) is False
-        assert await record_plan_change(ORG, "standard", None, db) is False
-        assert await record_plan_change(ORG, "standard", "pro", db) is True
-        await db.commit()
-        rows = (
-            await db.execute(select(OrganizationPlanHistory).where(
-                OrganizationPlanHistory.org_id == ORG
-            ))
-        ).scalars().all()
-        assert [r.plan for r in rows] == ["pro"]
-
-    async def test_first_plan_ever_is_recorded(self, db, org):
-        """A brand-new org going free -> standard leaves a starting point."""
-        from src.services.orgs.plan_history import record_plan_change
-        assert await record_plan_change(ORG, None, "standard", db) is True
-
-
-class TestSummaryUsesPlanHistory:
-    async def test_summary_prices_a_past_month_at_the_old_plan(self, db, org):
-        """8 active users in July on Free, moved to Family in August. July
-        must bill against Free's 10, i.e. no overage at all."""
-        from src.security.features_utils.active_users import get_active_user_summary
-        await _add_plan_change(db, ORG, "free", _utc(2026, 3, 1))
-        await _add_plan_change(db, ORG, "personal-family", _utc(2026, 8, 10))
-        for user_id in range(1000, 1008):
-            await _add_member(db, ORG, user_id)
-            await _add_days(db, ORG, user_id, [date(2026, 7, 4), date(2026, 7, 5)])
-        with _saas():
-            summary = await get_active_user_summary(ORG, db, year=2026, month=7)
-        assert summary["active_users"] == 8
-        assert summary["plan"] == "free"
-        assert summary["plan_limit"] == 10
-        assert summary["overage_units"] == 0
-
-    async def test_paid_plans_have_no_member_overage(self, db, org):
-        """Every paid business plan includes unlimited members."""
-        from src.security.features_utils.active_users import get_active_user_summary
-        await _add_plan_change(db, ORG, "pro", _utc(2026, 3, 1))
-        for user_id in range(1100, 1115):
-            await _add_member(db, ORG, user_id)
-            await _add_days(db, ORG, user_id, [date(2026, 7, 4), date(2026, 7, 5)])
-        with _saas():
-            summary = await get_active_user_summary(ORG, db, year=2026, month=7)
-        assert summary["plan_limit"] == 0
-        assert summary["members_beyond_included"] == 0
-        assert summary["overage_units"] == 0
-
-
 class TestEdgeBranches:
     async def test_december_month_bounds(self, db):
         # Exercises the December branch of _month_bounds (year rollover).
         await _add_member(db, ORG, 900)
         await _add_days(db, ORG, 900, [date(2026, 12, 3), date(2026, 12, 20)])
         await _add_days(db, ORG, 901, [date(2027, 1, 2)])  # next year, excluded
-        assert await count_active_users(ORG, 2026, 12, db) == 1
+        assert await get_visit_days_for_users(ORG, [900, 901], 2026, 12, db) == {900: 2}
 
     async def test_visit_days_empty_user_list(self, db):
         assert await get_visit_days_for_users(ORG, [], 2026, 7, db) == {}

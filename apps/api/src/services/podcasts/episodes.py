@@ -20,7 +20,6 @@ from fastapi import HTTPException, Request, UploadFile
 from datetime import datetime
 from src.security.rbac import check_resource_access, AccessAction
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
-from src.security.features_utils.usage import check_feature_access
 from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.analytics import events as analytics_events
 from src.services.analytics.analytics import track
@@ -83,7 +82,7 @@ async def _podcasts_enabled(org_id: int, db_session: AsyncSession) -> bool:
     ).scalars().first()
     if row is None:
         return True
-    return bool(resolve_feature("podcasts", row.config or {}, org_id)["enabled"])
+    return bool(resolve_feature("podcasts", row.config or {})["enabled"])
 
 
 async def get_episode(
@@ -230,8 +229,7 @@ async def create_episode(
 
     # Plan access check (podcasts require standard+ plan). Without this, an org
     # whose plan no longer includes podcasts could keep adding episodes to
-    # existing podcasts, bypassing the plan gate enforced on podcast creation.
-    await check_feature_access("podcasts", podcast.org_id, db_session)
+    # existing podcasts, bypassing the feature gate on podcast creation.
 
     # Get organization
     org_statement = select(Organization).where(Organization.id == podcast.org_id)
@@ -321,8 +319,7 @@ async def update_episode(
 
     # RBAC check
     await check_resource_access(request, db_session, current_user, podcast.podcast_uuid, AccessAction.UPDATE)
-    # Same plan gate as adding an episode
-    await check_feature_access("podcasts", podcast.org_id, db_session)
+    # Same feature gate as adding an episode
 
     was_published = bool(episode.published)
 
@@ -419,8 +416,7 @@ async def upload_episode_audio_file(
 
     # RBAC check
     await check_resource_access(request, db_session, current_user, podcast.podcast_uuid, AccessAction.UPDATE)
-    # Same plan gate as adding an episode
-    await check_feature_access("podcasts", podcast.org_id, db_session)
+    # Same feature gate as adding an episode
 
     # Get organization
     org_statement = select(Organization).where(Organization.id == podcast.org_id)
@@ -475,8 +471,7 @@ async def upload_episode_thumbnail_file(
 
     # RBAC check
     await check_resource_access(request, db_session, current_user, podcast.podcast_uuid, AccessAction.UPDATE)
-    # Same plan gate as adding an episode
-    await check_feature_access("podcasts", podcast.org_id, db_session)
+    # Same feature gate as adding an episode
 
     # Get organization
     org_statement = select(Organization).where(Organization.id == podcast.org_id)
@@ -522,8 +517,7 @@ async def reorder_episodes(
 
     # RBAC check
     await check_resource_access(request, db_session, current_user, podcast.podcast_uuid, AccessAction.UPDATE)
-    # Same plan gate as adding an episode
-    await check_feature_access("podcasts", podcast.org_id, db_session)
+    # Same feature gate as adding an episode
 
     # Update episode orders
     for item in episode_orders:

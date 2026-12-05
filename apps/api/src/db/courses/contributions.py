@@ -185,8 +185,6 @@ class SettingsRead(BaseModel):
     allow_suggestions: bool = True
     allow_feedback: bool = True
     trusted_publish: bool = False
-    # Whether the org's plan includes contributions.
-    plan_allowed: bool = True
 
 
 class SettingsUpdate(BaseModel):

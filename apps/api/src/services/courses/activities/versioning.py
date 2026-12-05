@@ -12,7 +12,6 @@ from typing import List, Optional
 from src.security.auth import resolve_acting_user_id
 from src.security.rbac import check_resource_access, AccessAction
 from src.services.ai.rag.queue import index_activity
-from src.security.features_utils.usage import check_feature_access
 from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.courses.activities.collab_notify import notify_collab_content_changed
 
@@ -106,7 +105,6 @@ async def get_activity_versions(
         )
 
     # Check versioning feature access (requires standard plan or OSS mode)
-    await check_feature_access("versioning", activity.org_id, db_session)
 
     # RBAC check
     statement = select(Course).where(Course.id == activity.course_id)
@@ -173,7 +171,6 @@ async def get_activity_version(
         )
 
     # Check versioning feature access (requires standard plan or OSS mode)
-    await check_feature_access("versioning", activity.org_id, db_session)
 
     # RBAC check
     statement = select(Course).where(Course.id == activity.course_id)
@@ -247,7 +244,6 @@ async def get_activity_state(
     activity, user = result
 
     # Check versioning feature access (requires standard plan or OSS mode)
-    await check_feature_access("versioning", activity.org_id, db_session)
 
     # RBAC check
     statement = select(Course).where(Course.id == activity.course_id)
@@ -293,7 +289,6 @@ async def restore_activity_version(
         )
 
     # Check versioning feature access (requires standard plan or OSS mode)
-    await check_feature_access("versioning", activity.org_id, db_session)
 
     # RBAC check
     statement = select(Course).where(Course.id == activity.course_id)

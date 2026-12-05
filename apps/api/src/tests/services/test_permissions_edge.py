@@ -54,9 +54,6 @@ from src.services.courses.activities.assignments import (
 # conftest.py (auto-discovered), so no cross-module import is needed.
 
 _PATCH_RBAC = "src.services.courses.activities.assignments.check_resource_access"
-_PATCH_LIMITS = "src.services.courses.activities.assignments.check_limits_with_usage"
-_PATCH_INCREASE = "src.services.courses.activities.assignments.increase_feature_usage"
-_PATCH_DECREASE = "src.services.courses.activities.assignments.decrease_feature_usage"
 _PATCH_AUTH_ROLES = (
     "src.services.courses.activities.assignments.authorization_verify_based_on_roles"
 )
@@ -109,9 +106,7 @@ class TestApiTokensBlockedOnSensitiveActions:
             chapter_id=chapter.id,
             activity_id=activity.id,
         )
-        with patch(_PATCH_RBAC, new_callable=AsyncMock), \
-             patch(_PATCH_LIMITS, new_callable=AsyncMock), \
-             patch(_PATCH_INCREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
             with pytest.raises(HTTPException) as exc:
                 await create_assignment(mock_request, obj, api_token_user, db)
         assert exc.value.status_code == 403
@@ -136,8 +131,7 @@ class TestApiTokensBlockedOnSensitiveActions:
         self, mock_request, db, assignment, api_token_user
     ):
         """delete_assignment rejects an APITokenUser with 403 (the _block_api_tokens guard)."""
-        with patch(_PATCH_RBAC, new_callable=AsyncMock), \
-             patch(_PATCH_DECREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
             with pytest.raises(HTTPException) as exc:
                 await delete_assignment(
                     mock_request, assignment.assignment_uuid, api_token_user, db
@@ -266,9 +260,7 @@ class TestRbacDenialPropagates:
             chapter_id=chapter.id,
             activity_id=activity.id,
         )
-        with patch(_PATCH_RBAC, _rbac_denied()), \
-             patch(_PATCH_LIMITS, new_callable=AsyncMock), \
-             patch(_PATCH_INCREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, _rbac_denied()):
             with pytest.raises(HTTPException) as exc:
                 await create_assignment(mock_request, obj, regular_user, db)
         assert exc.value.status_code == 403
@@ -292,8 +284,7 @@ class TestRbacDenialPropagates:
         self, mock_request, db, assignment, regular_user
     ):
         """delete_assignment propagates a check_resource_access 403 denial (a student cannot delete)."""
-        with patch(_PATCH_RBAC, _rbac_denied()), \
-             patch(_PATCH_DECREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, _rbac_denied()):
             with pytest.raises(HTTPException) as exc:
                 await delete_assignment(
                     mock_request, assignment.assignment_uuid, regular_user, db

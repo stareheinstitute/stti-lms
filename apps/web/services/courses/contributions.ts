@@ -23,7 +23,6 @@ export type ContributionSettings = {
   allow_suggestions: boolean
   allow_feedback: boolean
   trusted_publish: boolean
-  plan_allowed: boolean
 }
 
 export type SuggestionStatus = 'pending' | 'accepted' | 'rejected' | 'changes_requested' | 'withdrawn'

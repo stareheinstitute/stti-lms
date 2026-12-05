@@ -429,4 +429,4 @@ def convert_landing(landing: Any) -> dict:
     doc = {"schema": SCHEMA, "version": SCHEMA_VERSION, "theme": theme, "page": page, "symbols": {}, "root": root, }
     if settings.get("width") == "wide":
         _widen(root)
-    return validate_doc(doc, caps={"custom_code"})
+    return validate_doc(doc)

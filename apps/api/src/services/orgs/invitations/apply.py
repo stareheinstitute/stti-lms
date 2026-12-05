@@ -31,6 +31,7 @@ from src.db.user_organizations import UserOrganization
 from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
 from src.db.users import User
+from src.security.features_utils.usage import check_feature_enabled
 from src.security.rbac.constants import ADMIN_ROLE_ID
 from src.services.orgs.invitations.policy import (
     INVALID_INVITATION,
@@ -137,36 +138,6 @@ async def has_pending_invite(db_session: AsyncSession, email: Optional[str], org
     if await find_pending_invitation(db_session, email, org.id) is not None:
         return True
     return find_legacy_invite(email, org) is not None
-
-
-# The member cap refusal as the invitee reads it: the admin's wording says
-# "upgrade", which only the admin can do. Same code; ``invitee`` lets the page
-# tell the two apart.
-INVITEE_ORG_FULL = {
-    "code": "MEMBER_LIMIT_REACHED",
-    "invitee": True,
-    "message": "This organization is full right now. Ask its admin to make room.",
-}
-
-
-def invitee_limit_refusal(exc: HTTPException) -> HTTPException:
-    """``exc`` in the invitee's words when it is the member cap, else as is."""
-    if exc.status_code == 403 and str(exc.detail).startswith("Usage Limit has been reached"):
-        return HTTPException(status_code=403, detail=INVITEE_ORG_FULL)
-    return exc
-
-
-async def check_room_for_invitee(org_id: int, db_session: AsyncSession) -> None:
-    """The plan's member cap, for someone joining through an invitation."""
-    from src.security.features_utils.usage import check_limits_with_usage
-
-    try:
-        await check_limits_with_usage("members", org_id, db_session)
-    except HTTPException as exc:
-        refusal = invitee_limit_refusal(exc)
-        if refusal is exc:
-            raise
-        raise refusal from exc
 
 
 async def stage_membership(db_session: AsyncSession, user_id: int, org_id: int, role_id: int) -> Optional[UserOrganization]:
@@ -399,7 +370,7 @@ async def accept_invitation(
     never demotes anyone.
     """
     from src.routers.users import _invalidate_session_cache
-    from src.security.features_utils.usage import increase_feature_usage
+    from src.security.features_utils.usage import check_feature_enabled
     from src.services.analytics import events as analytics_events
     from src.services.analytics.analytics import track
     from src.services.audit.org_log import role_name
@@ -420,7 +391,7 @@ async def accept_invitation(
     )).scalars().first()
     created = membership is None
     if created:
-        await check_room_for_invitee(org.id, db_session)
+        await check_feature_enabled("members", org.id, db_session)
 
     # The claim and every grant in one savepoint: if a grant fails, the claim
     # goes too, so a caller that carries on never commits an accepted
@@ -492,7 +463,6 @@ async def accept_invitation(
     await db_session.commit()
 
     if created:
-        await increase_feature_usage("members", org.id, db_session)
         await track(
             event_name=analytics_events.USER_JOINED_ORG,
             org_id=org.id,

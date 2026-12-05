@@ -102,7 +102,7 @@ class CalendarContext:
             self._config = (row.config if row else None) or {}
             self._features = {}
         if feature not in self._features:
-            self._features[feature] = bool(resolve_feature(feature, self._config, self.org.id).get("enabled"))
+            self._features[feature] = bool(resolve_feature(feature, self._config).get("enabled"))
         return self._features[feature]
 
     async def can_read_course(self, course: Course) -> bool:

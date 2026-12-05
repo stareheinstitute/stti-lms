@@ -48,7 +48,6 @@ import {
   acceptedInvitePhase,
   invitePeekOutcome,
   inviteSignInHref,
-  isMemberLimitError,
   isOrgMember,
   rememberPostAuthNext,
   setLoginHint,
@@ -137,9 +136,7 @@ export default function InviteLinkSignup({ token, org: propOrg }: { token: strin
   const roleText = useRoleText()
   const joinStarted = React.useRef(false)
 
-  // A full org is the admin's to fix: the invitee gets no upgrade wording.
-  const inviteErrorMessage = (detail: unknown) =>
-    isMemberLimitError(detail) ? t('auth.invite_link.org_full') : getErrorMessage(detail, t('common.something_went_wrong'), t)
+  const inviteErrorMessage = (detail: unknown) => getErrorMessage(detail, t('common.something_went_wrong'), t)
 
   const sessionStatus: string = session?.status
   const sessionEmail: string = (session?.data?.user?.email || '').toLowerCase()

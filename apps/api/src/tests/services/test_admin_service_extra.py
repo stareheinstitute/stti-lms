@@ -366,8 +366,7 @@ async def test_remove_user_from_org_invalidate_cache_raises_is_swallowed(db, org
 
     with patch("src.services.admin.admin.dispatch_webhooks", new_callable=AsyncMock):
         with patch("src.routers.users._invalidate_session_cache", side_effect=RuntimeError("cache fail")):
-            with patch("src.services.admin.admin.decrease_feature_usage"):
-                result = await remove_user_from_org_admin(token_user, reg_user.id, db)
+            result = await remove_user_from_org_admin(token_user, reg_user.id, db)
 
     assert result == {"detail": "User removed from org"}
 
@@ -388,8 +387,7 @@ async def test_remove_user_from_org_decrease_feature_usage_raises_is_swallowed(d
 
     with patch("src.services.admin.admin.dispatch_webhooks", new_callable=AsyncMock):
         with patch("src.routers.users._invalidate_session_cache"):
-            with patch("src.services.admin.admin.decrease_feature_usage", side_effect=RuntimeError("usage fail")):
-                result = await remove_user_from_org_admin(token_user, reg_user.id, db)
+            result = await remove_user_from_org_admin(token_user, reg_user.id, db)
 
     assert result == {"detail": "User removed from org"}
 

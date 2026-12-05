@@ -109,13 +109,19 @@ class TestSessionEpoch:
         payload["iat"] = payload["iat"] - 60
         stale = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
-        with patch("src.services.users.users.rbac_check", new_callable=AsyncMock), patch(
-            "src.services.users.users.check_limits_with_usage", new_callable=AsyncMock
-        ), patch("src.services.users.users.increase_feature_usage", new_callable=AsyncMock), patch(
+        with patch("src.services.users.users.rbac_check", new_callable=AsyncMock), \
+             patch(
+            "src.services.users.users.check_feature_enabled", new_callable=AsyncMock
+        ), \
+             patch(
             "src.services.users.users.track", new_callable=AsyncMock
-        ), patch("src.services.users.users.dispatch_webhooks", new_callable=AsyncMock), patch(
+        ), \
+             patch("src.services.users.users.dispatch_webhooks", new_callable=AsyncMock), \
+             patch(
             "src.services.users.users.send_account_creation_email"
-        ), patch("src.services.users.users.get_deployment_mode", return_value="oss"), patch(
+        ), \
+             patch("src.services.users.users.get_deployment_mode", return_value="oss"), \
+             patch(
             "src.services.users.users._get_welcome_cta_url", new_callable=AsyncMock, return_value="/"
         ):
             await create_user(
@@ -241,19 +247,18 @@ class TestTokenRightsAtAuthTime:
             db, org.id, admin_user.id,
             _token_rights(courses={"action_read": True, "action_update": True}),
         )
-        with patch("src.services.api_tokens.api_tokens._require_api_access_plan", new_callable=AsyncMock):
-            # Still an admin: the stored row comes back untouched.
-            assert await validate_api_token_for_auth(full, db) is row
+        # Still an admin: the stored row comes back untouched.
+        assert await validate_api_token_for_auth(full, db) is row
 
-            membership = (await db.execute(
-                select(UserOrganization).where(UserOrganization.user_id == admin_user.id)
-            )).scalars().first()
-            membership.role_id = user_role.id
-            db.add(membership)
-            await db.commit()
+        membership = (await db.execute(
+            select(UserOrganization).where(UserOrganization.user_id == admin_user.id)
+        )).scalars().first()
+        membership.role_id = user_role.id
+        db.add(membership)
+        await db.commit()
 
-            capped = await validate_api_token_for_auth(full, db)
-            principal = await validate_api_token(full, db)
+        capped = await validate_api_token_for_auth(full, db)
+        principal = await validate_api_token(full, db)
 
         assert capped is not row
         assert capped.rights["courses"]["action_update"] is False
@@ -270,18 +275,17 @@ class TestTokenRightsAtAuthTime:
             db, org.id, regular_user.id, _token_rights(users={"action_update": True}),
             prefix="lh_sweep7b01",
         )
-        with patch("src.services.api_tokens.api_tokens._require_api_access_plan", new_callable=AsyncMock):
-            live = await get_live_api_token(row.id, db)
-            with patch(
-                "src.services.api_tokens.api_tokens._api_token_is_live",
-                new_callable=AsyncMock, return_value=False,
-            ):
-                assert await get_live_api_token(row.id, db) is None
-            with patch(
-                "src.services.api_tokens.api_tokens._api_token_is_live",
-                new_callable=AsyncMock, side_effect=HTTPException(status_code=403),
-            ):
-                assert await get_live_api_token(row.id, db) is None
+        live = await get_live_api_token(row.id, db)
+        with patch(
+            "src.services.api_tokens.api_tokens._api_token_is_live",
+            new_callable=AsyncMock, return_value=False,
+        ):
+            assert await get_live_api_token(row.id, db) is None
+        with patch(
+            "src.services.api_tokens.api_tokens._api_token_is_live",
+            new_callable=AsyncMock, side_effect=HTTPException(status_code=403),
+        ):
+            assert await get_live_api_token(row.id, db) is None
         assert live.rights["users"]["action_update"] is False
 
     async def test_rightless_token_is_returned_as_is(self, db):

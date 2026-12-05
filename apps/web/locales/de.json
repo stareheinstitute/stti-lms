@@ -831,8 +831,7 @@
       "accepted_desc": "Melden Sie sich an, um zu {{org}} zu gelangen.",
       "retry_title": "Diese Einladung konnte nicht geladen werden",
       "retry_desc": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Ihr Einladungslink ist weiterhin gültig.",
-      "try_again": "Erneut versuchen",
-      "org_full": "Diese Organisation ist gerade voll. Bitten Sie die Administration, Platz zu schaffen."
+      "try_again": "Erneut versuchen"
     },
     "login_failed_reset_password": "Passwort zurücksetzen",
     "login_failed_email_link": "Anmeldelink per E-Mail senden",
@@ -5630,7 +5629,6 @@
       "no_courses": "Noch keine Kurse",
       "create_course_placeholder": "Erstellen Sie einen Kurs, um Inhalte hinzuzufügen",
       "no_courses_available": "Noch keine Kurse verfügbar",
-      "limit_reached": "Kurslimit erreicht ({{limit}})",
       "publishing": "Kurs wird veröffentlicht...",
       "unpublishing": "Kurs wird unveröffentlicht...",
       "published_success": "Kurs erfolgreich veröffentlicht",
@@ -6983,8 +6981,6 @@
           "title": "Community-Beiträge",
           "description": "Lass Lernende diesen Kurs wie ein Wiki verbessern: Sie schlagen direkt auf der Seite Änderungen vor oder geben Feedback, du prüfst, und jede angenommene Änderung wird genannt.",
           "enable": "Community-Beiträge aktivieren",
-          "plan_required": "Community-Beiträge sind Teil des Standard-Tarifs und höher.",
-          "see_plans": "Tarife ansehen",
           "audience": "Wer mitwirken darf",
           "suggestions": "Änderungsvorschläge",
           "suggestions_hint": "Mitwirkende können Texte und Blöcke auf der Lernendenseite bearbeiten und die Änderung zur Prüfung senden.",
@@ -9770,7 +9766,6 @@
           "select_user": "{{name}} auswählen",
           "sort_joined": "Nach Beitrittsdatum sortieren",
           "stats": {
-            "active_month": "Aktiv in diesem Monat",
             "groups": "Nutzergruppen",
             "members": "Mitglieder",
             "pending_invites": "Offene Einladungen",
@@ -10255,7 +10250,6 @@
           },
           "custom_roles": "Eigene Rollen",
           "custom_description": "Eine eigene Rolle, die für diese Organisation festgelegt wurde.",
-          "admin_seat": "Admin-Platz",
           "refusal_admin_only": "Nur Admins können Personen mit dieser Rolle einladen.",
           "refusal_above": "Diese Rolle hat Berechtigungen, die deine eigene Rolle nicht hat.",
           "refusal_code": "Einladungscodes können keine Rolle vergeben, die Personen verwaltet oder das Dashboard öffnet."
@@ -10278,15 +10272,6 @@
           "and": ", ",
           "updated_one": "{{count}} bestehendes Mitglied wird ebenfalls aktualisiert.",
           "updated_other": "{{count}} bestehende Mitglieder werden ebenfalls aktualisiert."
-        },
-        "capacity": {
-          "members": "Mitglieder",
-          "admin_seats": "Admin-Plätze",
-          "of": "{{count}} von {{limit}}",
-          "pending_note_one": "Inklusive {{count}} offener Einladung",
-          "pending_note_other": "Inklusive {{count}} offener Einladungen",
-          "members_blocked": "Dein Plan umfasst {{limit}} Mitglieder, offene Einladungen eingerechnet. Führe ein Upgrade durch oder widerrufe Einladungen, um weitere einzuladen.",
-          "seats_blocked": "Dein Plan umfasst {{limit}} Admin-Plätze, offene Einladungen eingerechnet. Wähle eine Lernenden-Rolle oder führe ein Upgrade durch, um weitere Admins hinzuzufügen."
         },
         "results": {
           "status": {
@@ -23190,10 +23175,6 @@
       "title": "Ihre Sitzung ist abgelaufen",
       "description": "Sie wurden abgemeldet oder Ihre Anmeldung muss erneuert werden. Nach der erneuten Anmeldung haben Sie wieder Zugriff."
     },
-    "plan_limit": {
-      "title": "Dafür ist ein Tarif-Upgrade nötig",
-      "description": "Die Funktion, die Sie verwenden wollten, ist in Ihrem aktuellen Tarif nicht enthalten oder für Ihre Organisation ausgeschaltet. Durch ein Upgrade oder Aktivieren erhalten Sie Zugriff."
-    },
     "permission": {
       "title": "Sie haben darauf keinen Zugriff",
       "description": "Ihr Konto hat keine Berechtigung für diese Seite oder Aktion. Wenn Sie meinen, dass es sie haben sollte, kann ein Admin Ihrer Organisation den Zugriff gewähren."
@@ -27950,7 +27931,6 @@
       "no_offer": "Mit keinem Angebot verknüpft",
       "nothing": "Dieses Element hat keinen bearbeitbaren Inhalt. Verwenden Sie den Tab „Stil“.",
       "newsletter_unavailable": "Newsletter sind in dieser Organisation nicht verfügbar.",
-      "custom_code_plan": "Benutzerdefinierter Code erfordert den Pro-Tarif oder höher.",
       "custom_code_note": "Wird in einem isolierten Frame angezeigt: Skripte werden nie ausgeführt und unsichere Tags beim Speichern entfernt."
     },
     "defaults": {
@@ -28034,7 +28014,6 @@
       "sections": "Abschnitte",
       "elements": "Elemente",
       "sections_hint": "Ziehen Sie einen fertigen Abschnitt auf die Seite oder klicken Sie, um ihn hinzuzufügen.",
-      "pro_only": "Erfordert den Pro-Tarif",
       "designed": "Gestaltet",
       "saved": "Gespeichert",
       "designed_from": "Abschnitte aus Vorlage",
@@ -31468,8 +31447,7 @@
       "home": "Entwurf der Startseite ersetzen",
       "home_hint": "Ihr aktueller Entwurf bleibt im Verlauf erhalten und lässt sich wiederherstellen.",
       "new_page": "Neue Seite damit erstellen",
-      "new_page_hint": "Fügt eine Seite unter eigener Adresse hinzu, etwa /p/about.",
-      "new_page_plan": "Weitere Seiten gibt es ab dem Standard-Tarif."
+      "new_page_hint": "Fügt eine Seite unter eigener Adresse hinzu, etwa /p/about."
     },
     "home_card": {
       "design_title": "Startseite gestalten",
@@ -31576,7 +31554,6 @@
       "people": "Personen",
       "integrations": "Integrationen",
       "newsletter": "Newsletter",
-      "plan": "Tarif und Nutzung",
       "automation": "Atlas-Agenten"
     },
     "category_hints": {
@@ -31592,7 +31569,6 @@
       "people": "Neue Mitglieder, Anmeldungen zur Freigabe und Beitrittsanfragen.",
       "integrations": "CRM-Verbindungen und Synchronisierungsfehler.",
       "newsletter": "Versendete und pausierte Kampagnen sowie Bounce-Warnungen.",
-      "plan": "Tariflimits, Testende, KI-Guthaben und Abrechnung.",
       "automation": "Geplante Läufe der Atlas-Agenten."
     },
     "types": {
@@ -31640,15 +31616,9 @@
       "newsletter_sent": "Kampagne gesendet",
       "newsletter_paused": "Kampagne pausiert",
       "newsletter_bounces": "Hohe Bounce-Rate",
-      "plan_limit_near": "Tariflimit",
-      "poc_ending": "Testphase endet bald",
-      "ai_credits_low": "KI-Guthaben niedrig",
-      "org_payment_failed": "Abo-Zahlung fehlgeschlagen",
       "agent_run_finished": "Agentenlauf beendet",
       "agent_run_failed": "Agentenlauf fehlgeschlagen",
       "trial_ending": "Testphase endet",
-      "plan_downgraded": "In den kostenlosen Tarif gewechselt",
-      "plan_restored": "Tarif wiederhergestellt",
       "payments_checkout_failing": "Checkout schlägt fehl",
       "invitation_accepted": "Einladung angenommen",
       "peer_review_received": "Peer-Feedback erhalten",
@@ -31711,15 +31681,9 @@
       "newsletter_sent": "Kampagne gesendet: {{campaign}}",
       "newsletter_paused": "Kampagne pausiert: {{campaign}}",
       "newsletter_bounces": "Hohe Bounce-Rate bei {{campaign}}",
-      "plan_limit_near": "Du näherst dich deinem Tariflimit: {{limit}}",
-      "poc_ending": "Deine Testphase endet in {{days}} Tagen",
-      "ai_credits_low": "Das KI-Guthaben wird knapp ({{remaining}} übrig)",
-      "org_payment_failed": "Die Zahlung für dein Abo ist fehlgeschlagen",
       "agent_run_finished": "{{agent}} hat den geplanten Lauf beendet",
       "agent_run_failed": "Der geplante Lauf von {{agent}} ist fehlgeschlagen",
       "trial_ending": "Deine {{plan}}-Testphase endet in {{days}} Tagen",
-      "plan_downgraded": "Du nutzt jetzt den kostenlosen Tarif. Nichts wurde gelöscht",
-      "plan_restored": "Willkommen zurück bei {{plan}}",
       "payments_checkout_failing": "Lernende können gerade nichts kaufen ({{count}} fehlgeschlagene Checkouts)",
       "invitation_accepted": "{{actor}} hat deine Einladung angenommen",
       "peer_review_received": "Neues Peer-Feedback zu {{assignment}}",
@@ -31864,8 +31828,6 @@
       "summary": "Gesendet {{sent}} · bereits eingeladen {{skipped}} · nicht gesendet {{failed}}",
       "sent_toast": "Einladungen gesendet: {{count}}",
       "failed": "Einladungen konnten nicht gesendet werden.",
-      "gated": "Neue kostenlose Akademien können Einladungs-E-Mails nach ihrer ersten Woche senden (Spamschutz). Teile solange deinen Beitrittslink.",
-      "gated_until": "Einladungs-E-Mails werden für neue kostenlose Akademien am {{date}} freigeschaltet (Spamschutz). Teile solange deinen Beitrittslink.",
       "use_link": "Beitrittslink verwenden",
       "count_one": "E-Mails: {{count}}",
       "count_other": "E-Mails: {{count}}",

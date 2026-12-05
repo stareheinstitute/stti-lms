@@ -26,9 +26,8 @@ BASE = "/api/v1/onboarding"
 
 @contextmanager
 def saas():
-    with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), patch(
-        "src.security.features_utils.resolve.get_deployment_mode", return_value="saas"
-    ), patch("src.routers.onboarding.deployment_mode.get_deployment_mode", return_value="saas"):
+    with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), \
+         patch("src.routers.onboarding.deployment_mode.get_deployment_mode", return_value="saas"):
         yield
 
 

@@ -7,12 +7,7 @@ from src.db.usergroup_user import UserGroupUser
 from src.db.organizations import Organization
 from src.db.roles import Role
 from src.db.user_organizations import UserOrganization
-from src.security.features_utils.usage import (
-    check_limits_with_usage,
-    check_feature_access,
-    decrease_feature_usage,
-    increase_feature_usage,
-)
+from src.security.features_utils.usage import check_feature_enabled
 from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipEnum, ResourceAuthorshipStatusEnum
 from src.db.users import PublicUser, AnonymousUser, User, UserReadAuthor, APITokenUser
 from src.security.api_token_utils import require_token_content_read
@@ -52,7 +47,7 @@ async def _is_podcasts_feature_enabled(org_id: int, db_session: AsyncSession) ->
     if org_config is None:
         return False
 
-    resolved = resolve_feature("podcasts", org_config.config or {}, org_id)
+    resolved = resolve_feature("podcasts", org_config.config or {})
     return resolved["enabled"]
 
 
@@ -505,10 +500,9 @@ async def create_podcast(
     await require_org_create_permission(current_user, org_id, db_session, "podcasts")
 
     # Check plan access (podcasts require standard+ plan)
-    await check_feature_access("podcasts", org_id, db_session)
 
     # Usage check (also checks if feature is enabled)
-    await check_limits_with_usage("podcasts", org_id, db_session)
+    await check_feature_enabled("podcasts", org_id, db_session)
 
     # Complete podcast object
     podcast.org_id = org_id
@@ -577,7 +571,6 @@ async def create_podcast(
     ]
 
     # Feature usage
-    await increase_feature_usage("podcasts", podcast.org_id, db_session)
 
     podcast_data = {key: getattr(podcast, key) for key in podcast.model_fields}
     return PodcastRead.model_validate({**podcast_data, "authors": authors})
@@ -603,8 +596,7 @@ async def update_podcast_thumbnail(
 
     # RBAC check
     await check_resource_access(request, db_session, current_user, podcast.podcast_uuid, AccessAction.UPDATE)
-    # Same plan gate as creating a podcast
-    await check_feature_access("podcasts", podcast.org_id, db_session)
+    # Same feature gate as creating a podcast
 
     # Get org uuid
     org_statement = select(Organization).where(Organization.id == podcast.org_id)
@@ -677,8 +669,7 @@ async def update_podcast(
 
     # SECURITY: Require podcast ownership or admin role for updating podcasts
     await check_resource_access(request, db_session, current_user, podcast.podcast_uuid, AccessAction.UPDATE)
-    # Same plan gate as creating a podcast
-    await check_feature_access("podcasts", podcast.org_id, db_session)
+    # Same feature gate as creating a podcast
 
     # SECURITY: Additional checks for sensitive access control fields
     sensitive_fields_updated = []
@@ -779,7 +770,6 @@ async def delete_podcast(
     await check_resource_access(request, db_session, current_user, podcast.podcast_uuid, AccessAction.DELETE)
 
     # Feature usage
-    await decrease_feature_usage("podcasts", podcast.org_id, db_session)
 
     # Clean up content files from storage
     from src.db.organizations import Organization

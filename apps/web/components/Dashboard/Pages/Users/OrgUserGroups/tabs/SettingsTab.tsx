@@ -30,7 +30,6 @@ export default function SettingsTab({ group }: { group: GroupDetail }) {
   const [parent, setParent] = useState(group.parent?.usergroup_uuid || '')
   const [settings, setSettings] = useState(group.settings)
   const [saving, setSaving] = useState(false)
-  const f = group.features
 
   const dirty =
     name !== group.name ||
@@ -96,7 +95,7 @@ export default function SettingsTab({ group }: { group: GroupDetail }) {
           title={t('groups.settings.nesting')}
           description={t('groups.settings.nesting_desc')}
         >
-          <select className={`${INPUT} cursor-pointer`} value={parent} disabled={!f.nesting} onChange={(e) => setParent(e.target.value)} aria-label={t('groups.fields.parent')}>
+          <select className={`${INPUT} cursor-pointer`} value={parent} onChange={(e) => setParent(e.target.value)} aria-label={t('groups.fields.parent')}>
             <option value="">{t('groups.settings.no_parent')}</option>
             {parents.map((g) => (
               <option key={g.id} value={g.usergroup_uuid}>
@@ -122,12 +121,12 @@ export default function SettingsTab({ group }: { group: GroupDetail }) {
             <SettingRow
               title={t('groups.settings.space_enabled')}
               description={t('groups.settings.space_enabled_desc')}
-              control={<Toggle checked={settings.space_enabled} disabled={!f.space} onChange={(v) => set('space_enabled', v)} label={t('groups.settings.space_enabled')} />}
+              control={<Toggle checked={settings.space_enabled} onChange={(v) => set('space_enabled', v)} label={t('groups.settings.space_enabled')} />}
             />
             <SettingRow
               title={t('groups.settings.show_members')}
               description={t('groups.settings.show_members_desc')}
-              control={<Toggle checked={settings.space_show_members} disabled={!f.space} onChange={(v) => set('space_show_members', v)} label={t('groups.settings.show_members')} />}
+              control={<Toggle checked={settings.space_show_members} onChange={(v) => set('space_show_members', v)} label={t('groups.settings.show_members')} />}
             />
           </div>
         </SectionCard>
@@ -170,7 +169,6 @@ function ManagersCard({ group }: { group: GroupDetail }) {
   const { call } = useUG()
   const invalidate = useInvalidateGroups()
   const [picking, setPicking] = useState(false)
-  const locked = !group.features.managers
 
   const setRights = async (m: GroupDetail['managers'][number], patch: Partial<GroupDetail['managers'][number]>) => {
     try {
@@ -208,11 +206,9 @@ function ManagersCard({ group }: { group: GroupDetail }) {
       title={t('groups.managers.title')}
       description={t('groups.managers.desc')}
       actions={
-        !locked && (
           <Button size="sm" icon={<UserPlus size={13} />} onClick={() => setPicking(true)} data-testid="add-manager">
             {t('groups.managers.add')}
           </Button>
-        )
       }
       bodyClassName="px-5 pb-5 pt-3"
     >

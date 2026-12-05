@@ -43,7 +43,6 @@ const LOOKS: Record<string, { icon: LucideIcon; tone: Tone }> = {
   version_mismatch: { icon: Sparkles, tone: 'violet' },
   chunk_load: { icon: Sparkles, tone: 'violet' },
   auth_session: { icon: KeyRound, tone: 'sky' },
-  plan_limit: { icon: Lock, tone: 'violet' },
   permission: { icon: Lock, tone: 'slate' },
   rate_limit: { icon: Hourglass, tone: 'amber' },
   not_found: { icon: SearchX, tone: 'slate' },

@@ -605,8 +605,8 @@ DIGESTS = ("off", "daily", "weekly")
 # Sensible defaults: everything in the inbox; pushes for what a person acts
 # on (admin noise like newsletters, plan and automation stays off the phone);
 # the email digest only collects the categories marked here.
-_PUSH_OFF = {"newsletter", "plan", "automation", "people"}
-_EMAIL_ON = {"assignments", "live", "billing", "teaching", "people", "integrations", "plan"}
+_PUSH_OFF = {"newsletter", "automation", "people"}
+_EMAIL_ON = {"assignments", "live", "billing", "teaching", "people", "integrations"}
 
 
 def default_channels(category: str) -> dict:

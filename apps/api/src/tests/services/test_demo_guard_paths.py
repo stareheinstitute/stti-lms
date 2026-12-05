@@ -153,25 +153,6 @@ async def test_the_demo_name_can_still_be_changed(db, demo_org, visitor, monkeyp
 # plan and usage
 # ---------------------------------------------------------------------------
 
-async def test_admin_seats_are_unlimited_in_the_demo(db, demo_org, visitor):
-    """Every visitor becomes an admin, so a seat limit would lock the demo.
-
-    admin_seats has no feature config, so it cannot be raised by the overrides
-    that unlock everything else, hence the branch this covers.
-    """
-    from src.services.orgs.usage import get_org_usage_and_limits
-
-    usage = await get_org_usage_and_limits(
-        request=None,  # type: ignore[arg-type]
-        org_id=demo_org.id,
-        current_user=visitor,
-        db_session=db,
-    )
-
-    seats = usage.get("admin_seats") or {}
-    assert seats.get("limit") in (0, None), f"admin seats are capped: {seats}"
-
-
 # ---------------------------------------------------------------------------
 # listings that reveal members
 # ---------------------------------------------------------------------------

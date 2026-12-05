@@ -163,8 +163,7 @@ class MembersAdminToggle(BaseModel):
 
 
 class FeatureAdminToggle(BaseModel):
-    # Platform kill switch (backoffice). Never takes away a feature a paid plan
-    # includes; see resolve_feature().
+    # Platform kill switch (backoffice); see resolve_feature().
     disabled: bool = False
     # The organization's own choice, set from its Features settings. Always
     # honored: an org may turn off anything it does not want to use.

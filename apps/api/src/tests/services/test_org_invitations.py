@@ -47,9 +47,8 @@ async def test_options_for_admin_and_maintainer(world, mock_request, db):
     by_id = {r["id"]: r for r in admin["roles"]}
     assert 10 not in by_id  # another org's role is never offered
     assert all(r["grantable"] for r in admin["roles"])
-    assert by_id[3]["occupies_seat"] and not by_id[3]["code_allowed"]
+    assert not by_id[3]["code_allowed"]
     assert by_id[9]["code_allowed"] and not by_id[8]["code_allowed"]
-    assert admin["capacity"]["members"]["limit"] is None  # not SaaS
     assert admin["expiry"] == {"default_days": 14, "max_days": 90}
 
     maint = await service.invitation_options(mock_request, db, world.org.id, world.maintainer)
@@ -69,17 +68,6 @@ async def test_preview_classifies_addresses(world, mock_request, db):
         ("pending@test.com", "pending"), ("regular@test.com", "member"), ("fresh@test.com", "new"), ("nope", "invalid"),
     ]
     assert out["counts"] == {"new": 1, "pending": 1, "member": 1, "invalid": 1}
-    assert out["occupies_seat"] is True and out["blocked"] is None
-
-    with saas():
-        blocked = await service.preview_invitations(
-            mock_request, db, world.org.id,
-            service.InvitationPreview(emails=["fresh@test.com", "regular@test.com"], role_id=3, update_existing_members=True),
-            world.admin,
-        )
-    # Free plan: 1 admin seat, already used by the admin.
-    assert blocked["blocked"]["code"] == "ADMIN_SEAT_LIMIT_REACHED"
-    assert blocked["blocked"]["requested"] == 2
 
 
 # ---------------------------------------------------------------------------
@@ -161,34 +149,6 @@ async def test_send_reports_failures_and_bad_input(world, mock_request, db, quie
         assert exc.value.status_code == 400 and exc.value.detail["code"] == code
 
 
-async def test_send_respects_plan_capacity(world, mock_request, db):
-    with saas():
-        with pytest.raises(HTTPException) as seat:
-            await _invite(world, mock_request, db, "teacher@test.com", role_id=3)
-        assert seat.value.status_code == 403 and seat.value.detail["code"] == "ADMIN_SEAT_LIMIT_REACHED"
-        # Free plan: 10 members. 3 joined; 7 more fit, the 8th does not.
-        await _invite(world, mock_request, db, " ".join(f"p{i}@test.com" for i in range(7)))
-        with pytest.raises(HTTPException) as members:
-            await _invite(world, mock_request, db, "one-too-many@test.com")
-        assert members.value.detail["code"] == "MEMBER_LIMIT_REACHED"
-        assert members.value.detail["pending"] == 7
-        # Re-sending a pending invitation adds nobody.
-        out = await _invite(world, mock_request, db, "p0@test.com")
-        assert out["results"][0]["status"] == "resent"
-        cap = await policy.capacity(db, world.org.id)
-        assert cap["plan"] == "free" and cap["members"] == {"limit": 10, "used": 3, "pending": 7}
-
-    config = (await db.execute(select(OrganizationConfig))).scalars().one()
-    config.config = {"config_version": "2.0", "plan": "free", "admin_toggles": {"members": {"disabled": True}}}
-    db.add(config)
-    await db.commit()
-    with saas(), patch(
-        "src.security.features_utils.resolve.resolve_feature", return_value={"enabled": False, "limit": 5}
-    ):
-        cap = await policy.capacity(db, world.org.id)
-    assert cap["members"]["limit"] == 0
-
-
 # ---------------------------------------------------------------------------
 # List and manage
 # ---------------------------------------------------------------------------
@@ -267,13 +227,6 @@ async def test_update_pending_invitation(world, mock_request, db):
     await service.update_invitation(mock_request, db, world.org.id, inv.invitation_uuid, service.InvitationUpdate(usergroup_ids=[]), world.admin)
     await db.refresh(inv)
     assert inv.usergroup_ids == [] and inv.course_uuids == ["course_test"]
-
-    with saas():
-        await _invite(world, mock_request, db, "b@test.com")
-        b = await _row(db, "b@test.com")
-        with pytest.raises(HTTPException) as seat:
-            await service.update_invitation(mock_request, db, world.org.id, b.invitation_uuid, service.InvitationUpdate(role_id=3), world.admin)
-    assert seat.value.detail["code"] == "ADMIN_SEAT_LIMIT_REACHED"
 
     await service.revoke_invitation(mock_request, db, world.org.id, inv.invitation_uuid, world.admin)
     with pytest.raises(HTTPException) as closed:
@@ -694,7 +647,7 @@ def test_rights_helpers():
     assert policy.rights_dict(USER_RIGHTS) == USER_RIGHTS.model_dump()
     assert policy.rights_within({"note": "x", "users": {"action_read": True}}, {"users": "broken"}) is False
     assert policy.rights_within({"note": "x"}, {}) is True
-    assert policy.occupies_seat(None) is False and policy.has_management_rights(None) is False
+    assert policy.opens_dashboard(None) is False and policy.has_management_rights(None) is False
     assert policy.has_management_rights(Role(id=50, name="x", rights={"roles": {"action_delete": True}})) is True
     assert policy.has_management_rights(Role(id=51, name="x", rights={"users": "odd"})) is False
     assert policy.code_role_allowed(None, Role(id=4, name='User', rights={})) is False
@@ -734,13 +687,6 @@ async def test_targets_roles_and_callers(world, mock_request, db):
     with pytest.raises(HTTPException) as missing:
         await policy.load_org(db, 999)
     assert missing.value.status_code == 404
-
-
-async def test_capacity_without_a_config_row(world, mock_request, db, other_org):
-    with saas():
-        cap = await policy.capacity(db, other_org.id)
-    assert cap["plan"] is None and cap["members"]["limit"] is None
-    assert policy.capacity_refusal(cap, 5, 5) is None
 
 
 async def test_an_unproven_address_cannot_claim_an_invitation(world, mock_request, db):

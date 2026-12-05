@@ -147,9 +147,7 @@ async def redeem(request: Request, db: AsyncSession, user: Any, code: str) -> di
     group = await db.get(UserGroup, row.usergroup_id)
     if group is None or group.org_id != row.org_id:
         raise invalid
-    from src.security.features_utils.plan_check import check_org_plan
 
-    await check_org_plan(group.org_id, "standard", "User Groups", db)
     member = (await db.execute(select(UserOrganization.id).where(
         UserOrganization.user_id == uid, UserOrganization.org_id == group.org_id
     ))).first()

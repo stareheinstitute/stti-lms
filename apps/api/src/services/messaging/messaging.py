@@ -165,13 +165,8 @@ async def require_messaging(org_id: int, user_id: int, db: AsyncSession) -> None
     from src.security.features_utils.resolve import resolve_feature
 
     config = await _org_config(org_id, db)
-    resolved = resolve_feature("messaging", config or {}, org_id)
+    resolved = resolve_feature("messaging", config or {})
     if not resolved["enabled"]:
-        if not resolved["available"]:
-            raise HTTPException(
-                status_code=403,
-                detail="Messaging requires a Pro plan or the Enterprise Edition.",
-            )
         raise HTTPException(status_code=403, detail="Messaging is disabled for this organization")
 
 

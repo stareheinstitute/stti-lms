@@ -150,18 +150,17 @@ async def client(db, org, regular_user, course, token):
     app.include_router(admin_router, prefix="/api/v1/admin")
     app.dependency_overrides[get_db_session] = lambda: db
     app.dependency_overrides[get_current_user] = lambda: token
-    with patch("src.services.admin.admin.get_org_plan", new=AsyncMock(return_value="pro")), \
-            patch(
+    with patch(
                 "src.services.security.rate_limiting.check_admin_user_lookup_rate_limit",
                 return_value=(True, 0),
             ), \
-            patch(
+         patch(
                 "src.services.security.rate_limiting.check_admin_user_provision_rate_limit",
                 return_value=(True, 0),
             ), \
-            patch("src.services.admin.admin.dispatch_webhooks"), \
-            patch("src.services.admin.admin.track"), \
-            patch("src.services.admin.admin.check_limits_with_usage", new=AsyncMock()):
+         patch("src.services.admin.admin.dispatch_webhooks"), \
+         patch("src.services.admin.admin.track"), \
+         patch("src.services.admin.admin.check_feature_enabled", new=AsyncMock()):
         async with AsyncClient(
             # A later failure past the gate surfaces as a 500, not an exception.
             transport=ASGITransport(app=app, raise_app_exceptions=False), base_url="http://test/api/v1/admin"

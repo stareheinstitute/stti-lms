@@ -33,9 +33,11 @@ class TestCloneCourseMissingOrg:
 
         with patch(
             f"{COURSES_MODULE}.check_resource_access", new_callable=AsyncMock
-        ), patch(
+        ), \
+             patch(
             f"{COURSES_MODULE}.require_org_create_permission", new_callable=AsyncMock
-        ), patch(f"{COURSES_MODULE}.check_limits_with_usage") as limits, patch(
+        ), \
+             patch(
             f"{COURSES_MODULE}._copy_storage_directory"
         ) as copy_dir:
             with pytest.raises(HTTPException) as exc:
@@ -43,7 +45,6 @@ class TestCloneCourseMissingOrg:
 
         assert exc.value.status_code == 404
         assert exc.value.detail == "Organization not found"
-        limits.assert_called_once_with("courses", 999, db)
         copy_dir.assert_not_called()
         courses = (await db.execute(select(Course))).scalars().all()
         assert [c.course_uuid for c in courses] == [course.course_uuid]

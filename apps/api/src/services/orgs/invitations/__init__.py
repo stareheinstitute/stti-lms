@@ -1,7 +1,7 @@
 """Organization invitations (emailed, personal) and invite codes (shared).
 
 - ``policy``: who may invite, which roles, groups and courses they may grant,
-  plan capacity, tokens and the small helpers both flows share.
+  tokens and the small helpers both flows share.
 - ``service``: the admin side of email invitations (send, list, resend, copy
   link, edit while pending, revoke, bulk).
 - ``codes``: shareable invite codes with a default role, groups, courses, a

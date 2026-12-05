@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { Copy, Check, FileCsv, LinkSimple, EnvelopeSimple, Info } from '@/lib/icons'
+import { Copy, Check, FileCsv, LinkSimple, EnvelopeSimple } from '@/lib/icons'
 import { Button, SegmentedControl, TEXTAREA, INPUT } from '@/design'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -41,16 +41,14 @@ export default function InviteDialog({
   orgId,
   orgSlug,
   initialTab = 'link',
-  gate,
 }: {
   open: boolean
   onOpenChange: (_open: boolean) => void
   orgId: number
   orgSlug: string
   initialTab?: InviteTab
-  gate?: { gated: boolean; unlocks_at: string | null }
 }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const session = useLHSession() as any
   const token = session?.data?.tokens?.access_token
   const { track } = useLHAnalytics('dashboard')
@@ -105,10 +103,6 @@ export default function InviteDialog({
   const { data: options } = useInvitationOptions(open && tab !== 'link')
   const roleText = useRoleText()
   const grantable = (options?.roles ?? []).filter((r) => r.grantable)
-  const gated = !!gate?.gated
-  const unlockDate = gate?.unlocks_at
-    ? new Date(gate.unlocks_at).toLocaleDateString(i18n.language, { month: 'long', day: 'numeric' })
-    : null
 
   const copy = async () => {
     // "Copied" only when it was; otherwise the field stays selectable.
@@ -163,22 +157,6 @@ export default function InviteDialog({
     setCsvEmails(extractEmails(await file.text()))
     setTotals(null)
   }
-
-  const gateNotice = gated && (
-    <div className="flex items-start gap-2.5 rounded-xl bg-amber-50 px-3.5 py-3 text-xs leading-relaxed text-amber-800">
-      <Info size={14} className="mt-0.5 shrink-0" />
-      <div className="min-w-0">
-        <p>
-          {unlockDate ? t('onb2.invite.gated_until', { date: unlockDate }) : t('onb2.invite.gated')}
-        </p>
-        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
-          <button type="button" className="font-semibold underline underline-offset-2" onClick={() => setTab('link')}>
-            {t('onb2.invite.use_link')}
-          </button>
-        </div>
-      </div>
-    </div>
-  )
 
   const rolePicker = grantable.length > 1 && (
     <label className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -247,7 +225,6 @@ export default function InviteDialog({
 
       {tab === 'email' && (
         <div className="flex flex-col gap-3">
-          {gateNotice}
           {rolePicker}
           <textarea
             rows={5}
@@ -259,7 +236,7 @@ export default function InviteDialog({
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-neutral-400">{t('onb2.invite.count', { count: typed.length })}</span>
-            <Button variant="primary" icon={<EnvelopeSimple size={14} />} loading={sending} disabled={gated || !typed.length} onClick={() => send(typed, 'email')}>
+            <Button variant="primary" icon={<EnvelopeSimple size={14} />} loading={sending} disabled={!typed.length} onClick={() => send(typed, 'email')}>
               {t('onb2.invite.send', { count: typed.length })}
             </Button>
           </div>
@@ -269,7 +246,6 @@ export default function InviteDialog({
 
       {tab === 'csv' && (
         <div className="flex flex-col gap-3">
-          {gateNotice}
           {rolePicker}
           <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-4 py-8 text-center hover:bg-neutral-100 transition-colors">
             <FileCsv size={24} className="text-neutral-400" />
@@ -289,7 +265,7 @@ export default function InviteDialog({
             </div>
           )}
           <div className="flex justify-end">
-            <Button variant="primary" loading={sending} disabled={gated || !csvEmails.length} onClick={() => send(csvEmails, 'csv')}>
+            <Button variant="primary" loading={sending} disabled={!csvEmails.length} onClick={() => send(csvEmails, 'csv')}>
               {t('onb2.invite.import', { count: csvEmails.length })}
             </Button>
           </div>

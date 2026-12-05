@@ -71,12 +71,11 @@ async def test_mcp_surface_ignores_the_ai_switch(db, org, admin_user, registry):
 
 
 async def test_feature_gate_messages(db, org, admin_user, registry):
-    await _config(db, org, {"config_version": "2.0", "plan": "free"})
+    await _config(db, org, {"config_version": "2.0"})
     c = ctx(db, org, admin_user, surface="mcp")
-    with patch.object(reg, "resolve_feature", return_value={"enabled": False, "available": False, "required_plan": "personal"}), \
-         patch("src.security.features_utils.plans.plan_meets_requirement", return_value=False):
+    with patch.object(reg, "resolve_feature", return_value={"enabled": False, "available": False}):
         out = await run_tool(registry, "boards", {}, c)
-    assert out.denied_code == "feature_unavailable" and "available from the personal plan" in out.reason
+    assert out.denied_code == "feature_unavailable" and "not available in this app" in out.reason
     with patch.object(reg, "resolve_feature", return_value={"enabled": False, "available": True}):
         out = await run_tool(registry, "boards", {}, c)
     assert "turned off" in out.reason
@@ -85,12 +84,9 @@ async def test_feature_gate_messages(db, org, admin_user, registry):
 
 
 def test_feature_denial_wording():
-    state = {"available": False, "required_plan": "personal"}
-    with patch("src.security.features_utils.plans.plan_meets_requirement", return_value=True):
-        assert "organization's standard plan" in reg._feature_denial("boards", state, {"config_version": "2.0", "plan": "standard"})
-    with patch("src.security.features_utils.plans.plan_meets_requirement", return_value=False):
-        assert "in the free plan" in reg._feature_denial("boards", state, {"cloud": {"plan": "free"}})
-    assert "turned off" in reg._feature_denial("boards", None, {})
+    assert "not available in this app" in reg._feature_denial("boards", {"available": False})
+    assert "turned off" in reg._feature_denial("boards", {"available": True})
+    assert "turned off" in reg._feature_denial("boards", None)
 
 
 async def test_feature_gate_fails_closed_without_config(db, org, admin_user, registry):
@@ -112,7 +108,7 @@ def test_tool_available():
     assert not reg.tool_available(_spec("w", ActionTier.EDIT), {}, 1, read_only=True)
     assert not reg.tool_available(_spec("a", ActionTier.EDIT, access="admin"), {}, 1, read_only=False, can_admin=False)
     assert reg.tool_available(_spec("a", ActionTier.EDIT, access="admin"), {}, 1, read_only=False)
-    assert reg.feature_state(_spec("plain"), {}, 1) is None
+    assert reg.feature_state(_spec("plain"), {}) is None
 
 
 def test_built_registry_fields():

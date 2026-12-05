@@ -31,9 +31,8 @@ from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
 from src.db.usergroups import UserGroup
 from src.db.users import User
-from src.security.features_utils.resolve import _get_plan_from_config, resolve_feature
+from src.security.features_utils.resolve import resolve_feature
 from src.services.onboarding import goals as goal_defs
-from src.services.security.account_age import FREE_TIER_MIN_AGE_DAYS, parse_creation_date
 
 logger = logging.getLogger(__name__)
 
@@ -47,9 +46,6 @@ EXISTING_ORG_DAYS = 14
 CLIENT_EVENTS = frozenset({
     "welcome_completed",
     "starter_skipped",
-    "plan_picker_viewed",
-    "continued_free",
-    "checkout_started",
     "invite_link_copied",
     "learners_imported",
     "first_publish_celebrated",
@@ -73,6 +69,16 @@ def stamp(row: OrgOnboarding, key: str, when: Optional[datetime] = None) -> bool
     return True
 
 
+def _creation_time(raw: Optional[str]) -> Optional[datetime]:
+    """A stored ``creation_date`` (``str(datetime)`` or ISO-8601) as an aware
+    UTC time; naive values are UTC. None when missing or unreadable."""
+    try:
+        parsed = datetime.fromisoformat((raw or "").strip())
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
 def _set_state(row: OrgOnboarding, **changes) -> None:
     # Reassigned, not mutated in place: a plain JSON column only notices a new value.
     row.state = {**(row.state or {}), **changes}
@@ -90,7 +96,7 @@ async def get_or_create(db_session: AsyncSession, org: Organization) -> OrgOnboa
     row = (await db_session.execute(select(OrgOnboarding).where(OrgOnboarding.org_id == org.id))).scalars().first()
     if row is not None:
         return row
-    created = parse_creation_date(org.creation_date)
+    created = _creation_time(org.creation_date)
     established = created is not None and _now() - created > timedelta(days=EXISTING_ORG_DAYS)
     row = OrgOnboarding(org_id=org.id, state={"welcome_seen": established}, milestones={})
     db_session.add(row)
@@ -152,37 +158,12 @@ async def data_signals(db_session: AsyncSession, org: Organization) -> set[str]:
     return done
 
 
-async def invite_gate(db_session: AsyncSession, org: Organization, user_id: Optional[int]) -> dict:
-    """Whether invitations are held back for a brand-new free org, and until when.
-
-    Mirrors services/security/account_age: in SaaS, a free org and the account
-    sending invites must both be FREE_TIER_MIN_AGE_DAYS old. The join link of
-    an open org still works meanwhile, so the checklist says so instead of
-    leading to a refused request.
-    """
-    from src.services.security.account_age import is_free_tier_age_gated
-
-    if user_id is None:
-        return {"gated": False, "unlocks_at": None}
-    too_new = await is_free_tier_age_gated(org.id, user_id, db_session)
-    if not too_new:
-        return {"gated": False, "unlocks_at": None}
-    user = (await db_session.execute(select(User).where(User.id == user_id))).scalars().first()
-    dates = [parse_creation_date(org.creation_date)]
-    if user is not None:
-        dates.append(parse_creation_date(user.creation_date))
-    known = [d for d in dates if d is not None]
-    unlocks = max(known) + timedelta(days=FREE_TIER_MIN_AGE_DAYS) if known else None
-    return {"gated": True, "unlocks_at": _iso(unlocks) if unlocks else None}
-
-
-def visible_step_ids(goal: Optional[str], config: dict, org_id: int) -> list[str]:
-    """The goal's steps the org's plan includes. A step whose feature isn't in
-    the plan is left out: onboarding teaches the product, it doesn't sell it."""
+def visible_step_ids(goal: Optional[str], config: dict) -> list[str]:
+    """The goal's steps, without those whose feature the app does not have."""
     out = []
     for step_id in goal_defs.steps_for(goal):
         feature = goal_defs.STEPS[step_id]["feature"]
-        if feature and not resolve_feature(feature, config, org_id)["available"]:
+        if feature and not resolve_feature(feature, config)["available"]:
             continue
         out.append(step_id)
     return out
@@ -205,11 +186,10 @@ async def build_state(db_session: AsyncSession, org: Organization, user_id: Opti
     state = dict(row.state or {})
     config = await _config(db_session, org.id)
     mode = deployment_mode.get_deployment_mode()
-    plan = _get_plan_from_config(config) if mode == "saas" else None
 
     done = await data_signals(db_session, org) | set(state.get("clicked") or [])
     skipped = set(state.get("skipped") or [])
-    steps = [_step_view(s, done, skipped) for s in visible_step_ids(row.goal, config, org.id)]
+    steps = [_step_view(s, done, skipped) for s in visible_step_ids(row.goal, config)]
 
     changed = False
     for s in steps:
@@ -236,7 +216,6 @@ async def build_state(db_session: AsyncSession, org: Organization, user_id: Opti
         "goal": row.goal,
         "goals": list(goal_defs.GOAL_IDS),
         "mode": mode,
-        "plan": plan,
         "steps": steps,
         "done_count": done_count,
         "total": len(steps),
@@ -246,8 +225,6 @@ async def build_state(db_session: AsyncSession, org: Organization, user_id: Opti
         "dismissed": bool(state.get("dismissed")),
         "welcome_seen": bool(state.get("welcome_seen")),
         "starter_applied": "starter_applied" in (row.milestones or {}),
-        "recommended_plan": goal_defs.recommended_plan(row.goal) if mode == "saas" else None,
-        "invites": await invite_gate(db_session, org, user_id),
         "milestones": dict(row.milestones or {}),
     }
 

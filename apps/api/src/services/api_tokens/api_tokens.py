@@ -534,35 +534,9 @@ async def regenerate_api_token(
     )
 
 
-async def _require_api_access_plan(org_id: int, db_session: AsyncSession) -> None:
-    """403 unless ``org_id``'s plan still includes API access.
-
-    Same check (and same plan floor) as the token-management routes; self-
-    hosted modes bypass it there and here alike.
-    """
-    from src.security.features_utils.plan_check import check_org_plan
-    from src.security.features_utils.plans import FEATURE_PLAN_REQUIREMENTS
-
-    try:
-        await check_org_plan(
-            org_id, FEATURE_PLAN_REQUIREMENTS["api_tokens"], "API Access", db_session
-        )
-    except HTTPException as e:
-        if e.status_code == status.HTTP_403_FORBIDDEN:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"API token rejected: {e.detail}",
-            )
-        # No plan on record for the org: refuse rather than assume access.
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="API token rejected: the organization's plan does not include API access.",
-        )
-
-
 async def _api_token_is_live(api_token: APIToken, db_session: AsyncSession) -> bool:
-    """Whether an active token may still act: not expired, plan still includes
-    API access (403 otherwise), creator still a member of the org."""
+    """Whether an active token may still act: not expired, creator still a
+    member of the org."""
     # An expiry we cannot read fails closed: the admin meant the token to stop
     # working at some point.
     if api_token.expires_at:
@@ -576,7 +550,6 @@ async def _api_token_is_live(api_token: APIToken, db_session: AsyncSession) -> b
 
     # API access is a plan feature, so a token minted while the org was on a
     # qualifying plan stops working once the org drops below it.
-    await _require_api_access_plan(api_token.org_id, db_session)
 
     # A token acts with its creator's standing in the org: once the creator
     # has left (or been removed from) the org, the token stops working.

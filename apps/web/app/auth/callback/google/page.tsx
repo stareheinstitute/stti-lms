@@ -10,7 +10,6 @@ import { getSTTIHUB_DOMAIN_VAL, getAPIUrl } from '@services/config/config'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { oauthBounceCheckUrl } from '@/lib/auth/oauthBounce'
 import { readOAuthContextCookies } from '@/lib/auth/oauthCookies'
-import { isMemberLimitError } from '@/lib/auth/signup'
 import { clearOAuthContextCookies } from '@/lib/auth/oauthCookiesClient'
 import {
   callbackHomeHref,
@@ -263,11 +262,7 @@ export default function GoogleCallbackPage() {
         if (!oauthResponse.ok) {
           const errorData = await oauthResponse.json().catch(() => ({}))
           if (isInviteEmailMismatch(errorData.detail)) setInviteMismatch(true)
-          throw new Error(
-            isMemberLimitError(errorData.detail)
-              ? t('auth.invite_link.org_full')
-              : getErrorMessage(errorData.detail, t('auth.google_callback.authenticate_failed'), t),
-          )
+          throw new Error(getErrorMessage(errorData.detail, t('auth.google_callback.authenticate_failed'), t))
         }
 
         const data = await oauthResponse.json()

@@ -378,14 +378,12 @@ async def test_clone_rewrites_code_block_database_paths(db, org, course, chapter
     db.add(activity)
     await db.commit()
 
-    with patch(f"{COURSES_MOD}.check_limits_with_usage"), \
-            patch(f"{COURSES_MOD}.increase_feature_usage"), \
-            patch("src.services.courses.transfer.storage_utils.is_s3_enabled", return_value=False), \
-            patch("src.services.courses.transfer.storage_utils.file_exists", return_value=False), \
-            patch("src.services.courses.transfer.storage_utils.list_directory", return_value=[]), \
-            patch(f"{COURSES_MOD}._copy_storage_file"), \
-            patch(f"{COURSES_MOD}._copy_storage_directory"), \
-            patch("os.makedirs"):
+    with patch("src.services.courses.transfer.storage_utils.is_s3_enabled", return_value=False), \
+         patch("src.services.courses.transfer.storage_utils.file_exists", return_value=False), \
+         patch("src.services.courses.transfer.storage_utils.list_directory", return_value=[]), \
+         patch(f"{COURSES_MOD}._copy_storage_file"), \
+         patch(f"{COURSES_MOD}._copy_storage_directory"), \
+         patch("os.makedirs"):
         cloned = await clone_course(mock_request, course.course_uuid, admin_user, db)
 
     copy = (await db.execute(

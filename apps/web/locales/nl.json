@@ -831,8 +831,7 @@
       "accepted_desc": "Log in om naar {{org}} te gaan.",
       "retry_title": "We konden deze uitnodiging niet laden",
       "retry_desc": "Controleer je verbinding en probeer het opnieuw. Je uitnodigingslink werkt nog.",
-      "try_again": "Opnieuw proberen",
-      "org_full": "Deze organisatie zit op dit moment vol. Vraag de beheerder om ruimte te maken."
+      "try_again": "Opnieuw proberen"
     },
     "login_failed_reset_password": "Wachtwoord opnieuw instellen",
     "login_failed_email_link": "Stuur me een inloglink",
@@ -5630,7 +5629,6 @@
       "no_courses": "Nog geen cursussen",
       "create_course_placeholder": "Maak een cursus aan om inhoud toe te voegen",
       "no_courses_available": "Nog geen cursussen beschikbaar",
-      "limit_reached": "Cursuslimiet bereikt ({{limit}})",
       "publishing": "Cursus publiceren...",
       "unpublishing": "Cursus depubliceren...",
       "published_success": "Cursus succesvol gepubliceerd",
@@ -6983,8 +6981,6 @@
           "title": "Community-bijdragen",
           "description": "Laat cursisten deze cursus verbeteren zoals een wiki: ze stellen wijzigingen voor of geven feedback direct op de pagina, jij beoordeelt, en elke geaccepteerde wijziging wordt vermeld.",
           "enable": "Community-bijdragen inschakelen",
-          "plan_required": "Community-bijdragen zijn onderdeel van het Standard-abonnement en hoger.",
-          "see_plans": "Abonnementen bekijken",
           "audience": "Wie mag bijdragen",
           "suggestions": "Voorgestelde wijzigingen",
           "suggestions_hint": "Bijdragers kunnen tekst en blokken op de cursistenpagina bewerken en de wijziging ter beoordeling versturen.",
@@ -9770,7 +9766,6 @@
           "select_user": "{{name}} selecteren",
           "sort_joined": "Sorteren op aanmelddatum",
           "stats": {
-            "active_month": "Actief deze maand",
             "groups": "Gebruikersgroepen",
             "members": "Leden",
             "pending_invites": "Openstaande uitnodigingen",
@@ -10255,7 +10250,6 @@
           },
           "custom_roles": "Aangepaste rollen",
           "custom_description": "Een aangepaste rol die voor deze organisatie is gedefinieerd.",
-          "admin_seat": "Beheerdersplek",
           "refusal_admin_only": "Alleen beheerders kunnen mensen met deze rol uitnodigen.",
           "refusal_above": "Deze rol heeft rechten die je eigen rol niet heeft.",
           "refusal_code": "Uitnodigingscodes kunnen geen rol geven die mensen beheert of het dashboard opent."
@@ -10278,15 +10272,6 @@
           "and": ", ",
           "updated_one": "{{count}} bestaand lid wordt ook bijgewerkt.",
           "updated_other": "{{count}} bestaande leden worden ook bijgewerkt."
-        },
-        "capacity": {
-          "members": "Leden",
-          "admin_seats": "Beheerdersplekken",
-          "of": "{{count}} van {{limit}}",
-          "pending_note_one": "Inclusief {{count}} openstaande uitnodiging",
-          "pending_note_other": "Inclusief {{count}} openstaande uitnodigingen",
-          "members_blocked": "Je abonnement omvat {{limit}} leden, inclusief openstaande uitnodigingen. Upgrade of trek uitnodigingen in om meer mensen uit te nodigen.",
-          "seats_blocked": "Je abonnement omvat {{limit}} beheerdersplekken, inclusief openstaande uitnodigingen. Kies een leerlingrol of upgrade om meer beheerders toe te voegen."
         },
         "results": {
           "status": {
@@ -23190,10 +23175,6 @@
       "title": "Je sessie is verlopen",
       "description": "Je bent uitgelogd of je login moet worden vernieuwd. Opnieuw inloggen herstelt je toegang."
     },
-    "plan_limit": {
-      "title": "Hiervoor is een upgrade nodig",
-      "description": "De functie die je probeerde te gebruiken zit niet in je huidige abonnement, of is uitgeschakeld voor je organisatie. Upgraden of inschakelen geeft toegang."
-    },
     "permission": {
       "title": "Je hebt hier geen toegang toe",
       "description": "Je account heeft geen toestemming voor deze pagina of actie. Als je denkt van wel, kan een beheerder van je organisatie toegang verlenen."
@@ -27950,7 +27931,6 @@
       "no_offer": "Niet gekoppeld aan een aanbod",
       "nothing": "Dit element heeft geen inhoud om te bewerken. Gebruik het tabblad Stijl.",
       "newsletter_unavailable": "Nieuwsbrieven zijn niet beschikbaar in deze organisatie.",
-      "custom_code_plan": "Aangepaste code vereist het Pro-abonnement of hoger.",
       "custom_code_note": "Wordt getoond in een afgeschermd frame: scripts worden nooit uitgevoerd en onveilige tags worden bij opslaan verwijderd."
     },
     "defaults": {
@@ -28034,7 +28014,6 @@
       "sections": "Secties",
       "elements": "Elementen",
       "sections_hint": "Sleep een kant-en-klare sectie naar de pagina of klik om hem toe te voegen.",
-      "pro_only": "Vereist het Pro-abonnement",
       "designed": "Ontworpen",
       "saved": "Bewaard",
       "designed_from": "Secties uit template",
@@ -31468,8 +31447,7 @@
       "home": "Concept van de startpagina vervangen",
       "home_hint": "Je huidige concept blijft bewaard in de geschiedenis, zodat je het kunt herstellen.",
       "new_page": "Er een nieuwe pagina mee maken",
-      "new_page_hint": "Voegt een pagina toe op een eigen adres, zoals /p/about.",
-      "new_page_plan": "Extra pagina's zijn beschikbaar vanaf het Standard-abonnement."
+      "new_page_hint": "Voegt een pagina toe op een eigen adres, zoals /p/about."
     },
     "home_card": {
       "design_title": "Ontwerp je startpagina",
@@ -31576,7 +31554,6 @@
       "people": "Mensen",
       "integrations": "Integraties",
       "newsletter": "Nieuwsbrief",
-      "plan": "Abonnement en gebruik",
       "automation": "Atlas-agents"
     },
     "category_hints": {
@@ -31592,7 +31569,6 @@
       "people": "Nieuwe leden, aanmeldingen die goedkeuring wachten en aanmeldverzoeken.",
       "integrations": "CRM-koppelingen en synchronisatiefouten.",
       "newsletter": "Verzonden en gepauzeerde campagnes en bouncemeldingen.",
-      "plan": "Abonnementslimieten, einde van de proefperiode, AI-tegoed en facturatie.",
       "automation": "Geplande runs van Atlas-agents."
     },
     "types": {
@@ -31640,15 +31616,9 @@
       "newsletter_sent": "Campagne verzonden",
       "newsletter_paused": "Campagne gepauzeerd",
       "newsletter_bounces": "Hoog bouncepercentage",
-      "plan_limit_near": "Abonnementslimiet",
-      "poc_ending": "Proefperiode eindigt",
-      "ai_credits_low": "AI-tegoed bijna op",
-      "org_payment_failed": "Abonnementsbetaling mislukt",
       "agent_run_finished": "Agent-run voltooid",
       "agent_run_failed": "Agent-run mislukt",
       "trial_ending": "Proefperiode loopt af",
-      "plan_downgraded": "Overgestapt naar Gratis",
-      "plan_restored": "Abonnement hersteld",
       "payments_checkout_failing": "Afrekenen mislukt",
       "invitation_accepted": "Uitnodiging geaccepteerd",
       "peer_review_received": "Peerfeedback ontvangen",
@@ -31711,15 +31681,9 @@
       "newsletter_sent": "Campagne verzonden: {{campaign}}",
       "newsletter_paused": "Campagne gepauzeerd: {{campaign}}",
       "newsletter_bounces": "Hoog bouncepercentage bij {{campaign}}",
-      "plan_limit_near": "Je zit bijna aan je abonnementslimiet: {{limit}}",
-      "poc_ending": "Je proefperiode eindigt over {{days}} dagen",
-      "ai_credits_low": "Je AI-tegoed raakt op ({{remaining}} over)",
-      "org_payment_failed": "De betaling van je abonnement is mislukt",
       "agent_run_finished": "{{agent}} heeft de geplande run afgerond",
       "agent_run_failed": "De geplande run van {{agent}} is mislukt",
       "trial_ending": "Je {{plan}}-proefperiode eindigt over {{days}} dagen",
-      "plan_downgraded": "Je zit nu op Gratis. Er is niets verwijderd",
-      "plan_restored": "Welkom terug bij {{plan}}",
       "payments_checkout_failing": "Cursisten kunnen nu niets kopen ({{count}} mislukte betalingen)",
       "invitation_accepted": "{{actor}} heeft je uitnodiging geaccepteerd",
       "peer_review_received": "Nieuwe peerfeedback op {{assignment}}",
@@ -31864,8 +31828,6 @@
       "summary": "Verstuurd {{sent}} · al uitgenodigd {{skipped}} · niet verstuurd {{failed}}",
       "sent_toast": "Uitnodigingen verstuurd: {{count}}",
       "failed": "Uitnodigingen konden niet worden verstuurd.",
-      "gated": "Nieuwe gratis academies kunnen na hun eerste week uitnodigingen per e-mail sturen (spambescherming). Deel tot dan je deelnamelink.",
-      "gated_until": "Uitnodigingen per e-mail worden op {{date}} ontgrendeld voor nieuwe gratis academies (spambescherming). Deel tot dan je deelnamelink.",
       "use_link": "Deelnamelink gebruiken",
       "count_one": "E-mails: {{count}}",
       "count_other": "E-mails: {{count}}",

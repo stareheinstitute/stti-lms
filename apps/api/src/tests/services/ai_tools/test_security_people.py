@@ -128,7 +128,7 @@ async def test_get_org_settings_is_admin_only(db, org, admin_user, regular_user,
     reason = denied(await call(reg, "get_org_settings", {}, _ctx(db, org, regular_user)), "preflight_denied")
     assert "admins" in reason
     denied(await call(reg, "get_org_settings", {}, _ctx(db, org, setup.maintainer)), "preflight_denied")
-    assert ok(await call(reg, "get_org_settings", {}, _ctx(db, org, admin_user)))["plan"] == "enterprise"
+    assert ok(await call(reg, "get_org_settings", {}, _ctx(db, org, admin_user)))["profile"]["name"] == "Test Org"
 
 
 # ─── 4. people kinds in search ───────────────────────────────────────────────

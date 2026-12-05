@@ -137,15 +137,15 @@ async def _ai_enabled_for_org(ctx: ToolContext) -> bool:
     config = await _org_config(ctx)
     if config is None:
         return False
-    resolved = resolve_feature("ai", config, ctx.org.id)
+    resolved = resolve_feature("ai", config)
     return bool(resolved["enabled"])
 
 
-def feature_state(spec: ToolSpec, config: dict, org_id: int) -> dict | None:
+def feature_state(spec: ToolSpec, config: dict) -> dict | None:
     """resolve_feature() for the tool's plan feature; None when it has none."""
     if not spec.feature:
         return None
-    return resolve_feature(spec.feature, config, org_id)
+    return resolve_feature(spec.feature, config)
 
 
 def tool_available(
@@ -156,7 +156,7 @@ def tool_available(
         return False
     if spec.required_access == "admin" and not can_admin:
         return False
-    state = feature_state(spec, config, org_id)
+    state = feature_state(spec, config)
     return state is None or bool(state["enabled"])
 
 
@@ -235,10 +235,10 @@ async def run_tool(
         )
     if spec.feature:
         config = await _org_config(ctx)
-        state = feature_state(spec, config or {}, ctx.org.id) if config is not None else None
+        state = feature_state(spec, config or {}) if config is not None else None
         if state is None or not state["enabled"]:
             return ToolOutcome.denied(
-                "feature_unavailable", _feature_denial(spec.feature, state, config or {})
+                "feature_unavailable", _feature_denial(spec.feature, state)
             )
 
     # 3. Principal gate.
@@ -420,8 +420,6 @@ async def _gate_and_execute(
     except HTTPException as e:
         # Services speak HTTP; translate to a denial the model can read.
         detail = str(e.detail)
-        if e.status_code == 403 and "usage limit" in detail.lower():
-            return ToolOutcome.denied("plan_limit", detail)
         return ToolOutcome.denied(f"http_{e.status_code}", detail)
     finally:
         if agent_token is not None:
@@ -429,20 +427,11 @@ async def _gate_and_execute(
     return ToolOutcome.executed(result)
 
 
-def _feature_denial(feature: str, state: dict | None, config: dict) -> str:
+def _feature_denial(feature: str, state: dict | None) -> str:
     label = feature.replace("_", " ").capitalize()
     if state is None or state.get("available"):
         return f"{label} is turned off for this organization."
-    from src.security.features_utils.plans import plan_meets_requirement
-
-    if str(config.get("config_version", "1.0")).startswith("2"):
-        plan = config.get("plan", "free")
-    else:
-        plan = config.get("cloud", {}).get("plan", "free")
-    required = state.get("required_plan")
-    if required and not plan_meets_requirement(plan, required):
-        return f"{label} is not included in the {plan} plan; it is available from the {required} plan."
-    return f"{label} is not included in this organization's {plan} plan."
+    return f"{label} is not available in this app."
 
 
 def _validation_summary(e: ValidationError) -> str:

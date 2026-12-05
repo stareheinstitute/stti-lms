@@ -125,7 +125,8 @@ async def test_joining_an_open_org_applies_an_invitation_or_a_code(world, mock_r
     await _signup_mode(db, world.org, "open")
     await _invite(world, mock_request, db, "lea@test.com", role_id=9)
     lea = await _user(db, 70, "lea@test.com")
-    with join_side_effects(), patch("src.services.orgs.join.increase_feature_usage", new=AsyncMock()), patch(
+    with join_side_effects(), \
+         patch(
         "src.services.orgs.join.notify_user_joined_org", new=AsyncMock()
     ):
         await join_org(mock_request, JoinOrg(org_id=world.org.id, user_id=70), _as_public(lea), db)

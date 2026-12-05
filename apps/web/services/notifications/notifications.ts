@@ -14,7 +14,7 @@ export const PERSONAL_CATEGORIES = [
   'billing',
   'boards',
 ] as const
-export const ADMIN_CATEGORIES = ['teaching', 'people', 'integrations', 'newsletter', 'plan', 'automation'] as const
+export const ADMIN_CATEGORIES = ['teaching', 'people', 'integrations', 'newsletter', 'automation'] as const
 
 export type PersonalCategory = (typeof PERSONAL_CATEGORIES)[number]
 export type AdminCategory = (typeof ADMIN_CATEGORIES)[number]

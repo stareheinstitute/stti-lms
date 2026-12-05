@@ -831,8 +831,7 @@
       "accepted_desc": "Inicia sesión para ir a {{org}}.",
       "retry_title": "No pudimos cargar esta invitación",
       "retry_desc": "Revisa tu conexión e inténtalo de nuevo. Tu enlace de invitación sigue funcionando.",
-      "try_again": "Reintentar",
-      "org_full": "Esta organización está llena ahora mismo. Pide a su administrador que libere espacio."
+      "try_again": "Reintentar"
     },
     "login_failed_reset_password": "Restablecer contraseña",
     "login_failed_email_link": "Enviarme un enlace de acceso",
@@ -5711,7 +5710,6 @@
       "no_courses": "Aún no hay cursos",
       "create_course_placeholder": "Crea un curso para añadir contenido",
       "no_courses_available": "Aún no hay cursos disponibles",
-      "limit_reached": "Límite de cursos alcanzado ({{limit}})",
       "publishing": "Publicando curso...",
       "unpublishing": "Despublicando curso...",
       "published_success": "Curso publicado con éxito",
@@ -7087,8 +7085,6 @@
           "title": "Contribuciones de la comunidad",
           "description": "Deja que los estudiantes mejoren este curso como un wiki: sugieren ediciones o dejan comentarios en la propia página, tú revisas y cada edición aceptada recibe crédito.",
           "enable": "Activar las contribuciones de la comunidad",
-          "plan_required": "Las contribuciones de la comunidad están incluidas en el plan Standard y superiores.",
-          "see_plans": "Ver planes",
           "audience": "Quién puede contribuir",
           "suggestions": "Ediciones sugeridas",
           "suggestions_hint": "Los colaboradores pueden editar texto y bloques en la página del estudiante y enviar el cambio a revisión.",
@@ -9902,7 +9898,6 @@
           "select_user": "Seleccionar a {{name}}",
           "sort_joined": "Ordenar por fecha de ingreso",
           "stats": {
-            "active_month": "Activos este mes",
             "groups": "Grupos de usuarios",
             "members": "Miembros",
             "pending_invites": "Invitaciones pendientes",
@@ -10419,7 +10414,6 @@
           },
           "custom_roles": "Roles personalizados",
           "custom_description": "Un rol personalizado definido para esta organización.",
-          "admin_seat": "Puesto de administrador",
           "refusal_admin_only": "Solo los administradores pueden invitar a personas con este rol.",
           "refusal_above": "Este rol tiene permisos que tu propio rol no tiene.",
           "refusal_code": "Los códigos de invitación no pueden otorgar un rol que gestione personas o dé acceso al panel."
@@ -10449,16 +10443,6 @@
           "updated_one": "También se actualizará {{count}} miembro existente.",
           "updated_other": "También se actualizarán {{count}} miembros existentes.",
           "updated_many": "También se actualizarán {{count}} miembros existentes."
-        },
-        "capacity": {
-          "members": "Miembros",
-          "admin_seats": "Puestos de administrador",
-          "of": "{{count}} de {{limit}}",
-          "pending_note_one": "Incluye {{count}} invitación pendiente",
-          "pending_note_other": "Incluye {{count}} invitaciones pendientes",
-          "pending_note_many": "Incluye {{count}} invitaciones pendientes",
-          "members_blocked": "Tu plan incluye {{limit}} miembros, contando las invitaciones pendientes. Mejora tu plan o revoca algunas invitaciones para invitar a más.",
-          "seats_blocked": "Tu plan incluye {{limit}} puestos de administrador, contando las invitaciones pendientes. Elige un rol de estudiante o mejora tu plan para añadir más administradores."
         },
         "results": {
           "status": {
@@ -23615,10 +23599,6 @@
       "title": "Tu sesión caducó",
       "description": "Se ha cerrado tu sesión o es necesario renovar tu inicio de sesión. Al volver a iniciar sesión recuperarás tu acceso."
     },
-    "plan_limit": {
-      "title": "Esto requiere mejorar el plan",
-      "description": "La función que intentaste usar no está incluida en tu plan actual, o está desactivada para tu organización. Mejorar el plan o activarla desbloquea el acceso."
-    },
     "permission": {
       "title": "No tienes acceso a esto",
       "description": "Tu cuenta no tiene permiso para esta página o acción. Si crees que debería tenerlo, un administrador de tu organización puede concederte acceso."
@@ -28553,7 +28533,6 @@
       "no_offer": "Sin vincular a una oferta",
       "nothing": "Este elemento no tiene contenido editable. Usa la pestaña Estilo.",
       "newsletter_unavailable": "Los boletines no están disponibles en esta organización.",
-      "custom_code_plan": "El código personalizado requiere el plan Pro o superior.",
       "custom_code_note": "Se muestra en un marco aislado: los scripts nunca se ejecutan y las etiquetas no seguras se eliminan al guardar."
     },
     "defaults": {
@@ -28637,7 +28616,6 @@
       "sections": "Secciones",
       "elements": "Elementos",
       "sections_hint": "Arrastra una sección prediseñada a la página o haz clic para añadirla.",
-      "pro_only": "Requiere el plan Pro",
       "designed": "Diseñadas",
       "saved": "Guardadas",
       "designed_from": "Secciones de la plantilla",
@@ -32108,8 +32086,7 @@
       "home": "Reemplazar el borrador de la página de inicio",
       "home_hint": "Tu borrador actual se guarda en el historial, así que podrás restaurarlo.",
       "new_page": "Crear una página nueva con ella",
-      "new_page_hint": "Añade una página con su propia dirección, como /p/about.",
-      "new_page_plan": "Las páginas adicionales están disponibles a partir del plan Standard."
+      "new_page_hint": "Añade una página con su propia dirección, como /p/about."
     },
     "home_card": {
       "design_title": "Diseña tu página de inicio",
@@ -32216,7 +32193,6 @@
       "people": "Personas",
       "integrations": "Integraciones",
       "newsletter": "Boletín",
-      "plan": "Plan y uso",
       "automation": "Agentes de Atlas"
     },
     "category_hints": {
@@ -32232,7 +32208,6 @@
       "people": "Nuevos miembros, registros pendientes de aprobación y solicitudes de acceso.",
       "integrations": "Conexiones de CRM y errores de sincronización.",
       "newsletter": "Campañas enviadas, en pausa y alertas de rebote.",
-      "plan": "Límites del plan, fin de la prueba, créditos de IA y facturación.",
       "automation": "Ejecuciones programadas de los agentes de Atlas."
     },
     "types": {
@@ -32280,15 +32255,9 @@
       "newsletter_sent": "Campaña enviada",
       "newsletter_paused": "Campaña en pausa",
       "newsletter_bounces": "Tasa de rebote alta",
-      "plan_limit_near": "Límite del plan",
-      "poc_ending": "La prueba termina pronto",
-      "ai_credits_low": "Pocos créditos de IA",
-      "org_payment_failed": "Pago de la suscripción fallido",
       "agent_run_finished": "Ejecución del agente terminada",
       "agent_run_failed": "Ejecución del agente fallida",
       "trial_ending": "Fin de la prueba",
-      "plan_downgraded": "Cambio a Gratis",
-      "plan_restored": "Plan recuperado",
       "payments_checkout_failing": "Pagos fallidos",
       "invitation_accepted": "Invitación aceptada",
       "peer_review_received": "Comentarios de compañeros recibidos",
@@ -32351,15 +32320,9 @@
       "newsletter_sent": "Campaña enviada: {{campaign}}",
       "newsletter_paused": "Campaña en pausa: {{campaign}}",
       "newsletter_bounces": "Tasa de rebote alta en {{campaign}}",
-      "plan_limit_near": "Te acercas al límite de tu plan: {{limit}}",
-      "poc_ending": "Tu prueba termina en {{days}} días",
-      "ai_credits_low": "Te quedan pocos créditos de IA ({{remaining}})",
-      "org_payment_failed": "Ha fallado el pago de tu suscripción",
       "agent_run_finished": "{{agent}} ha terminado su ejecución programada",
       "agent_run_failed": "La ejecución programada de {{agent}} ha fallado",
       "trial_ending": "Tu prueba de {{plan}} termina en {{days}} días",
-      "plan_downgraded": "Ahora estás en Gratis. No se ha borrado nada",
-      "plan_restored": "Te damos de nuevo la bienvenida a {{plan}}",
       "payments_checkout_failing": "Los estudiantes no pueden comprar ahora ({{count}} pagos fallidos)",
       "invitation_accepted": "{{actor}} aceptó tu invitación",
       "peer_review_received": "Nuevos comentarios de un compañero en {{assignment}}",
@@ -32504,8 +32467,6 @@
       "summary": "Enviadas {{sent}} · ya invitadas {{skipped}} · no enviadas {{failed}}",
       "sent_toast": "Invitaciones enviadas: {{count}}",
       "failed": "No se pudieron enviar las invitaciones.",
-      "gated": "Las academias gratuitas nuevas pueden enviar invitaciones por correo tras su primera semana (protección antispam). Mientras tanto, comparte tu enlace de acceso.",
-      "gated_until": "Las invitaciones por correo se activan el {{date}} para las academias gratuitas nuevas (protección antispam). Mientras tanto, comparte tu enlace de acceso.",
       "use_link": "Usar el enlace de acceso",
       "count_one": "Correos: {{count}}",
       "count_other": "Correos: {{count}}",

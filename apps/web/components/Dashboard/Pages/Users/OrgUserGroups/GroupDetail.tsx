@@ -98,12 +98,12 @@ export default function GroupDetailView({ id, onBack, backLabel }: { id: number;
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {group.settings.space_enabled && group.features.space && (
+            {group.settings.space_enabled && (
               <Link href={spaceHref} target="_blank" className="inline-flex">
                 <Button icon={<ArrowSquareOut size={14} className="text-sky-600" />}>{t('groups.detail.open_space')}</Button>
               </Link>
             )}
-            {caps.post && group.features.messaging && (
+            {caps.post && (
               <Button variant="primary" icon={<Megaphone size={14} />} onClick={() => setAnnouncing(true)} data-testid="announce">
                 {t('groups.announce.button')}
               </Button>

@@ -15,7 +15,6 @@ from sqlmodel import select
 
 from src.db.courses.activity_comments import ActivityComment, ActivityCommentThread
 from src.db.notifications import Notification
-from src.db.organization_config import OrganizationConfig
 from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipEnum, ResourceAuthorshipStatusEnum
 from src.db.user_organizations import UserOrganization
 from src.db.usergroup_user import UserGroupUser
@@ -429,98 +428,6 @@ async def test_join_notification_hook(db, org, admin_user, regular_user):
 
 
 # ---------------------------------------------------------------------------
-# Plan usage
-# ---------------------------------------------------------------------------
-
-
-async def test_plan_limit_near_and_ai_credits_low_dedupe_per_day(db, org, admin_user, regular_user):
-    await fn.notify_plan_limit_near(db, org.id, "members", 9, 10)
-    await fn.notify_plan_limit_near(db, org.id, "members", 10, 10)
-    (row,) = await _rows(db, "plan_limit_near")
-    assert row.user_id == admin_user.id and row.data["params"] == {"limit": "members"}
-    assert row.data["path"] == fn.PLAN_PATH and row.priority == "important"
-
-    await fn.notify_ai_credits_low(db, org.id, -2, 100)
-    await fn.notify_ai_credits_low(db, org.id, 5, 100)
-    (row,) = await _rows(db, "ai_credits_low")
-    assert row.data["params"] == {"remaining": 0} and row.audience == "admin"
-
-
-async def _saas_config(db, org):
-    db.add(OrganizationConfig(org_id=org.id, config={"config_version": "2.0", "plan": "free"}))
-    await db.commit()
-
-
-async def test_warn_if_near_limit(db, org, admin_user, regular_user):
-    await _saas_config(db, org)
-    hook = AsyncMock()
-    resolve = "src.security.features_utils.resolve.resolve_feature"
-    with patch.object(usage, "_is_non_saas", return_value=False), \
-         patch("src.services.feature_notifications.notify_plan_limit_near", hook):
-        with patch(resolve, return_value={"enabled": True, "limit": 2}):
-            await usage._warn_if_near_limit("members", org.id, db)  # 2 of 2
-        hook.assert_awaited_once_with(db, org.id, "members", 2, 2)
-        hook.reset_mock()
-        with patch(resolve, return_value={"enabled": True, "limit": 10}):
-            await usage._warn_if_near_limit("members", org.id, db)  # 2 of 10
-        with patch(resolve, return_value={"enabled": True, "limit": 0}):
-            await usage._warn_if_near_limit("members", org.id, db)  # unlimited
-        with patch(resolve, return_value={"enabled": False, "limit": 2}):
-            await usage._warn_if_near_limit("members", org.id, db)
-        with patch(resolve, side_effect=RuntimeError("boom")):
-            await usage._warn_if_near_limit("members", org.id, db)  # swallowed
-        await usage._warn_if_near_limit("ai", org.id, db)  # not count-limited
-        await usage._warn_if_near_limit("members", 999, db)  # no config
-    hook.assert_not_awaited()
-
-    with patch("src.services.feature_notifications.notify_plan_limit_near", hook):
-        await usage._warn_if_near_limit("members", org.id, db)  # self-hosted: no limits
-    hook.assert_not_awaited()
-
-
-async def test_increase_feature_usage_checks_limit(db, org):
-    redis = MagicMock()
-    redis.get.return_value = b"1"
-    with patch.object(usage, "_warn_if_near_limit", AsyncMock()) as warn, \
-         patch.object(usage, "log_usage_event", AsyncMock()), \
-         patch.object(usage, "_get_redis_client", return_value=redis):
-        await usage.increase_feature_usage("members", org.id, db)
-        await usage.increase_feature_usage("usergroups", org.id, db)
-    assert [c.args[0] for c in warn.await_args_list] == ["members", "usergroups"]
-
-
-async def test_warn_if_ai_credits_low():
-    redis = MagicMock()
-    redis.get.return_value = b"0"
-    with patch("src.services.feature_notifications.notify_ai_credits_low", AsyncMock()) as hook:
-        # 100 credits, 85 -> 95 used: crosses below 10 left.
-        await usage._warn_if_ai_credits_low(redis, 1, "db", 100, 0, 95, 10)
-        hook.assert_awaited_once_with("db", 1, 5, 100)
-        hook.reset_mock()
-        await usage._warn_if_ai_credits_low(redis, 1, "db", 100, 0, 50, 10)  # plenty left
-        await usage._warn_if_ai_credits_low(redis, 1, "db", 100, 0, 97, 1)  # was already low
-        await usage._warn_if_ai_credits_low(redis, 1, "db", 0, 0, 0, 1)  # no credits at all
-        redis.get.side_effect = RuntimeError("redis down")
-        await usage._warn_if_ai_credits_low(redis, 1, "db", 100, 0, 95, 10)  # swallowed
-    hook.assert_not_awaited()
-
-
-async def test_reserve_ai_credit_runs_low_check():
-    redis = MagicMock()
-    redis.register_script.return_value = lambda keys, args: 9
-    with patch.object(usage, "_get_redis_client", return_value=redis), \
-         patch.object(usage, "_is_non_saas", return_value=False), \
-         patch.object(usage, "_load_org_config_for_ai", AsyncMock(return_value=MagicMock(config={"plan": "pro"}))), \
-         patch.object(usage, "_get_org_plan", return_value="pro"), \
-         patch.object(usage, "get_ai_credit_limit", return_value=10), \
-         patch.object(usage, "_enforce_demo_visitor_ai_cap", AsyncMock()), \
-         patch("src.security.features_utils.resolve.resolve_feature", return_value={"enabled": True, "limit": 10}), \
-         patch.object(usage, "_warn_if_ai_credits_low", AsyncMock()) as warn:
-        assert await usage.reserve_ai_credit(1, "db", amount=2) == 9
-    warn.assert_awaited_once_with(redis, 1, "db", 10, 0, 9, 2)
-
-
-# ---------------------------------------------------------------------------
 # Failures never reach the feature
 # ---------------------------------------------------------------------------
 
@@ -531,7 +438,6 @@ async def test_emitters_never_raise(db, org, regular_user):
          patch("src.services.notifications.emit.emit_admin", boom):
         assert await fn.notify_path_completed(db, SimpleNamespace(id=1, org_id=1, name="P", path_uuid="path_p"), 2) == []
         assert await fn.notify_member_joined(db, org.id, await db.get(User, regular_user.id)) == []
-        assert await fn.notify_ai_credits_low(db, org.id, 1, 10) == []
     assert await _rows(db) == []
 
 

@@ -19,7 +19,6 @@ export type OnboardingState = {
   goal: OnboardingGoal | null
   goals: OnboardingGoal[]
   mode: 'saas' | 'ee' | 'oss'
-  plan: string | null
   steps: ServerStep[]
   done_count: number
   total: number
@@ -29,8 +28,6 @@ export type OnboardingState = {
   dismissed: boolean
   welcome_seen: boolean
   starter_applied: boolean
-  recommended_plan: string | null
-  invites: { gated: boolean; unlocks_at: string | null }
   milestones: Record<string, string>
 }
 

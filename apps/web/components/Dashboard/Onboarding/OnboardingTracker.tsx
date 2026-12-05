@@ -24,7 +24,7 @@ export default function OnboardingTracker() {
   const pathname = usePathname()
   const queryClient = useQueryClient()
   const { track } = useLHAnalytics('dashboard')
-  const { loaded, uncelebrated, markCelebrated, recordEvent, invitesGate } = useOnboarding()
+  const { loaded, uncelebrated, markCelebrated, recordEvent } = useOnboarding()
   const [invite, setInvite] = useState<{ open: boolean; tab: InviteTab }>({ open: false, tab: 'link' })
   const [celebrate, setCelebrate] = useState(false)
   const firstPath = useRef(true)
@@ -76,7 +76,6 @@ export default function OnboardingTracker() {
         orgId={org.id}
         orgSlug={org.slug}
         initialTab={invite.tab}
-        gate={invitesGate}
       />
       <FirstPublishCelebration
         open={celebrate}

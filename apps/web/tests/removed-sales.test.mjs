@@ -82,3 +82,15 @@ test("every feature the website treats as unshipped is unshipped in the API too"
   expect(webKeys.length).toBeGreaterThan(0);
   expect(webKeys.filter((key) => !apiKeys.includes(key))).toEqual([]);
 });
+
+test("no screen counts a seat, a plan limit or a gated page capability", () => {
+  const mentions = sourceFiles.filter((file) =>
+    /occupies_seat|isMemberLimitError|useOrgUsage|services\/orgs\/usage|plan_allowed|invitesGate|recommendedPlan|LandingCaps|plan_limit/.test(
+      readFileSync(join(webRoot, file), "utf8"),
+    ),
+  );
+  const english = JSON.parse(readFileSync(join(webRoot, "locales/en.json"), "utf8"));
+
+  expect(mentions).toEqual([]);
+  expect(english.notifications.categories.plan).toBeUndefined();
+});

@@ -316,8 +316,7 @@ async def signWithGoogle(
     if org_id is not None and user.id is not None:
         from src.db.user_organizations import UserOrganization
         from src.security.features_utils.usage import (
-            check_limits_with_usage,
-            increase_feature_usage,
+            check_feature_enabled,
         )
 
         existing_membership = (await db_session.execute(
@@ -328,7 +327,7 @@ async def signWithGoogle(
         )).scalars().first()
 
         if not existing_membership:
-            await check_limits_with_usage("members", org_id, db_session)
+            await check_feature_enabled("members", org_id, db_session)
             user_organization = UserOrganization(
                 user_id=user.id,
                 org_id=org_id,
@@ -341,7 +340,6 @@ async def signWithGoogle(
             await db_session.refresh(user_organization)
             if outcome is not None:
                 outcome["joined"] = True
-            await increase_feature_usage("members", org_id, db_session)
 
             # /users/session is served from a 10 minute Redis cache keyed on the
             # user id, and it is what the frontend reads the org list from. Every

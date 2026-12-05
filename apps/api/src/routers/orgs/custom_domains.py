@@ -25,7 +25,7 @@ from src.services.orgs.custom_domains import (
     check_domain_ssl_status,
 )
 
-# Router for authenticated endpoints (requires plan check)
+# Router for authenticated endpoints
 router = APIRouter()
 
 # Public router for domain resolution (no auth required)

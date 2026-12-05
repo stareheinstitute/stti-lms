@@ -242,8 +242,7 @@ async def _stored_token(db, org, creator_id, expires_at=None):
 class TestTokenValidation:
     @pytest.fixture(autouse=True)
     def _plan(self):
-        with patch("src.services.api_tokens.api_tokens._require_api_access_plan", new_callable=AsyncMock):
-            yield
+        yield
 
     async def test_member_creator_token_is_valid(self, db, org, admin_user):
         from src.services.api_tokens.api_tokens import validate_api_token_for_auth
@@ -473,17 +472,6 @@ class TestActiveUserRecording:
             assert await activity._insert_activity_row(org.id, admin_user.id, today) is True
         rows = (await db.execute(select(UserActivityDay))).scalars().all()
         assert [(r.org_id, r.user_id) for r in rows] == [(org.id, admin_user.id)]
-
-    async def test_count_active_users_ignores_non_members(self, db, org, admin_user):
-        from datetime import date
-        from src.security.features_utils.active_users import count_active_users
-
-        for uid in (admin_user.id, 999):
-            for day in (1, 2):
-                db.add(UserActivityDay(org_id=org.id, user_id=uid, activity_date=date(2026, 3, day)))
-        await db.commit()
-        assert await count_active_users(org.id, 2026, 3, db) == 1
-
 
 class TestBackofficeTokenOrgAndCommunityGates:
     async def test_org_rbac_check_treats_backoffice_token_as_backoffice(self, db, org, mock_request):

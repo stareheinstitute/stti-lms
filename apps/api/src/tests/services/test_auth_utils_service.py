@@ -222,15 +222,18 @@ class TestAuthUtilsService:
         with patch(
             "src.services.auth.utils.get_google_user_info",
             return_value={"email": "existing@test.com", "email_verified": True},
-        ), patch("src.services.auth.utils.get_client_ip", return_value="10.0.0.7"), patch(
+        ), \
+             patch("src.services.auth.utils.get_client_ip", return_value="10.0.0.7"), \
+             patch(
             "src.services.auth.utils.update_login_info"
-        ), patch(
-            "src.security.features_utils.usage.check_limits_with_usage", AsyncMock()
-        ), patch(
-            "src.security.features_utils.usage.increase_feature_usage", AsyncMock()
-        ), patch(
+        ), \
+             patch(
+            "src.security.features_utils.usage.check_feature_enabled", AsyncMock()
+        ), \
+             patch(
             "src.routers.users._invalidate_session_cache"
-        ) as mock_invalidate, patch(
+        ) as mock_invalidate, \
+             patch(
             "src.services.analytics.analytics.track", new_callable=AsyncMock
         ) as mock_track:
             await signWithGoogle(

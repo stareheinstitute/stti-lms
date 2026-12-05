@@ -392,16 +392,6 @@ async def test_join_refusals(world, mock_request, db):
 # ---------------------------------------------------------------------------
 
 
-async def test_paid_plans_may_go_over_the_member_limit(world, mock_request, db):
-    config = (await db.execute(select(OrganizationConfig).where(OrganizationConfig.org_id == world.org.id))).scalars().one()
-    config.config = {"config_version": "2.0", "plan": "pro"}
-    db.add(config)
-    await db.commit()
-    with saas(), patch("src.security.features_utils.resolve.resolve_feature", return_value={"enabled": True, "limit": 3}):
-        cap = await policy.capacity(db, world.org.id)
-    assert cap["plan"] == "pro" and cap["members"]["limit"] is None
-
-
 # ---------------------------------------------------------------------------
 # 7. Removing a member withdraws their invitations
 # ---------------------------------------------------------------------------
@@ -466,14 +456,15 @@ async def test_a_copied_link_never_tells_whether_the_address_has_an_account(worl
 
 async def test_a_failed_claim_leaves_no_membership(world, mock_request, db):
     token, inv = await _token_for(world, mock_request, db, "eve@test.com", role_id=9)
-    with signup_side_effects(), join_side_effects(), patch(
+    with signup_side_effects(), \
+         join_side_effects(), \
+         patch(
         "src.services.orgs.invitations.apply.accept_invitation", AsyncMock(side_effect=HTTPException(404, "gone"))
-    ), patch("src.security.features_utils.usage.decrease_feature_usage", new=AsyncMock()) as decrease:
+    ):
         res = await _post(_app(db), f"{LINKS}/signup", {"token": token, "password": "blue river 42"})
     assert res.status_code == 404
     user = (await db.execute(select(User).where(User.email == "eve@test.com"))).scalars().one()
     assert await _membership(db, user.id, world.org.id) is None
-    decrease.assert_awaited_once()
     # Nothing to undo: quiet.
     await invite_links._undo_membership(db, user.id, world.org.id)
 
@@ -767,8 +758,7 @@ async def test_domain_sync_never_adds_unproven_people_nor_removes_them_for_it(wo
     # 96 joined by the domain before (a self-hosted member, not verified yet).
     db.add(UserGroupUser(usergroup_id=1, user_id=96, org_id=world.org.id, sources=["domain", "rule"], creation_date="", update_date=""))
     await db.commit()
-    with patch("src.services.usergroups.sync.advanced_enabled", AsyncMock(return_value=True)):
-        await sync.sync_org(db, world.org.id)
+    await sync.sync_org(db, world.org.id)
     rows = {r.user_id: r for r in (await db.execute(select(UserGroupUser).where(UserGroupUser.usergroup_id == 1))).scalars().all()}
     assert 94 in rows and 95 not in rows and 96 in rows
 
@@ -807,7 +797,7 @@ async def test_provisioning_refuses_an_address_differing_only_in_case(world, moc
     from src.services.admin import admin
 
     token = APITokenUser(org_id=world.org.id, rights=ADMIN_RIGHTS.model_dump(), created_by_user_id=world.admin.id)
-    with patch("src.services.admin.admin.check_limits_with_usage", new=AsyncMock()), pytest.raises(HTTPException) as exc:
+    with patch("src.services.admin.admin.check_feature_enabled", new=AsyncMock()), pytest.raises(HTTPException) as exc:
         await admin.provision_user(token, "ADMIN@Test.com", "dupe", "", "", None, 4, mock_request, db)
     assert exc.value.status_code == 409
 
@@ -1192,33 +1182,3 @@ async def test_built_in_roles_are_named_as_the_app_names_them(world, mock_reques
     assert service.role_label(await db.get(Role, 1), "de") == "Admin"
     assert service.role_label(await db.get(Role, 9), "fr") == "Learner Plus"  # a custom role
     assert service.role_label(None, "en") is None
-
-
-async def test_a_full_org_tells_the_invitee_in_their_words(world, mock_request, db):
-    full = HTTPException(403, "Usage Limit has been reached for Members. Your plan includes 10 members. upgrade to add more.")
-    db.add(_pending(world, "tom@test.com"))
-    await db.commit()
-    tom = await _user(db, 102, "tom@test.com")
-    with patch("src.security.features_utils.usage.check_limits_with_usage", AsyncMock(side_effect=full)):
-        with pytest.raises(HTTPException) as exc:
-            await apply.accept_invitation(mock_request, db, tom, world.org, await _row(db, "tom@test.com"), via="t")
-        with pytest.raises(HTTPException) as legacy:
-            await hub.join_from_invite(mock_request, db, tom, world.org, join_method="t")
-    assert exc.value.detail == apply.INVITEE_ORG_FULL == legacy.value.detail
-    assert exc.value.detail["code"] == "MEMBER_LIMIT_REACHED" and exc.value.detail["invitee"] is True
-    # Anything else passes through untouched.
-    other = HTTPException(404, "Organization has no config")
-    with patch("src.security.features_utils.usage.check_limits_with_usage", AsyncMock(side_effect=other)):
-        with pytest.raises(HTTPException) as passthrough:
-            await apply.check_room_for_invitee(world.org.id, db)
-    assert passthrough.value is other
-
-    # Signing up from the emailed link into a full org.
-    token, _inv = await _token_for(world, mock_request, db, "una@test.com")
-    with signup_side_effects() as side, join_side_effects():
-        side["check_limits_with_usage"].side_effect = full
-        res = await _post(_app(db), f"{LINKS}/signup", {"token": token, "password": "blue river 42"})
-        side["check_limits_with_usage"].side_effect = other
-        res2 = await _post(_app(db), f"{LINKS}/signup", {"token": token, "password": "blue river 42"})
-    assert res.status_code == 403 and res.json()["detail"]["invitee"] is True
-    assert res2.status_code == 404

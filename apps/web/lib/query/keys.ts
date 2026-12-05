@@ -2,7 +2,6 @@ export const queryKeys = {
   org: {
     detail: (slug: string) => ['org', slug] as const,
     users: (orgId: number) => ['org', orgId, 'users'] as const,
-    usage: (orgId: number) => ['org', orgId, 'usage'] as const,
     admins: (orgId: number) => ['org', orgId, 'admins'] as const,
     inviteCodes: (orgId: number) => ['org', orgId, 'inviteCodes'] as const,
     roles: (orgId: number) => ['org', orgId, 'roles'] as const,

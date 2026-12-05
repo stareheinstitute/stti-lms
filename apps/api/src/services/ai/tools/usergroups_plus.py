@@ -4,7 +4,7 @@ announcements and history.
 
 Everything goes through the same services as the dashboard, so the same
 permission checks (org admin rights on ``usergroups``; managers only on their
-own groups) and plan gates apply. Anything that takes people out of a group,
+own groups) apply. Anything that takes people out of a group,
 takes access away, changes rules (which can remove people), hands out
 manager rights, emails members or touches more than a handful of people at
 once needs a person's approval on MCP.
@@ -63,7 +63,7 @@ async def _overview(ctx: ToolContext, p: OverviewParams):
     items = [{k: g[k] for k in ("usergroup_uuid", "name", "kind", "types", "parent_name", "member_count",
                                  "inherited_count", "resource_counts", "active_codes", "space_enabled")}
              | {"managers": [m["username"] for m in g["managers"]]} for g in data["items"]]
-    return untrusted({"items": items, "features": data["features"]}, "items")
+    return untrusted({"items": items}, "items")
 
 
 class GroupParams(BaseModel):

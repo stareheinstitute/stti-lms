@@ -115,9 +115,7 @@ def quiet():
 @contextmanager
 def saas():
     """Plan limits on: SaaS mode for usage, resolution and plan limits."""
-    with patch("src.security.features_utils.usage._is_non_saas", return_value=False), patch(
-        "src.security.features_utils.resolve.get_deployment_mode", return_value="saas"
-    ), patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
+    with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
         yield
 
 

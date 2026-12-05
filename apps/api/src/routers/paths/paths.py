@@ -34,7 +34,7 @@ from src.services.paths.paths import (
 
 router = APIRouter()
 
-# Verification stays reachable whatever plan the org is on today: an awarded
+# Verification stays reachable even with paths switched off: an awarded
 # certificate is the holder's credential, and the link printed on it must
 # keep working.
 certificates_router = APIRouter()

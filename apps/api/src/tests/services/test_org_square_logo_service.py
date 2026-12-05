@@ -13,7 +13,6 @@ from src.db.organization_config import (
     OrgGeneralConfig,
     OrganizationConfig,
 )
-from src.services.orgs.orgconfigs_migrations import _v2_migrate_config
 from src.services.orgs.orgs import update_org_favicon, update_org_square_logo
 
 
@@ -49,16 +48,6 @@ def _patch_uploads():
 def test_square_logo_defaults_empty_on_both_config_shapes():
     assert GeneralCustomization().square_logo_image == ""
     assert OrgGeneralConfig().square_logo_image == ""
-
-
-def test_v1_to_v2_migration_carries_square_logo():
-    migrated = _v2_migrate_config(
-        {"general": {"enabled": True, "square_logo_image": "square.png"}}
-    )
-    assert migrated["customization"]["general"]["square_logo_image"] == "square.png"
-
-    migrated = _v2_migrate_config({"general": {"enabled": True}})
-    assert migrated["customization"]["general"]["square_logo_image"] == ""
 
 
 @pytest.mark.asyncio

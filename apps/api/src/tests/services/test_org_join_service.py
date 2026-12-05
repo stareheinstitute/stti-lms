@@ -86,15 +86,16 @@ class TestOrgJoinService:
         await _make_org_config(db, org, signup_mode="open", version="1.0")
 
         with patch(
-            "src.services.orgs.join.check_limits_with_usage"
-        ), patch(
+            "src.services.orgs.join.check_feature_enabled"
+        ), \
+             patch(
             "src.services.orgs.join.get_org_join_mechanism",
             new=AsyncMock(return_value="open"),
-        ), patch(
-            "src.services.orgs.join.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.routers.users._invalidate_session_cache"
-        ), patch(
+        ), \
+             patch(
             "src.services.orgs.join.track", new_callable=AsyncMock
         ) as mock_track:
             result = await join_org(
@@ -125,13 +126,13 @@ class TestOrgJoinService:
         await _make_org_config(db, org, signup_mode="open", version="1.0")
 
         with patch(
-            "src.services.orgs.join.check_limits_with_usage"
-        ), patch(
+            "src.services.orgs.join.check_feature_enabled"
+        ), \
+             patch(
             "src.services.orgs.join.get_org_join_mechanism",
             new=AsyncMock(return_value="open"),
-        ), patch(
-            "src.services.orgs.join.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.routers.users._invalidate_session_cache"
         ):
             result = await join_org(
@@ -148,7 +149,7 @@ class TestOrgJoinService:
         await _make_org_config(db, org, signup_mode="open", version="1.0")
 
         with patch(
-            "src.services.orgs.join.check_limits_with_usage"
+            "src.services.orgs.join.check_feature_enabled"
         ), patch(
             "src.services.orgs.join.get_org_join_mechanism",
             new=AsyncMock(return_value="open"),
@@ -173,7 +174,7 @@ class TestOrgJoinService:
         execute_result.scalars.return_value = scalars_mock
         mock_db.execute.return_value = execute_result
 
-        with patch("src.services.orgs.join.check_limits_with_usage") as mock_limits:
+        with patch("src.services.orgs.join.check_feature_enabled") as mock_limits:
             with pytest.raises(HTTPException) as exc_info:
                 await join_org(
                     mock_request,
@@ -194,21 +195,24 @@ class TestOrgJoinService:
         await _make_org_config(db, org, signup_mode="inviteOnly", version="2.0")
 
         with patch(
-            "src.services.orgs.join.check_limits_with_usage"
-        ), patch(
+            "src.services.orgs.join.check_feature_enabled"
+        ), \
+             patch(
             "src.services.orgs.join.get_org_join_mechanism",
             new=AsyncMock(return_value="inviteOnly"),
-        ), patch(
+        ), \
+             patch(
             "src.services.orgs.join.get_invite_code",
             new=AsyncMock(return_value={"usergroup_id": usergroup.id}),
-        ), patch(
+        ), \
+             patch(
             "src.services.orgs.invitations.apply.apply_invite_code",
             new=AsyncMock(),
-        ) as mock_apply_code, patch(
-            "src.services.orgs.join.increase_feature_usage"
-        ), patch(
+        ) as mock_apply_code, \
+             patch(
             "src.routers.users._invalidate_session_cache"
-        ), patch(
+        ), \
+             patch(
             "src.services.orgs.join.track", new_callable=AsyncMock
         ) as mock_track:
             result = await join_org(
@@ -236,7 +240,7 @@ class TestOrgJoinService:
         await _make_org_config(db, org, signup_mode="inviteOnly", version="2.0")
 
         with patch(
-            "src.services.orgs.join.check_limits_with_usage"
+            "src.services.orgs.join.check_feature_enabled"
         ), patch(
             "src.services.orgs.join.get_org_join_mechanism",
             new=AsyncMock(return_value="inviteOnly"),
@@ -258,7 +262,7 @@ class TestOrgJoinService:
         await db.commit()
 
         with patch(
-            "src.services.orgs.join.check_limits_with_usage"
+            "src.services.orgs.join.check_feature_enabled"
         ), patch(
             "src.services.orgs.join.get_org_join_mechanism",
             new=AsyncMock(return_value="open"),
@@ -287,7 +291,7 @@ class TestOrgJoinService:
         await db.commit()
 
         with patch(
-            "src.services.orgs.join.check_limits_with_usage"
+            "src.services.orgs.join.check_feature_enabled"
         ), patch(
             "src.services.orgs.join.get_org_join_mechanism",
             new=AsyncMock(return_value="open"),
@@ -302,7 +306,7 @@ class TestOrgJoinService:
         assert member_exc.value.status_code == 400
 
         with patch(
-            "src.services.orgs.join.check_limits_with_usage"
+            "src.services.orgs.join.check_feature_enabled"
         ), patch(
             "src.services.orgs.join.get_org_join_mechanism",
             new=AsyncMock(return_value="open"),
@@ -319,7 +323,7 @@ class TestOrgJoinService:
         denied_user = await _make_user(db, id=14, user_uuid="user_14")
 
         with patch(
-            "src.services.orgs.join.check_limits_with_usage"
+            "src.services.orgs.join.check_feature_enabled"
         ), patch(
             "src.services.orgs.join.get_org_join_mechanism",
             new=AsyncMock(return_value="closed"),
@@ -366,7 +370,7 @@ class TestOrgJoinService:
         )
 
         with patch(
-            "src.services.orgs.join.check_limits_with_usage"
+            "src.services.orgs.join.check_feature_enabled"
         ), patch(
             "src.services.orgs.join.get_org_join_mechanism",
             new=AsyncMock(return_value="inviteOnly"),
@@ -381,7 +385,7 @@ class TestOrgJoinService:
         assert invite_exc.value.status_code == 403
 
         with patch(
-            "src.services.orgs.join.check_limits_with_usage"
+            "src.services.orgs.join.check_feature_enabled"
         ), patch(
             "src.services.orgs.join.get_org_join_mechanism",
             new=AsyncMock(return_value="open"),

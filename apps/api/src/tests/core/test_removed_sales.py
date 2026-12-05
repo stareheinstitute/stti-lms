@@ -62,3 +62,54 @@ def test_no_route_sells_or_reports_a_plan():
 @pytest.mark.parametrize("module", ["src.services.nudges", "src.services.email.nudge_translations", "src.db.nudges"])
 def test_the_lifecycle_sales_emails_are_gone(module):
     assert importlib.util.find_spec(module) is None
+
+
+@pytest.mark.parametrize(
+    "module",
+    [
+        "src.security.features_utils.plans",
+        "src.security.features_utils.plan_check",
+        "src.services.orgs.usage",
+        "src.services.orgs.plan_history",
+        "src.services.security.account_age",
+        "src.db.billing_usage",
+        "src.db.organization_plan_history",
+    ],
+)
+def test_plan_and_plan_limit_modules_are_gone(module):
+    assert importlib.util.find_spec(module) is None
+
+
+def test_no_route_reports_or_sells_capacity():
+    paths = [getattr(route, "path", "") for route in v1_router.routes]
+
+    assert [
+        path for path in paths
+        if path.endswith(("/{org_id}/usage", "/active-users", "/ai-credits/add", "/ai-credits/set"))
+    ] == []
+
+
+async def test_limits_still_enforced_where_needed(db, org):
+    """With plan caps gone, AI use is capped only by the institute's own monthly
+    setting; members and courses have no cap."""
+    from datetime import datetime
+
+    import src.db.ai_usage  # noqa: F401  (registers the ledger table)
+    from src.db.ai_usage import AIUsageEvent
+    from src.db.organization_config import OrganizationConfig
+    from src.security.features_utils import ai_features
+    from src.security.features_utils.usage import check_feature_enabled
+
+    db.add(OrganizationConfig(
+        org_id=org.id,
+        config={"config_version": "2.0", "admin_toggles": {"ai": {"monthly_credit_cap": 10}}, "customization": {}},
+        creation_date=str(datetime.now()), update_date=str(datetime.now()),
+    ))
+    db.add(AIUsageEvent(org_id=org.id, feature="magic_block", credits=9, charge_key="spent"))
+    await db.commit()
+
+    with pytest.raises(ai_features.AIFeatureOff) as refused:
+        await ai_features.gate_metered_call("magic_block", org.id, db, amount=3)
+    assert refused.value.code == ai_features.AI_MONTHLY_CAP_REACHED
+    assert await check_feature_enabled("members", org.id, db) is True
+    assert await check_feature_enabled("courses", org.id, db) is True

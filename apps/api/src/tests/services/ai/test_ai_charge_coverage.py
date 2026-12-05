@@ -193,7 +193,6 @@ async def test_block_generators_charge(strict_models, module, func, body_cls, fe
     args = (MagicMock(), body) if request_first else (body, MagicMock())
     with patch.object(router, "is_org_member", new=AsyncMock(return_value=True)), \
          patch.object(router, "enforce_org_mfa", new=AsyncMock()), \
-         patch.object(router, "require_org_create_permission", new=AsyncMock()), \
          patch.object(router, "enforce_ai_rate_limit"), \
          patch.object(router, "resolve_model_for_org", new=AsyncMock(return_value="gemini-3.1-flash-lite")), \
          patch.object(router, "record_generation", new=AsyncMock(return_value=SimpleNamespace(ai_generation_uuid="g"))):

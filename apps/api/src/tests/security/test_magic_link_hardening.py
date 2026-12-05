@@ -27,10 +27,7 @@ from src.tests.admin.test_admin_api import FULL_ADMIN_API_RIGHTS
 
 @pytest.fixture(autouse=True)
 def _plan_allows_api_access():
-    with patch(
-        "src.services.api_tokens.api_tokens._require_api_access_plan", new_callable=AsyncMock
-    ):
-        yield
+    yield
 
 
 async def _api_token(db, org, creator, **overrides) -> APIToken:
@@ -98,17 +95,6 @@ class TestIssuerRecheck:
         api_token = await _api_token(db, org, admin_user, expires_at="not a date")
         with pytest.raises(HTTPException):
             await consume_magic_link_token(_link(regular_user.email, org.id, tid=api_token.id), db)
-
-    async def test_lapsed_plan_refused(self, db, org, admin_user, regular_user):
-        api_token = await _api_token(db, org, admin_user)
-        with patch(
-            "src.services.api_tokens.api_tokens._require_api_access_plan",
-            new_callable=AsyncMock,
-            side_effect=HTTPException(status_code=403, detail="plan"),
-        ):
-            with pytest.raises(HTTPException) as exc:
-                await consume_magic_link_token(_link(regular_user.email, org.id, tid=api_token.id), db)
-        assert exc.value.status_code == 410
 
     async def test_creator_left_org_refused(self, db, org, admin_user, regular_user):
         api_token = await _api_token(db, org, admin_user)
@@ -188,15 +174,6 @@ class TestExplicitHost:
     """A domain behind a CDN fails the live DNS check, so the integration may
     name one of the org's verified custom domains itself."""
 
-    @pytest.fixture(autouse=True)
-    def _plan_includes_custom_domains(self):
-        with patch(
-            "src.services.orgs.custom_domains._org_plan_includes_custom_domains",
-            new_callable=AsyncMock,
-            return_value=True,
-        ) as plan:
-            yield plan
-
     async def _base(self, org, db, mock_request, host):
         from src.services.admin.admin import _magic_link_base_url
 
@@ -208,13 +185,6 @@ class TestExplicitHost:
             return_value="https://acme.sttihub.example",
         ):
             return await _magic_link_base_url(org, mock_request, db, host=host)
-
-    async def test_domain_no_longer_on_the_plan_refused(self, org, db, mock_request, _plan_includes_custom_domains):
-        await _domain(db, org, "academy.acme.test")
-        _plan_includes_custom_domains.return_value = False
-        with pytest.raises(HTTPException) as exc:
-            await self._base(org, db, mock_request, "academy.acme.test")
-        assert exc.value.status_code == 400
 
     async def test_verified_domain_is_used(self, org, db, mock_request):
         await _domain(db, org, "academy.acme.test")

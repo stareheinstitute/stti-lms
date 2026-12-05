@@ -833,8 +833,7 @@
       "accepted_desc": "Prihláste sa a prejdite do {{org}}.",
       "retry_title": "Túto pozvánku sa nepodarilo načítať",
       "retry_desc": "Skontrolujte pripojenie a skúste to znova. Váš odkaz na pozvánku stále funguje.",
-      "try_again": "Skúsiť znova",
-      "org_full": "Táto organizácia je momentálne plná. Požiadajte jej správcu, aby uvoľnil miesto."
+      "try_again": "Skúsiť znova"
     },
     "login_failed_reset_password": "Obnoviť heslo",
     "login_failed_email_link": "Poslať mi prihlasovací odkaz",
@@ -5814,7 +5813,6 @@
       "no_courses": "Zatiaľ žiadne kurzy",
       "create_course_placeholder": "Vytvorte kurz, aby ste mohli pridať obsah",
       "no_courses_available": "Zatiaľ nie sú dostupné žiadne kurzy",
-      "limit_reached": "Limit kurzov dosiahnutý ({{limit}})",
       "publishing": "Publikuje sa kurz...",
       "unpublishing": "Rušenie publikovania kurzu...",
       "published_success": "Kurz úspešne publikovaný",
@@ -7213,8 +7211,6 @@
           "title": "Príspevky komunity",
           "description": "Nechajte študentov vylepšovať tento kurz ako wiki: navrhujú úpravy alebo zanechávajú spätnú väzbu priamo na stránke, vy kontrolujete a každá schválená úprava je podpísaná jej autorom.",
           "enable": "Zapnúť príspevky komunity",
-          "plan_required": "Príspevky komunity sú súčasťou plánu Standard a vyšších.",
-          "see_plans": "Zobraziť plány",
           "audience": "Kto môže prispievať",
           "suggestions": "Navrhnuté úpravy",
           "suggestions_hint": "Prispievatelia môžu upravovať text a bloky na stránke študenta a poslať zmenu na kontrolu.",
@@ -10070,7 +10066,6 @@
           "select_user": "Vybrať používateľa {{name}}",
           "sort_joined": "Zoradiť podľa dátumu pripojenia",
           "stats": {
-            "active_month": "Aktívni tento mesiac",
             "groups": "Skupiny používateľov",
             "members": "Členovia",
             "pending_invites": "Čakajúce pozvánky",
@@ -10615,7 +10610,6 @@
           },
           "custom_roles": "Vlastné roly",
           "custom_description": "Vlastná rola definovaná pre túto organizáciu.",
-          "admin_seat": "Administrátorské miesto",
           "refusal_admin_only": "Ľudí s touto rolou môžu pozývať iba admini.",
           "refusal_above": "Táto rola má oprávnenia, ktoré vaša rola nemá.",
           "refusal_code": "Pozývacie kódy nemôžu udeliť rolu, ktorá spravuje ľudí alebo otvára nástenku."
@@ -10652,17 +10646,6 @@
           "updated_few": "Aktualizujú sa aj {{count}} existujúci členovia.",
           "updated_many": "Aktualizuje sa aj {{count}} existujúceho člena.",
           "updated_other": "Aktualizuje sa aj {{count}} existujúcich členov."
-        },
-        "capacity": {
-          "members": "Členovia",
-          "admin_seats": "Administrátorské miesta",
-          "of": "{{count}} z {{limit}}",
-          "pending_note_one": "Vrátane {{count}} čakajúcej pozvánky",
-          "pending_note_few": "Vrátane {{count}} čakajúcich pozvánok",
-          "pending_note_many": "Vrátane {{count}} čakajúcej pozvánky",
-          "pending_note_other": "Vrátane {{count}} čakajúcich pozvánok",
-          "members_blocked": "Váš plán zahŕňa {{limit}} členov vrátane čakajúcich pozvánok. Ak chcete pozvať ďalších, prejdite na vyšší plán alebo zrušte niektoré pozvánky.",
-          "seats_blocked": "Váš plán zahŕňa {{limit}} administrátorských miest vrátane čakajúcich pozvánok. Vyberte študentskú rolu alebo prejdite na vyšší plán a pridajte ďalších adminov."
         },
         "results": {
           "status": {
@@ -24084,10 +24067,6 @@
       "title": "Vaša relácia vypršala",
       "description": "Boli ste odhlásený alebo je potrebné obnoviť vaše prihlásenie. Opätovným prihlásením sa vám prístup vráti."
     },
-    "plan_limit": {
-      "title": "Potrebný je vyšší plán",
-      "description": "Funkcia, ktorú ste sa pokúsili použiť, nie je vo vašom aktuálnom pláne alebo je pre vašu organizáciu vypnutá. Prechodom na vyšší plán alebo jej zapnutím prístup odomknete."
-    },
     "permission": {
       "title": "Nemáte k tomu prístup",
       "description": "Váš účet nemá oprávnenie pre túto stránku alebo akciu. Ak si myslíte, že by mal, správca vašej organizácie môže prístup udeliť."
@@ -29200,7 +29179,6 @@
       "no_offer": "Neprepojené s ponukou",
       "nothing": "Tento prvok nemá obsah na úpravu. Použite kartu Štýl.",
       "newsletter_unavailable": "Newslettery nie sú v tejto organizácii dostupné.",
-      "custom_code_plan": "Vlastný kód vyžaduje plán Pro alebo vyšší.",
       "custom_code_note": "Zobrazuje sa v izolovanom rámci: skripty sa nikdy nespustia a nebezpečné značky sa pri uložení odstránia."
     },
     "defaults": {
@@ -29284,7 +29262,6 @@
       "sections": "Sekcie",
       "elements": "Prvky",
       "sections_hint": "Presuňte hotovú sekciu na stránku alebo ju pridajte kliknutím.",
-      "pro_only": "Vyžaduje plán Pro",
       "designed": "Navrhnuté",
       "saved": "Uložené",
       "designed_from": "Sekcie zo šablóny",
@@ -32868,8 +32845,7 @@
       "home": "Nahradiť koncept domovskej stránky",
       "home_hint": "Váš aktuálny koncept zostane v histórii, takže ho môžete obnoviť.",
       "new_page": "Vytvoriť s ňou novú stránku",
-      "new_page_hint": "Pridá stránku na vlastnej adrese, napríklad /p/about.",
-      "new_page_plan": "Ďalšie stránky sú dostupné od plánu Standard vyššie."
+      "new_page_hint": "Pridá stránku na vlastnej adrese, napríklad /p/about."
     },
     "home_card": {
       "design_title": "Navrhnite domovskú stránku",
@@ -32982,7 +32958,6 @@
       "people": "Ľudia",
       "integrations": "Integrácie",
       "newsletter": "Newsletter",
-      "plan": "Plán a využitie",
       "automation": "Agenti Atlas"
     },
     "category_hints": {
@@ -32998,7 +32973,6 @@
       "people": "Noví členovia, registrácie čakajúce na schválenie a žiadosti o pripojenie.",
       "integrations": "Pripojenia CRM a chyby synchronizácie.",
       "newsletter": "Odoslané a pozastavené kampane, upozornenia na nedoručené správy.",
-      "plan": "Limity plánu, koniec skúšobnej doby, AI kredity a fakturácia.",
       "automation": "Plánované spustenia agentov Atlas."
     },
     "types": {
@@ -33046,15 +33020,9 @@
       "newsletter_sent": "Kampaň odoslaná",
       "newsletter_paused": "Kampaň pozastavená",
       "newsletter_bounces": "Vysoká miera nedoručenia",
-      "plan_limit_near": "Limit plánu",
-      "poc_ending": "Skúšobná doba sa končí",
-      "ai_credits_low": "Dochádzajú AI kredity",
-      "org_payment_failed": "Platba za predplatné zlyhala",
       "agent_run_finished": "Spustenie agenta skončilo",
       "agent_run_failed": "Spustenie agenta zlyhalo",
       "trial_ending": "Skúšobná verzia končí",
-      "plan_downgraded": "Prechod na Free",
-      "plan_restored": "Plán obnovený",
       "payments_checkout_failing": "Zlyhávajúce platby",
       "invitation_accepted": "Pozvánka prijatá",
       "peer_review_received": "Prijatá spätná väzba od spolužiaka",
@@ -33117,15 +33085,9 @@
       "newsletter_sent": "Kampaň odoslaná: {{campaign}}",
       "newsletter_paused": "Kampaň pozastavená: {{campaign}}",
       "newsletter_bounces": "Vysoká miera nedoručenia pri kampani {{campaign}}",
-      "plan_limit_near": "Blížite sa k limitu plánu: {{limit}}",
-      "poc_ending": "Vaša skúšobná doba sa skončí o {{days}} dní",
-      "ai_credits_low": "Dochádzajú AI kredity (zostáva {{remaining}})",
-      "org_payment_failed": "Platba za vaše predplatné zlyhala",
       "agent_run_finished": "{{agent}} dokončil(a) plánované spustenie",
       "agent_run_failed": "Plánované spustenie agenta {{agent}} zlyhalo",
       "trial_ending": "Vaša skúšobná verzia {{plan}} končí o {{days}} d.",
-      "plan_downgraded": "Teraz máte Free. Nič sa nevymazalo",
-      "plan_restored": "Vitajte späť v pláne {{plan}}",
       "payments_checkout_failing": "Študenti teraz nemôžu nakupovať (neúspešné platby: {{count}})",
       "invitation_accepted": "Pozvánku prijal(a): {{actor}}",
       "peer_review_received": "Nová spätná väzba od spolužiaka k {{assignment}}",
@@ -33272,8 +33234,6 @@
       "summary": "Odoslané {{sent}} · už pozvaní {{skipped}} · neodoslané {{failed}}",
       "sent_toast": "Odoslané pozvánky: {{count}}",
       "failed": "Pozvánky sa nepodarilo odoslať.",
-      "gated": "Nové bezplatné akadémie môžu posielať e-mailové pozvánky po prvom týždni (ochrana pred spamom). Dovtedy zdieľajte odkaz na pripojenie.",
-      "gated_until": "E-mailové pozvánky sa pre nové bezplatné akadémie odomknú {{date}} (ochrana pred spamom). Dovtedy zdieľajte odkaz na pripojenie.",
       "use_link": "Použiť odkaz na pripojenie",
       "count_one": "E-maily: {{count}}",
       "count_other": "E-maily: {{count}}",

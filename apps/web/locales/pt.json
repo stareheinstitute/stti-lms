@@ -831,8 +831,7 @@
       "accepted_desc": "Entre para ir para {{org}}.",
       "retry_title": "Não foi possível carregar este convite",
       "retry_desc": "Verifique sua conexão e tente novamente. Seu link de convite continua funcionando.",
-      "try_again": "Tentar novamente",
-      "org_full": "Esta organização está cheia no momento. Peça ao administrador para liberar espaço."
+      "try_again": "Tentar novamente"
     },
     "login_failed_reset_password": "Redefinir senha",
     "login_failed_email_link": "Enviar-me um link de acesso",
@@ -5711,7 +5710,6 @@
       "no_courses": "Nenhum curso ainda",
       "create_course_placeholder": "Crie um curso para adicionar conteúdo",
       "no_courses_available": "Nenhum curso disponível ainda",
-      "limit_reached": "Limite de cursos atingido ({{limit}})",
       "publishing": "Publicando curso...",
       "unpublishing": "Despublicando curso...",
       "published_success": "Curso publicado com sucesso",
@@ -7087,8 +7085,6 @@
           "title": "Contribuições da comunidade",
           "description": "Deixe os alunos melhorarem este curso como uma wiki: eles sugerem edições ou deixam feedback direto na página, você revisa, e cada edição aceita recebe crédito.",
           "enable": "Ativar contribuições da comunidade",
-          "plan_required": "As contribuições da comunidade fazem parte do plano Standard e superiores.",
-          "see_plans": "Ver planos",
           "audience": "Quem pode contribuir",
           "suggestions": "Edições sugeridas",
           "suggestions_hint": "Os colaboradores podem editar texto e blocos na página do aluno e enviar a mudança para revisão.",
@@ -9902,7 +9898,6 @@
           "select_user": "Selecionar {{name}}",
           "sort_joined": "Ordenar por data de entrada",
           "stats": {
-            "active_month": "Ativos este mês",
             "groups": "Grupos de usuários",
             "members": "Membros",
             "pending_invites": "Convites pendentes",
@@ -10419,7 +10414,6 @@
           },
           "custom_roles": "Funções personalizadas",
           "custom_description": "Uma função personalizada definida para esta organização.",
-          "admin_seat": "Vaga de admin",
           "refusal_admin_only": "Só admins podem convidar pessoas com esta função.",
           "refusal_above": "Esta função tem permissões que a sua própria função não tem.",
           "refusal_code": "Códigos de convite não podem conceder uma função que gerencia pessoas ou abre o painel."
@@ -10449,16 +10443,6 @@
           "updated_one": "{{count}} membro existente também será atualizado.",
           "updated_other": "{{count}} membros existentes também serão atualizados.",
           "updated_many": "{{count}} membros existentes também serão atualizados."
-        },
-        "capacity": {
-          "members": "Membros",
-          "admin_seats": "Vagas de admin",
-          "of": "{{count}} de {{limit}}",
-          "pending_note_one": "Inclui {{count}} convite pendente",
-          "pending_note_other": "Inclui {{count}} convites pendentes",
-          "pending_note_many": "Inclui {{count}} convites pendentes",
-          "members_blocked": "Seu plano inclui {{limit}} membros, contando os convites pendentes. Faça upgrade ou revogue alguns convites para convidar mais pessoas.",
-          "seats_blocked": "Seu plano inclui {{limit}} vagas de admin, contando os convites pendentes. Escolha uma função de aluno ou faça upgrade para adicionar mais admins."
         },
         "results": {
           "status": {
@@ -23615,10 +23599,6 @@
       "title": "Sua sessão expirou",
       "description": "Você foi desconectado ou seu login precisa ser renovado. Entrar novamente restaura seu acesso."
     },
-    "plan_limit": {
-      "title": "É preciso fazer upgrade do plano",
-      "description": "O recurso que você tentou usar não está incluído no seu plano atual ou está desativado para a sua organização. Fazer upgrade ou ativá-lo libera o acesso."
-    },
     "permission": {
       "title": "Você não tem acesso a isto",
       "description": "Sua conta não tem permissão para esta página ou ação. Se você acha que deveria ter, um admin da sua organização pode conceder o acesso."
@@ -28553,7 +28533,6 @@
       "no_offer": "Não vinculado a uma oferta",
       "nothing": "Este elemento não tem conteúdo para editar. Use a aba Estilo.",
       "newsletter_unavailable": "Newsletters não estão disponíveis nesta organização.",
-      "custom_code_plan": "Código personalizado exige o plano Pro ou superior.",
       "custom_code_note": "Exibido em um frame isolado: scripts nunca são executados e tags inseguras são removidas ao salvar."
     },
     "defaults": {
@@ -28637,7 +28616,6 @@
       "sections": "Seções",
       "elements": "Elementos",
       "sections_hint": "Arraste uma seção pronta para a página ou clique para adicioná-la.",
-      "pro_only": "Exige o plano Pro",
       "designed": "Prontas",
       "saved": "Salvas",
       "designed_from": "Seções do modelo",
@@ -32108,8 +32086,7 @@
       "home": "Substituir o rascunho da página inicial",
       "home_hint": "Seu rascunho atual fica salvo no histórico, então você pode restaurá-lo.",
       "new_page": "Criar uma nova página com ele",
-      "new_page_hint": "Adiciona uma página com endereço próprio, como /p/about.",
-      "new_page_plan": "Páginas extras estão disponíveis a partir do plano Standard."
+      "new_page_hint": "Adiciona uma página com endereço próprio, como /p/about."
     },
     "home_card": {
       "design_title": "Crie sua página inicial",
@@ -32216,7 +32193,6 @@
       "people": "Pessoas",
       "integrations": "Integrações",
       "newsletter": "Newsletter",
-      "plan": "Plano e uso",
       "automation": "Agentes do Atlas"
     },
     "category_hints": {
@@ -32232,7 +32208,6 @@
       "people": "Novos membros, cadastros aguardando aprovação e pedidos de entrada.",
       "integrations": "Conexões de CRM e erros de sincronização.",
       "newsletter": "Campanhas enviadas, pausadas e alertas de rejeição.",
-      "plan": "Limites do plano, fim do teste, créditos de IA e cobrança.",
       "automation": "Execuções agendadas dos agentes do Atlas."
     },
     "types": {
@@ -32280,15 +32255,9 @@
       "newsletter_sent": "Campanha enviada",
       "newsletter_paused": "Campanha pausada",
       "newsletter_bounces": "Taxa de rejeição alta",
-      "plan_limit_near": "Limite do plano",
-      "poc_ending": "Teste terminando",
-      "ai_credits_low": "Poucos créditos de IA",
-      "org_payment_failed": "Falha no pagamento da assinatura",
       "agent_run_finished": "Execução do agente concluída",
       "agent_run_failed": "Execução do agente falhou",
       "trial_ending": "Teste terminando",
-      "plan_downgraded": "Mudança para o Gratuito",
-      "plan_restored": "Plano restaurado",
       "payments_checkout_failing": "Falhas no checkout",
       "invitation_accepted": "Convite aceito",
       "peer_review_received": "Feedback de colegas recebido",
@@ -32351,15 +32320,9 @@
       "newsletter_sent": "Campanha enviada: {{campaign}}",
       "newsletter_paused": "Campanha pausada: {{campaign}}",
       "newsletter_bounces": "Taxa de rejeição alta em {{campaign}}",
-      "plan_limit_near": "Você está perto do limite do plano: {{limit}}",
-      "poc_ending": "Seu teste termina em {{days}} dias",
-      "ai_credits_low": "Os créditos de IA estão acabando ({{remaining}} restantes)",
-      "org_payment_failed": "O pagamento da sua assinatura falhou",
       "agent_run_finished": "{{agent}} concluiu a execução agendada",
       "agent_run_failed": "A execução agendada de {{agent}} falhou",
       "trial_ending": "Seu teste do {{plan}} termina em {{days}} dias",
-      "plan_downgraded": "Agora você está no Gratuito. Nada foi excluído",
-      "plan_restored": "Boas-vindas de volta ao {{plan}}",
       "payments_checkout_failing": "Os alunos não conseguem comprar agora ({{count}} checkouts com falha)",
       "invitation_accepted": "{{actor}} aceitou seu convite",
       "peer_review_received": "Novo feedback de um colega em {{assignment}}",
@@ -32504,8 +32467,6 @@
       "summary": "Enviados {{sent}} · já convidados {{skipped}} · não enviados {{failed}}",
       "sent_toast": "Convites enviados: {{count}}",
       "failed": "Não foi possível enviar os convites.",
-      "gated": "Academias gratuitas novas podem enviar convites por e-mail após a primeira semana (proteção contra spam). Enquanto isso, compartilhe seu link de entrada.",
-      "gated_until": "Os convites por e-mail são liberados em {{date}} para academias gratuitas novas (proteção contra spam). Enquanto isso, compartilhe seu link de entrada.",
       "use_link": "Usar o link de entrada",
       "count_one": "E-mails: {{count}}",
       "count_other": "E-mails: {{count}}",

@@ -113,9 +113,6 @@ class TestGetActivityVersions:
         self, mock_request, db, activity, admin_user
     ):
         with patch(
-            "src.services.courses.activities.versioning.check_feature_access",
-            new_callable=AsyncMock,
-        ), patch(
             "src.services.courses.activities.versioning.check_resource_access",
             new_callable=AsyncMock,
         ):
@@ -136,9 +133,6 @@ class TestGetActivityVersions:
         await db.commit()
 
         with patch(
-            "src.services.courses.activities.versioning.check_feature_access",
-            new_callable=AsyncMock,
-        ), patch(
             "src.services.courses.activities.versioning.check_resource_access",
             new_callable=AsyncMock,
         ):
@@ -184,9 +178,6 @@ class TestGetActivityVersion:
         await db.commit()
 
         with patch(
-            "src.services.courses.activities.versioning.check_feature_access",
-            new_callable=AsyncMock,
-        ), patch(
             "src.services.courses.activities.versioning.check_resource_access",
             new_callable=AsyncMock,
         ):
@@ -201,9 +192,6 @@ class TestGetActivityVersion:
         self, mock_request, db, activity, admin_user
     ):
         with patch(
-            "src.services.courses.activities.versioning.check_feature_access",
-            new_callable=AsyncMock,
-        ), patch(
             "src.services.courses.activities.versioning.check_resource_access",
             new_callable=AsyncMock,
         ):
@@ -220,9 +208,6 @@ class TestGetActivityState:
         self, mock_request, db, activity, admin_user
     ):
         with patch(
-            "src.services.courses.activities.versioning.check_feature_access",
-            new_callable=AsyncMock,
-        ), patch(
             "src.services.courses.activities.versioning.check_resource_access",
             new_callable=AsyncMock,
         ):
@@ -277,12 +262,10 @@ class TestRestoreActivityVersion:
         await db.commit()
 
         with patch(
-            "src.services.courses.activities.versioning.check_feature_access",
-            new_callable=AsyncMock,
-        ), patch(
             "src.services.courses.activities.versioning.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.activities.versioning.dispatch_webhooks",
             new_callable=AsyncMock,
         ):
@@ -297,9 +280,6 @@ class TestRestoreActivityVersion:
         self, mock_request, db, activity, admin_user
     ):
         with patch(
-            "src.services.courses.activities.versioning.check_feature_access",
-            new_callable=AsyncMock,
-        ), patch(
             "src.services.courses.activities.versioning.check_resource_access",
             new_callable=AsyncMock,
         ):

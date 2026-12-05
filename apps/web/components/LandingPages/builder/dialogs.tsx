@@ -22,7 +22,7 @@ import { Button, Chip, EmptyState, formatRelative } from '@components/Dashboard/
 import { AIButton } from '@components/Objects/AI/AIBrand'
 import {
   deleteLandingSubmission, getLandingSubmissions, getLandingVersion, getLandingVersions, getTemplatePreview, landingQueryKeys,
-  type LandingCaps, type LandingTemplate, type LandingVersion, type TemplatePalette,
+  type LandingTemplate,type LandingVersion, type TemplatePalette,
 } from '@services/landing/landing'
 import type { LandingDoc } from '../model/types'
 import { asDoc } from '../model/types'
@@ -303,10 +303,9 @@ export function AIDialog({ open, onClose, onGenerate }: { open: boolean; onClose
 
 /* ── pages ──────────────────────────────────────────────────────────────── */
 
-export function NewPageDialog({ open, onClose, caps, templates, onCreate, initialTemplate = '', hasNav = true }: {
+export function NewPageDialog({ open, onClose, templates, onCreate, initialTemplate = '', hasNav = true }: {
   open: boolean
   onClose: () => void
-  caps: LandingCaps | undefined
   templates: LandingTemplate[]
   onCreate: (body: { slug: string; title: string; template: string | null; palette: TemplatePalette; add_to_nav: boolean }) => Promise<void>
   /** Preselected template (from the gallery). */
@@ -324,7 +323,6 @@ export function NewPageDialog({ open, onClose, caps, templates, onCreate, initia
   React.useEffect(() => {
     if (open) setTemplate(initialTemplate)
   }, [open, initialTemplate])
-  const allowed = !!caps?.extra_pages
   const auto = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64)
   return (
     <Modal
@@ -335,7 +333,6 @@ export function NewPageDialog({ open, onClose, caps, templates, onCreate, initia
       dialogTitle={t('landingBuilder.pages.new_title')}
       dialogDescription={t('landingBuilder.pages.new_subtitle')}
       dialogContent={
-        allowed ? (
           <div className="flex flex-col gap-3">
             <label className="flex flex-col gap-1.5"><span className="text-[12px] font-medium text-neutral-500">{t('landingBuilder.pages.page_title')}</span>
               <input className={FIELD} value={title} onChange={(e) => { setTitle(e.target.value); if (!slug || slug === auto(title)) setSlug(auto(e.target.value)) }} placeholder={t('landingBuilder.pages.title_placeholder')} data-testid="new-page-title" />
@@ -362,16 +359,11 @@ export function NewPageDialog({ open, onClose, caps, templates, onCreate, initia
               </label>
             )}
           </div>
-        ) : (
-          <div className="flex flex-col items-start gap-3">
-            <p className="text-[13px] text-neutral-600">{t('common.features.disabled.public.description')}</p>
-          </div>
-        )
       }
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>{t('landingBuilder.actions.cancel')}</Button>
-          {allowed && <Button variant="primary" loading={busy} disabled={!slug} onClick={async () => { setBusy(true); try { await onCreate({ slug, title: title || slug, template: template || null, palette, add_to_nav: hasNav && addToNav }); onClose() } finally { setBusy(false) } }} data-testid="new-page-create">{t('landingBuilder.pages.create')}</Button>}
+          <Button variant="primary" loading={busy} disabled={!slug} onClick={async () => { setBusy(true); try { await onCreate({ slug, title: title || slug, template: template || null, palette, add_to_nav: hasNav && addToNav }); onClose() } finally { setBusy(false) } }} data-testid="new-page-create">{t('landingBuilder.pages.create')}</Button>
         </>
       }
     />

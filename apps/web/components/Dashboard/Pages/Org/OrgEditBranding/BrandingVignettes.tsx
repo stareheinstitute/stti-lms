@@ -262,11 +262,10 @@ export function OrgSwitcherVignette({ squareUrl, wideUrl, name, description, lab
 
 interface SidebarVignetteProps extends LogoSources {
   label: string
-  plan?: string
 }
 
 /** The top of the dashboard's dark left rail (DashLeftMenu). */
-export function SidebarVignette({ squareUrl, wideUrl, name, plan, label }: SidebarVignetteProps) {
+export function SidebarVignette({ squareUrl, wideUrl, name, label }: SidebarVignetteProps) {
   const { t } = useTranslation()
   return (
     <Vignette icon={SidebarSimple} label={label} size="w-[160px]">
@@ -282,9 +281,6 @@ export function SidebarVignette({ squareUrl, wideUrl, name, plan, label }: Sideb
             />
             <div className="min-w-0">
               <p className="truncate text-[9px] font-semibold leading-tight">{name || t('dashboard.organization.branding.vignette_text.your_organization')}</p>
-              <span className="mt-0.5 inline-block rounded bg-white/10 px-1 text-[6px] font-bold uppercase tracking-wider text-white/70">
-                {plan || 'free'}
-              </span>
             </div>
           </div>
           <div className="mt-3 space-y-2">

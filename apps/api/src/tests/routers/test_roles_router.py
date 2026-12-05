@@ -49,9 +49,6 @@ def _mock_role_read(**overrides) -> RoleRead:
 class TestRolesRouter:
     async def test_create_role(self, client):
         with patch(
-            "src.security.features_utils.plan_check.get_deployment_mode",
-            return_value="ee",
-        ), patch(
             "src.routers.roles.create_role",
             new_callable=AsyncMock,
             return_value=_mock_role_read(),

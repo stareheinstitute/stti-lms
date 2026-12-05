@@ -63,9 +63,8 @@ async def _require_editor(ctx: ToolContext, _p: BaseModel) -> Optional[str]:
 
 
 async def _validate(ctx: ToolContext, doc: dict) -> dict:
-    caps = await service.plan_caps(ctx.db_session, ctx.org.id)
     try:
-        return validate_doc(doc, caps=service.caps_set(caps))
+        return validate_doc(doc)
     except DocError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -111,7 +110,6 @@ async def _get_page(ctx: ToolContext, p: GetPageParams) -> dict:
         "pages": [{"slug": x.slug or "home", "title": x.title, "published": x.published is not None} for x in pages],
         "theme": page.draft.get("theme"),
         "symbols": {k: v.get("name") for k, v in (page.draft.get("symbols") or {}).items()},
-        "caps": await service.plan_caps(db, ctx.org.id),
     }
     if page.review:
         out["unreviewed_changes"] = page.review.get("changes")
@@ -580,7 +578,7 @@ def _spec(name: str, description: str, params, tier: ActionTier, fn, title: str,
 
 
 SPECS: list[ToolSpec] = [
-    _spec("get_landing_page", "Read the organization's landing page draft: an outline of sections and elements with their ids, the theme, publish status, pages and plan limits. Pass node_id for one element in full, or full=true for the whole document.",
+    _spec("get_landing_page", "Read the organization's landing page draft: an outline of sections and elements with their ids, the theme, publish status and pages. Pass node_id for one element in full, or full=true for the whole document.",
           GetPageParams, ActionTier.READ, _get_page, "Read landing page"),
     _spec("get_landing_schema", "The landing page format: element types and their props, style keys, theme tokens, section specs, style presets and templates. Read it before designing.",
           SchemaParams, ActionTier.READ, _get_schema, "Landing page format"),

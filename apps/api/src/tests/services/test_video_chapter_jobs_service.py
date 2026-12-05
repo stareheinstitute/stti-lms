@@ -179,7 +179,7 @@ async def _set_plan(db, org, plan, *, v2=True):
     await db.commit()
 
 
-async def test_backfill_targets_only_paid_orgs_with_captions(monkeypatch, db, org, other_org, course, chapter, activity):
+async def test_backfill_targets_every_org_with_captions(monkeypatch, db, org, other_org, course, chapter, activity):
     _bind_session(monkeypatch, db)
     await _set_plan(db, org, "pro")
     await _set_plan(db, other_org, "free")
@@ -189,9 +189,9 @@ async def test_backfill_targets_only_paid_orgs_with_captions(monkeypatch, db, or
     other = await _add_video(db, other_org, course, "freeReady", meta={"captions": READY_EN})
     assert other.org_id == other_org.id
 
-    assert await jobs.backfill_targets() == ["paidReady"]
-    assert sorted(await jobs.backfill_targets(force=True)) == ["paidDone", "paidReady"]
-    assert await jobs.backfill_targets(org_slug="other-org") == []
+    assert sorted(await jobs.backfill_targets()) == ["freeReady", "paidReady"]
+    assert sorted(await jobs.backfill_targets(force=True)) == ["freeReady", "paidDone", "paidReady"]
+    assert await jobs.backfill_targets(org_slug="other-org") == ["freeReady"]
     assert await jobs.backfill_targets(org_slug="test-org") == ["paidReady"]
 
 

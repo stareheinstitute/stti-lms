@@ -52,8 +52,6 @@ _PATCH_CERT_CHECK = (
 _PATCH_TRACK = "src.services.courses.activities.assignments.track"
 _PATCH_DISPATCH = "src.services.courses.activities.assignments.dispatch_webhooks"
 
-_PATCH_LIMITS = "src.services.courses.activities.assignments.check_limits_with_usage"
-_PATCH_INCREASE = "src.services.courses.activities.assignments.increase_feature_usage"
 _PATCH_DISPATCH = "src.services.courses.activities.assignments.dispatch_webhooks"
 
 
@@ -130,9 +128,7 @@ class TestTokenAuthoring:
     ):
         token = _token(assignments=_assignments_rights(create=True))
         obj = _assignment_create_obj(org, course, chapter, activity)
-        with patch(_PATCH_LIMITS, new_callable=AsyncMock), \
-             patch(_PATCH_INCREASE, new_callable=AsyncMock):
-            result = await create_assignment(mock_request, obj, token, db)
+        result = await create_assignment(mock_request, obj, token, db)
         assert isinstance(result, AssignmentRead)
         assert result.title == "New Assignment"
 
@@ -141,10 +137,8 @@ class TestTokenAuthoring:
     ):
         token = _token(assignments=_assignments_rights(read=True))  # no create
         obj = _assignment_create_obj(org, course, chapter, activity)
-        with patch(_PATCH_LIMITS, new_callable=AsyncMock), \
-             patch(_PATCH_INCREASE, new_callable=AsyncMock):
-            with pytest.raises(HTTPException) as exc:
-                await create_assignment(mock_request, obj, token, db)
+        with pytest.raises(HTTPException) as exc:
+            await create_assignment(mock_request, obj, token, db)
         assert exc.value.status_code == 403
 
     async def test_token_with_no_assignments_bucket_is_forbidden(
@@ -153,10 +147,8 @@ class TestTokenAuthoring:
         # Token has other buckets but not `assignments` at all.
         token = _token(courses={"action_create": True})
         obj = _assignment_create_obj(org, course, chapter, activity)
-        with patch(_PATCH_LIMITS, new_callable=AsyncMock), \
-             patch(_PATCH_INCREASE, new_callable=AsyncMock):
-            with pytest.raises(HTTPException) as exc:
-                await create_assignment(mock_request, obj, token, db)
+        with pytest.raises(HTTPException) as exc:
+            await create_assignment(mock_request, obj, token, db)
         assert exc.value.status_code == 403
 
     async def test_cross_org_token_is_forbidden(
@@ -165,10 +157,8 @@ class TestTokenAuthoring:
         # Token belongs to org 2; the course lives in org 1 -> org boundary 403.
         token = _token(org_id=other_org.id, assignments=_assignments_rights(create=True))
         obj = _assignment_create_obj(org, course, chapter, activity)
-        with patch(_PATCH_LIMITS, new_callable=AsyncMock), \
-             patch(_PATCH_INCREASE, new_callable=AsyncMock):
-            with pytest.raises(HTTPException) as exc:
-                await create_assignment(mock_request, obj, token, db)
+        with pytest.raises(HTTPException) as exc:
+            await create_assignment(mock_request, obj, token, db)
         assert exc.value.status_code == 403
 
 

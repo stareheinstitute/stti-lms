@@ -22,8 +22,7 @@ def _signup_patches():
     stack = ExitStack()
     for target, kwargs in [
         ("src.services.users.users.validate_password_complexity", {"return_value": Mock(is_valid=True)}),
-        ("src.services.users.users.check_limits_with_usage", {}),
-        ("src.services.users.users.increase_feature_usage", {}),
+        ("src.services.users.users.check_feature_enabled", {}),
         ("src.services.users.users.track", {"new_callable": AsyncMock}),
         ("src.services.users.users.dispatch_webhooks", {"new_callable": AsyncMock}),
         ("src.services.users.users.send_account_creation_email", {}),

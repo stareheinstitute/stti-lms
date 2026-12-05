@@ -99,17 +99,15 @@ async def _context(request: Request, db_session: AsyncSession, org_id: int, curr
 
 
 async def _sending_context(request: Request, db_session: AsyncSession, org_id: int, current_user: Caller) -> tuple[Organization, User]:
-    """Checks before anything is mailed: the demo guard, the manager right,
-    a real member as the sender, and the free-tier account-age gate."""
+    """Checks before anything is mailed: the demo guard, the manager right and
+    a real member as the sender."""
     from src.services.demo.guards import require_not_demo_org
-    from src.services.security.account_age import enforce_free_tier_age_gate
 
     org, acting = await _context(request, db_session, org_id, current_user)
     await require_not_demo_org(org.id, db_session)
     sender = await db_session.get(User, acting) if acting else None
     if sender is None:
         raise HTTPException(status_code=403, detail="Invitations must come from a member")
-    await enforce_free_tier_age_gate(org.id, acting, db_session, action="invite members")
     return org, sender
 
 
@@ -127,9 +125,9 @@ async def _load(db_session: AsyncSession, org: Organization, invitation_uuid: st
 
 
 async def _lock_org(db_session: AsyncSession, org_id: int) -> None:
-    """Serialise capacity checks per org until the caller commits (SELECT ...
+    """Serialise invitation writes per org until the caller commits (SELECT ...
     FOR UPDATE on Postgres; SQLite ignores it and serialises writes anyway),
-    so two sends can't both pass the plan check and overshoot it."""
+    so two sends can't both create a pending invitation for one address."""
     await db_session.execute(select(Organization.id).where(Organization.id == org_id).with_for_update())
 
 
@@ -311,34 +309,6 @@ async def _pending_by_email(db_session: AsyncSession, org_id: int, emails: list[
     return {inv.email: inv for inv in rows}
 
 
-async def _seat_holders(db_session: AsyncSession, role_ids: set[int]) -> set[int]:
-    """Which of these role ids open the dashboard (count as admin seats)."""
-    if not role_ids:
-        return set()
-    roles = (await db_session.execute(select(Role).where(Role.id.in_(role_ids)))).scalars().all()  # type: ignore[attr-defined]
-    return {r.id for r in roles if policy.occupies_seat(r)}
-
-
-async def _plan_demand(
-    db_session: AsyncSession,
-    role: Role,
-    new_emails: list[str],
-    pending: dict[str, OrgInvitation],
-    members_to_update: list[UserOrganization],
-) -> tuple[int, int]:
-    """(new members, new admin seats) this send would add on top of what is
-    already used or pending."""
-    new_members = sum(1 for e in new_emails if e not in pending)
-    if not policy.occupies_seat(role):
-        return new_members, 0
-    seat_roles = await _seat_holders(
-        db_session, {i.role_id for i in pending.values() if i.role_id} | {m.role_id for m in members_to_update if m.role_id}
-    )
-    new_seats = sum(1 for e in new_emails if e not in pending or pending[e].role_id not in seat_roles)
-    new_seats += sum(1 for m in members_to_update if m.role_id not in seat_roles)
-    return new_members, new_seats
-
-
 def _batch_cap(count: int) -> None:
     from src.services.security.rate_limiting import INVITE_MAX_BATCH_SIZE
 
@@ -360,8 +330,8 @@ def _batch_cap(count: int) -> None:
 
 async def invitation_options(request: Request, db_session: AsyncSession, org_id: int, current_user: Caller) -> dict:
     """What the invite dialog offers this caller: the org's roles (which ones
-    they may grant, which take an admin seat, which an invite code may carry),
-    plan capacity and the expiry bounds."""
+    they may grant, which an invite code may carry)
+    and the expiry bounds."""
     org, _acting = await _context(request, db_session, org_id, current_user)
     roles = (await db_session.execute(
         select(Role).where(or_(Role.org_id.is_(None), Role.org_id == org.id)).order_by(Role.id)  # type: ignore[union-attr]
@@ -379,13 +349,11 @@ async def invitation_options(request: Request, db_session: AsyncSession, org_id:
             "is_global": role.org_id is None,
             "grantable": refusal is None,
             "refusal": refusal,
-            "occupies_seat": policy.occupies_seat(role),
             "code_allowed": policy.code_role_allowed(role, user_role) and refusal is None,
         })
     return {
         "roles": out,
         "default_role_id": policy.USER_ROLE_ID,
-        "capacity": await policy.capacity(db_session, org.id),
         "expiry": {"default_days": DEFAULT_EXPIRY_DAYS, "max_days": MAX_EXPIRY_DAYS},
         "max_batch_size": _max_batch(),
     }
@@ -398,8 +366,7 @@ def _max_batch() -> int:
 
 
 async def preview_invitations(request: Request, db_session: AsyncSession, org_id: int, body: InvitationPreview, current_user: Caller) -> dict:
-    """Who in this list is new, already invited or already a member, and
-    whether the plan has room. Membership in this org is shown to the org's
+    """Who in this list is new, already invited or already a member. Membership in this org is shown to the org's
     invitation managers only; whether an address has an account elsewhere is
     never revealed."""
     org, _acting = await _context(request, db_session, org_id, current_user)
@@ -412,17 +379,10 @@ async def preview_invitations(request: Request, db_session: AsyncSession, org_id
         status = "member" if email in members else "pending" if email in pending else "new"
         rows.append({"email": email, "status": status})
     rows.extend({"email": e, "status": "invalid"} for e in invalid)
-    new_emails = [e for e in valid if e not in members]
-    to_update = [members[e] for e in valid if e in members] if body.update_existing_members else []
-    new_members, new_seats = await _plan_demand(db_session, role, new_emails, pending, to_update)
-    cap = await policy.capacity(db_session, org.id)
     counts = {k: sum(1 for r in rows if r["status"] == k) for k in ("new", "pending", "member", "invalid")}
     return {
         "emails": rows,
         "counts": counts,
-        "capacity": cap,
-        "occupies_seat": policy.occupies_seat(role),
-        "blocked": policy.capacity_refusal(cap, new_members, new_seats),
     }
 
 
@@ -491,8 +451,6 @@ async def create_invitations(request: Request, db_session: AsyncSession, org_id:
     new_emails = [e for e in valid if e not in members]
     to_update = [members[e] for e in valid if e in members] if body.update_existing_members else []
 
-    new_members, new_seats = await _plan_demand(db_session, role, new_emails, pending, to_update)
-    await policy.check_capacity(db_session, org.id, new_members, new_seats)
     if new_emails:
         enforce_invite_rate_limit(org.id, sender.id, len(new_emails))
 
@@ -728,9 +686,6 @@ async def update_invitation(
         role = await policy.resolve_role(db_session, org, body.role_id, body.role_uuid)
         await policy.assert_can_grant_role(db_session, org, current_user, role)
         if role.id != inv.role_id:
-            if policy.occupies_seat(role) and not policy.occupies_seat(old_role):
-                await _lock_org(db_session, org.id)
-                await policy.check_capacity(db_session, org.id, 0, 1)
             changes["role"] = {"from": old_role.name if old_role else None, "to": role.name}
             inv.role_id = role.id
             # A link copied for the old settings stops working.
@@ -787,8 +742,8 @@ async def _rotate_and_send(
     if role is not None:
         await policy.assert_can_grant_role(db_session, org, current_user, role)
     if policy.effective_status(inv) == InvitationStatus.EXPIRED.value:
-        # Back to pending: it counts against the plan again, and only while
-        # no newer invitation is pending for the address (one per address).
+        # Back to pending only while no newer invitation is pending for the
+        # address (one per address).
         await _lock_org(db_session, org.id)
         await _expire_stale(db_session, org.id, commit=False)
         newer = (await db_session.execute(
@@ -804,7 +759,6 @@ async def _rotate_and_send(
                 "code": "INVITATION_SUPERSEDED",
                 "message": "A newer invitation is pending for this address. Send that one again instead.",
             })
-        await policy.check_capacity(db_session, org.id, 1, 1 if policy.occupies_seat(role) else 0)
     token, digest = policy.mint_token()
     await _transition(
         db_session, inv, (InvitationStatus.PENDING.value, InvitationStatus.EXPIRED.value),
@@ -960,4 +914,3 @@ async def revoke_by_email(request: Request, db_session: AsyncSession, org: Organ
     for inv in rows:
         await _revoke(request, db_session, org, inv, current_user)
     return bool(rows)
-

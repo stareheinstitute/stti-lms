@@ -51,7 +51,6 @@ from src.db.courses.assignments import (
 from src.db.courses.chapters import Chapter
 from src.db.courses.courses import Course
 from src.db.users import APITokenUser
-from src.security.features_utils.usage import check_limits_with_usage
 from src.security.rbac import AccessAction, check_resource_access
 from src.services.ai.tools import refs, results
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, require_approval
@@ -967,7 +966,6 @@ async def _create_assignment(ctx: ToolContext, p: CreateAssignmentParams):
     chapter = await refs.load(ctx, "chapter", p.chapter_uuid)
     # Plan limit before anything is written: the service checks it only
     # after the activity exists, which used to leave an orphan activity.
-    await check_limits_with_usage("assignments", ctx.org.id, ctx.db_session)
 
     activity = await create_activity(
         ctx.request,

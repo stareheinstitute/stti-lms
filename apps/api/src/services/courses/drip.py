@@ -49,8 +49,6 @@ from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
 from src.db.users import AnonymousUser
 from src.security.auth import resolve_acting_user_id
-from src.security.features_utils.plan_check import check_org_plan
-from src.security.features_utils.plans import FEATURE_PLAN_REQUIREMENTS
 from src.security.rbac import AccessAction, check_resource_access
 
 
@@ -428,11 +426,6 @@ async def update_drip_schedule(
     db_session: AsyncSession,
 ) -> DripScheduleRead:
     course = await _load_course_for_edit(request, course_uuid, current_user, db_session)
-
-    # Turning drip on (or editing an active schedule) needs the plan; turning
-    # it off never does, so a downgraded org can always release everything.
-    if schedule.settings.enabled:
-        await check_org_plan(course.org_id, FEATURE_PLAN_REQUIREMENTS["drip"], "Drip content", db_session)
 
     chapters_by_uuid: dict[str, Chapter] = {}
     if schedule.chapters:

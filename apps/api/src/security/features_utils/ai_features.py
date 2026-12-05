@@ -122,7 +122,7 @@ def resolve_ai_settings(config: Optional[dict], org_id: int = 0) -> dict:
     """
     from src.security.features_utils.resolve import resolve_feature
 
-    master = resolve_feature("ai", _obj(config), org_id)
+    master = resolve_feature("ai", _obj(config))
     switches = ai_feature_switches(config)
     toggle = ai_toggle(config)
     return {
@@ -210,7 +210,7 @@ def ai_feature_block(
     if include_master:
         from src.security.features_utils.resolve import resolve_feature
 
-        if not resolve_feature("ai", _obj(config), org_id)["enabled"]:
+        if not resolve_feature("ai", _obj(config))["enabled"]:
             return AIFeatureOff(AI_DISABLED, feature)
     if feature and not ai_feature_switches(config).get(feature, True):
         return AIFeatureOff(AI_FEATURE_DISABLED, feature)

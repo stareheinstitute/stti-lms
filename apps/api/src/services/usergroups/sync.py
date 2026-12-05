@@ -25,7 +25,6 @@ from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
 from src.services.usergroups.common import (
     MAX_DEPTH,
-    advanced_enabled,
     aware,
     group_settings,
     org_groups,
@@ -125,7 +124,7 @@ async def set_parent(db: AsyncSession, group: UserGroup, parent: Optional[UserGr
 # ── per-group steps ─────────────────────────────────────────────────────
 
 
-async def _sync_rule_sources(db: AsyncSession, group: UserGroup, members: set[int], advanced: bool) -> tuple[set[int], set[int]]:
+async def _sync_rule_sources(db: AsyncSession, group: UserGroup, members: set[int]) -> tuple[set[int], set[int]]:
     """Make the ``rule`` and ``domain`` reasons match the group's rules and
     auto-join domains."""
     rows = await rows_for(db, group.id)
@@ -138,20 +137,15 @@ async def _sync_rule_sources(db: AsyncSession, group: UserGroup, members: set[in
     # being unproven either (a self-hosted member until they verify).
     addable: dict[str, set[int]] = {}
     if group.kind in ("smart", "hybrid") and group.rules:
-        if not advanced:
-            # Below the plan the rules stop running; their members stay
-            # frozen until the plan comes back or the group turns manual.
+        try:
+            wanted["rule"] = await rules_mod.evaluate(db, group.org_id, group.rules, self_group_id=group.id, members=members)
+            if rules_mod.uses_email_domain(group.rules):
+                addable["rule"] = await rules_mod.evaluate(
+                    db, group.org_id, group.rules, self_group_id=group.id, members=members, proven_only=True
+                )
+        except HTTPException:
+            logger.warning("Group %s has invalid rules; leaving rule members as they are", group.id)
             wanted.pop("rule")
-        else:
-            try:
-                wanted["rule"] = await rules_mod.evaluate(db, group.org_id, group.rules, self_group_id=group.id, members=members)
-                if rules_mod.uses_email_domain(group.rules):
-                    addable["rule"] = await rules_mod.evaluate(
-                        db, group.org_id, group.rules, self_group_id=group.id, members=members, proven_only=True
-                    )
-            except HTTPException:
-                logger.warning("Group %s has invalid rules; leaving rule members as they are", group.id)
-                wanted.pop("rule")
     domains = set(group_settings(group)["auto_join_domains"])
     if domains:
         condition = {"type": "email_domain", "values": sorted(domains)}
@@ -250,7 +244,6 @@ async def sync_org(db: AsyncSession, org_id: int, now: Optional[datetime] = None
     groups = await org_groups(db, org_id)
     if not groups:
         return stats
-    advanced = await advanced_enabled(db, org_id)
     await apply_schedules(db, org_id, now, stats, request)
     await apply_expiry(db, org_id, now, stats, request)
     members = await org_member_ids(db, org_id)
@@ -258,7 +251,7 @@ async def sync_org(db: AsyncSession, org_id: int, now: Optional[datetime] = None
     for group in groups:
         if only_group_id is not None and group.id != only_group_id:
             continue
-        added, removed = await _sync_rule_sources(db, group, members, advanced)
+        added, removed = await _sync_rule_sources(db, group, members)
         if added or removed:
             details = {"added": sorted(added)[:100], "removed": sorted(removed)[:100],
                        "added_count": len(added), "removed_count": len(removed)}
@@ -274,16 +267,10 @@ async def sync_org(db: AsyncSession, org_id: int, now: Optional[datetime] = None
     await db.flush()
 
     # Nesting, deepest groups first so a grandchild reaches the grandparent
-    # in one pass. Nesting is a Pro feature: on a lower plan the inherited
-    # reasons are cleared (and come back when the plan does).
+    # in one pass.
     depths = depth_map(groups)
     for group in sorted(groups, key=lambda g: -depths.get(g.id, 0)):  # type: ignore[arg-type]
-        if advanced:
-            await recompute_inherited(db, group)
-        else:
-            for uid, row in (await rows_for(db, group.id)).items():
-                if "inherited" in sources_of(row):
-                    await remove_sources(db, group, uid, ["inherited"], row=row, lookup=False)
+        await recompute_inherited(db, group)
         await db.flush()
     await db.commit()
     return stats

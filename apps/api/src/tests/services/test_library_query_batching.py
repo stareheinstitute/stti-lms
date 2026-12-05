@@ -22,7 +22,6 @@ from src.db.resource_authors import (
     ResourceAuthorshipStatusEnum,
 )
 from src.db.users import AnonymousUser
-from src.security.features_utils.plan_check import get_org_plan
 from src.security.rbac.resource_access import ResourceAccessChecker
 from src.services.folders import folders as folders_service
 from src.services.folders.folders import add_org_root_content, get_org_root_items
@@ -198,28 +197,6 @@ async def test_add_to_root_returns_none_when_the_item_is_hidden(db, org, admin_u
          patch.object(folders_service, "_authors_item", new_callable=AsyncMock, return_value=True), \
          patch.object(folders_service, "_require_resource_in_org", new_callable=AsyncMock):
         assert await add_org_root_content(mock_request, org.id, "media_gone", admin_user, db) is None
-
-
-@pytest.mark.asyncio
-async def test_org_plan_reuses_the_config_the_request_already_loaded(db, org):
-    db.add(OrganizationConfig(
-        org_id=org.id, config={"config_version": "2.0", "plan": "pro"},
-        creation_date=_now(), update_date=_now(),
-    ))
-    await db.commit()
-    await get_session_org_config(db, org.id)
-
-    with _statements(db) as statements:
-        plan = await get_org_plan(org.id, db)
-
-    assert plan == "pro"
-    assert statements == []
-
-
-@pytest.mark.asyncio
-async def test_org_plan_without_config_is_free(db, org):
-    # A missing config row reads as the free plan (logged), not a 404.
-    assert await get_org_plan(org.id, db) == "free"
 
 
 @pytest.mark.asyncio

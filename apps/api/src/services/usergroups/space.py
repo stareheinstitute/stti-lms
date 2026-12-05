@@ -28,14 +28,12 @@ from src.db.usergroups import UserGroup
 from src.services.usergroups.access import describe_resources, granting_uuids
 from src.services.usergroups.common import (
     actor_id,
-    advanced_enabled,
     capabilities_for,
     group_settings,
     iso,
     load_group,
     load_group_by_uuid,
     record,
-    require_advanced,
     require_group_access,
     require_person,
 )
@@ -81,7 +79,7 @@ async def space(request: Request, db: AsyncSession, user: Any, org_id: int, shor
         UserGroupUser.usergroup_id == group.id, UserGroupUser.user_id == uid))).first() is not None
     caps = await capabilities_for(request, db, user, group)
     staff = caps["role"] in ("admin", "manager")
-    if not staff and (not member or not settings["space_enabled"] or not await advanced_enabled(db, org_id)):
+    if not staff and (not member or not settings["space_enabled"]):
         raise _not_found()
     uuids = await granting_uuids(db, await _ancestors_and_self(db, group))
     info = await describe_resources(db, org_id, uuids)
@@ -115,7 +113,6 @@ class AnnouncementBody(BaseModel):
 async def post_announcement(request: Request, db: AsyncSession, user: Any, group_id: int, body: AnnouncementBody) -> dict:
     group = await load_group(db, group_id)
     role = await require_group_access(request, db, user, group, "post")
-    await require_advanced(db, group.org_id, "Group messaging")
     a = UserGroupAnnouncement(announcement_uuid=f"groupannouncement_{uuid4()}", usergroup_id=group.id, org_id=group.org_id,
                               author_id=actor_id(user), title=body.title.strip(), body=body.body.strip(), pinned=body.pinned)
     db.add(a)
@@ -184,7 +181,6 @@ class MessageBody(BaseModel):
 async def message_group(request: Request, db: AsyncSession, user: Any, group_id: int, body: MessageBody) -> dict:
     group = await load_group(db, group_id)
     role = await require_group_access(request, db, user, group, "post")
-    await require_advanced(db, group.org_id, "Group messaging")
     return await email_group(request, db, user, group, body.subject.strip(), body.body.strip(), role=role)
 
 
@@ -192,5 +188,4 @@ async def send_digest(request: Request, db: AsyncSession, user: Any, group_id: i
     """Manager digests are not available yet (501)."""
     group = await load_group(db, group_id)
     await require_group_access(request, db, user, group, "progress")
-    await require_advanced(db, group.org_id, "Manager digests")
     raise HTTPException(status_code=501, detail="Manager digests are not available yet")

@@ -5,7 +5,7 @@ caller names. Settings are typed sections, so an unknown key is an error
 instead of a silent "updated", colours must be colours, and links must be
 http(s). Some settings stay out of reach on purpose: AI app connections,
 sign-in methods, two-factor policy, custom domains, page scripts, payments
-and the plan change only from the dashboard. Changing settings is for org
+change only from the dashboard. Changing settings is for org
 admins, as on the HTTP settings routes.
 """
 
@@ -155,12 +155,6 @@ def _signup_mode(cfg: dict) -> str:
     return "invite_only" if mode == "inviteOnly" else "open"
 
 
-def _plan(cfg: dict) -> str:
-    if _is_v2(cfg):
-        return cfg.get("plan", "free")
-    return _obj(cfg.get("cloud")).get("plan", "free")
-
-
 async def _config(ctx: ToolContext) -> dict:
     row = (
         await ctx.db_session.execute(
@@ -221,7 +215,7 @@ async def _get_org_settings(ctx: ToolContext, _p: GetOrgSettingsParams):
     org = await get_organization_by_slug(ctx.request, ctx.org.slug, ctx.db_session, ctx.user)
     cfg = await _config(ctx)
     general = _general(cfg)
-    resolved = resolve_all_features(cfg, ctx.org.id)
+    resolved = resolve_all_features(cfg)
     base = await refs.web_base(ctx)
     socials = _obj(org.socials)
     links = _obj(org.links)
@@ -240,7 +234,6 @@ async def _get_org_settings(ctx: ToolContext, _p: GetOrgSettingsParams):
             "socials": {k: v for k, v in socials.items() if isinstance(v, str) and v},
             "links": [{"label": k, "url": v} for k, v in links.items() if isinstance(v, str)][:20],
         },
-        "plan": _plan(cfg),
         "signup": {"mode": _signup_mode(cfg)},
         "ai": _ai_state(cfg, ctx.org.id),
         "features": {
@@ -282,7 +275,7 @@ async def _get_org_settings(ctx: ToolContext, _p: GetOrgSettingsParams):
         },
         "not_editable_here": (
             "AI app connections, sign-in methods, two-factor policy, custom domains, "
-            "page scripts, payments and the plan change only in the dashboard."
+            "page scripts and payments change only in the dashboard."
         ),
         "settings_url": await _settings_url(ctx),
     }
@@ -416,7 +409,7 @@ class BrandingSettings(_Strict):
     font: FontName | None = Field(None, description="One of the offered fonts; empty string for the default.")
     footer_text: str | None = Field(None, max_length=200, description="Text in the page footer.")
     default_language: str | None = Field(None, min_length=2, max_length=10, description="UI language code, e.g. 'en'.")
-    watermark: bool | None = Field(None, description="Show the STTI Hub watermark (required on the free plan).")
+    watermark: bool | None = Field(None, description="Show the STTI Hub watermark.")
     email_sender_name: str | None = Field(
         None, max_length=64, description="Display name on email sent for the organization."
     )

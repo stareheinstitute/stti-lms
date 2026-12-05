@@ -12,8 +12,6 @@ Security model, in one place:
 - Invite codes only carry roles that can do no more than the built-in User
   role (no management, dashboard or content write rights): anyone holding the
   code could otherwise claim it.
-- Plan capacity counts pending invitations: the member cap on the free plan
-  (paid plans may go over), admin seats for roles that open the dashboard.
 """
 
 import hashlib
@@ -191,8 +189,8 @@ def rights_within(granted, held) -> bool:
     return True
 
 
-def occupies_seat(role: Optional[Role]) -> bool:
-    """An admin seat is a role that opens the dashboard (as in plan usage)."""
+def opens_dashboard(role: Optional[Role]) -> bool:
+    """Whether the role grants access to the dashboard."""
     if role is None:
         return False
     dashboard = rights_dict(role.rights).get("dashboard")
@@ -204,7 +202,7 @@ def has_management_rights(role: Optional[Role]) -> bool:
     roles or the organization itself."""
     if role is None:
         return False
-    if role.id in ADMIN_OR_MAINTAINER_ROLE_IDS or occupies_seat(role):
+    if role.id in ADMIN_OR_MAINTAINER_ROLE_IDS or opens_dashboard(role):
         return True
     rights = rights_dict(role.rights)
     for bucket in _MANAGEMENT_BUCKETS:
@@ -368,11 +366,6 @@ async def validate_targets(
     return groups, courses
 
 
-# ---------------------------------------------------------------------------
-# Plan capacity
-# ---------------------------------------------------------------------------
-
-
 async def pending_invitations(db_session: AsyncSession, org_id: int) -> list[OrgInvitation]:
     return list((await db_session.execute(
         select(OrgInvitation).where(
@@ -381,85 +374,3 @@ async def pending_invitations(db_session: AsyncSession, org_id: int) -> list[Org
             OrgInvitation.expires_at > utcnow(),
         )
     )).scalars().all())
-
-
-async def capacity(db_session: AsyncSession, org_id: int) -> dict:
-    """Members and admin seats: used, pending, and the plan limit (None when
-    the plan has none or the deployment isn't SaaS)."""
-    from src.security.features_utils.plans import get_plan_limit
-    from src.security.features_utils.resolve import resolve_feature
-    from src.security.features_utils.usage import (
-        _get_actual_admin_seat_count,
-        _get_actual_member_count,
-        _get_org_config,
-        _get_org_plan,
-        _is_non_saas,
-    )
-
-    pending = await pending_invitations(db_session, org_id)
-    role_ids = {inv.role_id for inv in pending if inv.role_id}
-    roles = {}
-    if role_ids:
-        roles = {r.id: r for r in (await db_session.execute(select(Role).where(Role.id.in_(role_ids)))).scalars().all()}  # type: ignore[attr-defined]
-    pending_seats = sum(1 for inv in pending if occupies_seat(roles.get(inv.role_id)))
-
-    plan = None
-    member_limit = seat_limit = None
-    if not _is_non_saas():
-        config = await _get_org_config(org_id, db_session)
-        if config is not None:
-            plan = _get_org_plan(config)
-            resolved = resolve_feature("members", config.config or {}, org_id)
-            # Members switched off: no one may be added (limit 0 refuses all).
-            # Otherwise only the free plan caps members; paid plans may go
-            # over (billing tracks the overage), as they always could.
-            if not resolved["enabled"]:
-                member_limit = 0
-            elif plan == "free":
-                member_limit = resolved["limit"] or None
-            seat_limit = get_plan_limit(plan, "admin_seats") or None
-    return {
-        "plan": plan,
-        "members": {
-            "limit": member_limit,
-            "used": await _get_actual_member_count(org_id, db_session),
-            "pending": len(pending),
-        },
-        "admin_seats": {
-            "limit": seat_limit,
-            "used": await _get_actual_admin_seat_count(org_id, db_session),
-            "pending": pending_seats,
-        },
-    }
-
-
-def capacity_refusal(cap: dict, new_members: int, new_seats: int) -> Optional[dict]:
-    """The 403 detail when adding these would pass a plan limit, else None."""
-    from src.security.features_utils.usage import _limit_detail
-
-    for key, feature, code, extra in (
-        ("members", "members", "MEMBER_LIMIT_REACHED", new_members),
-        ("admin_seats", "admin_seats", "ADMIN_SEAT_LIMIT_REACHED", new_seats),
-    ):
-        bucket = cap[key]
-        limit = bucket["limit"]
-        if limit is None or extra <= 0:
-            continue
-        if bucket["used"] + bucket["pending"] + extra > limit:
-            return {
-                "code": code,
-                "message": _limit_detail(feature, limit),
-                "limit": limit,
-                "used": bucket["used"],
-                "pending": bucket["pending"],
-                "requested": extra,
-            }
-    return None
-
-
-async def check_capacity(db_session: AsyncSession, org_id: int, new_members: int, new_seats: int) -> dict:
-    cap = await capacity(db_session, org_id)
-    refusal = capacity_refusal(cap, new_members, new_seats)
-    if refusal:
-        raise HTTPException(status_code=403, detail=refusal)
-    return cap

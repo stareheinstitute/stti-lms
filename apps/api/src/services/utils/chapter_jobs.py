@@ -172,27 +172,19 @@ async def generate_activity_chapters(activity_uuid: str, *, force: bool = False)
 
 
 async def backfill_targets(*, org_slug: Optional[str] = None, force: bool = False) -> list[str]:
-    """Hosted videos in organizations on a paid plan that have ready captions but
-    no ready chapters (or every captioned one with ``force``)."""
-    from src.security.features_utils.plans import is_paying_plan
-    from src.security.features_utils.usage import _plan_from_config_dict
+    """Hosted videos that have ready captions but no ready chapters (or every
+    captioned one with ``force``)."""
 
     async with _async_session_factory() as db:
-        query = (
-            select(Activity, OrganizationConfig)
-            .join(OrganizationConfig, OrganizationConfig.org_id == Activity.org_id)
-            .where(Activity.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED)
-        )
+        query = select(Activity).where(Activity.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED)
         if org_slug:
             query = query.join(Organization, Organization.id == Activity.org_id).where(
                 Organization.slug == org_slug
             )
-        rows = (await db.execute(query)).all()
+        rows = (await db.execute(query)).scalars().all()
 
     targets: list[str] = []
-    for activity, org_config in rows:
-        if not is_paying_plan(_plan_from_config_dict(org_config.config or {})):
-            continue
+    for activity in rows:
         meta = activity.extra_metadata or {}
         if not pick_caption_language(meta.get("captions") or {}):
             continue

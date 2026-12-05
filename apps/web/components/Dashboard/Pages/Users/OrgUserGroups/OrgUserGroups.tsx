@@ -270,7 +270,6 @@ function GroupList({ onOpen }: { onOpen: (_id: number) => void }) {
       <CreateGroupDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
-        features={data?.features}
         groups={groups}
         onCreated={(id) => onOpen(id)}
       />

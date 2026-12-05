@@ -12,8 +12,7 @@ from src.security.features_utils.resolve import resolve_feature
 
 
 def test_messaging_is_available_without_the_enterprise_edition():
-    with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="oss"):
-        messaging = resolve_feature("messaging", {}, 1)
+    messaging = resolve_feature("messaging", {})
 
     assert messaging["available"] is True
     assert messaging["enabled"] is True
@@ -22,15 +21,13 @@ def test_messaging_is_available_without_the_enterprise_edition():
 def test_an_admin_can_still_switch_messaging_off():
     config = {"config_version": "2.0", "admin_toggles": {"messaging": {"org_disabled": True}}}
 
-    with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="oss"):
-        messaging = resolve_feature("messaging", config, 1)
+    messaging = resolve_feature("messaging", config)
 
     assert messaging["enabled"] is False
 
 
 def test_single_sign_on_stays_off_because_its_code_is_not_included():
-    with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="oss"):
-        sso = resolve_feature("sso", {}, 1)
+    sso = resolve_feature("sso", {})
 
     assert sso["available"] is False
 

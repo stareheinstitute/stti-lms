@@ -24,7 +24,6 @@ import {
   inviteTokenFrom,
   invitePeekOutcome,
   isMalformedInviteParam,
-  isMemberLimitError,
   isOrgMember,
 } from "../lib/auth/signup.ts";
 import { isInviteSignupPath, signupHrefFor } from "../lib/auth/nextParam.ts";
@@ -232,16 +231,6 @@ describe("copy link", () => {
 });
 
 describe("invitee errors", () => {
-  test("a full org gets invitee wording, whatever the MEMBER_LIMIT variant", () => {
-    expect(isMemberLimitError({ code: "MEMBER_LIMIT_REACHED" })).toBe(true);
-    expect(isMemberLimitError({ code: "MEMBER_LIMIT_REACHED_INVITEE" })).toBe(true);
-    expect(isMemberLimitError({ code: "ADMIN_SEAT_LIMIT_REACHED" })).toBe(false);
-    expect(isMemberLimitError("Usage Limit has been reached for Members")).toBe(false);
-    for (const p of ["../app/auth/signup/InviteLinkSignup.tsx", "../app/auth/callback/google/page.tsx"]) {
-      expect(read(p)).toContain("t('auth.invite_link.org_full')");
-    }
-  });
-
   test("the plain-string invite-only refusal is translated", () => {
     const t = (k) => `T:${k}`;
     expect(getErrorMessage("You need an invite to join this organization", "x", t)).toBe("T:auth.errors.invite_required");
@@ -332,7 +321,6 @@ describe("i18n", () => {
     "invite_link.retry_desc",
     "invite_link.try_again",
     "invite_link.verify_desc",
-    "invite_link.org_full",
     "invited_by_email_cta",
     "use_invite_code_instead",
     "password_reset_done",

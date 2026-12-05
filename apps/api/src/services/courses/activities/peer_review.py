@@ -157,7 +157,7 @@ async def feature_available(db: AsyncSession, org_id: int) -> bool:
 
     row = await get_session_org_config(db, org_id)
     config = (row.config if row is not None else None) or {}
-    return bool(resolve_feature(FEATURE, config, org_id)["enabled"])
+    return bool(resolve_feature(FEATURE, config)["enabled"])
 
 
 async def _require_feature(db: AsyncSession, org_id: int) -> None:

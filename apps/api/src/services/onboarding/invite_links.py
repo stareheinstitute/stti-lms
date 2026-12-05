@@ -24,7 +24,6 @@ Redis, still work until they expire.
 import hashlib
 import json
 import logging
-from contextlib import contextmanager
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -305,11 +304,10 @@ async def signup_with_invite_link(request: Request, db_session: AsyncSession, bo
             password=body.password,
             custom_fields=body.custom_fields,
         )
-        with _invitee_wording():
-            user = await create_user(
-                request, db_session, AnonymousUser(), user_object, org.id,
-                signup_provider="invite_link", email_verified_by_link=True,
-            )
+        user = await create_user(
+            request, db_session, AnonymousUser(), user_object, org.id,
+            signup_provider="invite_link", email_verified_by_link=True,
+        )
         await _add_to_invite_group(request, db_session, r, invite, org, user.id)
         _consume(r, digest, invite_key, invite)
     finally:
@@ -365,20 +363,6 @@ async def _prove_inbox(db_session: AsyncSession, user: User) -> None:
     user.email_verified_at = datetime.now(timezone.utc).isoformat()
     db_session.add(user)
     await db_session.commit()
-
-
-@contextmanager
-def _invitee_wording():
-    """A full org refuses the invitee in their words, not the admin's."""
-    from src.services.orgs.invitations.apply import invitee_limit_refusal
-
-    try:
-        yield
-    except HTTPException as exc:
-        refusal = invitee_limit_refusal(exc)
-        if refusal is exc:
-            raise
-        raise refusal from exc
 
 
 def _optional_claim(digest: str):
@@ -440,11 +424,10 @@ async def _signup_with_db_invitation(request: Request, db_session: AsyncSession,
                 next_path=f"/signup?invite={body.token}", invited_org_id=org.id,
             )
             return {"email": inv.email, "org": _public_org(org), "verification_required": True}
-        with _invitee_wording():
-            created = await create_user(
-                request, db_session, AnonymousUser(), user_object, org.id,
-                signup_provider="invite_link", email_verified_by_link=True, keep_invitations=True,
-            )
+        created = await create_user(
+            request, db_session, AnonymousUser(), user_object, org.id,
+            signup_provider="invite_link", email_verified_by_link=True, keep_invitations=True,
+        )
         user = await db_session.get(User, created.id)
         try:
             await accept_invitation(
@@ -463,7 +446,6 @@ async def _signup_with_db_invitation(request: Request, db_session: AsyncSession,
 
 async def _undo_membership(db_session: AsyncSession, user_id: int, org_id: int) -> None:
     from src.routers.users import _invalidate_session_cache
-    from src.security.features_utils.usage import decrease_feature_usage
 
     membership = (await db_session.execute(
         select(UserOrganization).where(UserOrganization.user_id == user_id, UserOrganization.org_id == org_id)
@@ -472,7 +454,6 @@ async def _undo_membership(db_session: AsyncSession, user_id: int, org_id: int) 
         return
     await db_session.delete(membership)
     await db_session.commit()
-    await decrease_feature_usage("members", org_id, db_session)
     _invalidate_session_cache(user_id)
 
 

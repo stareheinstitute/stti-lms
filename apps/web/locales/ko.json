@@ -830,8 +830,7 @@
       "accepted_desc": "{{org}}(으)로 이동하려면 로그인하세요.",
       "retry_title": "초대를 불러오지 못했습니다",
       "retry_desc": "연결을 확인하고 다시 시도하세요. 초대 링크는 아직 유효합니다.",
-      "try_again": "다시 시도",
-      "org_full": "이 조직은 지금 정원이 찼습니다. 관리자에게 자리를 마련해 달라고 요청하세요."
+      "try_again": "다시 시도"
     },
     "login_failed_reset_password": "비밀번호 재설정",
     "login_failed_email_link": "로그인 링크를 이메일로 받기",
@@ -5608,7 +5607,6 @@
       "no_courses": "아직 코스가 없습니다",
       "create_course_placeholder": "코스를 생성하여 콘텐츠를 추가해 보세요",
       "no_courses_available": "이용 가능한 코스가 아직 없습니다",
-      "limit_reached": "코스 제한 도달 ({{limit}})",
       "publishing": "코스 게시 중...",
       "unpublishing": "코스 게시 취소 중...",
       "published_success": "코스가 성공적으로 게시되었습니다",
@@ -6961,8 +6959,6 @@
           "title": "커뮤니티 기여",
           "description": "학습자가 위키처럼 이 코스를 개선하게 해 보세요. 페이지에서 바로 수정을 제안하거나 피드백을 남기고, 내가 검토하며, 수락된 수정에는 모두 기여자 이름이 표시돼요.",
           "enable": "커뮤니티 기여 켜기",
-          "plan_required": "커뮤니티 기여는 Standard 플랜 이상에서 사용할 수 있어요.",
-          "see_plans": "플랜 보기",
           "audience": "기여할 수 있는 사람",
           "suggestions": "수정 제안",
           "suggestions_hint": "기여자는 학습자 페이지에서 텍스트와 블록을 수정하고 변경 사항을 검토 요청으로 보낼 수 있어요.",
@@ -9740,7 +9736,6 @@
           "select_user": "{{name}} 선택",
           "sort_joined": "가입일순 정렬",
           "stats": {
-            "active_month": "이번 달 활동",
             "groups": "사용자 그룹",
             "members": "멤버",
             "pending_invites": "대기 중인 초대",
@@ -10225,7 +10220,6 @@
           },
           "custom_roles": "맞춤 역할",
           "custom_description": "이 조직에서 정의한 맞춤 역할이에요.",
-          "admin_seat": "관리자 좌석",
           "refusal_admin_only": "이 역할로 초대하는 것은 관리자만 할 수 있어요.",
           "refusal_above": "이 역할에는 내 역할에 없는 권한이 있어요.",
           "refusal_code": "초대 코드로는 사람을 관리하거나 대시보드에 접근하는 역할을 부여할 수 없어요."
@@ -10248,15 +10242,6 @@
           "and": ", ",
           "updated_one": "기존 멤버 {{count}}명도 업데이트돼요.",
           "updated_other": "기존 멤버 {{count}}명도 업데이트돼요."
-        },
-        "capacity": {
-          "members": "멤버",
-          "admin_seats": "관리자 좌석",
-          "of": "{{count}} / {{limit}}",
-          "pending_note_one": "대기 중인 초대 {{count}}개 포함",
-          "pending_note_other": "대기 중인 초대 {{count}}개 포함",
-          "members_blocked": "현재 플랜은 대기 중인 초대를 포함해 멤버 {{limit}}명까지 가능해요. 더 초대하려면 업그레이드하거나 일부 초대를 취소하세요.",
-          "seats_blocked": "현재 플랜은 대기 중인 초대를 포함해 관리자 좌석 {{limit}}개까지 가능해요. 학습자 역할을 선택하거나 업그레이드해 관리자를 늘리세요."
         },
         "results": {
           "status": {
@@ -23149,10 +23134,6 @@
       "title": "세션이 만료되었습니다",
       "description": "로그아웃되었거나 로그인 정보를 갱신해야 합니다. 다시 로그인하면 접근 권한이 복원됩니다."
     },
-    "plan_limit": {
-      "title": "플랜 업그레이드가 필요합니다",
-      "description": "사용하려는 기능이 현재 플랜에 포함되어 있지 않거나 조직에서 꺼져 있습니다. 업그레이드하거나 활성화하면 사용할 수 있습니다."
-    },
     "permission": {
       "title": "접근 권한이 없습니다",
       "description": "계정에 이 페이지나 작업에 대한 권한이 없습니다. 권한이 필요하다고 생각되면 조직 관리자에게 접근 권한을 요청하세요."
@@ -27909,7 +27890,6 @@
       "no_offer": "오퍼에 연결되지 않음",
       "nothing": "이 요소에는 편집할 콘텐츠가 없습니다. 스타일 탭을 사용하세요.",
       "newsletter_unavailable": "이 조직에서는 뉴스레터를 사용할 수 없습니다.",
-      "custom_code_plan": "사용자 지정 코드는 Pro 플랜 이상에서 사용할 수 있습니다.",
       "custom_code_note": "샌드박스 프레임에 표시됩니다. 스크립트는 실행되지 않으며, 안전하지 않은 태그는 저장 시 제거됩니다."
     },
     "defaults": {
@@ -27993,7 +27973,6 @@
       "sections": "섹션",
       "elements": "요소",
       "sections_hint": "미리 만든 섹션을 페이지로 끌어다 놓거나 클릭해서 추가하세요.",
-      "pro_only": "Pro 플랜 필요",
       "designed": "디자인됨",
       "saved": "저장됨",
       "designed_from": "템플릿 섹션",
@@ -31427,8 +31406,7 @@
       "home": "홈페이지 초안 대체",
       "home_hint": "현재 초안은 기록에 남아 있어 언제든 복원할 수 있습니다.",
       "new_page": "새 페이지로 만들기",
-      "new_page_hint": "/p/about처럼 고유한 주소에 페이지를 추가합니다.",
-      "new_page_plan": "추가 페이지는 Standard 요금제 이상에서 사용할 수 있습니다."
+      "new_page_hint": "/p/about처럼 고유한 주소에 페이지를 추가합니다."
     },
     "home_card": {
       "design_title": "홈페이지 디자인하기",
@@ -31533,7 +31511,6 @@
       "people": "멤버",
       "integrations": "연동",
       "newsletter": "뉴스레터",
-      "plan": "요금제 및 사용량",
       "automation": "Atlas 에이전트"
     },
     "category_hints": {
@@ -31549,7 +31526,6 @@
       "people": "새 멤버, 승인 대기 중인 가입, 가입 요청입니다.",
       "integrations": "CRM 연결과 동기화 오류입니다.",
       "newsletter": "캠페인 발송, 일시중지, 반송 알림입니다.",
-      "plan": "요금제 한도, 체험 종료, AI 크레딧, 결제입니다.",
       "automation": "예약된 Atlas 에이전트 실행입니다."
     },
     "types": {
@@ -31597,15 +31573,9 @@
       "newsletter_sent": "캠페인 발송됨",
       "newsletter_paused": "캠페인 일시중지됨",
       "newsletter_bounces": "높은 반송률",
-      "plan_limit_near": "요금제 한도",
-      "poc_ending": "체험 종료 임박",
-      "ai_credits_low": "AI 크레딧 부족",
-      "org_payment_failed": "구독 결제 실패",
       "agent_run_finished": "에이전트 실행 완료",
       "agent_run_failed": "에이전트 실행 실패",
       "trial_ending": "체험 종료 예정",
-      "plan_downgraded": "무료 플랜으로 변경됨",
-      "plan_restored": "플랜 복원됨",
       "payments_checkout_failing": "결제 실패",
       "invitation_accepted": "초대 수락됨",
       "peer_review_received": "동료 피드백을 받았습니다",
@@ -31668,15 +31638,9 @@
       "newsletter_sent": "캠페인 발송됨: {{campaign}}",
       "newsletter_paused": "캠페인 일시중지됨: {{campaign}}",
       "newsletter_bounces": "{{campaign}}의 반송률이 높아요",
-      "plan_limit_near": "요금제 한도에 가까워졌어요: {{limit}}",
-      "poc_ending": "체험이 {{days}}일 후 종료돼요",
-      "ai_credits_low": "AI 크레딧이 부족해요 ({{remaining}} 남음)",
-      "org_payment_failed": "구독 결제에 실패했어요",
       "agent_run_finished": "{{agent}}의 예약 실행이 끝났어요",
       "agent_run_failed": "{{agent}}의 예약 실행에 실패했어요",
       "trial_ending": "{{plan}} 체험이 {{days}}일 후 종료됩니다",
-      "plan_downgraded": "이제 무료 플랜을 사용 중입니다. 삭제된 것은 없습니다",
-      "plan_restored": "{{plan}}에 다시 오신 것을 환영합니다",
       "payments_checkout_failing": "지금 학습자가 구매할 수 없습니다 (실패한 결제 {{count}}건)",
       "invitation_accepted": "{{actor}}님이 초대를 수락했어요",
       "peer_review_received": "{{assignment}}에 새 동료 피드백이 있습니다",
@@ -31820,8 +31784,6 @@
       "summary": "전송 {{sent}} · 이미 초대됨 {{skipped}} · 전송 안 됨 {{failed}}",
       "sent_toast": "보낸 초대: {{count}}",
       "failed": "초대를 보내지 못했습니다.",
-      "gated": "새 무료 아카데미는 첫 주가 지나면 초대 이메일을 보낼 수 있습니다(스팸 방지). 그동안 참여 링크를 공유하세요.",
-      "gated_until": "새 무료 아카데미의 초대 이메일은 {{date}}에 열립니다(스팸 방지). 그동안 참여 링크를 공유하세요.",
       "use_link": "참여 링크 사용",
       "count_one": "이메일: {{count}}",
       "count_other": "이메일: {{count}}",

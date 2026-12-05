@@ -59,16 +59,12 @@ def registry():
 @pytest.fixture(autouse=True)
 def quiet_services():
     """Keep plan counters, webhooks, audit rows, storage and links local."""
-    with patch(f"{SVC}.check_limits_with_usage", new=AsyncMock()), \
-            patch.object(assignments, "check_limits_with_usage", new=AsyncMock()), \
-            patch(f"{SVC}.increase_feature_usage", new=AsyncMock()), \
-            patch(f"{SVC}.decrease_feature_usage", new=AsyncMock()), \
-            patch(f"{SVC}.dispatch_webhooks", new=AsyncMock()), \
-            patch(f"{SVC}.record_audit_event", new=AsyncMock()), \
-            patch(f"{SVC}.check_course_completion_and_create_certificate", new=AsyncMock()), \
-            patch(f"{SVC}.are_course_assignments_passed", new=AsyncMock(return_value=True)), \
-            patch("src.services.courses.transfer.storage_utils.delete_storage_directory"), \
-            patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
+    with patch(f"{SVC}.dispatch_webhooks", new=AsyncMock()), \
+         patch(f"{SVC}.record_audit_event", new=AsyncMock()), \
+         patch(f"{SVC}.check_course_completion_and_create_certificate", new=AsyncMock()), \
+         patch(f"{SVC}.are_course_assignments_passed", new=AsyncMock(return_value=True)), \
+         patch("src.services.courses.transfer.storage_utils.delete_storage_directory"), \
+         patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
         yield
 
 

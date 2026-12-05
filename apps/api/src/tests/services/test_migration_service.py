@@ -470,7 +470,7 @@ async def test_create_course_from_migration_success_and_failure(monkeypatch, tmp
         AsyncMock(return_value=SimpleNamespace(config={})),
     )
     monkeypatch.setattr(
-        "src.security.features_utils.usage.check_limits_with_usage", AsyncMock()
+        "src.security.features_utils.usage.check_feature_enabled", AsyncMock()
     )
 
     temp_id = str(uuid4())

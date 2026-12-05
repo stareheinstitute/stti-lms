@@ -88,8 +88,6 @@ def side_effects():
     with ExitStack() as stack:
         for target in (
             "src.services.orgs.users.dispatch_webhooks",
-            "src.services.orgs.users.decrease_feature_usage",
-            "src.services.orgs.users.enforce_admin_seat_limit_for_role_change",
         ):
             stack.enter_context(patch(target, new_callable=AsyncMock))
         stack.enter_context(patch("src.routers.users._invalidate_session_cache"))

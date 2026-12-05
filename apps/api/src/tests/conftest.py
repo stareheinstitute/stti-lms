@@ -722,20 +722,16 @@ def ai_credit_spy():
         spy.refunded.append((org_id, amount))
         return 0
 
-    def up_to(org_id, amount, limits=None):
+    def charge(org_id, amount):
         spy.extra.append((org_id, amount))
         return amount
-
-    async def limits(org_id, db_session):
-        return {"base": 0, "extra": 0, "unlimited": True}
 
     async def ledger(meter):
         spy.settled.append(meter)
 
     with patch("src.security.features_utils.usage.reserve_ai_credit", reserve), \
+         patch("src.security.features_utils.usage.charge_ai_credits", charge), \
          patch("src.security.features_utils.usage.refund_ai_credit", refund), \
-         patch("src.security.features_utils.usage.charge_ai_credit_up_to", up_to), \
-         patch("src.security.features_utils.usage.ai_credit_limits", limits), \
          patch("src.services.ai.metering._write_ledger", ledger), \
          patch("src.services.ai.metering._take_lock", lambda key: None), \
          patch("src.services.ai.metering._forget_lock", lambda key: None):

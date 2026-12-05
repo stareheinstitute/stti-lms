@@ -4,15 +4,6 @@ import type { LandingDoc, LandingNode } from '@components/LandingPages/model/typ
 
 // Landing page builder API (apps/api/src/routers/landing.py).
 
-export interface LandingCaps {
-  plan: string
-  custom_code: boolean
-  extra_pages: boolean
-  max_extra_pages: number
-  custom_code_plan: string
-  extra_pages_plan: string
-}
-
 export interface LandingReview {
   by: 'atlas' | 'api'
   at: string
@@ -43,7 +34,6 @@ export interface LandingPageDetail extends LandingPageSummary {
 
 export interface LandingSite {
   pages: LandingPageSummary[]
-  caps: LandingCaps
 }
 
 export interface LandingVersion {

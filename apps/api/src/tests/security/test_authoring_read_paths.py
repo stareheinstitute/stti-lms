@@ -32,7 +32,6 @@ from src.services.courses.transfer.export_service import (
 
 pytestmark = pytest.mark.asyncio
 
-VERSIONING = "src.services.courses.activities.versioning.check_feature_access"
 
 
 @pytest.fixture
@@ -87,14 +86,13 @@ class TestExportRequiresUpdate:
 
 class TestVersionHistoryRequiresUpdate:
     async def _assert_denied(self, mock_request, db, activity, user):
-        with patch(VERSIONING, new_callable=AsyncMock):
-            with pytest.raises(HTTPException) as exc:
-                await get_activity_versions(mock_request, activity.activity_uuid, user, db)
-            assert exc.value.status_code in (401, 403)
+        with pytest.raises(HTTPException) as exc:
+            await get_activity_versions(mock_request, activity.activity_uuid, user, db)
+        assert exc.value.status_code in (401, 403)
 
-            with pytest.raises(HTTPException) as exc:
-                await get_activity_version(mock_request, activity.activity_uuid, 1, user, db)
-            assert exc.value.status_code in (401, 403)
+        with pytest.raises(HTTPException) as exc:
+            await get_activity_version(mock_request, activity.activity_uuid, 1, user, db)
+        assert exc.value.status_code in (401, 403)
 
     async def test_regular_user_denied(self, mock_request, db, activity, version, regular_user):
         await self._assert_denied(mock_request, db, activity, regular_user)
@@ -103,13 +101,12 @@ class TestVersionHistoryRequiresUpdate:
         await self._assert_denied(mock_request, db, activity, anonymous_user)
 
     async def test_admin_allowed(self, mock_request, db, activity, version, admin_user):
-        with patch(VERSIONING, new_callable=AsyncMock):
-            versions = await get_activity_versions(
-                mock_request, activity.activity_uuid, admin_user, db
-            )
-            one = await get_activity_version(
-                mock_request, activity.activity_uuid, 1, admin_user, db
-            )
+        versions = await get_activity_versions(
+            mock_request, activity.activity_uuid, admin_user, db
+        )
+        one = await get_activity_version(
+            mock_request, activity.activity_uuid, 1, admin_user, db
+        )
         assert len(versions) == 1
         assert one.version_number == 1
 

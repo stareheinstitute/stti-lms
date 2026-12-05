@@ -600,12 +600,12 @@ class TestContentWritersNotify:
         db.add(ActivityVersion(activity_id=activity.id, org_id=activity.org_id, version_number=1, content=DOC_B))
         await db.commit()
         with patch(
-            "src.services.courses.activities.versioning.check_feature_access", new_callable=AsyncMock
-        ), patch(
             "src.services.courses.activities.versioning.check_resource_access", new_callable=AsyncMock
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.activities.versioning.dispatch_webhooks", new_callable=AsyncMock
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.activities.versioning.notify_collab_content_changed"
         ) as notify:
             await restore_activity_version(mock_request, activity.activity_uuid, 1, admin_user, db)
@@ -635,8 +635,7 @@ class TestContentWritersNotify:
 class TestNameCurrentVersion:
     @pytest.fixture(autouse=True)
     def _versioning(self):
-        with patch("src.services.courses.activities.collab.check_feature_access", new_callable=AsyncMock):
-            yield
+        yield
 
     async def test_creates_a_named_entry_for_the_current_version(self, mock_request, db, activity, admin_user, no_webhooks):
         from src.services.courses.activities.collab import NamedVersionWrite, name_current_version

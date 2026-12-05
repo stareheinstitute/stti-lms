@@ -75,7 +75,7 @@ def test_catalog():
     assert meta_for("submission_to_grade").audience == "admin"
     assert meta_for("submission_to_grade").default_roles == ("course_authors",)
     assert meta_for("unknown_type").category == "courses"
-    assert audience_of_category("plan") == "admin" and audience_of_category("live") == "personal"
+    assert audience_of_category("people") == "admin" and audience_of_category("live") == "personal"
     from src.db.notifications import NOTIFICATION_CATEGORIES, NOTIFICATION_LINKS
 
     # Every type has a category, an audience matching it, and a deep link;
@@ -136,7 +136,7 @@ async def test_list_scopes_and_filters(db, org, admin_user, regular_user):
 
     admin = await svc.list_notifications(db, admin_user.id, org.id, audience="admin")
     assert [i["title"] for i in admin["items"]] == ["Signup"] and admin["items"][0]["important"] is True
-    assert set(admin["unread_by_category"]) == {"teaching", "people", "integrations", "newsletter", "plan", "automation"}
+    assert set(admin["unread_by_category"]) == {"teaching", "people", "integrations", "newsletter", "automation"}
 
     everything = await svc.list_notifications(db, admin_user.id, audience="all")
     assert len(everything["items"]) == 3 and "messages" in everything["unread_by_category"]
@@ -205,9 +205,9 @@ async def test_other_org_rows_hidden_in_org_scope(db, org, other_org, admin_user
 
 async def test_preferences_channels_and_digest(db, admin_user):
     view = await svc.get_preferences(db, admin_user.id)
-    assert view["channels"]["plan"] == {"in_app": True, "email": True, "push": False}
+    assert view["channels"]["people"] == {"in_app": True, "email": True, "push": False}
     assert view["channels"]["community"] == {"in_app": True, "email": False, "push": True}
-    assert view["email_digest"] == "off" and {"key": "plan", "audience": "admin"} in view["categories"]
+    assert view["email_digest"] == "off" and {"key": "people", "audience": "admin"} in view["categories"]
 
     view = await svc.update_preferences(db, admin_user.id, channels={"live": {"push": False, "email": False}}, email_digest="weekly")
     assert view["channels"]["live"] == {"in_app": True, "email": False, "push": False}
@@ -223,13 +223,13 @@ async def test_preferences_channels_and_digest(db, admin_user):
 
 
 def test_wants_channel():
-    assert svc.wants_channel(None, "plan", "email") and not svc.wants_channel(None, "plan", "push")
+    assert svc.wants_channel(None, "people", "email") and not svc.wants_channel(None, "people", "push")
     pref = NotificationPreference(user_id=1, channels={"live": {"in_app": False}}, push_categories={})
     assert not svc.wants_channel(pref, "live", "in_app") and svc.wants_channel(pref, "messages", "in_app")
     assert not svc.wants_push(NotificationPreference(user_id=1, push_enabled=False), "messages")
     pref = NotificationPreference(user_id=1, channels={"live": {"fax": True}}, push_categories={})
     assert svc.channels_view(pref)["live"] == svc.default_channels("live")
-    assert svc.is_admin_category("plan") and not svc.is_admin_category("live")
+    assert svc.is_admin_category("people") and not svc.is_admin_category("live")
 
 
 # ---------------------------------------------------------------------------
@@ -275,11 +275,11 @@ async def test_admin_routing_defaults_and_overrides(db, org, admin_user, regular
 
     # Stored junk is ignored.
     setting = (await db.execute(select(OrgNotificationSetting))).scalars().first()
-    setting.admin_routing = {**setting.admin_routing, "poc_ending": "admins", "crm_sync_errors": ["robots", "admins"]}
+    setting.admin_routing = {**setting.admin_routing, "signup_pending": "admins", "crm_sync_errors": ["robots", "admins"]}
     db.add(setting)
     await db.commit()
     types = (await emit.get_org_routing(db, org.id))["types"]
-    assert types["poc_ending"]["roles"] == ["admins"] and types["crm_sync_errors"]["roles"] == ["admins"]
+    assert types["signup_pending"]["roles"] == ["admins"] and types["crm_sync_errors"]["roles"] == ["admins"]
 
     for bad in ({"message": ["admins"]}, {"join_request": ["robots"]}):
         with pytest.raises(HTTPException):
@@ -524,8 +524,8 @@ async def test_routes(client, db, org, admin_user):
     r = await client.post(f"{B}/read", json={"all": True, "audience": "all"})
     assert r.status_code == 200
 
-    r = await client.put(f"{B}/preferences", json={"channels": {"plan": {"push": True}}, "email_digest": "daily"})
-    assert r.json()["channels"]["plan"]["push"] is True and r.json()["email_digest"] == "daily"
+    r = await client.put(f"{B}/preferences", json={"channels": {"people": {"push": True}}, "email_digest": "daily"})
+    assert r.json()["channels"]["people"]["push"] is True and r.json()["email_digest"] == "daily"
 
     r = await client.get(f"{B}/org/{org.id}/routing")
     assert r.json()["types"]["submission_to_grade"]["roles"] == ["course_authors"]

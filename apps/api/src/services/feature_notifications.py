@@ -1,6 +1,5 @@
 """Inbox notifications raised by OSS features (assignments, paths,
-communities, editor comments, user groups, org members, plan usage, AI
-credits).
+communities, editor comments, user groups and org members).
 
 Each function is called by the feature that owns the event, after it has
 committed its own work. They build the English ``title``/``body`` (mobile and
@@ -26,7 +25,6 @@ logger = logging.getLogger(__name__)
 
 SNIPPET = 180
 USERS_PATH = "/dash/users/settings/users"
-PLAN_PATH = "/dash/org/settings/plan"
 
 
 def _never_raise(fn):
@@ -38,12 +36,6 @@ def _never_raise(fn):
             logger.warning("Notification hook %s failed", fn.__name__, exc_info=True)
             return []
     return wrapper
-
-
-def _today() -> str:
-    # ISO date, the same stamp the EE hourly plan signals use, so an
-    # "AI credits low" raised by both lands once a day.
-    return datetime.now(timezone.utc).date().isoformat()
 
 
 async def _user(db: AsyncSession, user_id: Optional[int]):
@@ -420,39 +412,3 @@ async def notify_member_joined(db: AsyncSession, org_id: int, user):
         group_key=f"member_joined:{org_id}",
     )
 
-
-# ---------------------------------------------------------------------------
-# Plan usage and AI credits
-# ---------------------------------------------------------------------------
-
-
-@_never_raise
-async def notify_plan_limit_near(db: AsyncSession, org_id: int, feature: str, used: int, limit: int):
-    from src.services.notifications.emit import emit_admin
-
-    return await emit_admin(
-        db, "plan_limit_near",
-        org_id=org_id,
-        title=f"You're close to your {feature} limit",
-        body=f"{used} of {limit} {feature} used on your plan",
-        params={"limit": feature},
-        path=PLAN_PATH,
-        data={"feature": feature, "used": used, "max": limit},
-        dedupe_key=f"plan_limit_near:{org_id}:{feature}:{_today()}",
-    )
-
-
-@_never_raise
-async def notify_ai_credits_low(db: AsyncSession, org_id: int, remaining: int, total: int):
-    from src.services.notifications.emit import emit_admin
-
-    return await emit_admin(
-        db, "ai_credits_low",
-        org_id=org_id,
-        title="AI credits are running low",
-        body=f"{max(remaining, 0)} of {total} credits left",
-        params={"remaining": max(remaining, 0)},
-        path=PLAN_PATH,
-        data={"remaining": max(remaining, 0), "total": total},
-        dedupe_key=f"ai_credits_low:{org_id}:{_today()}",
-    )

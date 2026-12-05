@@ -47,12 +47,9 @@ def registry():
 @pytest.fixture(autouse=True)
 def quiet_services():
     """Keep plan counters, webhooks and storage out of the tests."""
-    with patch("src.services.courses.courses.check_limits_with_usage", new=AsyncMock()), \
-            patch("src.services.courses.courses.increase_feature_usage", new=AsyncMock()), \
-            patch("src.services.courses.courses.decrease_feature_usage", new=AsyncMock()), \
-            patch("src.services.courses.courses.dispatch_webhooks", new=AsyncMock()), \
-            patch("src.services.courses.updates.dispatch_webhooks", new=AsyncMock()), \
-            patch("src.services.courses.transfer.storage_utils.delete_storage_directory"):
+    with patch("src.services.courses.courses.dispatch_webhooks", new=AsyncMock()), \
+         patch("src.services.courses.updates.dispatch_webhooks", new=AsyncMock()), \
+         patch("src.services.courses.transfer.storage_utils.delete_storage_directory"):
         yield
 
 

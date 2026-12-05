@@ -6,11 +6,7 @@ from fastapi import HTTPException, Request
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.services.audit.org_log import record_event
-from src.security.features_utils.usage import (
-    check_limits_with_usage,
-    increase_feature_usage,
-    decrease_feature_usage,
-)
+from src.security.features_utils.usage import check_feature_enabled
 from src.security.rbac.rbac import (
     authorization_verify_based_on_roles_and_authorship,
     authorization_verify_based_on_roles_and_authorship_or_api_token,
@@ -163,12 +159,10 @@ async def create_usergroup(
         )
 
     # Plan gate: the router wrapper can't see the org (it's in the body)
-    from src.security.features_utils.plan_check import check_org_plan
-    await check_org_plan(org.id, "standard", "User Groups", db_session)
 
     # Usage check: this is the usergroups limit, not courses. (Previously
     # keyed "courses", so the usergroups cap was never actually enforced.)
-    await check_limits_with_usage("usergroups", org.id, db_session)
+    await check_feature_enabled("usergroups", org.id, db_session)
 
     # Complete the object
     usergroup.usergroup_uuid = f"usergroup_{uuid4()}"
@@ -185,7 +179,6 @@ async def create_usergroup(
     )
 
     # Feature usage
-    await increase_feature_usage("usergroups", org.id, db_session)
 
     await dispatch_webhooks(
         event_name="usergroup_created",
@@ -501,7 +494,6 @@ async def delete_usergroup_by_id(
     )
 
     # Feature usage: deleting a usergroup must DECREASE the counter, not increase it.
-    await decrease_feature_usage("usergroups", usergroup.org_id, db_session)
 
     usergroup_uuid_val = usergroup.usergroup_uuid
     usergroup_name_val = usergroup.name

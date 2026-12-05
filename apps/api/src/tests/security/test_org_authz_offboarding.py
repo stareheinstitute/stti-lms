@@ -392,66 +392,6 @@ class TestOrgListEmail:
 
 
 # ---------------------------------------------------------------------------
-# Plan-gated serving
-# ---------------------------------------------------------------------------
-
-
-class TestPlanGatedServing:
-    async def _domain(self, db, org):
-        db.add(CustomDomain(
-            domain_uuid="domain_1", domain="learn.example.com", org_id=org.id,
-            status="verified", creation_date=NOW, update_date=NOW,
-        ))
-        await db.commit()
-
-    async def test_domain_not_served_after_downgrade(self, db, org):
-        from src.services.orgs.custom_domains import resolve_org_by_domain
-
-        await self._domain(db, org)
-        await _org_config(db, org, plan="free")
-        with _saas():
-            assert await resolve_org_by_domain(db, "learn.example.com") is None
-
-    async def test_domain_served_on_entitled_plan(self, db, org):
-        from src.services.orgs.custom_domains import resolve_org_by_domain
-
-        await self._domain(db, org)
-        await _org_config(db, org, plan="pro")
-        with _saas():
-            result = await resolve_org_by_domain(db, "learn.example.com")
-        assert result.org_id == org.id
-
-    async def test_domain_not_served_on_standard(self, db, org):
-        """Custom domains are a Pro feature, like the plan table says."""
-        from src.services.orgs.custom_domains import resolve_org_by_domain
-
-        await self._domain(db, org)
-        await _org_config(db, org, plan="standard")
-        with _saas():
-            assert await resolve_org_by_domain(db, "learn.example.com") is None
-
-    async def test_domain_served_when_plan_lookup_errors(self, db, org):
-        from src.services.orgs.custom_domains import resolve_org_by_domain
-
-        await self._domain(db, org)
-        with _saas(), patch(
-            "src.security.features_utils.plan_check.get_org_plan",
-            new_callable=AsyncMock, side_effect=RuntimeError("db down"),
-        ):
-            result = await resolve_org_by_domain(db, "learn.example.com")
-        assert result.org_id == org.id
-
-    async def test_webhooks_need_plan(self, db, org, other_org):
-        from src.services.webhooks.dispatch import _org_plan_includes_webhooks
-
-        await _org_config(db, org, plan="standard")
-        await _org_config(db, other_org, plan="pro")
-        with _saas():
-            assert await _org_plan_includes_webhooks(org.id, db) is False
-            assert await _org_plan_includes_webhooks(other_org.id, db) is True
-
-
-# ---------------------------------------------------------------------------
 # Slug format, CSV cells, internal-key comparison
 # ---------------------------------------------------------------------------
 

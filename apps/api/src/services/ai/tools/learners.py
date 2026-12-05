@@ -56,9 +56,7 @@ from src.db.user_audit_events import UserAuditEvent, UserAuditEventType
 from src.db.user_organizations import UserOrganization
 from src.db.users import APITokenUser, User
 from src.security.auth import resolve_acting_user_id
-from src.security.features_utils import plan_check
-from src.security.features_utils.plan_check import get_org_plan
-from src.security.features_utils.plans import plan_meets_requirement
+from src.core.deployment_mode import UNAVAILABLE_FEATURES
 from src.security.org_auth import is_org_admin, verify_org_admin, verify_org_membership
 from src.security.rbac import AccessAction, authorization_verify_based_on_roles
 from src.services.ai.tools import refs, results
@@ -159,16 +157,6 @@ def token_may(ctx: ToolContext, bucket: str, action: AccessAction = AccessAction
     from src.services.ai.tools.registry import _token_bucket_allows  # noqa: PLC0415
 
     return _is_token(ctx) and _token_bucket_allows(ctx.user.rights, bucket, action)
-
-
-async def _require_pro_for_token(ctx: ToolContext) -> None:
-    """The admin API (the only HTTP way a token reads progress) needs Pro."""
-    plan = await get_org_plan(ctx.org.id, ctx.db_session)
-    if not plan_meets_requirement(plan, "pro"):
-        raise HTTPException(
-            status_code=403,
-            detail="Reading learner progress with an API token needs a Pro plan or higher.",
-        )
 
 
 async def can_see_course_learners(ctx: ToolContext, course: Course) -> bool:
@@ -549,9 +537,7 @@ class GetLearnerProgressParams(results.Paging):
 
 async def _list_course_learners(ctx: ToolContext, p: ListCourseLearnersParams):
     course = await refs.load(ctx, "course", p.course_uuid)
-    if _is_token(ctx):
-        await _require_pro_for_token(ctx)
-    elif not await can_see_course_learners(ctx, course):
+    if not _is_token(ctx) and not await can_see_course_learners(ctx, course):
         raise HTTPException(
             status_code=403,
             detail="Only instructors of this course and admins can see its learners.",
@@ -676,9 +662,7 @@ async def _get_learner_progress(ctx: ToolContext, p: GetLearnerProgressParams):
 
     own = not _is_token(ctx) and learner.id == ctx.user.id
     if not own:
-        if _is_token(ctx):
-            await _require_pro_for_token(ctx)
-        elif not await is_org_admin(resolve_acting_user_id(ctx.user), ctx.org.id, ctx.db_session):
+        if not _is_token(ctx) and not await is_org_admin(resolve_acting_user_id(ctx.user), ctx.org.id, ctx.db_session):
             if course is None:
                 raise HTTPException(
                     status_code=403,
@@ -938,20 +922,17 @@ async def _assignment_details(
 
 async def _audit_gate(ctx: ToolContext) -> str | None:
     """None when the caller passes the per-student audit gate (the same
-    checks as the EE /audit routes: org admin of this org, Pro plan), else
-    why not."""
+    checks as the /audit routes: org admin of this org), else why not."""
     if _is_token(ctx):
         return "Not available to API tokens (the per-student audit routes refuse them)."
     acting_id = resolve_acting_user_id(ctx.user)
     try:
         await verify_org_membership(acting_id, ctx.org.id, ctx.db_session)
         await verify_org_admin(acting_id, ctx.org.id, ctx.db_session)
-        # Looked up on the module so tests can pin the deployment mode.
-        if plan_check._check_mode_bypass("analytics_advanced") is None:
-            if not plan_meets_requirement(await get_org_plan(ctx.org.id, ctx.db_session), "pro"):
-                return "Student audit & analytics requires a Pro plan or higher."
     except HTTPException as e:
         return str(e.detail)
+    if "analytics_advanced" in UNAVAILABLE_FEATURES:
+        return "Student audit & analytics is not available in this app."
     return None
 
 

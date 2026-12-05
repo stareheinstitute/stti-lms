@@ -29,11 +29,8 @@ def registry():
 def saas_pro():
     """Run the plan gate as on the cloud, with the org on Pro."""
     plan = AsyncMock(return_value="pro")
-    with patch(f"{PLAN}._check_mode_bypass", return_value=None), \
-            patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), \
-            patch(f"{PLAN}.get_org_plan", new=plan), \
-            patch("src.services.courses.drip.check_org_plan", new=AsyncMock()), \
-            patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
+    with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), \
+         patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
         yield plan
 
 
@@ -142,23 +139,16 @@ async def test_invalid_calls(registry, db, org, admin_user, course, two_chapters
     assert stray.status == "denied" and "chapter_nope" in stray.reason
 
 
-async def test_rights_scope_and_plan(registry, db, org, other_org, admin_user, regular_user, course, two_chapters):
+async def test_rights_and_scope(registry, db, org, other_org, admin_user, regular_user, course, two_chapters):
     learner = await call(registry, ctx_for(db, org, regular_user, approved=True), "get_drip_schedule",
                          {"course_uuid": "course_test"})
     assert learner.status == "denied"
     foreign = await call(registry, ctx_for(db, other_org, admin_user, approved=True), "get_drip_schedule",
                          {"course_uuid": "course_test"})
     assert foreign.status == "denied"
-    # Drip is a plan requirement checked by the service when turning it on
-    # (not a resolvable feature): a plan below it refuses, turning off never does.
-    refused = AsyncMock(side_effect=HTTPException(status_code=403, detail="Drip content needs the Standard plan"))
-    with patch("src.services.courses.drip.check_org_plan", new=refused):
-        gated = await call(registry, ctx_for(db, org, admin_user, approved=True), "set_drip_schedule",
-                           {"course_uuid": "course_test", "enabled": True})
-        assert gated.status == "denied" and "Standard plan" in gated.reason
-        off = await call(registry, ctx_for(db, org, admin_user, approved=True), "set_drip_schedule",
-                         {"course_uuid": "course_test", "enabled": False})
-        assert off.status == "executed"
+    off = await call(registry, ctx_for(db, org, admin_user, approved=True), "set_drip_schedule",
+                     {"course_uuid": "course_test", "enabled": False})
+    assert off.status == "executed"
     assert {s.feature for s in build_registry().specs() if s.name.endswith("drip_schedule")} == {None}
 
 

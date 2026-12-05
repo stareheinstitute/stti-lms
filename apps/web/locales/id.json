@@ -830,8 +830,7 @@
       "accepted_desc": "Masuk untuk membuka {{org}}.",
       "retry_title": "Undangan ini tidak dapat dimuat",
       "retry_desc": "Periksa koneksi Anda lalu coba lagi. Tautan undangan Anda masih berlaku.",
-      "try_again": "Coba lagi",
-      "org_full": "Organisasi ini sedang penuh. Minta admin-nya untuk menyediakan tempat."
+      "try_again": "Coba lagi"
     },
     "login_failed_reset_password": "Atur ulang kata sandi",
     "login_failed_email_link": "Kirimi saya tautan masuk",
@@ -5608,7 +5607,6 @@
       "no_courses": "Belum ada kursus",
       "create_course_placeholder": "Buat kursus untuk menambahkan konten",
       "no_courses_available": "Belum ada kursus yang tersedia",
-      "limit_reached": "Batas kursus tercapai ({{limit}})",
       "publishing": "Menerbitkan kursus...",
       "unpublishing": "Membatalkan penerbitan kursus...",
       "published_success": "Kursus berhasil diterbitkan",
@@ -6961,8 +6959,6 @@
           "title": "Kontribusi komunitas",
           "description": "Biarkan peserta menyempurnakan kursus ini seperti wiki: mereka menyarankan suntingan atau memberi umpan balik langsung di halaman, Anda meninjau, dan setiap suntingan yang diterima dicantumkan.",
           "enable": "Aktifkan kontribusi komunitas",
-          "plan_required": "Kontribusi komunitas tersedia di paket Standard ke atas.",
-          "see_plans": "Lihat paket",
           "audience": "Siapa yang bisa berkontribusi",
           "suggestions": "Suntingan yang disarankan",
           "suggestions_hint": "Kontributor bisa menyunting teks dan blok di halaman peserta lalu mengirim perubahannya untuk ditinjau.",
@@ -9740,7 +9736,6 @@
           "select_user": "Pilih {{name}}",
           "sort_joined": "Urutkan berdasarkan tanggal bergabung",
           "stats": {
-            "active_month": "Aktif bulan ini",
             "groups": "Grup pengguna",
             "members": "Anggota",
             "pending_invites": "Undangan tertunda",
@@ -10225,7 +10220,6 @@
           },
           "custom_roles": "Peran kustom",
           "custom_description": "Peran kustom yang ditetapkan untuk organisasi ini.",
-          "admin_seat": "Kursi admin",
           "refusal_admin_only": "Hanya admin yang dapat mengundang orang dengan peran ini.",
           "refusal_above": "Peran ini memiliki izin yang tidak dimiliki peran Anda.",
           "refusal_code": "Kode undangan tidak dapat memberikan peran yang mengelola orang atau membuka dasbor."
@@ -10248,15 +10242,6 @@
           "and": ", ",
           "updated_one": "{{count}} anggota yang sudah ada juga akan diperbarui.",
           "updated_other": "{{count}} anggota yang sudah ada juga akan diperbarui."
-        },
-        "capacity": {
-          "members": "Anggota",
-          "admin_seats": "Kursi admin",
-          "of": "{{count}} dari {{limit}}",
-          "pending_note_one": "Termasuk {{count}} undangan tertunda",
-          "pending_note_other": "Termasuk {{count}} undangan tertunda",
-          "members_blocked": "Paket Anda mencakup {{limit}} anggota, termasuk undangan tertunda. Tingkatkan paket atau cabut beberapa undangan untuk mengundang lebih banyak.",
-          "seats_blocked": "Paket Anda mencakup {{limit}} kursi admin, termasuk undangan tertunda. Pilih peran pelajar, atau tingkatkan paket untuk menambah admin."
         },
         "results": {
           "status": {
@@ -23149,10 +23134,6 @@
       "title": "Sesi Anda berakhir",
       "description": "Anda telah keluar atau proses masuk Anda perlu disegarkan. Masuk kembali akan memulihkan akses Anda."
     },
-    "plan_limit": {
-      "title": "Ini memerlukan upgrade paket",
-      "description": "Fitur yang Anda coba gunakan tidak termasuk dalam paket Anda saat ini, atau dimatikan untuk organisasi Anda. Upgrade atau aktifkan untuk membuka akses."
-    },
     "permission": {
       "title": "Anda tidak memiliki akses ke ini",
       "description": "Akun Anda tidak memiliki izin untuk halaman atau tindakan ini. Jika menurut Anda seharusnya ada, admin organisasi Anda dapat memberikan akses."
@@ -27909,7 +27890,6 @@
       "no_offer": "Tidak terhubung ke penawaran",
       "nothing": "Elemen ini tidak memiliki konten untuk diedit. Gunakan tab Gaya.",
       "newsletter_unavailable": "Buletin tidak tersedia di organisasi ini.",
-      "custom_code_plan": "Kode kustom memerlukan paket Pro atau lebih tinggi.",
       "custom_code_note": "Ditampilkan dalam frame terisolasi: skrip tidak pernah dijalankan, dan tag yang tidak aman dihapus saat Anda menyimpan."
     },
     "defaults": {
@@ -27993,7 +27973,6 @@
       "sections": "Bagian",
       "elements": "Elemen",
       "sections_hint": "Seret bagian siap pakai ke halaman, atau klik untuk menambahkannya.",
-      "pro_only": "Memerlukan paket Pro",
       "designed": "Didesain",
       "saved": "Tersimpan",
       "designed_from": "Bagian dari template",
@@ -31427,8 +31406,7 @@
       "home": "Ganti draf beranda",
       "home_hint": "Draf Anda saat ini disimpan di riwayat, jadi Anda bisa memulihkannya.",
       "new_page": "Buat halaman baru dengannya",
-      "new_page_hint": "Menambahkan halaman dengan alamatnya sendiri, seperti /p/about.",
-      "new_page_plan": "Halaman tambahan tersedia di paket Standard ke atas."
+      "new_page_hint": "Menambahkan halaman dengan alamatnya sendiri, seperti /p/about."
     },
     "home_card": {
       "design_title": "Desain beranda Anda",
@@ -31533,7 +31511,6 @@
       "people": "Anggota",
       "integrations": "Integrasi",
       "newsletter": "Newsletter",
-      "plan": "Paket dan penggunaan",
       "automation": "Agen Atlas"
     },
     "category_hints": {
@@ -31549,7 +31526,6 @@
       "people": "Anggota baru, pendaftaran yang menunggu persetujuan, dan permintaan bergabung.",
       "integrations": "Koneksi CRM dan error sinkronisasi.",
       "newsletter": "Kampanye terkirim, dijeda, dan peringatan bounce.",
-      "plan": "Batas paket, akhir uji coba, kredit AI, dan penagihan.",
       "automation": "Jadwal eksekusi agen Atlas."
     },
     "types": {
@@ -31597,15 +31573,9 @@
       "newsletter_sent": "Kampanye terkirim",
       "newsletter_paused": "Kampanye dijeda",
       "newsletter_bounces": "Tingkat bounce tinggi",
-      "plan_limit_near": "Batas paket",
-      "poc_ending": "Uji coba segera berakhir",
-      "ai_credits_low": "Kredit AI menipis",
-      "org_payment_failed": "Pembayaran langganan gagal",
       "agent_run_finished": "Eksekusi agen selesai",
       "agent_run_failed": "Eksekusi agen gagal",
       "trial_ending": "Uji coba segera berakhir",
-      "plan_downgraded": "Pindah ke Gratis",
-      "plan_restored": "Paket dipulihkan",
       "payments_checkout_failing": "Pembayaran gagal",
       "invitation_accepted": "Undangan diterima",
       "peer_review_received": "Masukan teman diterima",
@@ -31668,15 +31638,9 @@
       "newsletter_sent": "Kampanye terkirim: {{campaign}}",
       "newsletter_paused": "Kampanye dijeda: {{campaign}}",
       "newsletter_bounces": "Tingkat bounce tinggi di {{campaign}}",
-      "plan_limit_near": "Kamu hampir mencapai batas paket: {{limit}}",
-      "poc_ending": "Uji cobamu berakhir dalam {{days}} hari",
-      "ai_credits_low": "Kredit AI menipis (sisa {{remaining}})",
-      "org_payment_failed": "Pembayaran langgananmu gagal",
       "agent_run_finished": "{{agent}} selesai menjalankan jadwalnya",
       "agent_run_failed": "Eksekusi terjadwal {{agent}} gagal",
       "trial_ending": "Uji coba {{plan}} Anda berakhir dalam {{days}} hari",
-      "plan_downgraded": "Anda sekarang di paket Gratis. Tidak ada yang dihapus",
-      "plan_restored": "Selamat datang kembali di {{plan}}",
       "payments_checkout_failing": "Pelajar tidak bisa membeli saat ini ({{count}} pembayaran gagal)",
       "invitation_accepted": "{{actor}} menerima undangan Anda",
       "peer_review_received": "Masukan teman baru untuk {{assignment}}",
@@ -31820,8 +31784,6 @@
       "summary": "Terkirim {{sent}} · sudah diundang {{skipped}} · tidak terkirim {{failed}}",
       "sent_toast": "Undangan terkirim: {{count}}",
       "failed": "Undangan tidak dapat dikirim.",
-      "gated": "Akademi gratis baru dapat mengirim undangan email setelah minggu pertama (perlindungan spam). Sementara itu, bagikan tautan bergabung Anda.",
-      "gated_until": "Undangan email terbuka pada {{date}} untuk akademi gratis baru (perlindungan spam). Sementara itu, bagikan tautan bergabung Anda.",
       "use_link": "Gunakan tautan bergabung",
       "count_one": "Email: {{count}}",
       "count_other": "Email: {{count}}",

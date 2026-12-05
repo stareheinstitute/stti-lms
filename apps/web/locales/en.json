@@ -832,8 +832,7 @@
       "accepted_desc": "Sign in to go to {{org}}.",
       "retry_title": "We couldn't load this invitation",
       "retry_desc": "Check your connection and try again. Your invitation link still works.",
-      "try_again": "Try again",
-      "org_full": "This organization is full right now. Ask its admin to make room."
+      "try_again": "Try again"
     },
     "login_failed_reset_password": "Reset password",
     "login_failed_email_link": "Email me a login link",
@@ -5626,7 +5625,6 @@
       "no_courses": "No courses yet",
       "create_course_placeholder": "Create a course to add content",
       "no_courses_available": "No courses available yet",
-      "limit_reached": "Course limit reached ({{limit}})",
       "publishing": "Publishing course...",
       "unpublishing": "Unpublishing course...",
       "published_success": "Course published successfully",
@@ -6975,8 +6973,6 @@
           "title": "Community contributions",
           "description": "Let learners improve this course like a wiki: they suggest edits or leave feedback right on the page, you review, and every accepted edit is credited.",
           "enable": "Turn on community contributions",
-          "plan_required": "Community contributions are part of the Standard plan and above.",
-          "see_plans": "See plans",
           "audience": "Who can contribute",
           "suggestions": "Suggested edits",
           "suggestions_hint": "Contributors can edit text and blocks on the learner page and send the change for review.",
@@ -9672,7 +9668,6 @@
             "members": "Members",
             "pending_invites": "Pending invites",
             "unverified": "Unverified emails",
-            "active_month": "Active this month",
             "groups": "User groups"
           },
           "status_filter": "Show members or invitations",
@@ -10247,7 +10242,6 @@
           },
           "custom_roles": "Custom roles",
           "custom_description": "A custom role defined for this organization.",
-          "admin_seat": "Admin seat",
           "refusal_admin_only": "Only admins can invite people with this role.",
           "refusal_above": "This role has permissions your own role doesn't have.",
           "refusal_code": "Invite codes can't grant a role that manages people or opens the dashboard."
@@ -10270,15 +10264,6 @@
           "and": ", ",
           "updated_one": "{{count}} existing member will be updated too.",
           "updated_other": "{{count}} existing members will be updated too."
-        },
-        "capacity": {
-          "members": "Members",
-          "admin_seats": "Admin seats",
-          "of": "{{count}} of {{limit}}",
-          "pending_note_one": "Includes {{count}} pending invitation",
-          "pending_note_other": "Includes {{count}} pending invitations",
-          "members_blocked": "Your plan includes {{limit}} members, counting pending invitations. Upgrade or revoke some invitations to invite more.",
-          "seats_blocked": "Your plan includes {{limit}} admin seats, counting pending invitations. Pick a learner role, or upgrade to add more admins."
         },
         "results": {
           "status": {
@@ -23224,10 +23209,6 @@
       "title": "Your session expired",
       "description": "You've been signed out or your sign-in needs refreshing. Logging back in will restore your access."
     },
-    "plan_limit": {
-      "title": "This needs a plan upgrade",
-      "description": "The feature you tried to use isn't included on your current plan, or it's turned off for your organization. Upgrading or enabling it unlocks access."
-    },
     "permission": {
       "title": "You don't have access to this",
       "description": "Your account doesn't have permission for this page or action. If you think it should, an admin for your organization can grant access."
@@ -29468,7 +29449,6 @@
       "no_offer": "Not linked to an offer",
       "nothing": "This element has no content to edit. Use the Style tab.",
       "newsletter_unavailable": "Newsletters are not available on this organization.",
-      "custom_code_plan": "Custom code needs the Pro plan or higher.",
       "custom_code_note": "Shown in a sandboxed frame: scripts never run, and unsafe tags are removed when you save."
     },
     "defaults": {
@@ -29552,7 +29532,6 @@
       "sections": "Sections",
       "elements": "Elements",
       "sections_hint": "Drag a ready-made section onto the page, or click to add it.",
-      "pro_only": "Needs the Pro plan",
       "designed": "Designed",
       "saved": "Saved",
       "designed_from": "Sections from template",
@@ -31455,8 +31434,7 @@
       "home": "Replace the home page draft",
       "home_hint": "Your current draft is kept in the history, so you can restore it.",
       "new_page": "Create a new page with it",
-      "new_page_hint": "Adds a page at its own address, like /p/about.",
-      "new_page_plan": "Extra pages are available on the Standard plan and up."
+      "new_page_hint": "Adds a page at its own address, like /p/about."
     },
     "home_card": {
       "design_title": "Design your homepage",
@@ -31563,7 +31541,6 @@
       "people": "People",
       "integrations": "Integrations",
       "newsletter": "Newsletter",
-      "plan": "Plan and usage",
       "automation": "Atlas agents"
     },
     "category_hints": {
@@ -31579,7 +31556,6 @@
       "people": "New members, signups waiting for approval and join requests.",
       "integrations": "CRM connections and sync errors.",
       "newsletter": "Campaigns sent, paused, and bounce alerts.",
-      "plan": "Plan limits, trial end, AI credits and billing.",
       "automation": "Scheduled Atlas agent runs."
     },
     "types": {
@@ -31627,15 +31603,9 @@
       "newsletter_sent": "Campaign sent",
       "newsletter_paused": "Campaign paused",
       "newsletter_bounces": "High bounce rate",
-      "plan_limit_near": "Plan limit",
-      "poc_ending": "Trial ending",
-      "ai_credits_low": "AI credits low",
-      "org_payment_failed": "Subscription payment failed",
       "agent_run_finished": "Agent run finished",
       "agent_run_failed": "Agent run failed",
       "trial_ending": "Trial ending",
-      "plan_downgraded": "Moved to Free",
-      "plan_restored": "Plan restored",
       "payments_checkout_failing": "Checkout failing",
       "invitation_accepted": "Invitation accepted",
       "peer_review_received": "Peer feedback received",
@@ -31698,15 +31668,9 @@
       "newsletter_sent": "Campaign sent: {{campaign}}",
       "newsletter_paused": "Campaign paused: {{campaign}}",
       "newsletter_bounces": "High bounce rate on {{campaign}}",
-      "plan_limit_near": "You're near your plan limit: {{limit}}",
-      "poc_ending": "Your trial ends in {{days}} days",
-      "ai_credits_low": "AI credits are running low ({{remaining}} left)",
-      "org_payment_failed": "Your subscription payment failed",
       "agent_run_finished": "{{agent}} finished its scheduled run",
       "agent_run_failed": "{{agent}}'s scheduled run failed",
       "trial_ending": "Your {{plan}} trial ends in {{days}} days",
-      "plan_downgraded": "You're on Free now. Nothing was deleted",
-      "plan_restored": "Welcome back to {{plan}}",
       "payments_checkout_failing": "Learners can't buy right now ({{count}} failed checkouts)",
       "invitation_accepted": "{{actor}} accepted your invitation",
       "peer_review_received": "New peer feedback on {{assignment}}",
@@ -31861,8 +31825,6 @@
       "sent_toast_one": "{{count}} invite sent",
       "sent_toast_other": "{{count}} invites sent",
       "failed": "Invites couldn't be sent.",
-      "gated": "New free academies can send invite emails after their first week (spam protection). Share your join link meanwhile.",
-      "gated_until": "Invite emails unlock on {{date}} for new free academies (spam protection). Share your join link meanwhile.",
       "use_link": "Use the join link",
       "invite_only_create": "Your school is invite-only. Create a join link so people can sign up with it.",
       "create_link": "Create join link",

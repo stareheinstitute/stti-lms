@@ -794,8 +794,6 @@ ELEMENTS: dict[str, tuple[type[BaseModel], bool, str]] = {
 }
 ELEMENT_TYPES = tuple(ELEMENTS)
 CONTAINER_TYPES = frozenset(t for t, (_, kids, _) in ELEMENTS.items() if kids)
-# Element types only some plans may use (see service.plan_caps).
-GATED_TYPES = {"html": "custom_code"}
 
 NODE_KEYS = {"id", "type", "name", "props", "style", "children", "hidden", "visibility", "schedule", "animation", "anchor"}
 
@@ -896,8 +894,7 @@ def _err_msg(e: ValidationError) -> list[tuple[str, str]]:
 
 
 class _Walker:
-    def __init__(self, caps: set[str], symbols: set[str]):
-        self.caps = caps
+    def __init__(self, symbols: set[str]):
         self.symbols = symbols
         self.errors: list[tuple[str, str]] = []
         self.ids: set[str] = set()
@@ -936,9 +933,6 @@ class _Walker:
             self.err(f"{path}.type", f"unknown element type '{etype}'. Use one of: {', '.join(ELEMENT_TYPES)}")
             return None
         out["type"] = etype
-        gate = GATED_TYPES.get(etype)
-        if gate and gate not in self.caps:
-            self.err(f"{path}.type", "custom code needs the Pro plan or higher")
         model, takes_children, _ = ELEMENTS[etype]
         name = raw.get("name")
         if name is not None:
@@ -1059,12 +1053,8 @@ def empty_doc() -> dict:
     }
 
 
-def validate_doc(raw: Any, *, caps: Optional[set[str]] = None) -> dict:
-    """Return the normalized document, or raise DocError.
-
-    ``caps`` are the plan capabilities of the org ("custom_code"); a gated
-    element without its capability is an error."""
-    caps = set(caps or ())
+def validate_doc(raw: Any) -> dict:
+    """Return the normalized document, or raise DocError."""
     if not isinstance(raw, dict):
         raise DocError([("", "the page must be a JSON object")])
     try:
@@ -1101,7 +1091,7 @@ def validate_doc(raw: Any, *, caps: Optional[set[str]] = None) -> dict:
         symbols_raw = {}
     if len(symbols_raw) > MAX_SYMBOLS:
         errors.append(("symbols", f"a page holds at most {MAX_SYMBOLS} symbols"))
-    walker = _Walker(caps, {k for k in symbols_raw if isinstance(k, str) and ID_RE.match(k)})
+    walker = _Walker({k for k in symbols_raw if isinstance(k, str) and ID_RE.match(k)})
     walker.errors = errors
     symbols: dict[str, Any] = {}
     for sid, sym in list(symbols_raw.items())[:MAX_SYMBOLS]:
@@ -1183,8 +1173,6 @@ def schema_summary() -> dict:
             "children": kids,
             "props": {k: _short_schema(v, schema) for k, v in (schema.get("properties") or {}).items()},
         }
-        if name in GATED_TYPES:
-            elements[name]["plan"] = "pro"
     return {
         "schema": SCHEMA,
         "version": SCHEMA_VERSION,

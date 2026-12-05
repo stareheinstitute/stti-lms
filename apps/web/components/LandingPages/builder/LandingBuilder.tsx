@@ -456,7 +456,6 @@ function Editor({ page, site, onReload }: { page: LandingPageDetail; site: NonNu
   }[saveState]
   const SaveIcon = saveState === 'saving' ? CircleNotch : saveState === 'saved' ? Check : saveState === 'offline' ? CloudSlash : saveState === 'error' ? Warning : CircleNotch
   const pageName = isHome ? t('landingBuilder.pages.home') : page.title || page.slug
-  const caps = site.caps
 
   const leftPanel = (
     <div className="flex h-full flex-col">
@@ -475,7 +474,6 @@ function Editor({ page, site, onReload }: { page: LandingPageDetail; site: NonNu
           doc={doc}
           sections={library?.sections ?? []}
           selectedId={selectedId}
-          customCode={caps.custom_code}
           orgslug={org.slug}
           org={org}
           onInsert={(n) => insert(n)}
@@ -500,7 +498,6 @@ function Editor({ page, site, onReload }: { page: LandingPageDetail; site: NonNu
       node={selected}
       breakpoint={breakpoint}
       presets={library?.presets ?? {}}
-      customCode={caps.custom_code}
       onDoc={(next, key) => commit(next, key)}
       onSelect={(id) => dispatch({ type: 'select', id })}
       onAction={action}
@@ -710,7 +707,6 @@ function Editor({ page, site, onReload }: { page: LandingPageDetail; site: NonNu
       <NewPageDialog
         open={dialog === 'newpage'}
         onClose={() => setDialog(null)}
-        caps={caps}
         templates={library?.templates ?? []}
         onCreate={async (body) => {
           try {

@@ -830,8 +830,7 @@
       "accepted_desc": "{{org}} に移動するにはサインインしてください。",
       "retry_title": "招待を読み込めませんでした",
       "retry_desc": "接続を確認して、もう一度お試しください。招待リンクは引き続き有効です。",
-      "try_again": "再試行",
-      "org_full": "この組織は現在満員です。管理者に空きを作ってもらってください。"
+      "try_again": "再試行"
     },
     "login_failed_reset_password": "パスワードを再設定",
     "login_failed_email_link": "ログインリンクをメールで受け取る",
@@ -5610,7 +5609,6 @@
       "no_courses": "コースがまだありません",
       "create_course_placeholder": "コースを作成してコンテンツを追加しましょう",
       "no_courses_available": "利用可能なコースがまだありません",
-      "limit_reached": "コース数の上限に達しました（{{limit}}）",
       "publishing": "コースを公開中...",
       "unpublishing": "コースを非公開中...",
       "published_success": "コースが正常に公開されました",
@@ -6963,8 +6961,6 @@
           "title": "コミュニティコントリビューション",
           "description": "学習者がWikiのようにこのコースを改善できます。ページ上で編集を提案したりフィードバックを残したりし、あなたがレビューして、承認された編集にはすべてクレジットが付きます。",
           "enable": "コミュニティコントリビューションを有効にする",
-          "plan_required": "コミュニティコントリビューションはStandardプラン以上でご利用いただけます。",
-          "see_plans": "プランを見る",
           "audience": "投稿できる人",
           "suggestions": "編集の提案",
           "suggestions_hint": "投稿者は学習者ページでテキストやブロックを編集し、変更をレビューに送れます。",
@@ -9742,7 +9738,6 @@
           "select_user": "{{name}} を選択",
           "sort_joined": "参加日で並べ替え",
           "stats": {
-            "active_month": "今月アクティブ",
             "groups": "ユーザーグループ",
             "members": "メンバー",
             "pending_invites": "保留中の招待",
@@ -10227,7 +10222,6 @@
           },
           "custom_roles": "カスタムロール",
           "custom_description": "この組織で定義されたカスタムロールです。",
-          "admin_seat": "管理者枠",
           "refusal_admin_only": "このロールで招待できるのは管理者のみです。",
           "refusal_above": "このロールには、あなたのロールにない権限が含まれています。",
           "refusal_code": "招待コードでは、メンバーを管理するロールやダッシュボードを開けるロールは付与できません。"
@@ -10250,15 +10244,6 @@
           "and": "、",
           "updated_one": "既存メンバー{{count}}人も更新されます。",
           "updated_other": "既存メンバー{{count}}人も更新されます。"
-        },
-        "capacity": {
-          "members": "メンバー",
-          "admin_seats": "管理者枠",
-          "of": "{{count}} / {{limit}}",
-          "pending_note_one": "保留中の招待{{count}}件を含む",
-          "pending_note_other": "保留中の招待{{count}}件を含む",
-          "members_blocked": "ご利用のプランのメンバー上限は{{limit}}人です（保留中の招待を含む）。さらに招待するには、アップグレードするか招待をいくつか取り消してください。",
-          "seats_blocked": "ご利用のプランの管理者枠は{{limit}}件です（保留中の招待を含む）。学習者向けのロールを選ぶか、アップグレードして管理者を追加してください。"
         },
         "results": {
           "status": {
@@ -23151,10 +23136,6 @@
       "title": "セッションの有効期限が切れました",
       "description": "ログアウトされたか、ログインの更新が必要です。もう一度ログインするとアクセスが回復します。"
     },
-    "plan_limit": {
-      "title": "プランのアップグレードが必要です",
-      "description": "使おうとした機能は現在のプランに含まれていないか、組織で無効になっています。アップグレードするか有効にすると、利用できるようになります。"
-    },
     "permission": {
       "title": "アクセス権がありません",
       "description": "このページまたは操作に対する権限がアカウントにありません。権限が必要な場合は、組織の管理者に付与を依頼してください。"
@@ -27911,7 +27892,6 @@
       "no_offer": "オファーにリンクされていません",
       "nothing": "この要素には編集できるコンテンツがありません。スタイルタブを使用してください。",
       "newsletter_unavailable": "この組織ではニュースレターを利用できません。",
-      "custom_code_plan": "カスタムコードにはProプラン以上が必要です。",
       "custom_code_note": "サンドボックス化されたフレームで表示されます。スクリプトは実行されず、安全でないタグは保存時に削除されます。"
     },
     "defaults": {
@@ -27995,7 +27975,6 @@
       "sections": "セクション",
       "elements": "要素",
       "sections_hint": "既製のセクションをページにドラッグするか、クリックして追加します。",
-      "pro_only": "Proプランが必要です",
       "designed": "デザイン済み",
       "saved": "保存済み",
       "designed_from": "テンプレートのセクション",
@@ -31429,8 +31408,7 @@
       "home": "ホームページの下書きを置き換える",
       "home_hint": "現在の下書きは履歴に残るので、いつでも復元できます。",
       "new_page": "新しいページを作成する",
-      "new_page_hint": "/p/about のように、専用のアドレスにページを追加します。",
-      "new_page_plan": "追加ページは Standard プラン以上で利用できます。"
+      "new_page_hint": "/p/about のように、専用のアドレスにページを追加します。"
     },
     "home_card": {
       "design_title": "ホームページをデザイン",
@@ -31535,7 +31513,6 @@
       "people": "メンバー",
       "integrations": "連携",
       "newsletter": "ニュースレター",
-      "plan": "プランと使用量",
       "automation": "Atlasエージェント"
     },
     "category_hints": {
@@ -31551,7 +31528,6 @@
       "people": "新しいメンバー、承認待ちのサインアップ、参加リクエストです。",
       "integrations": "CRM連携と同期エラーです。",
       "newsletter": "配信、一時停止、バウンスのアラートです。",
-      "plan": "プランの上限、トライアル終了、AIクレジット、請求です。",
       "automation": "Atlasエージェントの定期実行です。"
     },
     "types": {
@@ -31599,15 +31575,9 @@
       "newsletter_sent": "配信完了",
       "newsletter_paused": "配信を一時停止",
       "newsletter_bounces": "バウンス率が高い",
-      "plan_limit_near": "プランの上限",
-      "poc_ending": "トライアル終了間近",
-      "ai_credits_low": "AIクレジット残りわずか",
-      "org_payment_failed": "サブスクリプションの支払い失敗",
       "agent_run_finished": "エージェントの実行完了",
       "agent_run_failed": "エージェントの実行失敗",
       "trial_ending": "トライアル終了間近",
-      "plan_downgraded": "Freeに移行",
-      "plan_restored": "プランを復元しました",
       "payments_checkout_failing": "チェックアウトの失敗",
       "invitation_accepted": "招待が承諾されました",
       "peer_review_received": "ピアフィードバックが届きました",
@@ -31670,15 +31640,9 @@
       "newsletter_sent": "配信しました：{{campaign}}",
       "newsletter_paused": "配信を一時停止しました：{{campaign}}",
       "newsletter_bounces": "{{campaign}}のバウンス率が高くなっています",
-      "plan_limit_near": "プランの上限に近づいています：{{limit}}",
-      "poc_ending": "トライアルはあと{{days}}日で終了します",
-      "ai_credits_low": "AIクレジットが残りわずかです（残り{{remaining}}）",
-      "org_payment_failed": "サブスクリプションの支払いに失敗しました",
       "agent_run_finished": "{{agent}}の定期実行が完了しました",
       "agent_run_failed": "{{agent}}の定期実行に失敗しました",
       "trial_ending": "{{plan}}トライアルはあと{{days}}日で終了します",
-      "plan_downgraded": "現在はFreeです。何も削除されていません",
-      "plan_restored": "{{plan}}へおかえりなさい",
       "payments_checkout_failing": "学習者が現在購入できません（失敗したチェックアウト: {{count}}件）",
       "invitation_accepted": "{{actor}}さんが招待を承諾しました",
       "peer_review_received": "{{assignment}} に新しいピアフィードバックがあります",
@@ -31822,8 +31786,6 @@
       "summary": "送信 {{sent}} · 招待済み {{skipped}} · 未送信 {{failed}}",
       "sent_toast": "招待を送信しました（{{count}}件）",
       "failed": "招待を送信できませんでした。",
-      "gated": "新しい無料アカデミーは最初の1週間が過ぎると招待メールを送れます（スパム対策）。それまでは参加リンクを共有してください。",
-      "gated_until": "新しい無料アカデミーの招待メールは {{date}} に解放されます（スパム対策）。それまでは参加リンクを共有してください。",
       "use_link": "参加リンクを使う",
       "count_one": "メール：{{count}}件",
       "count_other": "メール：{{count}}件",

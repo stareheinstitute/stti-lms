@@ -47,9 +47,7 @@ from src.db.users import PublicUser, AnonymousUser, APITokenUser
 from src.security.file_validation import EXT_TO_CANONICAL_MIME, FILE_TYPES, MIME_TO_SAFE_EXT
 from src.security.org_auth import require_org_create_permission
 from src.security.rbac import check_resource_access, AccessAction
-from src.security.features_utils.plan_check import get_org_plan
-from src.security.features_utils.plans import is_feature_enabled_for_plan
-from src.security.features_utils.usage import check_limits_with_usage, increase_feature_usage
+from src.core.deployment_mode import UNAVAILABLE_FEATURES
 from src.services.ai.rag.queue import enqueue_course
 from src.security.auth import resolve_acting_user_id
 from src.services.analytics import events as analytics_events
@@ -219,13 +217,8 @@ def _package_files_filter(files_root: str, keep_scorm: bool):
 
 
 async def _org_may_host_scorm(org_id: int, db_session: AsyncSession) -> bool:
-    """Same entitlement as the EE SCORM routes: every org in EE mode, none in
-    OSS, enterprise-plan orgs on SaaS."""
-    try:
-        plan = await get_org_plan(org_id, db_session)
-    except HTTPException:
-        plan = "free"
-    return is_feature_enabled_for_plan(plan, "scorm")
+    """SCORM packages are carried over only where the app can serve them."""
+    return "scorm" not in UNAVAILABLE_FEATURES
 
 
 def validate_zip(content: bytes) -> bool:
@@ -631,9 +624,6 @@ async def import_courses(
             continue
 
         try:
-            # Check usage limits
-            await check_limits_with_usage("courses", org_id, db_session)
-
             # Pre-generate the course UUID so we can clean up files on failure
             new_course_uuid = f"course_{uuid4()}"
             content_base = "content/orgs"
@@ -675,15 +665,6 @@ async def import_courses(
                     "source": "lms_import" if converted_from_lms else "import",
                 },
             )
-
-            # Track usage AFTER commit: increase_feature_usage calls commit()
-            # internally, so it must not run inside the savepoint
-            await increase_feature_usage("courses", organization_id, db_session)
-            imported_assignments = (await db_session.execute(
-                select(func.count(Assignment.id)).where(Assignment.course_id == new_course_id)
-            )).scalar_one()
-            for _ in range(imported_assignments):
-                await increase_feature_usage("assignments", organization_id, db_session)
 
             results.append(ImportCourseResult(
                 original_uuid=course_uuid,
@@ -1477,13 +1458,6 @@ async def _import_assignment(
     organization: Organization,
     db_session: AsyncSession,
 ) -> Assignment:
-    try:
-        await check_limits_with_usage("assignments", organization.id, db_session)
-    except HTTPException as e:
-        raise HTTPException(
-            status_code=e.status_code,
-            detail=f"Cannot import assignment '{new_activity.name}': {e.detail}",
-        )
     now = str(datetime.now())
     assignment = Assignment(
         **_assignment_fields(plan.data),

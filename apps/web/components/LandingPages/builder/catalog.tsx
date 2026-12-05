@@ -56,7 +56,6 @@ export interface CatalogEntry {
   /** Tailwind classes for the icon tile (colorful, like the rest of the app). */
   tone: string
   make: (t: (k: string) => string) => LandingNode
-  plan?: 'pro'
 }
 
 const n = (type: ElementType, props: Record<string, any> = {}, style?: LandingNode['style'], children?: LandingNode[]): LandingNode => ({
@@ -132,7 +131,7 @@ export const CATALOG: CatalogEntry[] = [
   { key: 'newsletter', type: 'newsletter', group: 'forms', icon: EnvelopeSimple, tone: 'bg-indigo-50 text-indigo-600', make: (t) => n('newsletter', { newsletterSlug: '', placeholder: 'you@example.com', buttonLabel: t('landingBuilder.defaults.subscribe'), successText: '', layout: 'inline' }, { base: { maxWidth: '480px', width: '100%' } }) },
   { key: 'navbar', type: 'navbar', group: 'navigation', icon: Browser, tone: 'bg-teal-50 text-teal-600', make: (t) => n('navbar', { variant: 'simple', showLogo: true, links: [{ label: t('landingBuilder.defaults.nav_courses'), href: '/courses' }], cta: { label: t('landingBuilder.defaults.nav_signup'), href: '/signup' } }) },
   { key: 'footer', type: 'footer', group: 'navigation', icon: NumberSquareOne, tone: 'bg-teal-50 text-teal-600', make: () => n('footer', { variant: 'simple', showLogo: true, text: '', columns: [], social: [], copyright: `© ${new Date().getFullYear()}` }) },
-  { key: 'html', type: 'html', group: 'advanced', icon: Code, tone: 'bg-neutral-100 text-neutral-700', make: () => n('html', { html: '<div class="box">Hello</div>', css: '.box{padding:24px;border-radius:12px;background:#f1f5f9}', height: 160 }), plan: 'pro' },
+  { key: 'html', type: 'html', group: 'advanced', icon: Code, tone: 'bg-neutral-100 text-neutral-700', make: () => n('html', { html: '<div class="box">Hello</div>', css: '.box{padding:24px;border-radius:12px;background:#f1f5f9}', height: 160 }) },
 ]
 
 export const CATALOG_BY_TYPE: Partial<Record<ElementType, CatalogEntry>> = Object.fromEntries(CATALOG.map((e) => [e.type, e]))

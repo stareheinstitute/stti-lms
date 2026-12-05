@@ -99,7 +99,7 @@ def test_full_legacy_landing_converts_and_validates():
     original = copy.deepcopy(LEGACY)
     doc = convert_landing(LEGACY)
     assert LEGACY == original  # never mutated
-    validate_doc(doc, caps={"custom_code"})
+    validate_doc(doc)
     assert doc["page"]["background"] == "#fafafa"
     # Every convertible section came across (not the empty gallery/image, bad embed or junk).
     assert len(doc["root"]) == 36

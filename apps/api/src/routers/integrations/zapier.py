@@ -30,8 +30,6 @@ from src.db.users import APITokenUser, User
 from src.db.webhooks import WebhookEndpoint
 from src.security.auth import get_current_user
 from src.security.org_auth import require_org_admin
-from src.security.features_utils.plan_check import get_org_plan
-from src.security.features_utils.plans import plan_meets_requirement
 from src.services.webhooks.crypto import encrypt_secret
 from src.services.webhooks.dispatch import invalidate_active_endpoint_cache
 from src.services.webhooks.events import WEBHOOK_EVENTS
@@ -62,18 +60,6 @@ def _require_api_token(current_user) -> APITokenUser:
             detail="Zapier endpoints require an API token (Authorization: Bearer lh_...)",
         )
     return current_user
-
-
-async def _require_pro_plan(org_id: int, db_session: AsyncSession) -> None:
-    current_plan = await get_org_plan(org_id, db_session)
-    if not plan_meets_requirement(current_plan, "pro"):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=(
-                "Zapier integration requires a Pro plan or higher. "
-                f"Your organization is currently on the {current_plan.capitalize()} plan."
-            ),
-        )
 
 
 def _require_token_right(api_user: APITokenUser, resource: str) -> None:
@@ -120,7 +106,6 @@ async def _zapier_context(
     db_session: AsyncSession = Depends(get_db_session),
 ):
     api_user = _require_api_token(current_user)
-    await _require_pro_plan(api_user.org_id, db_session)
     return api_user, db_session
 
 

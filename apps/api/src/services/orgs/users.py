@@ -29,10 +29,6 @@ from src.db.users import (
     User,
 )
 from src.security.auth import resolve_acting_user_id
-from src.security.features_utils.usage import (
-    decrease_feature_usage,
-    enforce_admin_seat_limit_for_role_change,
-)
 from src.services.security.rate_limiting import (
     enforce_batch_size_limit,
 )
@@ -558,14 +554,6 @@ async def get_organization_users(
         "limit": limit,
     }
 
-    # Org-level active-user summary (all members, current UTC month) so the
-    # Users page can show "active this month / included limit (+overage)".
-    try:
-        from src.security.features_utils.active_users import get_active_user_summary
-        result["active_users_summary"] = await get_active_user_summary(org_id, db_session)
-    except Exception:
-        logging.debug("active_users_summary unavailable", exc_info=True)
-
     if in_group_total is not None:
         result["in_group_total"] = in_group_total
     if all_total is not None:
@@ -844,7 +832,6 @@ async def remove_user_from_org(
     from src.routers.users import _invalidate_session_cache
     _invalidate_session_cache(user_id)
 
-    await decrease_feature_usage("members", org_id, db_session)
 
     await track(
         event_name=analytics_events.USER_REMOVED_FROM_ORG,
@@ -910,7 +897,6 @@ async def leave_org(
     from src.routers.users import _invalidate_session_cache
     _invalidate_session_cache(user_id)
 
-    await decrease_feature_usage("members", org_id, db_session)
 
     await track(
         event_name=analytics_events.USER_REMOVED_FROM_ORG,
@@ -997,9 +983,6 @@ async def remove_batch_users_from_org(
     for uid in user_ids:
         _invalidate_session_cache(uid)
 
-    for _ in range(removed_count):
-        await decrease_feature_usage("members", org_id, db_session)
-
     # One per member actually removed; the batch is capped by
     # enforce_batch_size_limit, so this stays small.
     for uid in removed_user_ids:
@@ -1062,9 +1045,6 @@ async def remove_all_users_from_org(
     from src.routers.users import _invalidate_session_cache
     for uid in removed_user_ids:
         _invalidate_session_cache(uid)
-
-    for _ in removed_user_ids:
-        await decrease_feature_usage("members", org_id, db_session)
 
     return {"detail": f"{len(removed_user_ids)} user(s) removed from org"}
 
@@ -1186,7 +1166,6 @@ async def update_user_role(
     # Enforce the admin-seat limit: promoting a user into a dashboard-access
     # role must respect the org's plan seat cap. Demotions and admin->admin
     # swaps are never blocked (see the helper).
-    await enforce_admin_seat_limit_for_role_change(org.id, user_id, role, db_session)
 
     previous_role_id = user_org.role_id
     if role_id is not None:

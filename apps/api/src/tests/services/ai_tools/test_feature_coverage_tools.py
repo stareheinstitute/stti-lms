@@ -177,10 +177,8 @@ async def show(db, org):
 @pytest.fixture(autouse=True)
 def podcasts_on():
     with patch("src.services.podcasts.podcasts._is_podcasts_feature_enabled", new=AsyncMock(return_value=True)), \
-            patch("src.services.podcasts.podcasts.check_feature_access", new=AsyncMock()), \
-            patch("src.services.podcasts.episodes.check_feature_access", new=AsyncMock()), \
-            patch("src.services.podcasts.podcasts.check_limits_with_usage", new=AsyncMock(), create=True), \
-            patch("src.services.podcasts.podcasts.decrease_feature_usage", new=AsyncMock(), create=True):
+         patch("src.services.podcasts.podcasts.check_feature_enabled", new=AsyncMock(), create=True), \
+         patch("src.services.podcasts.podcasts.decrease_feature_usage", new=AsyncMock(), create=True):
         yield
 
 

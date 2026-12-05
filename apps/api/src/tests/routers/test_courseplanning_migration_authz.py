@@ -434,8 +434,6 @@ class TestFinalizeCoursePlanRequiresCreateRight:
 
         with patch.object(cp, "get_course_planning_session", return_value=session), \
              patch.object(cp, "save_course_planning_session"), \
-             patch.object(cp, "check_limits_with_usage", new=AsyncMock()), \
-             patch.object(cp, "increase_feature_usage", new=AsyncMock()), \
              patch.object(cp, "track", new=AsyncMock()) as mock_track:
             result = await cp.finalize_course_plan(
                 mock_request,
@@ -465,31 +463,6 @@ class TestFinalizeCoursePlanRequiresCreateRight:
             user_id=admin_user.id,
             properties={"course_uuid": result.course_uuid, "source": "ai"},
         )
-
-    async def test_plan_course_limit_is_enforced(
-        self, db, org, admin_role, admin_user, mock_request
-    ):
-        """Finalizing creates a real course, so it counts against the plan's
-        course limit exactly like `create_course`."""
-        session = _session(org.id)
-
-        with patch.object(cp, "get_course_planning_session", return_value=session), \
-             patch.object(cp, "save_course_planning_session"), \
-             patch.object(cp, "check_limits_with_usage", new=AsyncMock()) as limits, \
-             patch.object(cp, "increase_feature_usage", new=AsyncMock()) as usage:
-            result = await cp.finalize_course_plan(
-                mock_request,
-                FinalizeCoursePlanRequest(
-                    session_uuid=session.session_uuid, plan=_plan()
-                ),
-                admin_user,
-                db,
-            )
-
-        assert result.course_uuid.startswith("course_")
-        limits.assert_awaited_once_with("courses", org.id, db)
-        usage.assert_awaited_once()
-
 
 # ===========================================================================
 # F25: /courses/migrate/*

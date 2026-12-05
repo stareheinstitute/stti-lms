@@ -93,13 +93,17 @@ async def test_signup_passes_next_to_the_verification_email(mock_request, db, or
     from src.services.users.users import create_user, create_user_without_org
 
     send = AsyncMock()
-    with patch("src.services.users.users.check_limits_with_usage", new=AsyncMock()), patch(
-        "src.services.users.users.increase_feature_usage", new=AsyncMock()
-    ), patch("src.services.users.users.track", new=AsyncMock()), patch(
+    with patch("src.services.users.users.check_feature_enabled", new=AsyncMock()), \
+         patch("src.services.users.users.track", new=AsyncMock()), \
+         patch(
         "src.services.users.users.dispatch_webhooks", new=AsyncMock()
-    ), patch("src.services.users.users.get_deployment_mode", return_value="saas"), patch(
+    ), \
+         patch("src.services.users.users.get_deployment_mode", return_value="saas"), \
+         patch(
         "src.services.users.users.rbac_check", new=AsyncMock()
-    ), patch("src.services.feature_notifications.notify_member_joined", new=AsyncMock()), patch(
+    ), \
+         patch("src.services.feature_notifications.notify_member_joined", new=AsyncMock()), \
+         patch(
         "src.services.users.email_verification.send_verification_email", new=send
     ):
         await create_user(mock_request, db, AnonymousUser(), UserCreate(

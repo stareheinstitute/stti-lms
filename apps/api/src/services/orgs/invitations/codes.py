@@ -195,16 +195,12 @@ async def create_code(request: Request, db_session: AsyncSession, org_id: int, b
     from src.services.analytics import events as analytics_events
     from src.services.analytics.analytics import track
     from src.services.demo.guards import require_not_demo_org
-    from src.services.security.account_age import enforce_free_tier_age_gate
 
     # Every visitor to the shared demo holds admin on it: a code minted there
     # would let anyone have the platform onboard strangers under our domain.
     await require_not_demo_org(org_id, db_session)
     org = await policy.load_org(db_session, org_id)
     acting = await policy.require_invite_manager(request, db_session, org, current_user)
-    # Shareable links are a self-service onboarding primitive: a free org
-    # and its acting user must be old enough first. Paid orgs are exempt.
-    await enforce_free_tier_age_gate(org.id, acting, db_session, action="create invite links")
 
     role = await policy.resolve_role(db_session, org, body.role_id, body.role_uuid)
     await _check_code_role(db_session, org, current_user, role)

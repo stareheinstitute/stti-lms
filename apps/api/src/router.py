@@ -53,7 +53,6 @@ from src.security.api_token_utils import (
     require_authenticated_user_or_api_token,
     require_non_api_token_user,
 )
-from src.security.features_utils.plan_check import require_plan, require_plan_for_certifications, require_plan_for_community, require_plan_for_usergroups, require_plan_for_paths
 
 
 v1_router = APIRouter(prefix="/api/v1")
@@ -88,7 +87,6 @@ v1_router.include_router(
     tags=["usergroups"],
     dependencies=[
         Depends(require_authenticated_user_or_api_token),
-        Depends(require_plan_for_usergroups("standard", "User Groups")),
     ],
 )
 v1_router.include_router(
@@ -105,7 +103,6 @@ v1_router.include_router(
     # explicit token org-boundary check in the service layer.
     dependencies=[
         Depends(require_authenticated_user_or_api_token),
-        Depends(require_plan_for_usergroups("standard", "User Groups")),
     ],
 )
 v1_router.include_router(auth.router, prefix="/auth", tags=["auth"])
@@ -151,14 +148,14 @@ v1_router.include_router(
     api_tokens.router,
     prefix="/orgs",
     tags=["api-tokens"],
-    dependencies=[Depends(require_authenticated_user), Depends(require_plan("pro", "API Access"))]
+    dependencies=[Depends(require_authenticated_user)]
 )
 v1_router.include_router(mcp_oauth.router, prefix="/mcp", tags=["mcp"])
 v1_router.include_router(
     webhooks.router,
     prefix="/orgs",
     tags=["webhooks"],
-    dependencies=[Depends(require_authenticated_user), Depends(require_plan("pro", "Webhooks"))]
+    dependencies=[Depends(require_authenticated_user)]
 )
 v1_router.include_router(
     zapier_integration.router,
@@ -169,7 +166,7 @@ v1_router.include_router(
     custom_domains.router,
     prefix="/orgs",
     tags=["custom-domains"],
-    dependencies=[Depends(require_authenticated_user), Depends(require_plan("pro", "Custom Domains"))]
+    dependencies=[Depends(require_authenticated_user)]
 )
 # Public domain resolution endpoint (no auth required)
 v1_router.include_router(
@@ -283,7 +280,7 @@ v1_router.include_router(
     media_router_module.router, prefix="/media", tags=["media"]
 )
 # Certificate verification first, so /paths/certificates/... never reads as
-# a path uuid, and outside the plan gate (see the router module).
+# a path uuid.
 v1_router.include_router(
     paths_router_module.certificates_router, prefix="/paths", tags=["paths"]
 )
@@ -291,7 +288,6 @@ v1_router.include_router(
     paths_router_module.router,
     prefix="/paths",
     tags=["paths"],
-    dependencies=[Depends(require_plan_for_paths("pro", "Paths"))],
 )
 # Messaging gates itself per org (feature + membership) inside the service,
 # since most routes only name a conversation, message or agent.
@@ -307,12 +303,10 @@ v1_router.include_router(
     communities_router_module.router,
     prefix="/communities",
     tags=["communities"],
-    dependencies=[Depends(require_plan_for_community("standard", "Communities"))]
 )
 v1_router.include_router(
     discussions_router_module.router,
     tags=["discussions"],
-    dependencies=[Depends(require_plan_for_community("standard", "Communities"))]
 )
 v1_router.include_router(
     podcasts_router_module.router,
@@ -328,7 +322,6 @@ v1_router.include_router(
     certifications.router,
     prefix="/certifications",
     tags=["certifications"],
-    dependencies=[Depends(require_plan_for_certifications("pro", "Certifications"))]
 )
 v1_router.include_router(
     calendar_router_module.router,

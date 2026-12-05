@@ -39,8 +39,6 @@ import {
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
-import { getAPIUrl } from '@services/config/config'
-import { OrgUsageResponse, orgUsageFetcher } from '@services/orgs/usage'
 import { cloneCourse, deleteCourseFromBackend, getAllOrgCourses, updateCourse } from '@services/courses/courses'
 import { exportCoursesBatch, downloadBlob, ExportStatus } from '@services/courses/transfer'
 import { exportToast } from '@components/Objects/StyledElements/Toast/ExportToast'
@@ -111,20 +109,8 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
   })
   const allCourses: DashCourse[] = useMemo(() => coursesData ?? [], [coursesData])
 
-  const { data: usageData } = useQuery<OrgUsageResponse>({
-    queryKey: queryKeys.org.usage(orgId!),
-    queryFn: () => orgUsageFetcher(`${getAPIUrl()}orgs/${orgId}/usage`, accessToken),
-    enabled: !!accessToken && !!orgId,
-    staleTime: 60_000,
-  })
-  const courseLimitReached = usageData?.features?.courses?.limit_reached ?? false
-  const courseLimit = usageData?.features?.courses?.limit ?? 0
-
-  // The course count feeds the plan usage numbers, which drive the "limit
-  // reached" state of the New Course button, so refresh both together.
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: queryKeys.courses.list(orgslug) })
-    if (orgId) queryClient.invalidateQueries({ queryKey: queryKeys.org.usage(orgId) })
   }
 
   // ---- usergroup filter (only when the plan includes usergroups) ----
@@ -320,7 +306,6 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
     <button
       type="button"
       onClick={() => setCreateOpen(true)}
-      disabled={courseLimitReached}
       className={BTN_PRIMARY}
     >
       <Plus size={16} />
@@ -345,8 +330,6 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
                   orgId={orgId!}
                   open={createOpen}
                   onOpenChange={setCreateOpen}
-                  limitReached={courseLimitReached}
-                  limit={courseLimit}
                   onCreated={refresh}
                   newCourseButton={newCourseButton}
                   startRequest={startRequest}
@@ -498,7 +481,7 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
                     isAdmin ? t('dashboard.courses.create_course_placeholder') : t('dashboard.courses.no_courses_available')
                   }
                   action={
-                    isAdmin && !courseLimitReached ? (
+                    isAdmin ? (
                       <AuthenticatedClientElement checkMethod="roles" action="create" ressourceType="courses" orgId={orgId!}>
                         {/* New admins mostly looked at an empty list, opened
                             nothing and left. Put the three ways to start here

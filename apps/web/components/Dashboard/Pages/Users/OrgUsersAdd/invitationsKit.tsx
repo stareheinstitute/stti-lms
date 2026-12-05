@@ -11,7 +11,6 @@ import {
   CheckCircle,
   ClockCountdown,
   Crown,
-  Desktop,
   MagnifyingGlass,
   Prohibit,
   ShieldStar,
@@ -166,11 +165,6 @@ export function RolePickerGrid({
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5 flex-wrap">
             <span className={`text-sm font-semibold ${disabled ? 'text-neutral-400' : 'text-neutral-900'}`}>{copy.name}</span>
-            {role.occupies_seat && !codesOnly && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-500">
-                <Desktop size={11} /> {t('dashboard.users.invitations.roles.admin_seat')}
-              </span>
-            )}
           </span>
           {!compact && (
             <span className={`block text-xs mt-0.5 leading-relaxed ${disabled ? 'text-neutral-400' : 'text-neutral-500'}`}>
@@ -376,39 +370,3 @@ export function formatDate(iso: string | null | undefined, locale: string) {
   return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(d)
 }
 
-/** "Members 5 of 10" style usage line for a capacity bucket. */
-export function CapacityMeter({
-  label,
-  used,
-  pending,
-  limit,
-  extra = 0,
-}: {
-  label: string
-  used: number
-  pending: number
-  limit: number | null
-  extra?: number
-}) {
-  const { t } = useTranslation()
-  if (limit === null) return null
-  const total = used + pending + extra
-  const over = total > limit
-  const pct = limit > 0 ? Math.min(100, Math.round((total / limit) * 100)) : 100
-  return (
-    <div className="min-w-0">
-      <div className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="font-medium text-neutral-700 truncate">{label}</span>
-        <span className={`tabular-nums ${over ? 'text-rose-600 font-semibold' : 'text-neutral-500'}`}>
-          {t('dashboard.users.invitations.capacity.of', { count: total, limit })}
-        </span>
-      </div>
-      <div className="mt-1.5 h-1.5 rounded-full bg-neutral-100 overflow-hidden">
-        <div className={`h-full rounded-full ${over ? 'bg-rose-500' : pct > 80 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${pct}%` }} />
-      </div>
-      {pending > 0 && (
-        <p className="mt-1 text-[11px] text-neutral-400">{t('dashboard.users.invitations.capacity.pending_note', { count: pending })}</p>
-      )}
-    </div>
-  )
-}

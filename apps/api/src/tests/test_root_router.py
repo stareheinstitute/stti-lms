@@ -343,12 +343,9 @@ class TestRootRouter:
         assert usergroups["tags"] == ["usergroups"]
         # usergroups admits API tokens (headless enrollment/usergroup mgmt) via
         # require_authenticated_user_or_api_token; anonymous is still rejected
-        # (401) and the plan gate still applies. Per-handler rbac_check enforces
+        # (401). Per-handler rbac_check enforces
         # the token's usergroups rights + org boundary.
-        assert _dependency_names(usergroups) == [
-            "require_authenticated_user_or_api_token",
-            "require_plan_for_usergroups_standard_user_groups",
-        ]
+        assert _dependency_names(usergroups) == ["require_authenticated_user_or_api_token"]
 
         api_tokens = next(
             call for call in calls if call["router_name"] == "src.routers.api_tokens"
@@ -356,10 +353,7 @@ class TestRootRouter:
         assert api_tokens["prefix"] == "/orgs"
         assert api_tokens["tags"] == ["api-tokens"]
         # F-2: api_tokens uses the stricter auth dep that also rejects anon.
-        assert _dependency_names(api_tokens) == [
-            "get_authenticated_non_api_token_user",
-            "require_plan_pro_api_access",
-        ]
+        assert _dependency_names(api_tokens) == ["get_authenticated_non_api_token_user"]
 
         custom_domains_public = next(
             call

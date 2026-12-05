@@ -117,7 +117,7 @@ async def _check_feature_enabled(
             detail="Organization has no config",
         )
 
-    resolved = resolve_feature(feature, org_config.config or {}, org_id)
+    resolved = resolve_feature(feature, org_config.config or {})
 
     if not resolved["enabled"]:
         raise HTTPException(

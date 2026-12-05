@@ -56,10 +56,9 @@ def links():
 
 
 @pytest.fixture
-def pro():
-    """Pro plan wherever a learner tool or the audit gate asks."""
-    with patch.object(learners, "get_org_plan", new=AsyncMock(return_value="pro")), \
-            patch("src.security.features_utils.plan_check._check_mode_bypass", return_value=None):
+def audit_available():
+    """The audit sections, as they read once the app ships audit analytics."""
+    with patch.object(learners, "UNAVAILABLE_FEATURES", frozenset()):
         yield
 
 
@@ -271,7 +270,7 @@ async def test_roster_paging_and_denials(registry, db, org, admin_user, regular_
     assert out.denied_code == "invalid_args"
 
 
-async def test_roster_token_needs_assignments_right_for_work(registry, db, org, setup, pro):
+async def test_roster_token_needs_assignments_right_for_work(registry, db, org, setup, audit_available):
     page = ok(await call(registry, ctx_for(db, org, token(org, courses=ALL)), "list_course_learners", {"course_uuid": "course_test"}))
     assert all("assignments" not in i for i in page["items"]) and "assignments read right" in page["note"]
     out = await call(registry, ctx_for(db, org, token(org, courses=ALL)), "list_course_learners",
@@ -338,7 +337,7 @@ async def test_report_paging(registry, db, org, admin_user, regular_user, setup)
     assert nxt["items"][0]["course"]["uuid"] == "course_second" and "certificate" not in nxt["items"][0]
 
 
-async def test_report_token_rights(registry, db, org, setup, pro):
+async def test_report_token_rights(registry, db, org, setup, audit_available):
     out = ok(await call(registry, ctx_for(db, org, token(org, courses=ALL)), "get_learner_progress",
                         {"user_uuid": "user_regular", "course_uuid": "course_test"}))
     assert "assignment_details" not in out["items"][0] and "assignments" not in out["summary"]
@@ -348,7 +347,7 @@ async def test_report_token_rights(registry, db, org, setup, pro):
     assert "API tokens" in out["unavailable"]["timeline"] and "timeline" not in out
 
 
-async def test_report_audit_sections(registry, db, org, admin_user, regular_user, setup, pro):
+async def test_report_audit_sections(registry, db, org, admin_user, regular_user, setup, audit_available):
     db.add(UserAuditEvent(org_id=org.id, user_id=regular_user.id, event_type=UserAuditEventType.ASSIGNMENT_GRADED,
                           target_uuid="assignment_hw", ip="10.0.0.1",
                           audit_metadata={"course_uuid": "course_test", "display_grade": "50%", "percentage": 50.0,
@@ -377,19 +376,16 @@ async def test_report_audit_sections(registry, db, org, admin_user, regular_user
     assert "untrusted_fields" in out
 
 
-async def test_report_audit_sections_need_admin_and_pro(registry, db, org, admin_user, regular_user, setup):
+async def test_report_audit_sections_need_an_admin_and_the_feature(registry, db, org, admin_user, regular_user, setup):
     out = ok(await call(registry, ctx_for(db, org, regular_user), "get_learner_progress",
                         {"include": ["timeline", "engagement", "code"]}))
     assert set(out["unavailable"]) == {"timeline", "engagement"} and "code_exercises" in out
-    with patch.object(learners, "get_org_plan", new=AsyncMock(return_value="free")), \
-            patch("src.security.features_utils.plan_check._check_mode_bypass", return_value=None), \
-            patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
-        out = ok(await call(registry, ctx_for(db, org, admin_user), "get_learner_progress",
-                            {"user_uuid": "user_regular", "include": ["engagement"]}))
-    assert "Pro plan" in out["unavailable"]["engagement"]
+    out = ok(await call(registry, ctx_for(db, org, admin_user), "get_learner_progress",
+                        {"user_uuid": "user_regular", "include": ["engagement"]}))
+    assert "not available in this app" in out["unavailable"]["engagement"]
 
 
-async def test_engagement_without_analytics(registry, db, org, admin_user, regular_user, setup, pro):
+async def test_engagement_without_analytics(registry, db, org, admin_user, regular_user, setup, audit_available):
     out = ok(await call(registry, ctx_for(db, org, admin_user), "get_learner_progress",
                         {"user_uuid": "user_regular", "include": ["engagement"]}))
     assert out["engagement"]["time_spent"] is None and "not available yet" in out["engagement"]["note"]
@@ -473,13 +469,9 @@ async def test_course_stats_access(registry, db, org, regular_user, setup):
     for args in ({"course_uuid": "course_test"}, {"assignment_uuid": "assignment_hw"}):
         out = await call(registry, ctx_for(db, org, regular_user), "get_course_stats", args)
         assert out.denied_code == "http_403"
-    with patch.object(learners, "get_org_plan", new=AsyncMock(return_value="free")), \
-            patch.object(learners, "plan_meets_requirement", return_value=False):
-        out = await call(registry, ctx_for(db, org, token(org, courses=ALL, assignments=ALL)), "get_course_stats", {"course_uuid": "course_test"})
-    assert out.denied_code == "http_403"
 
 
-async def test_course_stats_token(registry, db, org, setup, pro):
+async def test_course_stats_token(registry, db, org, setup, audit_available):
     out = ok(await call(registry, ctx_for(db, org, token(org, courses=ALL)), "get_course_stats", {"course_uuid": "course_test"}))
     assert "assignments" not in out and "assignments read right" in out["note"]
     out = await call(registry, ctx_for(db, org, token(org, courses=ALL)), "get_course_stats", {"assignment_uuid": "assignment_hw"})

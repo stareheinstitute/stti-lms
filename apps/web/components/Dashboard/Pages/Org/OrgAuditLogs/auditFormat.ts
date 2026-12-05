@@ -278,7 +278,6 @@ export const ACTION_SENTENCES: Record<string, string> = {
   'org.analytics_settings.updated': '<b>{{actor}}</b> changed analytics settings',
   'org.content_wiped': '<b>{{actor}}</b> deleted all courses of the organization',
   'org.deleted': '<b>{{actor}}</b> deleted the organization',
-  'billing.plan.changed': 'The plan changed from {{from}} to {{to}}',
   'billing.payments.connected': '<b>{{actor}}</b> connected payments (<b>{{target}}</b>)',
   'billing.payments.updated': '<b>{{actor}}</b> updated the payments connection',
   'billing.payments.disconnected': '<b>{{actor}}</b> disconnected payments',

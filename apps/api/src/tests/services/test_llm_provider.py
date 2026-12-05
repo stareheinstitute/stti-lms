@@ -231,6 +231,5 @@ async def test_planning_uses_flash_on_every_plan():
     from src.services.ai.llm import tiers
 
     for plan in ("free", "standard", "pro", "enterprise"):
-        with patch.object(tiers, "get_org_plan", AsyncMock(return_value=plan)):
-            model = await tiers.resolve_model_for_org(1, None, purpose="planning")
+        model = await tiers.resolve_model_for_org(1, None, purpose="planning")
         assert model == tiers.model_for_tier("standard"), plan

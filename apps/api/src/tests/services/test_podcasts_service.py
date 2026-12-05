@@ -180,13 +180,14 @@ class TestPodcastsService:
         with patch(
             "src.services.podcasts.podcasts.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.podcasts.podcasts.check_feature_access"
-        ), patch(
-            "src.services.podcasts.podcasts.check_limits_with_usage"
-        ), patch(
-            "src.services.podcasts.podcasts.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
+            "src.services.podcasts.podcasts.check_feature_enabled"
+        ), \
+             patch(
+            "src.services.podcasts.podcasts.check_feature_enabled"
+        ), \
+             patch(
             "src.services.podcasts.podcasts.upload_podcast_thumbnail",
             new_callable=AsyncMock,
             return_value="thumb.png",
@@ -238,9 +239,8 @@ class TestPodcastsService:
         with patch(
             "src.services.podcasts.podcasts.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.podcasts.podcasts.decrease_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.storage_utils.delete_storage_directory"
         ):
             deleted = await delete_podcast(
@@ -265,12 +265,12 @@ class TestPodcastsService:
         with patch(
             "src.services.podcasts.podcasts.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.podcasts.podcasts.check_feature_access"
-        ), patch(
-            "src.services.podcasts.podcasts.check_limits_with_usage"
-        ), patch(
-            "src.services.podcasts.podcasts.increase_feature_usage"
+        ), \
+             patch(
+            "src.services.podcasts.podcasts.check_feature_enabled"
+        ), \
+             patch(
+            "src.services.podcasts.podcasts.check_feature_enabled"
         ):
             created = await create_podcast(
                 mock_request,
@@ -590,12 +590,12 @@ class TestPodcastsService:
         with patch(
             "src.services.podcasts.podcasts.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.podcasts.podcasts.check_feature_access"
-        ), patch(
-            "src.services.podcasts.podcasts.check_limits_with_usage"
-        ), patch(
-            "src.services.podcasts.podcasts.increase_feature_usage"
+        ), \
+             patch(
+            "src.services.podcasts.podcasts.check_feature_enabled"
+        ), \
+             patch(
+            "src.services.podcasts.podcasts.check_feature_enabled"
         ):
             created = await create_podcast(
                 mock_request,

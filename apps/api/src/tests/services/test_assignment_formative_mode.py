@@ -69,8 +69,6 @@ _AUTHZ = "src.services.courses.activities.assignments.authorize_assignment_acces
 _ROLES = (
     "src.services.courses.activities.assignments.authorization_verify_based_on_roles"
 )
-_LIMITS = "src.services.courses.activities.assignments.check_limits_with_usage"
-_INCREASE = "src.services.courses.activities.assignments.increase_feature_usage"
 _TRAIL = "src.services.courses.activities.assignments.check_trail_presence"
 _CERT = (
     "src.services.courses.activities.assignments."
@@ -442,9 +440,7 @@ class TestFormativeForcesAutoGradingOff:
             chapter_id=chapter.id,
             activity_id=activity.id,
         )
-        with patch(_AUTHZ, new_callable=AsyncMock), patch(
-            _LIMITS, new_callable=AsyncMock
-        ), patch(_INCREASE, new_callable=AsyncMock):
+        with patch(_AUTHZ, new_callable=AsyncMock):
             result = await create_assignment(mock_request, obj, admin_user, db)
         assert result.ungraded is True
         assert result.auto_grading is False

@@ -2,11 +2,11 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
-import { Lightning, Lock, TreeStructure, UserList, UsersThree } from '@/lib/icons'
+import { Lightning, TreeStructure, UserList, UsersThree } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, FieldLabel, INPUT, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'
 import RuleBuilder, { emptyRules } from './RuleBuilder'
-import { GROUP_COLORS, useInvalidateGroups, useUG, type GroupFeatures, type GroupListItem, type Rules } from './groupsApi'
+import { GROUP_COLORS, useInvalidateGroups, useUG, type GroupListItem, type Rules } from './groupsApi'
 import { Toggle } from './ugUi'
 
 type Kind = 'manual' | 'smart' | 'nested'
@@ -14,13 +14,11 @@ type Kind = 'manual' | 'smart' | 'nested'
 export default function CreateGroupDialog({
   open,
   onOpenChange,
-  features,
   groups,
   onCreated,
 }: {
   open: boolean
   onOpenChange: (_open: boolean) => void
-  features?: GroupFeatures
   groups: GroupListItem[]
   onCreated: (_id: number) => void
 }) {
@@ -49,8 +47,6 @@ export default function CreateGroupDialog({
     if (!o) reset()
     onOpenChange(o)
   }
-
-  const locked = (k: Kind) => (k === 'smart' && !features?.smart) || (k === 'nested' && !features?.nesting)
 
   const submit = async () => {
     if (!name.trim() || !kind) return
@@ -107,33 +103,21 @@ export default function CreateGroupDialog({
       dialogContent={
         !kind ? (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 py-1">
-            {cards.map((c) => {
-              const isLocked = locked(c.key)
-              return (
-                <button
-                  key={c.key}
-                  type="button"
-                  data-testid={`group-type-${c.key}`}
-                  disabled={isLocked}
-                  onClick={() => setKind(c.key)}
-                  className={`group flex flex-col items-center text-center p-6 max-sm:p-4 rounded-xl border-2 bg-white transition-all duration-200 ${
-                    isLocked ? 'border-neutral-100' : 'border-neutral-200 hover:border-neutral-900 hover:shadow-lg'
-                  }`}
-                >
-                  <span
-                    className={`w-14 h-14 max-sm:w-11 max-sm:h-11 rounded-full flex items-center justify-center mb-4 max-sm:mb-2 ${
-                      isLocked ? 'bg-neutral-100 text-neutral-400' : c.tile
-                    }`}
-                  >
-                    {isLocked ? <Lock size={24} /> : c.icon}
-                  </span>
-                  <span className="flex items-center gap-1.5 mb-1">
-                    <span className={`font-semibold ${isLocked ? 'text-neutral-500' : 'text-neutral-900'}`}>{t(`groups.create.card_${c.key}`)}</span>
-                  </span>
-                  <span className="text-sm text-neutral-500">{t(`groups.create.card_${c.key}_desc`)}</span>
-                </button>
-              )
-            })}
+            {cards.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                data-testid={`group-type-${c.key}`}
+                onClick={() => setKind(c.key)}
+                className="group flex flex-col items-center text-center p-6 max-sm:p-4 rounded-xl border-2 border-neutral-200 bg-white transition-all duration-200 hover:border-neutral-900 hover:shadow-lg"
+              >
+                <span className={`w-14 h-14 max-sm:w-11 max-sm:h-11 rounded-full flex items-center justify-center mb-4 max-sm:mb-2 ${c.tile}`}>
+                  {c.icon}
+                </span>
+                <span className="font-semibold text-neutral-900 mb-1">{t(`groups.create.card_${c.key}`)}</span>
+                <span className="text-sm text-neutral-500">{t(`groups.create.card_${c.key}_desc`)}</span>
+              </button>
+            ))}
           </div>
         ) : (
           <div className="flex flex-col gap-4">

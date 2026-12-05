@@ -92,37 +92,6 @@ async def _make_admin_of(db, user_id: int, org_id: int) -> None:
 # active-user overage: the money path
 # ---------------------------------------------------------------------------
 
-async def test_active_user_summary_is_zeroed_for_demo(db, demo_org):
-    """Synthetic activity must never reach a Stripe invoice line.
-
-    The demo seeds UserActivityDay rows so its dashboards are not empty. This
-    is the function the platform reads to bill active-user overage.
-    """
-    from src.security.features_utils.active_users import get_active_user_summary
-
-    summary = await get_active_user_summary(demo_org.id, db, year=2026, month=8)
-
-    assert summary["overage_units"] == 0
-    assert summary["overage_usd"] == 0
-    assert summary["active_users"] == 0
-    assert summary["members_beyond_included"] == 0
-    # Second, independent barrier: the frontend only bills plans in
-    # BILLABLE_PLANS ({standard, pro}). The demo runs on pro, so reporting the
-    # real plan here would put it in that set, so it reports "demo" instead.
-    assert summary["plan"] == "demo"
-
-
-async def test_usage_event_not_logged_for_demo(db, demo_org, org):
-    """UsageEvent is the billing ledger; the demo must not write to it."""
-    from src.db.billing_usage import UsageEvent
-    from src.security.features_utils.usage import log_usage_event
-
-    await log_usage_event(demo_org.id, "courses", "add", db)
-
-    rows = (await db.execute(select(UsageEvent))).scalars().all()
-    assert rows == []
-
-
 # ---------------------------------------------------------------------------
 # email
 # ---------------------------------------------------------------------------

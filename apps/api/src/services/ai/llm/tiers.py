@@ -13,8 +13,6 @@ from typing import Literal
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from config.config import get_sttihub_config
-from src.security.features_utils.plan_check import get_org_plan
-from src.security.features_utils.plans import plan_meets_requirement
 
 logger = logging.getLogger(__name__)
 
@@ -38,13 +36,12 @@ _TIER_CONFIG_ATTR: dict[str, str] = {
     "pro": "model_pro",
 }
 
-# Maps a feature purpose to its (standard-plan tier, pro-plan tier). Every purpose uses the
-# `standard` (Flash) tier on every plan: the Pro model cost ~3x the credits for little gain, so
-# Pro plans no longer upgrade planning/quiz/scenario/assignment generation to it. Interactive widget features (MagicBlocks, boards, playgrounds) intentionally
-# bypass this and use the `fast` tier directly for low latency; see their routers.
-_PURPOSE_TIERS: dict[str, tuple[Tier, Tier]] = {
-    "chat": ("standard", "standard"),
-    "planning": ("standard", "standard"),
+# Every purpose uses the `standard` (Flash) tier: the Pro model costs about 3x
+# the credits for little gain. Interactive widget features (MagicBlocks, boards,
+# playgrounds) bypass this and use the `fast` tier directly for low latency.
+_PURPOSE_TIERS: dict[str, Tier] = {
+    "chat": "standard",
+    "planning": "standard",
 }
 
 
@@ -60,12 +57,5 @@ async def resolve_model_for_org(
     *,
     purpose: Purpose = "chat",
 ) -> str:
-    """Resolve the model name for an org and feature purpose, honoring pro-plan upgrades."""
-    standard_tier, pro_tier = _PURPOSE_TIERS[purpose]
-    try:
-        current_plan = await get_org_plan(org_id, db_session)
-        tier = pro_tier if plan_meets_requirement(current_plan, "pro") else standard_tier
-    except Exception:
-        logger.warning("Plan check failed for org %s; using standard tier", org_id, exc_info=True)
-        tier = standard_tier
-    return model_for_tier(tier)
+    """The model name for an org's feature purpose."""
+    return model_for_tier(_PURPOSE_TIERS[purpose])

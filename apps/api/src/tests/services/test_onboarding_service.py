@@ -20,20 +20,11 @@ from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
 from src.db.usergroups import UserGroup
 from src.db.users import User
-from src.security.features_utils.plans import FEATURE_PLAN_REQUIREMENTS, PLAN_HIERARCHY
 from src.services.onboarding import funnel, goals, invites, slugs, starter, state
 
 
 def _now_str(days_ago: float = 0) -> str:
     return str(datetime.now() - timedelta(days=days_ago))
-
-
-@contextmanager
-def saas():
-    with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), patch(
-        "src.security.features_utils.resolve.get_deployment_mode", return_value="saas"
-    ):
-        yield
 
 
 @contextmanager
@@ -43,8 +34,8 @@ def redis(fake=None):
         yield fake
 
 
-async def set_plan(db, org_id: int, plan: str):
-    db.add(OrganizationConfig(org_id=org_id, config={"config_version": "2.0", "plan": plan}, creation_date=_now_str(), update_date=_now_str()))
+async def add_config(db, org_id: int):
+    db.add(OrganizationConfig(org_id=org_id, config={"config_version": "2.0"}, creation_date=_now_str(), update_date=_now_str()))
     await db.commit()
 
 
@@ -80,13 +71,6 @@ class TestGoals:
         assert not goals.is_goal(None)
         assert goals.steps_for(None) == goals.DEFAULT_STEPS
         assert goals.template_for("nope") == goals.DEFAULT_TEMPLATE
-
-    def test_recommended_plan_is_cheapest_with_every_feature(self):
-        for g, spec in goals.GOALS.items():
-            need = max(PLAN_HIERARCHY.index(FEATURE_PLAN_REQUIREMENTS[f]) for f in spec["features"])
-            assert goals.recommended_plan(g) == PLAN_HIERARCHY[need]
-        assert goals.recommended_plan(None) == FEATURE_PLAN_REQUIREMENTS["analytics"]
-
 
 # ── slugs ────────────────────────────────────────────────────────────────
 
@@ -177,24 +161,13 @@ class TestChecklist:
         with patch("src.core.redis.get_redis_client", return_value=broken):
             assert not state._has_pending_invite(org)
 
-    async def test_invite_gate(self, db, org, admin_user):
-        assert await state.invite_gate(db, org, None) == {"gated": False, "unlocks_at": None}
-        with patch("src.services.security.account_age.is_free_tier_age_gated", new=AsyncMock(return_value=[])):
-            assert (await state.invite_gate(db, org, admin_user.id))["gated"] is False
-        with patch("src.services.security.account_age.is_free_tier_age_gated", new=AsyncMock(return_value=["organization"])):
-            gate = await state.invite_gate(db, org, admin_user.id)
-            assert gate["gated"] is True and gate["unlocks_at"]
-            # Unknown user: the org's date alone decides.
-            assert (await state.invite_gate(db, org, 404))["unlocks_at"]
-            org.creation_date = "not a date"
-            assert (await state.invite_gate(db, org, 404))["unlocks_at"] is None
-
     async def test_build_state_seeds_then_celebrates_new_steps(self, db, org, admin_user, course):
         with redis():
             first = await state.build_state(db, org, admin_user.id)
             assert first["celebrate"] == []  # the course existed before the checklist
             assert {s["id"]: s["done"] for s in first["steps"]}["create_course"]
-            assert first["mode"] == "oss" and first["plan"] is None and first["recommended_plan"] is None
+            assert first["mode"] == "oss"
+            assert not {"plan", "recommended_plan"} & set(first)
             org.logo_image = "l.png"
             db.add(org)
             await db.commit()
@@ -202,33 +175,21 @@ class TestChecklist:
         assert again["celebrate"] == ["brand_school"]
         assert "step:brand_school" in again["milestones"]
 
-    async def test_steps_the_plan_lacks_are_left_out(self, db, org, admin_user):
-        # Onboarding never shows a plan lock: a free "sell" org simply has no
-        # payments step; on Standard it is an ordinary step.
-        await set_plan(db, org.id, "free")
+    async def test_a_step_for_a_feature_the_app_lacks_is_left_out(self, db, org, admin_user):
+        await add_config(db, org.id)
         await state.update_state(db, org, goal="sell")
-        with saas(), redis():
+        with redis():
             view = await state.build_state(db, org, admin_user.id)
         ids = [s["id"] for s in view["steps"]]
-        assert "setup_payments" not in ids and ids == ["create_course", "add_content", "brand_school", "publish_course", "share_grow"]
-        assert all(set(s) == {"id", "kind", "minutes", "done", "skipped"} for s in view["steps"])
-        assert view["plan"] == "free" and view["recommended_plan"] == "standard"
+        assert ids == ["create_course", "add_content", "brand_school", "publish_course", "share_grow"]
         for s in ids:
             await state.update_state(db, org, skip=s)
-        with saas(), redis():
+        with redis():
             view = await state.build_state(db, org, admin_user.id)
         assert view["all_done"] and view["next_step"] is None
 
-    async def test_payments_step_on_a_plan_that_has_it(self, db, org, admin_user):
-        await set_plan(db, org.id, "standard")
-        await state.update_state(db, org, goal="sell")
-        with saas(), redis():
-            view = await state.build_state(db, org, admin_user.id)
-        assert [s["id"] for s in view["steps"]][3] == "setup_payments"
-        assert view["next_step"] == "create_course"
-
-    def test_visible_steps_without_a_goal(self, org):
-        assert state.visible_step_ids(None, {}, org.id) == goals.DEFAULT_STEPS
+    def test_visible_steps_without_a_goal(self):
+        assert state.visible_step_ids(None, {}) == goals.DEFAULT_STEPS
 
     async def test_update_state(self, db, org):
         await state.update_state(db, org, goal="team", dismissed=True, welcome_seen=True, celebrated=["create_course"])
@@ -245,8 +206,8 @@ class TestChecklist:
             await state.update_state(db, org, skip="nope")
 
     async def test_record_event(self, db, org):
-        assert await state.record_event(db, org, "plan_picker_viewed") is True
-        assert await state.record_event(db, org, "plan_picker_viewed") is False
+        assert await state.record_event(db, org, "welcome_completed") is True
+        assert await state.record_event(db, org, "welcome_completed") is False
         assert await state.record_event(db, org, "share_grow") is True
         assert await state.record_event(db, org, "share_grow") is False
         row = (await db.execute(select(OrgOnboarding))).scalars().first()
@@ -260,7 +221,7 @@ class TestChecklist:
 
 class TestStarter:
     async def test_applies_template_and_course_once(self, db, org, admin_user):
-        await set_plan(db, org.id, "free")
+        await add_config(db, org.id)
         await state.update_state(db, org, goal="school")
         with patch("src.services.onboarding.starter.apply_website_template", new=AsyncMock(return_value="landingpage_1")) as web:
             out = await starter.apply_starter(db, org, admin_user, admin_user.id)
@@ -274,20 +235,14 @@ class TestStarter:
             await starter.apply_starter(db, org, admin_user, admin_user.id)
         assert e.value.status_code == 409
 
-    async def test_course_skipped_when_plan_is_full(self, db, org, admin_user, course):
-        await set_plan(db, org.id, "free")
-        with saas():
-            out = await starter.apply_starter(db, org, admin_user, admin_user.id, website=False)
-        assert out == {"template": None, "page_uuid": None, "course_uuid": None}
-
     async def test_website_only(self, db, org, admin_user):
-        await set_plan(db, org.id, "free")
+        await add_config(db, org.id)
         with patch("src.services.onboarding.starter.apply_website_template", new=AsyncMock(return_value="p")):
             out = await starter.apply_starter(db, org, admin_user, admin_user.id, course=False)
         assert out["course_uuid"] is None and out["template"] == goals.DEFAULT_TEMPLATE
 
     async def test_website_template_is_published_as_home(self, db, org, admin_user):
-        await set_plan(db, org.id, "free")
+        await add_config(db, org.id)
         page_uuid = await starter.apply_website_template(db, org, admin_user, "coach")
         from src.db.landing_pages import LandingPage
 
@@ -351,7 +306,7 @@ class TestInvites:
 
     async def test_accept_joins_as_member_and_adds_the_group(self, db, mock_request, other_org):
         await add_user(db, 10, "new@x.com")
-        await set_plan(db, other_org.id, "standard")
+        await add_config(db, other_org.id)
         with redis() as r:
             invite(r, "new@x.com", "org_other", invite_code_uuid="org_invite_code_1")
             r.set("org_invite_code_1:org:org_other:code:ABC", json.dumps({"usergroup_id": 7}))
@@ -367,7 +322,7 @@ class TestInvites:
 
     async def test_accept_survives_a_group_failure_and_codes_without_group(self, db, mock_request, other_org):
         await add_user(db, 11, "g@x.com")
-        await set_plan(db, other_org.id, "standard")
+        await add_config(db, other_org.id)
         with redis() as r:
             invite(r, "g@x.com", "org_other", invite_code_uuid="org_invite_code_2")
             r.set("org_invite_code_2:org:org_other:code:Z", json.dumps({"usergroup_id": 3}))
@@ -442,17 +397,17 @@ class TestFunnel:
             await add_member(db, 40, a.id, 1)
             await add_member(db, 41, b.id, 1)
             await add_member(db, 40, old.id, 4)
-            await set_plan(db, 40, "standard")
+            await add_config(db, 40)
             db.add(Course(name="c", description="", public=True, published=True, open_to_contributors=False, org_id=40, course_uuid="c40", creation_date=_now_str(), update_date=_now_str()))
             db.add(Course(name="d", description="", public=False, published=False, open_to_contributors=False, org_id=41, course_uuid="c41", creation_date=_now_str(), update_date=_now_str()))
-            db.add(OrgOnboarding(org_id=40, goal="sell", state={}, milestones={"plan_picker_viewed": "x", "checkout_started": "x"}))
-            db.add(OrgOnboarding(org_id=41, goal="unknown", state={}, milestones={"continued_free": "x"}))
+            db.add(OrgOnboarding(org_id=40, goal="sell", state={}, milestones={"starter_applied": "x", "checklist_dismissed": "x"}))
+            db.add(OrgOnboarding(org_id=41, goal="unknown", state={}, milestones={"checklist_dismissed": "x"}))
             await db.commit()
             out = await funnel.compute_funnel(db, 30)
         counts = {s["key"]: s["count"] for s in out["steps"]}
-        assert counts == {"signed_up": 2, "verified": 2, "created_org": 2, "picked_goal": 2, "first_course": 2, "published": 1, "first_learner": 1, "paid": 1}
+        assert counts == {"signed_up": 2, "verified": 2, "created_org": 2, "picked_goal": 2, "first_course": 2, "published": 1, "first_learner": 1}
         assert out["steps"][-1]["rate"] == 0.5
-        assert out["by_goal"]["sell"] == 1 and out["events"]["checkout_started"] == 1 and out["events"]["continued_free"] == 1
+        assert out["by_goal"]["sell"] == 1 and out["events"] == {"starter_applied": 1, "checklist_dismissed": 2}
         assert out["orgs"] == 2
 
     async def test_empty_cohort_and_clamped_days(self, db):

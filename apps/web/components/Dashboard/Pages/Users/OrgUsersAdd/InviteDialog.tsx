@@ -27,7 +27,6 @@ import {
 } from '@services/organizations/invitations'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import {
-  CapacityMeter,
   CourseIcon,
   EXPIRY_CHOICES,
   GroupIcon,
@@ -106,7 +105,7 @@ export default function InviteDialog({
   const roleName = role ? roleText(role).name : ''
   const tooMany = options ? parsed.valid.length > options.max_batch_size : false
 
-  // Live preview: who is new, already invited or a member, and plan room.
+  // Live preview: who is new, already invited or a member.
   const previewKey = useDebounced(JSON.stringify([parsed.valid, roleId, updateExisting]), 350)
   React.useEffect(() => {
     if (!open || !orgId || !token) return
@@ -143,8 +142,7 @@ export default function InviteDialog({
 
   const memberCount = preview?.counts.member ?? 0
   const newCount = preview ? preview.counts.new + preview.counts.pending : parsed.valid.length
-  const blocked = preview?.blocked ?? null
-  const sendable = parsed.valid.length > 0 && !tooMany && !blocked && (newCount > 0 || (updateExisting && memberCount > 0))
+  const sendable = parsed.valid.length > 0 && !tooMany && (newCount > 0 || (updateExisting && memberCount > 0))
 
   const send = async () => {
     if (!sendable) return
@@ -356,36 +354,6 @@ export default function InviteDialog({
               {updateExisting && memberCount > 0 && <> {t('dashboard.users.invitations.summary.updated', { count: memberCount })}</>}
             </p>
           </div>
-          {preview && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <CapacityMeter
-                label={t('dashboard.users.invitations.capacity.members')}
-                used={preview.capacity.members.used}
-                pending={preview.capacity.members.pending}
-                limit={preview.capacity.members.limit}
-                extra={preview.counts.new}
-              />
-              {preview.occupies_seat && (
-                <CapacityMeter
-                  label={t('dashboard.users.invitations.capacity.admin_seats')}
-                  used={preview.capacity.admin_seats.used}
-                  pending={preview.capacity.admin_seats.pending}
-                  limit={preview.capacity.admin_seats.limit}
-                  extra={preview.counts.new + (updateExisting ? memberCount : 0)}
-                />
-              )}
-            </div>
-          )}
-          {blocked && (
-            <div className="flex items-start gap-2 rounded-xl bg-rose-50 ring-1 ring-inset ring-rose-200 px-3 py-2.5 text-xs text-rose-800">
-              <Warning size={14} className="shrink-0 mt-0.5" />
-              <span>
-                {blocked.code === 'ADMIN_SEAT_LIMIT_REACHED'
-                  ? t('dashboard.users.invitations.capacity.seats_blocked', { limit: blocked.limit })
-                  : t('dashboard.users.invitations.capacity.members_blocked', { limit: blocked.limit })}
-              </span>
-            </div>
-          )}
         </section>
       )}
     </div>

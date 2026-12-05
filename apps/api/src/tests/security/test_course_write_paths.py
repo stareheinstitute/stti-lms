@@ -242,14 +242,12 @@ class TestThumbnailTraversal:
         db.add(course)
         await db.commit()
 
-        with patch(f"{COURSES_MOD}.check_limits_with_usage"), \
-                patch(f"{COURSES_MOD}.increase_feature_usage"), \
-                patch("src.services.courses.transfer.storage_utils.is_s3_enabled", return_value=False), \
-                patch("src.services.courses.transfer.storage_utils.file_exists", return_value=True), \
-                patch("src.services.courses.transfer.storage_utils.list_directory", return_value=[]), \
-                patch(f"{COURSES_MOD}._copy_storage_file") as copy_file, \
-                patch(f"{COURSES_MOD}._copy_storage_directory"), \
-                patch("os.makedirs"):
+        with patch("src.services.courses.transfer.storage_utils.is_s3_enabled", return_value=False), \
+             patch("src.services.courses.transfer.storage_utils.file_exists", return_value=True), \
+             patch("src.services.courses.transfer.storage_utils.list_directory", return_value=[]), \
+             patch(f"{COURSES_MOD}._copy_storage_file") as copy_file, \
+             patch(f"{COURSES_MOD}._copy_storage_directory"), \
+             patch("os.makedirs"):
             cloned = await clone_course(mock_request, course.course_uuid, admin_user, db)
 
         copy_file.assert_not_called()
@@ -381,8 +379,6 @@ class TestContributors:
 
 def _clone_patches():
     return (
-        patch(f"{COURSES_MOD}.check_limits_with_usage"),
-        patch(f"{COURSES_MOD}.increase_feature_usage"),
         patch("src.services.courses.transfer.storage_utils.is_s3_enabled", return_value=False),
         patch("src.services.courses.transfer.storage_utils.file_exists", return_value=False),
         patch("src.services.courses.transfer.storage_utils.list_directory", return_value=[]),
@@ -397,7 +393,7 @@ class TestCloneAndCreateScope:
     async def test_regular_user_cannot_clone_public_course(self, db, org, course, regular_user, mock_request):
         # Even with the create check out of the way, READ on a public course isn't enough.
         p = _clone_patches()
-        with p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]:
+        with p[0], p[1], p[2], p[3], p[4], p[5]:
             with pytest.raises(HTTPException) as exc:
                 await clone_course(mock_request, course.course_uuid, regular_user, db)
         assert exc.value.status_code == 403
@@ -407,7 +403,7 @@ class TestCloneAndCreateScope:
     @pytest.mark.asyncio
     async def test_admin_can_clone(self, db, org, course, admin_user, mock_request):
         p = _clone_patches()
-        with p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]:
+        with p[0], p[1], p[2], p[3], p[4], p[5]:
             cloned = await clone_course(mock_request, course.course_uuid, admin_user, db)
         assert cloned.course_uuid != course.course_uuid
         assert cloned.org_id == org.id
@@ -416,15 +412,14 @@ class TestCloneAndCreateScope:
     async def test_cross_org_instructor_cannot_create_in_learner_org(
         self, db, org, other_org, cross_org_instructor, mock_request
     ):
-        with patch(f"{COURSES_MOD}.check_limits_with_usage"):
-            with pytest.raises(HTTPException) as exc:
-                await create_course(
-                    mock_request, org.id, CourseCreate(
-                        name="x", description="x", org_id=org.id,
-                        public=False, published=False, open_to_contributors=False,
-                    ),
-                    cross_org_instructor, db,
-                )
+        with pytest.raises(HTTPException) as exc:
+            await create_course(
+                mock_request, org.id, CourseCreate(
+                    name="x", description="x", org_id=org.id,
+                    public=False, published=False, open_to_contributors=False,
+                ),
+                cross_org_instructor, db,
+            )
         assert exc.value.status_code == 403
 
     @pytest.mark.asyncio
@@ -432,7 +427,7 @@ class TestCloneAndCreateScope:
         self, db, org, other_org, course, cross_org_instructor, mock_request
     ):
         p = _clone_patches()
-        with p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]:
+        with p[0], p[1], p[2], p[3], p[4], p[5]:
             with pytest.raises(HTTPException) as exc:
                 await clone_course(mock_request, course.course_uuid, cross_org_instructor, db)
         assert exc.value.status_code == 403

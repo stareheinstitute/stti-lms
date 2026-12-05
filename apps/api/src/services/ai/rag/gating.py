@@ -23,7 +23,7 @@ def ai_block_reason(config: Optional[dict], org_id: int) -> Optional[str]:
         return None
     from src.security.features_utils.resolve import resolve_feature
 
-    if not resolve_feature("ai", config, org_id)["enabled"]:
+    if not resolve_feature("ai", config)["enabled"]:
         return "AI features are disabled for this organization"
     # Learner Ask AI: copilot_enabled (historical) or features.ask_ai.
     from src.security.features_utils.ai_features import ai_feature_switches

@@ -2,7 +2,7 @@
 import React from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { DownloadSimple, Info, Plus } from '@/lib/icons'
+import { DownloadSimple, Plus } from '@/lib/icons'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import dynamic from 'next/dynamic'
 import CourseCreationTypeSelector from '@components/Objects/Modals/Course/Create/CourseCreationTypeSelector'
@@ -39,8 +39,6 @@ export default function CourseCreationModals({
   orgId,
   open,
   onOpenChange,
-  limitReached,
-  limit,
   onCreated,
   newCourseButton,
   startRequest,
@@ -49,8 +47,6 @@ export default function CourseCreationModals({
   orgId: number
   open: boolean
   onOpenChange: (open: boolean) => void
-  limitReached: boolean
-  limit: number | string
   onCreated: () => void
   newCourseButton: React.ReactNode
   /** A start option picked outside the chooser (the empty courses page);
@@ -73,9 +69,9 @@ export default function CourseCreationModals({
   // Starts false so a page opened with ?new=1 (chooser already open) counts.
   const wasOpen = React.useRef(false)
   React.useEffect(() => {
-    if (open && !wasOpen.current) track(AnalyticsEvent.CourseCreateModalOpened, { limit_reached: limitReached })
+    if (open && !wasOpen.current) track(AnalyticsEvent.CourseCreateModalOpened)
     wasOpen.current = open
-  }, [open, limitReached, track])
+  }, [open, track])
 
   const closeCreate = () => {
     onOpenChange(false)
@@ -105,12 +101,12 @@ export default function CourseCreationModals({
 
   const handledStart = React.useRef<number | null>(null)
   React.useEffect(() => {
-    if (!startRequest || limitReached || handledStart.current === startRequest.id) return
+    if (!startRequest || handledStart.current === startRequest.id) return
     handledStart.current = startRequest.id
     onSelectCreation(startRequest.type, 'empty_state')
     // onSelectCreation is recreated each render; the request id gates re-runs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startRequest, limitReached])
+  }, [startRequest])
 
   const importTitles: Record<ImportStep, string> = {
     select: t('dashboard.courses.import_course'),
@@ -136,17 +132,9 @@ export default function CourseCreationModals({
 
   return (
     <>
-      {limitReached && (
-        <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold ring-1 ring-inset ring-amber-600/15">
-          <Info size={14} />
-          {t('dashboard.courses.limit_reached', { limit })}
-        </span>
-      )}
-
       <Modal
         isDialogOpen={importOpen}
         onOpenChange={(value) => {
-          if (limitReached) return
           setImportOpen(value)
           if (!value) setImportStep('select')
         }}
@@ -157,7 +145,7 @@ export default function CourseCreationModals({
         dialogDescription={importDescriptions[importStep]}
         dialogContent={importContent()}
         dialogTrigger={
-          <button type="button" disabled={limitReached} className={BTN_GHOST}>
+          <button type="button" className={BTN_GHOST}>
             <DownloadSimple size={16} />
             {t('dashboard.courses.home.import')}
           </button>
@@ -167,7 +155,6 @@ export default function CourseCreationModals({
       <Modal
         isDialogOpen={open}
         onOpenChange={(value) => {
-          if (limitReached) return
           onOpenChange(value)
           if (!value) setCreationStep('select')
         }}

@@ -36,7 +36,6 @@ from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipStatusEnum
 from src.db.users import AnonymousUser, PublicUser, User
 from src.security.org_auth import is_org_member
 from src.security.auth import resolve_acting_user_id
-from src.security.features_utils.usage import check_feature_access
 from src.security.rbac import AccessAction, check_resource_access
 from src.services.ai.rag.queue import index_activity
 from src.services.courses.activities.versioning import cleanup_old_versions
@@ -214,10 +213,7 @@ async def get_collab_access(
 
     # Realtime co-editing is a plan feature: a downgraded org edits and saves
     # on its own, without a room.
-    from src.security.features_utils.plan_check import check_org_plan
-    from src.security.features_utils.plans import FEATURE_PLAN_REQUIREMENTS
 
-    await check_org_plan(course.org_id, FEATURE_PLAN_REQUIREMENTS["collaboration"], "Collaboration", db_session)
 
     # Turned off for the org or this activity: no room, manual saving
     from src.services.courses.activities.collab_settings import live_editing_enabled
@@ -433,7 +429,6 @@ async def name_current_version(
     save a named version through the collab server instead). Names the
     existing history entry of the current version when there is one."""
     activity, course = await _activity_and_course(activity_uuid, db_session)
-    await check_feature_access("versioning", activity.org_id, db_session)
     await check_resource_access(request, db_session, current_user, course.course_uuid, AccessAction.UPDATE)
     label = body.label.strip()[:120]
     if not label:

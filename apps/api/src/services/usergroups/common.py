@@ -1,5 +1,5 @@
 """Shared pieces of the user group features: loading groups, settings,
-permissions (org admins and group managers), plan gates and history.
+permissions (org admins and group managers) and history.
 
 Permissions
 -----------
@@ -9,13 +9,6 @@ their own group and its sub-groups only, do what their row allows: manage
 members, view progress, post announcements. Managers never reach org
 settings, other groups, rules, access links or managers.
 
-Plans
------
-Basic groups (manual members, access with dates, membership expiry, join
-codes, CSV import, bulk tools, progress, history) follow the existing
-``usergroups`` gate (Standard). Smart rules, nesting, managers, the group
-space and messaging are ``usergroups_advanced`` (Pro). OSS and EE installs
-are not plan-gated (``check_org_plan`` bypasses them).
 """
 
 from __future__ import annotations
@@ -30,10 +23,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.services.audit.org_log import record_event
 from src.db.usergroup_extras import UserGroupEvent, UserGroupManager
 from src.db.usergroups import UserGroup
-from src.security.features_utils.plans import FEATURE_PLAN_REQUIREMENTS
 from src.db.users import AnonymousUser, APITokenUser, InternalUser, BackofficeAPITokenUser
-
-ADVANCED_PLAN = FEATURE_PLAN_REQUIREMENTS["usergroups_advanced"]
 
 DEFAULT_SETTINGS: dict[str, Any] = {
     # The group page members can open from their profile menu.
@@ -144,24 +134,6 @@ async def org_groups(db: AsyncSession, org_id: int) -> list[UserGroup]:
     )).scalars().all())
 
 
-# ── plans ───────────────────────────────────────────────────────────────
-
-
-async def advanced_enabled(db: AsyncSession, org_id: int) -> bool:
-    from src.security.features_utils.plan_check import check_org_plan
-
-    try:
-        return bool(await check_org_plan(org_id, ADVANCED_PLAN, "Advanced user groups", db))
-    except HTTPException:
-        return False
-
-
-async def require_advanced(db: AsyncSession, org_id: int, feature: str) -> None:
-    from src.security.features_utils.plan_check import check_org_plan
-
-    await check_org_plan(org_id, ADVANCED_PLAN, feature, db)
-
-
 # ── permissions ─────────────────────────────────────────────────────────
 
 
@@ -247,8 +219,6 @@ async def managed_group_ids(db: AsyncSession, user_id: int, org_id: int, capabil
 async def manager_can(db: AsyncSession, user: Any, group: UserGroup, capability: Capability) -> bool:
     uid = person_id(user)
     if capability == "admin" or uid is None:
-        return False
-    if not await advanced_enabled(db, group.org_id):
         return False
     from src.db.user_organizations import UserOrganization
 

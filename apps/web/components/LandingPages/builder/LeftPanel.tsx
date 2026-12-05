@@ -8,7 +8,6 @@ import {
   DotsSixVertical,
   EyeSlash,
   FilmStrip,
-  Lock,
   MagnifyingGlass,
   Trash,
   UserCircle,
@@ -30,7 +29,6 @@ interface LeftPanelProps {
   doc: LandingDoc
   sections: LandingLibrarySection[]
   selectedId: string | null
-  customCode: boolean
   orgslug: string
   org: any
   onInsert: (node: LandingNode) => void
@@ -234,27 +232,22 @@ function Library({ props }: { props: LeftPanelProps }) {
                 <div key={g}>
                   <div className="mb-2 text-[11px] font-medium text-neutral-400">{t(`landingBuilder.groups.${g}`)}</div>
                   <div className="grid grid-cols-3 gap-1.5">
-                    {list.map((e) => {
-                      const locked = e.plan === 'pro' && !props.customCode
-                      return (
+                    {list.map((e) => (
                         <button
                           key={e.key}
                           type="button"
-                          draggable={!locked}
-                          disabled={locked}
+                          draggable
                           onDragStart={(ev) => startDrag(ev, { kind: 'new', node: e.make(t) })}
                           onDragEnd={() => (dragState.payload = null)}
                           onClick={() => add(e)}
-                          title={locked ? t('landingBuilder.library.pro_only') : t(`landingBuilder.catalog.${e.key}`)}
-                          className="relative flex flex-col items-center gap-1.5 rounded-xl px-1 py-2.5 text-center hover:bg-neutral-50 disabled:opacity-50"
+                          title={t(`landingBuilder.catalog.${e.key}`)}
+                          className="relative flex flex-col items-center gap-1.5 rounded-xl px-1 py-2.5 text-center hover:bg-neutral-50"
                           data-testid={`library-element-${e.key}`}
                         >
                           <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${e.tone}`}><e.icon size={16} weight="duotone" /></span>
                           <span className="text-[11px] leading-tight text-neutral-700">{t(`landingBuilder.catalog.${e.key}`)}</span>
-                          {locked && <Lock size={11} className="absolute end-1.5 top-1.5 text-neutral-400" />}
                         </button>
-                      )
-                    })}
+                    ))}
                   </div>
                 </div>
               )

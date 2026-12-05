@@ -20,10 +20,6 @@ from src.db.users import PublicUser, AnonymousUser, APITokenUser
 from src.security.auth import get_current_user, resolve_acting_user_id
 from src.security.org_auth import is_org_member, enforce_org_mfa, require_org_create_permission
 from src.security.rbac import check_resource_access, AccessAction
-from src.security.features_utils.usage import (
-    check_limits_with_usage,
-    increase_feature_usage,
-)
 from src.services.ai import metering
 from src.services.courses.activities.collab_notify import notify_collab_content_changed
 from src.services.analytics import events as analytics_events
@@ -381,7 +377,6 @@ async def finalize_course_plan(
     await check_resource_access(request, db_session, current_user, "course_x", AccessAction.CREATE)
     await require_org_create_permission(current_user, org.id, db_session, "courses")
     # Same plan limit as create_course.
-    await check_limits_with_usage("courses", org.id, db_session)
 
     plan = finalize_request.plan
 
@@ -404,7 +399,6 @@ async def finalize_course_plan(
     db_session.add(course)
     await db_session.commit()
     await db_session.refresh(course)
-    await increase_feature_usage("courses", org.id, db_session)
     await track(
         event_name=analytics_events.COURSE_CREATED,
         org_id=org.id,

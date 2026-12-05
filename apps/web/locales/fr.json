@@ -831,8 +831,7 @@
       "accepted_desc": "Connectez-vous pour accéder à {{org}}.",
       "retry_title": "Impossible de charger cette invitation",
       "retry_desc": "Vérifiez votre connexion et réessayez. Votre lien d'invitation fonctionne toujours.",
-      "try_again": "Réessayer",
-      "org_full": "Cette organisation est complète pour le moment. Demandez à son administrateur de libérer de la place."
+      "try_again": "Réessayer"
     },
     "login_failed_reset_password": "Réinitialiser le mot de passe",
     "login_failed_email_link": "M'envoyer un lien de connexion",
@@ -5711,7 +5710,6 @@
       "no_courses": "Aucun cours pour le moment",
       "create_course_placeholder": "Créez un cours pour ajouter du contenu",
       "no_courses_available": "Aucun cours disponible pour le moment",
-      "limit_reached": "Limite de cours atteinte ({{limit}})",
       "publishing": "Publication en cours...",
       "unpublishing": "Dépublication en cours...",
       "published_success": "Cours publié avec succès",
@@ -7087,8 +7085,6 @@
           "title": "Contributions de la communauté",
           "description": "Laissez les apprenants améliorer ce cours comme un wiki : ils suggèrent des modifications ou laissent un retour directement sur la page, vous examinez, et chaque modification acceptée est créditée.",
           "enable": "Activer les contributions de la communauté",
-          "plan_required": "Les contributions de la communauté sont incluses dans l'offre Standard et au-dessus.",
-          "see_plans": "Voir les offres",
           "audience": "Qui peut contribuer",
           "suggestions": "Modifications suggérées",
           "suggestions_hint": "Les contributeurs peuvent modifier le texte et les blocs sur la page de l'apprenant et envoyer le changement pour examen.",
@@ -9902,7 +9898,6 @@
           "select_user": "Sélectionner {{name}}",
           "sort_joined": "Trier par date d'arrivée",
           "stats": {
-            "active_month": "Actifs ce mois-ci",
             "groups": "Groupes d'utilisateurs",
             "members": "Membres",
             "pending_invites": "Invitations en attente",
@@ -10419,7 +10414,6 @@
           },
           "custom_roles": "Rôles personnalisés",
           "custom_description": "Un rôle personnalisé défini pour cette organisation.",
-          "admin_seat": "Siège admin",
           "refusal_admin_only": "Seuls les administrateurs peuvent inviter des personnes avec ce rôle.",
           "refusal_above": "Ce rôle a des permissions que votre propre rôle n'a pas.",
           "refusal_code": "Les codes d'invitation ne peuvent pas accorder un rôle qui gère des personnes ou donne accès au tableau de bord."
@@ -10449,16 +10443,6 @@
           "updated_one": "{{count}} membre existant sera aussi mis à jour.",
           "updated_other": "{{count}} membres existants seront aussi mis à jour.",
           "updated_many": "{{count}} membres existants seront aussi mis à jour."
-        },
-        "capacity": {
-          "members": "Membres",
-          "admin_seats": "Sièges admin",
-          "of": "{{count}} sur {{limit}}",
-          "pending_note_one": "Dont {{count}} invitation en attente",
-          "pending_note_other": "Dont {{count}} invitations en attente",
-          "pending_note_many": "Dont {{count}} invitations en attente",
-          "members_blocked": "Votre offre inclut {{limit}} membres, invitations en attente comprises. Passez à une offre supérieure ou révoquez des invitations pour en inviter d'autres.",
-          "seats_blocked": "Votre offre inclut {{limit}} sièges admin, invitations en attente comprises. Choisissez un rôle apprenant, ou passez à une offre supérieure pour ajouter des administrateurs."
         },
         "results": {
           "status": {
@@ -23615,10 +23599,6 @@
       "title": "Votre session a expiré",
       "description": "Vous avez été déconnecté ou votre connexion doit être actualisée. Vous reconnecter rétablira votre accès."
     },
-    "plan_limit": {
-      "title": "Cela nécessite de passer à une offre supérieure",
-      "description": "La fonctionnalité que vous avez essayé d'utiliser n'est pas incluse dans votre offre actuelle, ou elle est désactivée pour votre organisation. La passer à une offre supérieure ou l'activer débloque l'accès."
-    },
     "permission": {
       "title": "Vous n'avez pas accès à ceci",
       "description": "Votre compte n'a pas l'autorisation pour cette page ou cette action. Si vous pensez que c'est une erreur, un administrateur de votre organisation peut vous donner l'accès."
@@ -28553,7 +28533,6 @@
       "no_offer": "Non lié à une offre",
       "nothing": "Cet élément n’a pas de contenu à modifier. Utilisez l’onglet Style.",
       "newsletter_unavailable": "Les newsletters ne sont pas disponibles pour cette organisation.",
-      "custom_code_plan": "Le code personnalisé nécessite l’offre Pro ou supérieure.",
       "custom_code_note": "Affiché dans un cadre isolé : les scripts ne s’exécutent jamais et les balises dangereuses sont supprimées à l’enregistrement."
     },
     "defaults": {
@@ -28637,7 +28616,6 @@
       "sections": "Sections",
       "elements": "Éléments",
       "sections_hint": "Faites glisser une section prête à l’emploi sur la page, ou cliquez pour l’ajouter.",
-      "pro_only": "Nécessite l’offre Pro",
       "designed": "Conçues",
       "saved": "Enregistrées",
       "designed_from": "Sections du modèle",
@@ -32108,8 +32086,7 @@
       "home": "Remplacer le brouillon de la page d'accueil",
       "home_hint": "Votre brouillon actuel est conservé dans l'historique : vous pourrez le restaurer.",
       "new_page": "Créer une nouvelle page à partir de ce modèle",
-      "new_page_hint": "Ajoute une page à sa propre adresse, comme /p/about.",
-      "new_page_plan": "Les pages supplémentaires sont disponibles à partir de l'offre Standard."
+      "new_page_hint": "Ajoute une page à sa propre adresse, comme /p/about."
     },
     "home_card": {
       "design_title": "Concevoir votre page d'accueil",
@@ -32216,7 +32193,6 @@
       "people": "Membres",
       "integrations": "Intégrations",
       "newsletter": "Newsletter",
-      "plan": "Offre et utilisation",
       "automation": "Agents Atlas"
     },
     "category_hints": {
@@ -32232,7 +32208,6 @@
       "people": "Nouveaux membres, inscriptions à valider et demandes d'adhésion.",
       "integrations": "Connexions CRM et erreurs de synchronisation.",
       "newsletter": "Campagnes envoyées, en pause, et alertes de rebond.",
-      "plan": "Limites de l'offre, fin d'essai, crédits IA et facturation.",
       "automation": "Exécutions planifiées des agents Atlas."
     },
     "types": {
@@ -32280,15 +32255,9 @@
       "newsletter_sent": "Campagne envoyée",
       "newsletter_paused": "Campagne en pause",
       "newsletter_bounces": "Taux de rebond élevé",
-      "plan_limit_near": "Limite de l'offre",
-      "poc_ending": "Fin d'essai proche",
-      "ai_credits_low": "Crédits IA bas",
-      "org_payment_failed": "Paiement de l'abonnement échoué",
       "agent_run_finished": "Exécution d'agent terminée",
       "agent_run_failed": "Exécution d'agent échouée",
       "trial_ending": "Fin de l’essai",
-      "plan_downgraded": "Passage au forfait Gratuit",
-      "plan_restored": "Forfait rétabli",
       "payments_checkout_failing": "Échecs de paiement",
       "invitation_accepted": "Invitation acceptée",
       "peer_review_received": "Retour d'un pair reçu",
@@ -32351,15 +32320,9 @@
       "newsletter_sent": "Campagne envoyée : {{campaign}}",
       "newsletter_paused": "Campagne en pause : {{campaign}}",
       "newsletter_bounces": "Taux de rebond élevé sur {{campaign}}",
-      "plan_limit_near": "Vous approchez de la limite de votre offre : {{limit}}",
-      "poc_ending": "Votre essai se termine dans {{days}} jours",
-      "ai_credits_low": "Les crédits IA s'épuisent ({{remaining}} restants)",
-      "org_payment_failed": "Le paiement de votre abonnement a échoué",
       "agent_run_finished": "{{agent}} a terminé son exécution planifiée",
       "agent_run_failed": "L'exécution planifiée de {{agent}} a échoué",
       "trial_ending": "Votre essai {{plan}} se termine dans {{days}} jours",
-      "plan_downgraded": "Vous êtes maintenant sur le forfait Gratuit. Rien n’a été supprimé",
-      "plan_restored": "Bon retour sur {{plan}}",
       "payments_checkout_failing": "Les apprenants ne peuvent pas acheter pour le moment ({{count}} paiements échoués)",
       "invitation_accepted": "{{actor}} a accepté votre invitation",
       "peer_review_received": "Nouveau retour d'un pair sur {{assignment}}",
@@ -32504,8 +32467,6 @@
       "summary": "Envoyées {{sent}} · déjà invitées {{skipped}} · non envoyées {{failed}}",
       "sent_toast": "Invitations envoyées : {{count}}",
       "failed": "Les invitations n’ont pas pu être envoyées.",
-      "gated": "Les nouvelles académies gratuites peuvent envoyer des invitations par e-mail après leur première semaine (protection anti-spam). Partagez votre lien d’inscription en attendant.",
-      "gated_until": "Les invitations par e-mail se débloquent le {{date}} pour les nouvelles académies gratuites (protection anti-spam). Partagez votre lien d’inscription en attendant.",
       "use_link": "Utiliser le lien d’inscription",
       "count_one": "E-mails : {{count}}",
       "count_other": "E-mails : {{count}}",

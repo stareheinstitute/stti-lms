@@ -347,45 +347,6 @@ async def test_comment_edit_on_orphan_comment_is_404(db, org, regular_user):
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    "params",
-    [
-        {"discussion_uuid": "discussion_thread"},
-        {"comment_uuid": "comment_72"},
-        {"course_uuid": "course_test"},
-    ],
-    ids=["discussion", "comment", "course"],
-)
-async def test_plan_gate_resolves_org_from_child(db, org, thread, course, params):
-    plan = AsyncMock(side_effect=_DENY)
-    with patch.object(discussions_router, "check_org_plan", new=plan):
-        with pytest.raises(HTTPException) as exc:
-            await discussions_router.require_communities_plan_by_child(_req(params), db)
-    assert exc.value.status_code == 403
-    plan.assert_awaited_once_with(org.id, "standard", "Communities", db)
-
-
-@pytest.mark.parametrize(
-    "params", [{}, {"discussion_uuid": "discussion_missing"}], ids=["none", "unknown"],
-)
-async def test_plan_gate_skips_without_child_org(db, params):
-    plan = AsyncMock()
-    with patch.object(discussions_router, "check_org_plan", new=plan):
-        await discussions_router.require_communities_plan_by_child(_req(params), db)
-    plan.assert_not_awaited()
-
-
-def test_plan_gate_is_mounted_on_child_routes():
-    from src.routers.communities import communities as communities_router
-
-    gate = discussions_router.require_communities_plan_by_child
-    assert any(d.dependency is gate for d in discussions_router.router.dependencies)
-    course_route = next(
-        r for r in communities_router.router.routes if r.path == "/course/{course_uuid}"
-    )
-    assert any(d.dependency is gate for d in course_route.dependencies)
-
-
 # ---------------------------------------------------------------------------
 # 4. Podcast plan gate on edits
 # ---------------------------------------------------------------------------
@@ -412,29 +373,6 @@ async def podcast(db, org):
 
 def _upload(name: str) -> UploadFile:
     return UploadFile(filename=name, file=BytesIO(b"x"))
-
-
-@pytest.mark.parametrize(
-    "call",
-    [
-        lambda u, db: podcasts_service.update_podcast(_req(), PodcastUpdate(name="n"), "podcast_gate", u, db),
-        lambda u, db: podcasts_service.update_podcast_thumbnail(_req(), "podcast_gate", u, db, _upload("t.png")),
-        lambda u, db: episodes_service.update_episode(_req(), "episode_gate", PodcastEpisodeUpdate(title="n"), u, db),
-        lambda u, db: episodes_service.upload_episode_audio_file(_req(), "episode_gate", _upload("a.mp3"), u, db),
-        lambda u, db: episodes_service.upload_episode_thumbnail_file(_req(), "episode_gate", _upload("t.png"), u, db),
-        lambda u, db: episodes_service.reorder_episodes(_req(), "podcast_gate", [], u, db),
-    ],
-    ids=["update", "thumbnail", "episode", "audio", "episode-thumb", "reorder"],
-)
-async def test_podcast_edits_go_through_plan_gate(db, podcast, admin_user, call):
-    gate = AsyncMock(side_effect=_DENY)
-    with patch.object(podcasts_service, "check_feature_access", new=gate), \
-         patch.object(episodes_service, "check_feature_access", new=gate):
-        with pytest.raises(HTTPException) as exc:
-            await call(admin_user, db)
-    assert exc.value.status_code == 403
-    gate.assert_awaited_once_with("podcasts", podcast.org_id, db)
-    assert (await db.get(Podcast, podcast.id)).name == "p"
 
 
 # ---------------------------------------------------------------------------

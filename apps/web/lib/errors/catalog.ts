@@ -76,29 +76,6 @@ export const ERROR_CATALOG: ErrorCategory[] = [
     resolutions: ['login', 'signout', 'report'],
   },
   {
-    kind: 'plan_limit',
-    title: 'This needs a plan upgrade',
-    description:
-      "The feature you tried to use isn't included on your current plan, or it's turned off for your organization. Upgrading or enabling it unlocks access.",
-    matchers: {
-      statuses: [402],
-      messageIncludes: [
-        'pro plan or higher',
-        'requires a pro plan',
-        'free plan',
-        'enterprise_only',
-        'enterprise only',
-        'watermark_free_plan',
-        'disabled for this organization',
-        'is disabled',
-        'development mode is disabled',
-        'upgrade',
-      ],
-      names: [],
-    },
-    resolutions: ['home', 'contact_support', 'report'],
-  },
-  {
     kind: 'permission',
     title: "You don't have access to this",
     description:

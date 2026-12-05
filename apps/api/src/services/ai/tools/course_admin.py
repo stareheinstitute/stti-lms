@@ -36,7 +36,6 @@ from src.db.resource_authors import (
     ResourceAuthorshipStatusEnum,
 )
 from src.db.users import User
-from src.security.features_utils.plan_check import check_org_plan
 from src.security.rbac import AccessAction, check_resource_access
 from src.services.ai.tools import refs
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, require_approval
@@ -178,10 +177,6 @@ async def _creator_name(ctx: ToolContext, course: Course) -> str:
 
 
 async def _certificate_view(ctx: ToolContext, course: Course, *, with_issued: bool) -> dict:
-    try:
-        await check_org_plan(course.org_id, "pro", "Certifications", ctx.db_session)
-    except HTTPException as e:
-        return {"available": False, "reason": str(e.detail)}
     try:
         cert = await _certification(ctx, course)
     except HTTPException as e:
@@ -349,9 +344,8 @@ async def _set_course_certificate(ctx: ToolContext, p: SetCourseCertificateParam
     if p.revoke_issued and p.enabled is not False:
         raise HTTPException(status_code=400, detail="revoke_issued only applies with enabled=false.")
 
-    # Same gates as the certification routes: the plan, then the caller's
-    # rights on this course (the certifications bucket for API tokens).
-    await check_org_plan(course.org_id, "pro", "Certifications", ctx.db_session)
+    # Same gate as the certification routes: the caller's rights on this course
+    # (the certifications bucket for API tokens).
     action = AccessAction.DELETE if p.enabled is False else AccessAction.UPDATE
     await _check_certification_access(ctx.request, ctx.db_session, ctx.user, course.course_uuid, action)
 

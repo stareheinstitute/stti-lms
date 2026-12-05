@@ -23,7 +23,6 @@ import {
   Funnel,
   GitDiff,
   GoogleLogo,
-  Lightning,
   SealCheck,
   SealWarning,
   SidebarSimple,
@@ -274,7 +273,6 @@ function OrgUsers() {
   const total: number = data?.total || 0
   const isInitialLoading = !data && (isFetching || !access_token)
   const isPageTransitioning = !!data && isFetching
-  const summary = data?.active_users_summary
 
   const hasActiveFilters = !!(
     filterRole || filterStatus || filterGroupId || search || filterDepartment || filterManager ||
@@ -589,7 +587,6 @@ function OrgUsers() {
   const ROW = 'lg:col-span-full lg:grid lg:grid-cols-subgrid lg:items-center lg:gap-x-4'
 
   const memberCount = allCount?.total ?? null
-  const activeValue = typeof summary?.active_users === 'number' ? summary.active_users : null
 
   return (
     <div className="flex flex-col gap-5">
@@ -626,21 +623,12 @@ function OrgUsers() {
             resetPaging()
           }}
         />
-        {activeValue !== null ? (
-          <StatCard
-            icon={<Lightning size={16} />}
-            iconClass="bg-emerald-50 text-emerald-600"
-            label={t('dashboard.users.dash.members.stats.active_month')}
-            value={activeValue}
-          />
-        ) : (
-          <StatCard
-            icon={<UsersThree size={16} />}
-            iconClass="bg-violet-50 text-violet-600"
-            label={t('dashboard.users.dash.members.stats.groups')}
-            value={usergroups ? usergroups.length : null}
-          />
-        )}
+        <StatCard
+          icon={<UsersThree size={16} />}
+          iconClass="bg-violet-50 text-violet-600"
+          label={t('dashboard.users.dash.members.stats.groups')}
+          value={usergroups ? usergroups.length : null}
+        />
       </div>
 
       {/* Toolbar: search, filters, members/invited, then columns, more and invite. */}

@@ -89,9 +89,6 @@ from src.services.courses.activities.assignments import (
 # ---------------------------------------------------------------------------
 
 _PATCH_RBAC = "src.services.courses.activities.assignments.check_resource_access"
-_PATCH_LIMITS = "src.services.courses.activities.assignments.check_limits_with_usage"
-_PATCH_INCREASE = "src.services.courses.activities.assignments.increase_feature_usage"
-_PATCH_DECREASE = "src.services.courses.activities.assignments.decrease_feature_usage"
 _PATCH_AUTH_ROLES = (
     "src.services.courses.activities.assignments.authorization_verify_based_on_roles"
 )
@@ -194,9 +191,7 @@ class TestCreateAssignment:
             chapter_id=chapter.id,
             activity_id=activity.id,
         )
-        with patch(_PATCH_RBAC, new_callable=AsyncMock), \
-             patch(_PATCH_LIMITS, new_callable=AsyncMock), \
-             patch(_PATCH_INCREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
             with pytest.raises(HTTPException) as exc:
                 await create_assignment(mock_request, obj, admin_user, db)
         assert exc.value.status_code == 404
@@ -214,9 +209,7 @@ class TestCreateAssignment:
             chapter_id=chapter.id,
             activity_id=activity.id,
         )
-        with patch(_PATCH_RBAC, new_callable=AsyncMock), \
-             patch(_PATCH_LIMITS, new_callable=AsyncMock), \
-             patch(_PATCH_INCREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
             result = await create_assignment(mock_request, obj, admin_user, db)
         assert isinstance(result, AssignmentRead)
         assert result.title == "New Assignment"
@@ -235,9 +228,7 @@ class TestCreateAssignment:
             chapter_id=chapter.id,
             activity_id=activity.id,
         )
-        with patch(_PATCH_RBAC, new_callable=AsyncMock), \
-             patch(_PATCH_LIMITS, new_callable=AsyncMock), \
-             patch(_PATCH_INCREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
             result = await create_assignment(mock_request, obj, admin_user, db)
         assert result.due_date is None
         assert _is_assignment_past_due(result) is False
@@ -266,9 +257,7 @@ class TestCreateAssignment:
             grading_type=GradingTypeEnum.NUMERIC, org_id=org.id,
             course_id=course.id, chapter_id=chapter.id, activity_id=foreign.id,
         )
-        with patch(_PATCH_RBAC, new_callable=AsyncMock), \
-             patch(_PATCH_LIMITS, new_callable=AsyncMock), \
-             patch(_PATCH_INCREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
             with pytest.raises(HTTPException) as exc:
                 await create_assignment(mock_request, obj, admin_user, db)
         assert exc.value.status_code == 400
@@ -396,8 +385,7 @@ class TestDeleteAssignment:
     async def test_raises_404_when_not_found(
         self, mock_request, db, admin_user
     ):
-        with patch(_PATCH_RBAC, new_callable=AsyncMock), \
-             patch(_PATCH_DECREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
             with pytest.raises(HTTPException) as exc:
                 await delete_assignment(mock_request, "nonexistent", admin_user, db)
         assert exc.value.status_code == 404
@@ -405,8 +393,7 @@ class TestDeleteAssignment:
     async def test_deletes_assignment(
         self, mock_request, db, assignment, admin_user
     ):
-        with patch(_PATCH_RBAC, new_callable=AsyncMock), \
-             patch(_PATCH_DECREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
             result = await delete_assignment(
                 mock_request, assignment.assignment_uuid, admin_user, db
             )
@@ -426,8 +413,7 @@ class TestDeleteAssignmentFromActivityUuid:
     async def test_raises_404_when_activity_not_found(
         self, mock_request, db, admin_user
     ):
-        with patch(_PATCH_RBAC, new_callable=AsyncMock), \
-             patch(_PATCH_DECREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
             with pytest.raises(HTTPException) as exc:
                 await delete_assignment_from_activity_uuid(
                     mock_request, "nonexistent-activity", admin_user, db
@@ -437,8 +423,7 @@ class TestDeleteAssignmentFromActivityUuid:
     async def test_raises_404_when_assignment_not_found(
         self, mock_request, db, activity, admin_user
     ):
-        with patch(_PATCH_RBAC, new_callable=AsyncMock), \
-             patch(_PATCH_DECREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
             with pytest.raises(HTTPException) as exc:
                 await delete_assignment_from_activity_uuid(
                     mock_request, activity.activity_uuid, admin_user, db
@@ -448,8 +433,7 @@ class TestDeleteAssignmentFromActivityUuid:
     async def test_deletes_assignment_by_activity_uuid(
         self, mock_request, db, assignment, activity, admin_user
     ):
-        with patch(_PATCH_RBAC, new_callable=AsyncMock), \
-             patch(_PATCH_DECREASE, new_callable=AsyncMock):
+        with patch(_PATCH_RBAC, new_callable=AsyncMock):
             result = await delete_assignment_from_activity_uuid(
                 mock_request, activity.activity_uuid, admin_user, db
             )

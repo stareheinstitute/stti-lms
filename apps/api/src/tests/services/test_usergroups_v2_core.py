@@ -263,19 +263,18 @@ async def test_hybrid_keeps_manual_members_and_manual_drops_rule_members(db, peo
     assert await members(db, 10) == {3: ["manual"]}
 
 
-async def test_rules_freeze_below_the_plan_and_bad_rules_are_left_alone(db, people):
+async def test_changed_rules_apply_and_bad_rules_are_left_alone(db, people):
     g = await mkgroup(db, 10, "S", kind="smart", rules={"conditions": [{"type": "email_domain", "values": ["corp.com"]}]})
     await sync.sync_org(db, 1)
     assert set(await members(db, 10)) == {5, 6}
     g.rules = {"conditions": [{"type": "email_domain", "values": ["school.edu"]}]}
     await db.commit()
-    with patch("src.services.usergroups.sync.advanced_enabled", AsyncMock(return_value=False)):
-        await sync.sync_org(db, 1)
-    assert set(await members(db, 10)) == {5, 6}
+    await sync.sync_org(db, 1)
+    assert set(await members(db, 10)) == {3, 4}
     g.rules = {"conditions": [{"type": "bogus"}]}
     await db.commit()
     await sync.sync_org(db, 1)
-    assert set(await members(db, 10)) == {5, 6}
+    assert set(await members(db, 10)) == {3, 4}
 
 
 async def test_auto_join_domains(db, people):
@@ -302,10 +301,6 @@ async def test_nesting_inherits_downward_transitively(db, people, course):
     await db.commit()
     await membership.refresh_ancestors(db, await db.get(UserGroup, 12))
     assert 3 not in await members(db, 11) and 3 not in await members(db, 10)
-    # Below the plan, inherited reasons are cleared.
-    with patch("src.services.usergroups.sync.advanced_enabled", AsyncMock(return_value=False)):
-        await sync.sync_org(db, 1)
-    assert await members(db, 10) == {5: ["manual"]}
     assert mid.parent_id == 10 and top.parent_id is None
 
 

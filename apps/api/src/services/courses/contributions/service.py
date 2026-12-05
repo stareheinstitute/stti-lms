@@ -1,7 +1,6 @@
 """Course contributions: who may suggest, suggestions, review, credit.
 
-Off unless a course owner turns it on (``course_contribution_settings``), and
-only on plans that include it (``FEATURE_PLAN_REQUIREMENTS["contributions"]``).
+Off unless a course owner turns it on (``course_contribution_settings``).
 
 Who does what:
 - **Contributors** (the audience the course picks: enrolled learners, org
@@ -70,7 +69,6 @@ from src.db.courses.contributions import (
 from src.db.courses.courses import Course
 from src.db.trail_runs import TrailRun
 from src.db.users import AnonymousUser, PublicUser, User
-from src.security.features_utils.plans import FEATURE_PLAN_REQUIREMENTS
 from src.security.rbac import AccessAction, check_resource_access
 from src.services.courses.contributions import blocks as B
 
@@ -123,15 +121,6 @@ def _check_rate(kind: str, user_id: int, limit: int) -> None:
             detail="You've sent a lot of contributions, try again later",
             headers={"Retry-After": str(retry_after)},
         )
-
-
-async def _plan_allows(org_id: int, db_session: AsyncSession) -> bool:
-    from src.security.features_utils.plan_check import check_org_plan
-
-    try:
-        return await check_org_plan(org_id, FEATURE_PLAN_REQUIREMENTS["contributions"], "Contributions", db_session)
-    except HTTPException:
-        return False
 
 
 async def _course_by_uuid(course_uuid: str, db_session: AsyncSession) -> Course:
@@ -206,25 +195,22 @@ async def _contributor(course: Course, user_id: int, db_session: AsyncSession) -
     )).scalars().first()
 
 
-def _settings_read(row: Optional[CourseContributionSettings], plan_allowed: bool) -> SettingsRead:
+def _settings_read(row: Optional[CourseContributionSettings]) -> SettingsRead:
     if row is None:
-        return SettingsRead(plan_allowed=plan_allowed)
+        return SettingsRead()
     return SettingsRead(
         enabled=row.enabled,
         audience=row.audience if row.audience in ("enrolled", "members", "signed_in") else "enrolled",  # type: ignore[arg-type]
         allow_suggestions=row.allow_suggestions,
         allow_feedback=row.allow_feedback,
         trusted_publish=row.trusted_publish,
-        plan_allowed=plan_allowed,
     )
 
 
 async def _active_settings(course: Course, db_session: AsyncSession) -> Optional[CourseContributionSettings]:
-    """The course's settings when contributions are on and the plan has them."""
+    """The course's settings when contributions are on."""
     row = await _settings_row(course, db_session)
     if row is None or not row.enabled:
-        return None
-    if not await _plan_allows(course.org_id, db_session):
         return None
     return row
 
@@ -323,7 +309,7 @@ def _display(user: Optional[User]) -> str:
 async def get_settings(request: Request, course_uuid: str, current_user, db_session: AsyncSession) -> SettingsRead:
     course = await _course_by_uuid(course_uuid, db_session)
     await _require_reviewer(request, current_user, course, db_session)
-    return _settings_read(await _settings_row(course, db_session), await _plan_allows(course.org_id, db_session))
+    return _settings_read(await _settings_row(course, db_session))
 
 
 async def update_settings(
@@ -334,12 +320,6 @@ async def update_settings(
     course = await _course_by_uuid(course_uuid, db_session)
     user = _require_person(current_user)
     await _require_contributor_manager(request, course_uuid, user, db_session)
-    plan_allowed = await _plan_allows(course.org_id, db_session)
-    if payload.enabled and not plan_allowed:
-        raise HTTPException(
-            status_code=403,
-            detail=f"Contributions require a {FEATURE_PLAN_REQUIREMENTS['contributions'].capitalize()} plan or higher",
-        )
     row = await _settings_row(course, db_session)
     now = _now()
     if row is None:
@@ -353,7 +333,7 @@ async def update_settings(
     db_session.add(row)
     await db_session.commit()
     await db_session.refresh(row)
-    return _settings_read(row, plan_allowed)
+    return _settings_read(row)
 
 
 # ─── placement ───────────────────────────────────────────────────────────────
@@ -1275,4 +1255,3 @@ async def get_user_contributions(
             last_contribution_at=record.last_contribution_at,
         ))
     return UserContributions(items=items, total_accepted=sum(i.accepted_count for i in items))
-

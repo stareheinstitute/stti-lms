@@ -22,7 +22,6 @@ from src.services.security.rate_limiting import enforce_batch_size_limit
 from src.services.usergroups.common import (
     DEFAULT_SETTINGS,
     actor_id,
-    advanced_enabled,
     aware,
     capabilities_for,
     group_settings,
@@ -35,7 +34,6 @@ from src.services.usergroups.common import (
     parse_when,
     person_id,
     record,
-    require_advanced,
     require_group_access,
     require_org_admin,
     require_person,
@@ -86,11 +84,6 @@ def group_type(group: UserGroup, has_children: bool) -> list[str]:
     return chips
 
 
-async def features(db: AsyncSession, org_id: int) -> dict:
-    adv = await advanced_enabled(db, org_id)
-    return {"smart": adv, "nesting": adv, "managers": adv, "space": adv, "messaging": adv}
-
-
 # ── list ────────────────────────────────────────────────────────────────
 
 
@@ -103,7 +96,7 @@ async def overview(request: Request, db: AsyncSession, user: Any, org_id: int) -
         # Only a person can be a manager; a token without usergroups rights
         # (or from another org) stops here.
         uid = person_id(user)
-        allowed = await managed_group_ids(db, uid, org_id) if uid and await advanced_enabled(db, org_id) else set()
+        allowed = await managed_group_ids(db, uid, org_id) if uid else set()
         if not allowed:
             raise HTTPException(status_code=403, detail="You don't have permission to view groups")
         groups = [g for g in groups if g.id in allowed]
@@ -154,7 +147,7 @@ async def overview(request: Request, db: AsyncSession, user: Any, org_id: int) -
             "active_codes": int(codes.get(g.id, 0)), "space_enabled": bool(settings["space_enabled"]),
             "creation_date": g.creation_date, "last_synced_at": iso(g.last_synced_at),
         })
-    return {"items": items, "features": await features(db, org_id), "can_admin": admin}
+    return {"items": items, "can_admin": admin}
 
 
 # ── create / detail / settings ──────────────────────────────────────────
@@ -196,22 +189,10 @@ def _clean_settings(raw: Optional[dict], current: dict) -> dict:
     return out
 
 
-async def _gates_for(db: AsyncSession, org_id: int, *, kind: Optional[str], rules: Any, parent: bool,
-                     settings: Optional[dict]) -> None:
-    if kind in ("smart", "hybrid") or rules:
-        await require_advanced(db, org_id, "Smart groups")
-    if parent:
-        await require_advanced(db, org_id, "Nested groups")
-    if settings and settings.get("space_enabled"):
-        await require_advanced(db, org_id, "Group spaces")
-
-
 async def create_group(request: Request, db: AsyncSession, user: Any, org_id: int, body: GroupCreateBody) -> dict:
     from src.services.users.usergroups import create_usergroup
 
     clean_rules = rules_mod.validate_rules(body.rules) if body.rules else None
-    await _gates_for(db, org_id, kind=body.kind, rules=clean_rules and clean_rules["conditions"],
-                     parent=bool(body.parent_uuid), settings=None)
     parent = await load_group_by_uuid(db, org_id, body.parent_uuid) if body.parent_uuid else None
     created = await create_usergroup(
         request, db, user, UserGroupCreate(name=body.name.strip(), description=body.description.strip(), org_id=org_id)
@@ -258,7 +239,7 @@ async def detail(request: Request, db: AsyncSession, user: Any, group_id: int) -
                       "can_view_progress": m.can_view_progress, "can_post": m.can_post, "digest": m.digest}
                      for m in mgr_rows if m.user_id in people],
         "creation_date": group.creation_date, "last_synced_at": iso(group.last_synced_at),
-        "capabilities": caps, "features": await features(db, group.org_id),
+        "capabilities": caps,
     }
 
 
@@ -267,9 +248,6 @@ async def update_settings(request: Request, db: AsyncSession, user: Any, group_i
     await require_org_admin(request, db, user, group.org_id)
     clean_rules = rules_mod.validate_rules(body.rules) if body.rules is not None else None
     settings = _clean_settings(body.settings, group_settings(group)) if body.settings is not None else None
-    await _gates_for(db, group.org_id, kind=body.kind if body.kind != group.kind else None,
-                     rules=clean_rules and clean_rules["conditions"], parent=bool(body.parent_uuid),
-                     settings=settings if settings and not group_settings(group)["space_enabled"] else None)
     before = {"name": group.name, "description": group.description, "kind": group.kind,
               "parent_id": group.parent_id, "rules": group.rules, "settings": group_settings(group), "color": group.color}
     old_parent = group.parent_id
@@ -311,7 +289,6 @@ async def update_settings(request: Request, db: AsyncSession, user: Any, group_i
 async def preview_rules(request: Request, db: AsyncSession, user: Any, org_id: int, rules: Any,
                         group_id: Optional[int] = None) -> dict:
     await require_org_admin(request, db, user, org_id, "read")
-    await require_advanced(db, org_id, "Smart groups")
     if group_id is not None:
         group = await load_group(db, group_id)
         if group.org_id != org_id:
@@ -522,7 +499,6 @@ class ManagerBody(BaseModel):
 async def set_manager(request: Request, db: AsyncSession, user: Any, group_id: int, body: ManagerBody) -> dict:
     group = await load_group(db, group_id)
     await require_org_admin(request, db, user, group.org_id)
-    await require_advanced(db, group.org_id, "Group managers")
     member = (await db.execute(select(UserOrganization.id).where(
         UserOrganization.user_id == body.user_id, UserOrganization.org_id == group.org_id
     ))).first()
@@ -610,7 +586,7 @@ async def my_groups(request: Request, db: AsyncSession, user: Any, org_id: int) 
     uid = require_person(user)
     await require_org_membership(uid, org_id, db)
     mine = await groups_of_user(db, org_id, uid)
-    managed = await managed_group_ids(db, uid, org_id) if await advanced_enabled(db, org_id) else set()
+    managed = await managed_group_ids(db, uid, org_id)
     groups = {g.id: g for g in await org_groups(db, org_id)}
     from src.services.usergroups.progress import card_stats
 
@@ -626,7 +602,7 @@ async def my_groups(request: Request, db: AsyncSession, user: Any, org_id: int) 
             "rights": {k: caps[k] for k in ("members", "progress", "post")},
             "stats": await card_stats(db, g) if caps["progress"] else None,
         })
-    return {"member_of": mine, "manages": manages, "managed_total": len(managed), "features": await features(db, org_id)}
+    return {"member_of": mine, "manages": manages, "managed_total": len(managed)}
 
 
 async def membership_map(request: Request, db: AsyncSession, user: Any, org_id: int) -> dict:

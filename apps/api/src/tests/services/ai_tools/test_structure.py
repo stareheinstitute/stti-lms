@@ -77,9 +77,6 @@ def environment(fake_redis):
     cfg = SimpleNamespace(redis_config=SimpleNamespace(redis_connection_string="redis://fake"))
     send = AsyncMock(return_value=True)
     targets = {
-        "src.services.courses.courses.check_limits_with_usage": AsyncMock(),
-        "src.services.courses.courses.increase_feature_usage": AsyncMock(),
-        "src.services.courses.courses.decrease_feature_usage": AsyncMock(),
         "src.services.courses.courses.dispatch_webhooks": AsyncMock(),
         "src.services.courses.updates.dispatch_webhooks": AsyncMock(),
         "src.services.courses.transfer.storage_utils.delete_storage_directory": Mock(),
@@ -626,7 +623,7 @@ async def test_org_settings_v1_layout(registry, db, org, admin_user, people):
     }
     await add(db, row)
     out = ok(await call(registry, "get_org_settings", {}, _ctx(db, org, admin_user)))
-    assert out["plan"] == "pro" and out["signup"]["mode"] == "invite_only"
+    assert out["signup"]["mode"] == "invite_only"
     assert out["ai"]["enabled"] is False and out["ai"]["copilot_enabled"] is False
     assert out["ai"]["features"]["learners"]["ask_ai"] is False and out["ai"]["features"]["assistants"]["atlas"] is True
     assert out["ai"]["ask_ai_staff_only"] is False and out["ai"]["monthly_credit_cap"] is None

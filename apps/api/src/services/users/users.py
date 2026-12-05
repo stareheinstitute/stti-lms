@@ -11,10 +11,7 @@ from sqlmodel import select, func
 from sqlmodel.ext.asyncio.session import AsyncSession
 from config.config import get_sttihub_config
 from src.security.backoffice import is_user_backoffice_staff
-from src.security.features_utils.usage import (
-    check_limits_with_usage,
-    increase_feature_usage,
-)
+from src.security.features_utils.usage import check_feature_enabled
 from src.core.deployment_mode import get_deployment_mode
 from src.services.users.email_check import ensure_real_email
 from src.services.users.emails import (
@@ -321,7 +318,7 @@ async def create_user(
     )
 
     # Usage check
-    await check_limits_with_usage("members", org_id, db_session)
+    await check_feature_enabled("members", org_id, db_session)
 
     # SECURITY: single generic error for both email and username conflicts so
     # the endpoint cannot be used to probe which addresses or handles are
@@ -376,7 +373,6 @@ async def create_user(
 
         await apply_all_pending_invites(request, db_session, user, via="signup", joined_org_id=org_id)
 
-    await increase_feature_usage("members", org_id, db_session)
 
     # Brand-new signups skip notify_user_joined_org (they get the welcome
     # email instead), so tell the org's admins here.
@@ -459,7 +455,7 @@ async def create_user_with_invite(
         )
 
     # Usage check
-    await check_limits_with_usage("members", org_id, db_session)
+    await check_feature_enabled("members", org_id, db_session)
 
     # Count the code's use before the account and membership exist (it rides
     # their first commit): a capped code never lets one more person in.

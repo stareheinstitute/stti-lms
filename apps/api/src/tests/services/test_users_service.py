@@ -360,31 +360,38 @@ class TestCreateAndUpdateUser:
         with patch(
             "src.services.users.users.validate_password_complexity",
             return_value=Mock(is_valid=True),
-        ), patch(
-            "src.services.users.users.check_limits_with_usage"
-        ), patch(
-            "src.services.users.users.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
+            "src.services.users.users.check_feature_enabled"
+        ), \
+             patch(
             "src.services.users.users.track",
             new_callable=AsyncMock,
-        ) as mock_track, patch(
+        ) as mock_track, \
+             patch(
             "src.services.users.users.dispatch_webhooks",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.send_account_creation_email"
-        ), patch(
+        ), \
+             patch(
             "src.services.users.email_verification.send_verification_email",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.get_deployment_mode",
             return_value="oss",
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users._require_reauth_for_email_change",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users._after_email_change",
             new_callable=AsyncMock,
         ):
@@ -435,23 +442,28 @@ class TestCreateAndUpdateUser:
         with patch(
             "src.services.users.users.validate_password_complexity",
             return_value=Mock(is_valid=True),
-        ), patch("src.services.users.users.check_limits_with_usage"), patch(
-            "src.services.users.users.increase_feature_usage"
-        ), patch(
+        ), \
+             patch("src.services.users.users.check_feature_enabled"), \
+             patch(
             "src.services.users.users.track",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.dispatch_webhooks",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.users.email_verification.send_verification_email",
             new_callable=AsyncMock,
-        ) as mock_verification_email, patch(
+        ) as mock_verification_email, \
+             patch(
             "src.services.users.users.send_account_creation_email"
-        ) as mock_account_email, patch(
+        ) as mock_account_email, \
+             patch(
             "src.services.users.users.get_deployment_mode",
             return_value="saas",
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
             new_callable=AsyncMock,
         ):
@@ -505,21 +517,25 @@ class TestCreateAndUpdateUser:
         with patch(
             "src.services.users.users.validate_password_complexity",
             return_value=Mock(is_valid=True),
-        ), patch("src.services.users.users.check_limits_with_usage"), patch(
-            "src.services.users.users.increase_feature_usage"
-        ), patch(
+        ), \
+             patch("src.services.users.users.check_feature_enabled"), \
+             patch(
             "src.services.users.users.track",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.dispatch_webhooks",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.users.email_verification.send_verification_email",
             new_callable=AsyncMock,
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.get_deployment_mode",
             return_value="saas",
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
             new_callable=AsyncMock,
         ):
@@ -852,21 +868,24 @@ class TestUserPasswordAvatarSession:
             "src.services.users.users.get_invite_code",
             new_callable=AsyncMock,
             return_value={"usergroup_id": 12},
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.create_user",
             new_callable=AsyncMock,
             return_value=Mock(id=77, email="invite@test.com"),
-        ), patch(
-            "src.services.users.users.check_limits_with_usage"
-        ), patch(
-            "src.services.users.users.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
+            "src.services.users.users.check_feature_enabled"
+        ), \
+             patch(
             "src.services.orgs.invitations.apply.apply_invite_code",
             new_callable=AsyncMock,
-        ) as mock_apply_code, patch(
+        ) as mock_apply_code, \
+             patch(
             "src.services.users.users.get_sttihub_config",
             return_value=Mock(redis_config=Mock(redis_connection_string="redis://test")),
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.redis.Redis.from_url",
             return_value=fake_redis,
         ):
@@ -914,21 +933,24 @@ class TestUserPasswordAvatarSession:
             "src.services.users.users.get_invite_code",
             new_callable=AsyncMock,
             return_value={"usergroup_id": None},
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.create_user",
             new_callable=AsyncMock,
             return_value=Mock(id=78, email="invite-redis@test.com"),
-        ), patch(
-            "src.services.users.users.check_limits_with_usage"
-        ), patch(
-            "src.services.users.users.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
+            "src.services.users.users.check_feature_enabled"
+        ), \
+             patch(
             "src.services.users.users.get_sttihub_config",
             return_value=Mock(redis_config=Mock(redis_connection_string="redis://test")),
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.redis.Redis.from_url",
             side_effect=Exception("boom"),
-        ), patch(
+        ), \
+             patch(
             "src.services.users.users.logging.getLogger"
         ) as mock_get_logger:
             mock_logger = Mock()

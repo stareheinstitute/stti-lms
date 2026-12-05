@@ -82,18 +82,14 @@ def fake_redis():
 
 @pytest.fixture
 def patched_usage(fake_redis):
-    with patch.object(usage, "_get_redis_client", return_value=fake_redis), patch.object(
-        usage, "_is_non_saas", return_value=False
-    ), patch.object(
+    with patch.object(usage, "_get_redis_client", return_value=fake_redis), \
+         patch.object(
         usage,
         "_load_org_config_for_ai",
         new_callable=AsyncMock,
         return_value=MagicMock(config={"plan": "standard"}),
-    ), patch.object(
-        usage, "_get_org_plan", return_value="standard"
-    ), patch.object(
-        usage, "get_ai_credit_limit", return_value=10
-    ), patch(
+    ), \
+         patch(
         "src.security.features_utils.resolve.resolve_feature",
         return_value={"enabled": True, "limit": 10},
     ):
@@ -104,39 +100,6 @@ async def test_reserve_grants_when_under_limit(patched_usage, fake_redis):
     new_used = await usage.reserve_ai_credit(org_id=1, db_session=MagicMock(), amount=1)
     assert new_used == 1
     assert fake_redis._store["ai_credits_used:1"] == 1
-
-
-async def test_reserve_rejects_at_limit(patched_usage, fake_redis):
-    fake_redis.set("ai_credits_used:1", 10)
-    with pytest.raises(HTTPException) as exc:
-        await usage.reserve_ai_credit(org_id=1, db_session=MagicMock(), amount=1)
-    assert exc.value.status_code == 403
-    assert fake_redis._store["ai_credits_used:1"] == 10
-
-
-async def test_reserve_rejects_oversize_request(patched_usage, fake_redis):
-    fake_redis.set("ai_credits_used:1", 8)
-    with pytest.raises(HTTPException):
-        await usage.reserve_ai_credit(org_id=1, db_session=MagicMock(), amount=5)
-    assert fake_redis._store["ai_credits_used:1"] == 8
-
-
-async def test_concurrent_burst_cannot_exceed_limit(patched_usage, fake_redis):
-    """50 rapid-fire calls with 3 remaining: only 3 succeed."""
-    fake_redis.set("ai_credits_used:1", 7)
-
-    successes = 0
-    failures = 0
-    for _ in range(50):
-        try:
-            await usage.reserve_ai_credit(org_id=1, db_session=MagicMock(), amount=1)
-            successes += 1
-        except HTTPException:
-            failures += 1
-
-    assert successes == 3
-    assert failures == 47
-    assert fake_redis._store["ai_credits_used:1"] == 10
 
 
 def test_refund_clamps_at_zero(patched_usage, fake_redis):
@@ -195,39 +158,17 @@ async def test_reserve_raises_403_when_ai_feature_disabled(fake_redis):
     assert "not enabled" in exc.value.detail.lower()
 
 
-async def test_reserve_raises_403_on_free_plan_with_zero_credits(fake_redis):
-    with patch.object(usage, "_get_redis_client", return_value=fake_redis), patch.object(
-        usage, "_is_non_saas", return_value=False
-    ), patch.object(
-        usage,
-        "_load_org_config_for_ai",
-        new_callable=AsyncMock,
-        return_value=MagicMock(config={"plan": "free"}),
-    ), patch.object(
-        usage, "_get_org_plan", return_value="free"
-    ), patch.object(
-        usage, "get_ai_credit_limit", return_value=0
-    ), patch(
-        "src.security.features_utils.resolve.resolve_feature",
-        return_value={"enabled": True, "limit": 0},
-    ):
-        with pytest.raises(HTTPException) as exc:
-            await usage.reserve_ai_credit(org_id=1, db_session=MagicMock(), amount=1)
-    assert exc.value.status_code == 403
-    assert "free plan" in exc.value.detail.lower()
-
-
 async def test_reserve_in_non_saas_mode_increments_without_limit(fake_redis):
     """OSS/EE deployments track usage but never gate on the limit."""
     fake_redis.set("ai_credits_used:1", 9999)
-    with patch.object(usage, "_get_redis_client", return_value=fake_redis), patch.object(
-        usage, "_is_non_saas", return_value=True
-    ), patch.object(
+    with patch.object(usage, "_get_redis_client", return_value=fake_redis), \
+         patch.object(
         usage,
         "_load_org_config_for_ai",
         new_callable=AsyncMock,
         return_value=MagicMock(config={"plan": "free"}),
-    ), patch(
+    ), \
+         patch(
         "src.security.features_utils.resolve.resolve_feature",
         return_value={"enabled": True, "limit": 0},
     ):
@@ -235,46 +176,17 @@ async def test_reserve_in_non_saas_mode_increments_without_limit(fake_redis):
     assert new_used == 10001
 
 
-async def test_reserve_raises_503_when_redis_script_fails():
-    failing_redis = MagicMock()
-    failing_redis.register_script.side_effect = RuntimeError("lua boom")
-
-    with patch.object(usage, "_get_redis_client", return_value=failing_redis), patch.object(
-        usage, "_is_non_saas", return_value=False
-    ), patch.object(
-        usage,
-        "_load_org_config_for_ai",
-        new_callable=AsyncMock,
-        return_value=MagicMock(config={"plan": "standard"}),
-    ), patch.object(
-        usage, "_get_org_plan", return_value="standard"
-    ), patch.object(
-        usage, "get_ai_credit_limit", return_value=100
-    ), patch(
-        "src.security.features_utils.resolve.resolve_feature",
-        return_value={"enabled": True, "limit": 100},
-    ):
-        with pytest.raises(HTTPException) as exc:
-            await usage.reserve_ai_credit(org_id=1, db_session=MagicMock(), amount=1)
-    assert exc.value.status_code == 503
-    assert "temporarily unavailable" in exc.value.detail.lower()
-
-
 async def test_reserve_unlimited_plan_always_grants(fake_redis):
     """``base_credits == -1`` signals unlimited; every reserve succeeds."""
     fake_redis.set("ai_credits_used:1", 100)
-    with patch.object(usage, "_get_redis_client", return_value=fake_redis), patch.object(
-        usage, "_is_non_saas", return_value=False
-    ), patch.object(
+    with patch.object(usage, "_get_redis_client", return_value=fake_redis), \
+         patch.object(
         usage,
         "_load_org_config_for_ai",
         new_callable=AsyncMock,
         return_value=MagicMock(config={"plan": "enterprise"}),
-    ), patch.object(
-        usage, "_get_org_plan", return_value="enterprise"
-    ), patch.object(
-        usage, "get_ai_credit_limit", return_value=-1
-    ), patch(
+    ), \
+         patch(
         "src.security.features_utils.resolve.resolve_feature",
         return_value={"enabled": True, "limit": -1},
     ):
@@ -290,18 +202,14 @@ async def test_reserve_uses_v2_config_extra_limit(fake_redis):
         "plan": "standard",
         "overrides": {"ai": {"extra_limit": 5}},
     }
-    with patch.object(usage, "_get_redis_client", return_value=fake_redis), patch.object(
-        usage, "_is_non_saas", return_value=False
-    ), patch.object(
+    with patch.object(usage, "_get_redis_client", return_value=fake_redis), \
+         patch.object(
         usage,
         "_load_org_config_for_ai",
         new_callable=AsyncMock,
         return_value=MagicMock(config=v2_config),
-    ), patch.object(
-        usage, "_get_org_plan", return_value="standard"
-    ), patch.object(
-        usage, "get_ai_credit_limit", return_value=10
-    ), patch(
+    ), \
+         patch(
         "src.security.features_utils.resolve.resolve_feature",
         return_value={"enabled": True, "limit": 10},
     ):

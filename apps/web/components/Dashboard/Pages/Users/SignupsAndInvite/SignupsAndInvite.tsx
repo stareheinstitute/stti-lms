@@ -44,7 +44,6 @@ import OrgSignupFields from '../OrgAccess/OrgSignupFields'
 import { RoleChip } from '../usersUi'
 import InviteDialog from '../OrgUsersAdd/InviteDialog'
 import InvitationsPanel, { useInvitationList } from '../OrgUsersAdd/InvitationsPanel'
-import { CapacityMeter, useInvitationOptions } from '../OrgUsersAdd/invitationsKit'
 import { useRoleText } from '../OrgUsersAdd/roleText'
 
 type JoinMethod = 'open' | 'inviteOnly'
@@ -75,9 +74,7 @@ export default function SignupsAndInvite() {
   const [status, setStatus] = React.useState<'' | InvitationStatus>('')
   const [fieldsOpen, setFieldsOpen] = React.useState(searchParams?.get('section') === 'fields')
   const { data } = useInvitationList({ status: '', q: '', page: 1 })
-  const { data: options } = useInvitationOptions()
   const counts = data?.counts
-  const seats = options?.capacity.admin_seats
 
   // Old links into the former tabs (?section=invites|fields) land on their part.
   React.useEffect(() => {
@@ -112,11 +109,6 @@ export default function SignupsAndInvite() {
           {stat('accepted', t('dashboard.users.invitations.status.accepted'), counts?.accepted, 'bg-emerald-50 text-emerald-600', <CheckCircle size={15} />)}
           {stat('expired', t('dashboard.users.invitations.status.expired'), counts?.expired, 'bg-neutral-100 text-neutral-500', <EnvelopeSimple size={15} />)}
         </div>
-        {seats && seats.limit !== null && (
-          <div className="w-full sm:w-56 px-1">
-            <CapacityMeter label={t('dashboard.users.invitations.capacity.admin_seats')} {...seats} />
-          </div>
-        )}
         <Button variant="primary" icon={<UserPlus size={14} />} onClick={() => setInviteOpen(true)} className="ms-auto">
           {t('dashboard.users.invitations.invite_people')}
         </Button>

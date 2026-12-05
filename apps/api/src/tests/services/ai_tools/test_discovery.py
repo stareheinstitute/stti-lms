@@ -150,7 +150,7 @@ async def search(registry, ctx, **args):
 # ─── scoring helpers ─────────────────────────────────────────────────────────
 
 
-def test_scoring_and_plan_helpers():
+def test_scoring_helpers():
     assert discovery._score("", "Python") == 0.0 and discovery._score("Python", "") == 0.0
     assert discovery._score("Python", "python") == 1.0
     assert discovery._score("Python", "Python Basics") == 0.85
@@ -158,9 +158,6 @@ def test_scoring_and_plan_helpers():
     assert discovery._score("python basics", "basics of python") == pytest.approx(0.7 * 2 / 3)
     assert discovery._score("cats", "dogs") == 0.0
     assert discovery._norm("  Ｐython   Basics ") == "python basics"
-    assert discovery._plan({"config_version": "2.0", "plan": "pro"}) == "pro"
-    assert discovery._plan({"cloud": {"plan": "standard"}}) == "standard"
-    assert discovery._plan({}) == "free"
 
 
 def test_verdict_needs_a_clear_winner():
@@ -174,11 +171,10 @@ def test_verdict_needs_a_clear_winner():
 # ─── get_context ─────────────────────────────────────────────────────────────
 
 
-async def test_get_context_admin_connection_and_plan(db, org, admin_user, registry):
-    await add(db, OrganizationConfig(org_id=org.id, config={"config_version": "2.0", "plan": "pro"}, creation_date=NOW, update_date=NOW))
+async def test_get_context_admin_connection(db, org, admin_user, registry):
+    await add(db, OrganizationConfig(org_id=org.id, config={"config_version": "2.0"}, creation_date=NOW, update_date=NOW))
     data = ok(await run_tool(registry, "get_context", {}, ctx_for(db, org, admin_user)))
     assert data["connection"]["access"] == "admin" and "manage members" in data["connection"]["meaning"]
-    assert data["organization"]["plan"] == "pro"
     assert data["caller"]["role"]["uuid"] == "role_admin" and data["caller"]["name"] == "Admin User"
 
 

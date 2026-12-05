@@ -72,7 +72,7 @@ def _build_org_read_with_resolved(org, org_config) -> OrganizationRead:
 
     # Attach resolved_features as extra data on the config
     if org_config and org_config.config:
-        resolved = resolve_all_features(org_config.config, org.id or 0)
+        resolved = resolve_all_features(org_config.config)
         # Inject into the config dict so it's returned in the response
         config_dict = org_config.config.copy() if org_config.config else {}
         config_dict["resolved_features"] = resolved
@@ -566,17 +566,6 @@ async def update_org_with_config_no_auth(
     else:
         config_dict = json.loads(orgconfig.model_dump_json())
 
-    # Record the plan transition BEFORE overwriting the config, while the old
-    # plan is still readable. Active-user overage is billed in arrears, so a
-    # past month has to be priced against the plan that applied then, not the
-    # plan the org ends up on. Best-effort: never blocks the config write.
-    from src.security.features_utils.usage import _plan_from_config_dict
-    from src.services.orgs.plan_history import record_plan_change
-
-    old_plan = _plan_from_config_dict(org_config.config or {})
-    new_plan = _plan_from_config_dict(config_dict)
-    await record_plan_change(org.id, old_plan, new_plan, db_session)
-
     # Update the database
     org_config.config = config_dict
     org_config.update_date = str(datetime.now())
@@ -886,7 +875,6 @@ async def wipe_org_content(
     """
     from src.db.courses.courses import Course
     from src.services.courses.transfer.storage_utils import delete_storage_directory
-    from src.security.features_utils.usage import decrease_feature_usage
 
     statement = select(Organization).where(Organization.id == org_id)
     org = (await db_session.execute(statement)).scalars().first()
@@ -929,9 +917,6 @@ async def wipe_org_content(
 
     await db_session.commit()
 
-    # Decrement usage AFTER the rows are gone, mirroring delete_course().
-    for _ in range(deleted_count):
-        await decrease_feature_usage("courses", org_id, db_session)
     from src.services.audit.org_log import record_event
 
     record_event(
@@ -1865,12 +1850,6 @@ async def update_org_watermark_config(
 
     updated_config = _deep_copy_config(org_config)
 
-    # Free plan in SaaS always shows watermark; OSS/EE self-hosters can disable it
-    from src.core.deployment_mode import get_deployment_mode
-    plan = updated_config.get("plan", updated_config.get("cloud", {}).get("plan", "free"))
-    if get_deployment_mode() == "saas" and plan == "free" and not watermark_enabled:
-        raise HTTPException(status_code=403, detail="Watermark cannot be disabled on the free plan")
-
     if _is_v2_config(updated_config):
         updated_config.setdefault("customization", {}).setdefault("general", {})
         updated_config["customization"]["general"]["watermark"] = watermark_enabled
@@ -2007,7 +1986,7 @@ def _validate_signup_people_fields(fields: list[dict], config: dict, org_id: int
     mapped = [f for f in fields if f.get("people_field")]
     if not mapped:
         return
-    if not resolve_feature("required_training", config, org_id).get("enabled"):
+    if not resolve_feature("required_training", config).get("enabled"):
         raise HTTPException(
             status_code=403,
             detail="Saving signup answers to people data needs the people data feature",

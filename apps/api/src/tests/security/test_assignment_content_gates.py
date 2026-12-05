@@ -68,12 +68,7 @@ async def test_create_assignment_takes_chapter_from_activity(
         title="t", description="", grading_type=GradingTypeEnum.NUMERIC,
         org_id=org.id, course_id=course.id, chapter_id=9999, activity_id=activity.id,
     )
-    with patch(
-        "src.services.courses.activities.assignments.check_limits_with_usage", new_callable=AsyncMock
-    ), patch(
-        "src.services.courses.activities.assignments.increase_feature_usage", new_callable=AsyncMock
-    ):
-        created = await create_assignment(mock_request, body, admin_user, db)
+    created = await create_assignment(mock_request, body, admin_user, db)
 
     row = await db.get(Assignment, created.id)
     assert row.chapter_id == chapter.id

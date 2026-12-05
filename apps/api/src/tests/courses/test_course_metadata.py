@@ -25,8 +25,6 @@ def _bypass_create_dependencies():
             "src.services.courses.courses.check_resource_access",
             new_callable=AsyncMock,
         ),
-        patch("src.services.courses.courses.check_limits_with_usage"),
-        patch("src.services.courses.courses.increase_feature_usage"),
         patch(
             "src.services.courses.courses.dispatch_webhooks",
             new_callable=AsyncMock,
@@ -40,8 +38,8 @@ async def test_create_course_with_extra_metadata(
 ):
     """create_course persists extra_metadata and returns it on the read model."""
     metadata = {"sku": "ABC", "vendor": {"name": "x"}}
-    rbac, limits, usage, webhooks = _bypass_create_dependencies()
-    with rbac, limits, usage, webhooks:
+    rbac, webhooks = _bypass_create_dependencies()
+    with rbac, webhooks:
         created = await create_course(
             mock_request,
             org.id,
@@ -126,8 +124,8 @@ async def test_get_courses_orgslug_returns_extra_metadata(
 ):
     """Listing courses by org slug includes extra_metadata on each CourseRead."""
     metadata = {"channel": "web", "tags": ["a", "b"]}
-    rbac, limits, usage, webhooks = _bypass_create_dependencies()
-    with rbac, limits, usage, webhooks:
+    rbac, webhooks = _bypass_create_dependencies()
+    with rbac, webhooks:
         created = await create_course(
             mock_request,
             org.id,

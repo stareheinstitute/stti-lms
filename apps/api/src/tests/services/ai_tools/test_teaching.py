@@ -47,16 +47,12 @@ def registry():
 @pytest.fixture(autouse=True)
 def quiet_services():
     """Keep plan counters, webhooks, audit rows, storage and links local."""
-    with patch(f"{SVC}.check_limits_with_usage", new=AsyncMock()), \
-            patch.object(assignments, "check_limits_with_usage", new=AsyncMock()), \
-            patch(f"{SVC}.increase_feature_usage", new=AsyncMock()), \
-            patch(f"{SVC}.decrease_feature_usage", new=AsyncMock()), \
-            patch(f"{SVC}.dispatch_webhooks", new=AsyncMock()), \
-            patch(f"{SVC}.record_audit_event", new=AsyncMock()), \
-            patch(f"{SVC}.check_course_completion_and_create_certificate", new=AsyncMock()), \
-            patch(f"{SVC}.are_course_assignments_passed", new=AsyncMock(return_value=True)), \
-            patch("src.services.courses.transfer.storage_utils.delete_storage_directory"), \
-            patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
+    with patch(f"{SVC}.dispatch_webhooks", new=AsyncMock()), \
+         patch(f"{SVC}.record_audit_event", new=AsyncMock()), \
+         patch(f"{SVC}.check_course_completion_and_create_certificate", new=AsyncMock()), \
+         patch(f"{SVC}.are_course_assignments_passed", new=AsyncMock(return_value=True)), \
+         patch("src.services.courses.transfer.storage_utils.delete_storage_directory"), \
+         patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
         yield
 
 
@@ -250,14 +246,6 @@ async def test_create_assignment_learner_denied(registry, db, org, regular_user,
     out = await call(registry, ctx_for(db, org, regular_user), "create_assignment", {"chapter_uuid": "chapter_test", "title": "X"})
     assert out.status == "denied"
     assert (await db.execute(select(Assignment))).first() is None
-
-
-async def test_create_assignment_plan_limit_writes_nothing(registry, db, org, admin_user, chapter):
-    limit = AsyncMock(side_effect=HTTPException(status_code=403, detail="Assignments usage limit reached"))
-    with patch.object(assignments, "check_limits_with_usage", new=limit):
-        out = await call(registry, ctx_for(db, org, admin_user), "create_assignment", {"chapter_uuid": "chapter_test", "title": "X"})
-    assert out.denied_code == "plan_limit"
-    assert (await db.execute(select(Activity))).first() is None
 
 
 # ─── read ────────────────────────────────────────────────────────────────────
@@ -606,16 +594,6 @@ async def test_empty_learner_list_says_why(registry, db, org, admin_user, course
     )
 
 
-async def test_list_course_learners_token_needs_pro(registry, db, org, course):
-    tok = token(org, courses=ALL)
-    with patch.object(learners, "get_org_plan", new=AsyncMock(return_value="free")), \
-            patch.object(learners, "plan_meets_requirement", return_value=False):
-        out = await call(registry, ctx_for(db, org, tok), "list_course_learners", {"course_uuid": "course_test"})
-    assert out.denied_code == "http_403"
-    with patch.object(learners, "get_org_plan", new=AsyncMock(return_value="pro")):
-        assert ok(await call(registry, ctx_for(db, org, tok), "list_course_learners", {"course_uuid": "course_test"}))["items"] == []
-
-
 async def test_get_learner_progress_own_never_writes(registry, db, org, regular_user, course, activity):
     out = ok(await call(registry, ctx_for(db, org, regular_user), "get_learner_progress", {}))
     assert out["items"] == [] and out["learner"]["uuid"] == "user_regular"
@@ -649,8 +627,7 @@ async def test_get_learner_progress_token(registry, db, org, regular_user):
     tok = token(org, courses=ALL)
     out = await call(registry, ctx_for(db, org, tok), "get_learner_progress", {})
     assert out.denied_code == "http_400"
-    with patch.object(learners, "get_org_plan", new=AsyncMock(return_value="pro")):
-        out = ok(await call(registry, ctx_for(db, org, tok), "get_learner_progress", {"user_uuid": "user_regular"}))
+    out = ok(await call(registry, ctx_for(db, org, tok), "get_learner_progress", {"user_uuid": "user_regular"}))
     assert out["learner"]["uuid"] == "user_regular"
 
 

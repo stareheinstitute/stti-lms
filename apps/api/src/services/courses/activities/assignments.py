@@ -50,11 +50,6 @@ from src.db.organizations import Organization
 from src.db.trail_runs import TrailRun
 from src.db.trail_steps import TrailStep
 from src.db.users import AnonymousUser, PublicUser, User, APITokenUser
-from src.security.features_utils.usage import (
-    check_limits_with_usage,
-    decrease_feature_usage,
-    increase_feature_usage,
-)
 from src.security.submission_file_access import submission_files_belong_to
 from src.security.rbac import (
     authorization_verify_based_on_roles,
@@ -1149,7 +1144,6 @@ async def create_assignment(
     await authorize_assignment_access(request, db_session, current_user, course.course_uuid, AccessAction.CREATE)
 
     # Usage check
-    await check_limits_with_usage("assignments", course.org_id, db_session)
 
     # Validate the parent activity actually belongs to the authorized course.
     # RBAC only checked the course, so a client-supplied activity_id pointing at
@@ -1198,7 +1192,6 @@ async def create_assignment(
     index_activity(assignment.activity_id)
 
     # Feature usage
-    await increase_feature_usage("assignments", course.org_id, db_session)
 
     # return assignment read. The caller passed the CREATE authorization above,
     # so they are an instructor and the corrige is theirs to see.
@@ -1540,7 +1533,6 @@ async def delete_assignment(
     await authorize_assignment_access(request, db_session, current_user, course.course_uuid, AccessAction.DELETE)
 
     # Feature usage
-    await decrease_feature_usage("assignments", course.org_id, db_session)
 
     # Delete Assignment
     activity_id = assignment.activity_id
@@ -1592,7 +1584,6 @@ async def delete_assignment_from_activity_uuid(
     await authorize_assignment_access(request, db_session, current_user, course.course_uuid, AccessAction.DELETE)
 
      # Feature usage
-    await decrease_feature_usage("assignments", course.org_id, db_session)
 
     # Delete Assignment
     activity_id = assignment.activity_id

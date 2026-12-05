@@ -60,8 +60,7 @@ def mock_admin_side_effects():
     patches = [
         patch("src.services.admin.admin.dispatch_webhooks", new_callable=AsyncMock),
         patch("src.services.admin.admin.track", new_callable=AsyncMock),
-        patch("src.services.admin.admin.check_limits_with_usage", return_value=True),
-        patch("src.services.admin.admin.increase_feature_usage", return_value=True),
+        patch("src.services.admin.admin.check_feature_enabled", return_value=True),
         patch(
             "src.services.security.rate_limiting.check_admin_user_provision_rate_limit",
             return_value=(True, 0),

@@ -61,7 +61,6 @@ export interface InspectorProps {
   node: LandingNode | null
   breakpoint: Breakpoint
   presets: Record<string, any>
-  customCode: boolean
   onDoc: (doc: LandingDoc, key?: string) => void
   onSelect: (id: string | null) => void
   onAction: (action: 'duplicate' | 'delete' | 'symbol' | 'detach' | 'up' | 'down' | 'save') => void
@@ -601,12 +600,9 @@ function CopyRewrite({ text, kind, onDone }: { text: string; kind: string; onDon
   )
 }
 
-function ContentPanel({ node, doc, onDoc, customCode }: { node: LandingNode; doc: LandingDoc; onDoc: InspectorProps['onDoc']; customCode: boolean }) {
+function ContentPanel({ node, doc, onDoc }: { node: LandingNode; doc: LandingDoc; onDoc: InspectorProps['onDoc'] }) {
   const { t } = useTranslation()
   const fields = FIELDS[node.type] || []
-  if (node.type === 'html' && !customCode) {
-    return <p className="p-4 text-[13px] text-neutral-500">{t('landingBuilder.content.custom_code_plan')}</p>
-  }
   if (!fields.length) return <p className="p-4 text-[13px] text-neutral-500">{t('landingBuilder.content.nothing')}</p>
   const props = node.props || {}
   const visible = fields.filter((f) => {
@@ -884,7 +880,7 @@ export default function Inspector(props: InspectorProps) {
       </div>
       <div className="flex-1 overflow-y-auto">
         {tab === 'style' && <StylePanel key={node.id} node={node} doc={doc} breakpoint={breakpoint} onDoc={onDoc} />}
-        {tab === 'content' && <ContentPanel node={node} doc={doc} onDoc={onDoc} customCode={props.customCode} />}
+        {tab === 'content' && <ContentPanel node={node} doc={doc} onDoc={onDoc} />}
         {tab === 'settings' && <SettingsPanel node={node} doc={doc} onDoc={onDoc} onAction={onAction} inSymbol={inSymbol} />}
       </div>
     </div>

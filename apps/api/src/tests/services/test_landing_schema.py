@@ -18,9 +18,9 @@ def _section(*children, **kw):
     return {"id": kw.pop("id", "s1"), "type": "section", "props": {}, "children": list(children), **kw}
 
 
-def _errors(raw, caps=None):
+def _errors(raw):
     with pytest.raises(DocError) as e:
-        validate_doc(raw, caps=caps)
+        validate_doc(raw)
     return e.value
 
 
@@ -175,16 +175,15 @@ def test_error_message_is_capped():
     nodes = [{"id": f"n{i}", "type": "marquee", "props": {}} for i in range(12)]
     err = _errors(_doc(_section(*nodes)))
     assert "(+4 more)" in str(err)
-    walker = schema._Walker(set(), set())
+    walker = schema._Walker(set())
     for i in range(250):
         walker.err("x", "y")
     assert len(walker.errors) == 200
 
 
-def test_custom_code_needs_its_capability():
+def test_custom_code_is_cleaned():
     html = {"id": "c", "type": "html", "props": {"html": "<p onclick=x>hi</p><script>alert(1)</script>", "css": "@import url(x); p{color:red}"}}
-    assert "Pro plan" in str(_errors(_doc(_section(html))))
-    out = validate_doc(_doc(_section(html)), caps={"custom_code"})
+    out = validate_doc(_doc(_section(html)))
     props = out["root"][0]["children"][0]["props"]
     assert props["html"] == "<p>hi</p>" and "@import" not in props["css"] and "color:red" in props["css"]
 
@@ -233,14 +232,13 @@ def test_size_node_depth_and_section_limits(monkeypatch):
 def test_every_element_type_validates_with_defaults():
     nodes = [{"id": f"n{i}", "type": t, "props": {"symbolId": "sx"} if t == "symbol" else {}} for i, t in enumerate(schema.ELEMENT_TYPES) if t != "section"]
     doc = _doc(_section(*nodes), symbols={"sx": {"name": "S", "node": {"id": "sxn", "type": "text", "props": {}}}})
-    out = validate_doc(doc, caps={"custom_code"})
+    out = validate_doc(doc)
     assert len(out["root"][0]["children"]) == len(schema.ELEMENT_TYPES) - 1
 
 
 def test_schema_summary_describes_every_element():
     summary = schema.schema_summary()
     assert set(summary["elements"]) == set(schema.ELEMENT_TYPES)
-    assert summary["elements"]["html"]["plan"] == "pro"
     assert summary["elements"]["button"]["props"]["variant"] == "primary|secondary|outline|ghost|link"
     assert isinstance(summary["elements"]["pricing"]["props"]["plans"], list)
     assert "$primary" in summary["tokens"] and "Star" in summary["icons"]

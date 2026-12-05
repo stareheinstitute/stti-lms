@@ -214,13 +214,11 @@ class TestUsergroupsService:
         with patch(
             "src.services.users.usergroups.rbac_check",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.users.usergroups.check_limits_with_usage"
-        ), patch(
-            "src.services.users.usergroups.increase_feature_usage"
-        ), patch(
-            "src.services.users.usergroups.decrease_feature_usage"
-        ), patch(
+        ), \
+             patch(
+            "src.services.users.usergroups.check_feature_enabled"
+        ), \
+             patch(
             "src.services.users.usergroups.dispatch_webhooks",
             new_callable=AsyncMock,
         ):
@@ -268,11 +266,11 @@ class TestUsergroupsService:
         with patch(
             "src.services.users.usergroups.rbac_check",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.users.usergroups.check_limits_with_usage"
-        ), patch(
-            "src.services.users.usergroups.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
+            "src.services.users.usergroups.check_feature_enabled"
+        ), \
+             patch(
             "src.services.users.usergroups.dispatch_webhooks",
             new_callable=AsyncMock,
         ):
@@ -348,11 +346,11 @@ class TestUsergroupsService:
         with patch(
             "src.services.users.usergroups.rbac_check",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.users.usergroups.check_limits_with_usage"
-        ), patch(
-            "src.services.users.usergroups.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
+            "src.services.users.usergroups.check_feature_enabled"
+        ), \
+             patch(
             "src.services.users.usergroups.dispatch_webhooks",
             new_callable=AsyncMock,
         ):
@@ -369,11 +367,11 @@ class TestUsergroupsService:
         with patch(
             "src.services.users.usergroups.rbac_check",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.users.usergroups.check_limits_with_usage"
-        ), patch(
-            "src.services.users.usergroups.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
+            "src.services.users.usergroups.check_feature_enabled"
+        ), \
+             patch(
             "src.services.users.usergroups.dispatch_webhooks",
             new_callable=AsyncMock,
         ):
@@ -463,11 +461,11 @@ class TestUsergroupsService:
         with patch(
             "src.services.users.usergroups.rbac_check",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.users.usergroups.check_limits_with_usage"
-        ), patch(
-            "src.services.users.usergroups.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
+            "src.services.users.usergroups.check_feature_enabled"
+        ), \
+             patch(
             "src.services.users.usergroups.dispatch_webhooks",
             new_callable=AsyncMock,
         ):
@@ -503,11 +501,11 @@ class TestUsergroupsService:
         with patch(
             "src.services.users.usergroups.rbac_check",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.users.usergroups.check_limits_with_usage"
-        ), patch(
-            "src.services.users.usergroups.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
+            "src.services.users.usergroups.check_feature_enabled"
+        ), \
+             patch(
             "src.services.users.usergroups.dispatch_webhooks",
             new_callable=AsyncMock,
         ):

@@ -267,21 +267,6 @@ async def test_lock_allocation_postgres_only():
 # ---------------------------------------------------------------------------
 
 
-async def test_feature_available_by_mode_and_plan(db, org):
-    assert await pr.feature_available(db, org.id) is True  # OSS
-    with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="saas"):
-        assert await pr.feature_available(db, org.id) is False  # no config: free
-        db.add(OrganizationConfig(org_id=org.id, config={"config_version": "2.0", "plan": "personal"},
-                                  creation_date="", update_date=""))
-        await db.commit()
-        assert await pr.feature_available(db, org.id) is False
-        row = (await db.execute(select(OrganizationConfig))).scalars().first()
-        row.config = {"config_version": "2.0", "plan": "standard"}
-        db.add(row)
-        await db.commit()
-        assert await pr.feature_available(db, org.id) is True
-
-
 async def test_plan_lost_learner_endpoints_403_but_settings_readable(db, world, mock_request):
     a, learner = world["assignment"], world["learners"][0]
     await _sub(db, a, learner.id)

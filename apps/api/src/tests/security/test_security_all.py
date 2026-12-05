@@ -8,7 +8,6 @@ of the security functionality including:
 - Role-based access control (RBAC)
 - Role constants
 - Resource access checker
-- Feature usage tracking
 - Authorization utilities
 """
 
@@ -23,7 +22,6 @@ from src.tests.security.test_resource_access import (
     TestResourceAccessChecker,
     TestParentResourceResolution,
 )
-from src.tests.security.test_features_utils import TestFeaturesUtils
 
 
 class TestSecurityComprehensive:
@@ -39,7 +37,6 @@ class TestSecurityComprehensive:
         
         # Test RBAC utils imports
         
-        # Test features utils imports
         
         # Verify all imports succeeded
         assert True
@@ -53,19 +50,6 @@ class TestSecurityComprehensive:
         assert SECRET_KEY is not None
         assert isinstance(SECRET_KEY, str)
         assert len(SECRET_KEY) > 0
-
-    def test_feature_set_definition(self):
-        """Test that FeatureSet includes all expected features"""
-        
-        expected_features = [
-            "ai", "analytics", "api", "assignments", "collaboration",
-            "courses", "discussions", "members", "payments", "storage", "usergroups"
-        ]
-        
-        # Verify all expected features are included in the type definition
-        for feature in expected_features:
-            assert feature in ["ai", "analytics", "api", "assignments", "collaboration",
-                             "courses", "discussions", "members", "payments", "storage", "usergroups"]
 
     def test_security_module_structure(self):
         """Test that the security module has the expected structure"""

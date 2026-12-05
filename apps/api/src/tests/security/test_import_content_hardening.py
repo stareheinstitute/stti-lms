@@ -367,25 +367,8 @@ class TestImportExtensionAllowlist:
         dest = tmp_path / new_course_path / "activities" / activity.activity_uuid
         assert not (dest / "scorm" / "x.html").exists()
 
-    @pytest.mark.parametrize(
-        "mode, plan, expected",
-        [
-            ("oss", "enterprise", False),
-            ("saas", "enterprise", True),
-            ("saas", "pro", False),
-        ],
-    )
-    async def test_org_may_host_scorm_matches_the_scorm_routes(
-        self, mode, plan, expected, db, org
-    ):
-        from src.db.organization_config import OrganizationConfig
-
-        db.add(OrganizationConfig(
-            org_id=org.id, config={"config_version": "2.0", "plan": plan}
-        ))
-        await db.commit()
-        with patch("src.core.deployment_mode.get_deployment_mode", return_value=mode):
-            assert await import_service._org_may_host_scorm(org.id, db) is expected
+    async def test_an_app_without_scorm_hosts_no_scorm_packages(self, db, org):
+        assert await import_service._org_may_host_scorm(org.id, db) is False
 
     async def test_org_without_config_may_not_host_scorm_on_saas(self, db, org):
         with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
@@ -394,10 +377,7 @@ class TestImportExtensionAllowlist:
     async def test_plan_lookup_error_may_not_host_scorm_on_saas(self, db, org):
         from fastapi import HTTPException
 
-        with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), patch(
-            "src.services.courses.transfer.import_service.get_org_plan",
-            side_effect=HTTPException(status_code=404, detail="gone"),
-        ):
+        with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
             assert await import_service._org_may_host_scorm(org.id, db) is False
 
     async def test_block_file_with_unsafe_extension_is_dropped(
@@ -544,11 +524,8 @@ class TestImportTempIdTraversal:
         with patch(
             "src.services.courses.transfer.import_service.check_resource_access",
             new_callable=AsyncMock,
-        ), patch(
-            "src.services.courses.transfer.import_service.check_limits_with_usage"
-        ), patch(
-            "src.services.courses.transfer.import_service.increase_feature_usage"
-        ), patch(
+        ), \
+             patch(
             "src.services.courses.transfer.import_service._import_single_course",
             return_value=SimpleNamespace(id=1, course_uuid="course-new", name="Imported"),
         ):

@@ -28,17 +28,6 @@ from src.services.messaging import messaging as svc
 from src.services.messaging import notify
 
 
-def _mode(mode: str):
-    return patch("src.security.features_utils.resolve.get_deployment_mode", return_value=mode)
-
-
-@pytest.fixture(autouse=True)
-def _ee_mode():
-    """Messaging is EE-only self-hosted; most tests run as EE."""
-    with _mode("ee"):
-        yield
-
-
 @pytest.fixture(autouse=True)
 def _no_mfa():
     # The send-rate limit lives in Redis, which unit tests don't run.
@@ -78,8 +67,7 @@ async def _send(db, conv_uuid, user, text="hello", **kw):
 
 
 async def test_oss_allows_messaging(db, org, admin_user):
-    with _mode("oss"):
-        assert await svc.list_conversations(org.id, admin_user.id, db) == []
+    assert await svc.list_conversations(org.id, admin_user.id, db) == []
 
 
 @pytest.mark.parametrize("plan", ["free", "personal", "standard", "pro", "enterprise"])
@@ -87,8 +75,7 @@ async def test_saas_allows_every_plan(db, org, admin_user, plan):
     db.add(OrganizationConfig(org_id=org.id, config={"config_version": "2.0", "plan": plan},
                               creation_date="", update_date=""))
     await db.commit()
-    with _mode("saas"):
-        assert await svc.list_conversations(org.id, admin_user.id, db) == []
+    assert await svc.list_conversations(org.id, admin_user.id, db) == []
 
 
 async def test_admin_toggle_disables_in_ee(db, org, admin_user):

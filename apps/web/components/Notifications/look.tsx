@@ -12,7 +12,6 @@ import {
   ClipboardText,
   CreditCard,
   EnvelopeSimple,
-  Gauge,
   HandWaving,
   LockKeyOpen,
   Megaphone,
@@ -40,7 +39,6 @@ const CATEGORY_ICON: Record<string, Icon> = {
   people: UserPlus,
   integrations: Plugs,
   newsletter: EnvelopeSimple,
-  plan: Gauge,
   automation: Sparkle,
 }
 
@@ -54,7 +52,6 @@ const TYPE_ICON: Partial<Record<string, Icon>> = {
   group_announcement: Megaphone,
   board_hand_raise: HandWaving,
   payment_failed: WarningCircle,
-  org_payment_failed: WarningCircle,
   integration_alert: WarningCircle,
 }
 

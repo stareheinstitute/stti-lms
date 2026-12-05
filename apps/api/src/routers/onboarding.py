@@ -22,7 +22,6 @@ from src.db.organizations import Organization, OrganizationCreate
 from src.db.user_organizations import UserOrganization
 from src.db.users import PublicUser
 from src.security.auth import get_current_user, resolve_acting_user_id
-from src.security.features_utils.resolve import _get_plan_from_config
 from src.security.org_auth import require_org_admin
 from src.security.session_context import refuse_lms_session
 from src.services.onboarding import goals as goal_defs
@@ -378,7 +377,7 @@ async def api_record_event(
 @router.get(
     "/goals",
     summary="Onboarding goals",
-    description="The goals an admin can pick, with the setup steps, website template and recommended plan of each.",
+    description="The goals an admin can pick, with the setup steps and website template of each.",
     responses={200: {"description": "Goals."}},
 )
 async def api_goals() -> dict:
@@ -388,7 +387,6 @@ async def api_goals() -> dict:
                 "id": g,
                 "steps": goal_defs.steps_for(g),
                 "template": goal_defs.template_for(g),
-                "recommended_plan": goal_defs.recommended_plan(g),
             }
             for g in goal_defs.GOAL_IDS
         ]
