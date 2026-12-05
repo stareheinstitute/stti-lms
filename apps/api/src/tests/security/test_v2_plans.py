@@ -72,9 +72,7 @@ class TestLegacyProGrant:
         assert _legacy_pro_grant(config, plan, feature) is False
 
     def test_resolve_keeps_the_feature_for_a_grandfathered_pro_org(self):
-        with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="saas"), patch(
-            "src.security.features_utils.resolve._get_purchased_extra", return_value=0
-        ):
+        with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="saas"):
             kept = resolve_feature("live_sessions", _saas("pro", legacy_pro_until=_future()), 0)
             lost = resolve_feature("live_sessions", _saas("pro", legacy_pro_until=_past()), 0)
             new_pro = resolve_feature("live_sessions", _saas("pro"), 0)

@@ -25,18 +25,6 @@ async def _periodic_migration_cleanup():
             logger.warning("Periodic migration cleanup failed: %s", e)
 
 
-async def _reconcile_packs():
-    """Reconcile Redis pack credits with DB state on startup."""
-    try:
-        from src.core.events.database import _async_session_factory
-        from src.services.packs.packs import reconcile_pack_credits
-        async with _async_session_factory() as db_session:
-            result = await reconcile_pack_credits(db_session)
-            logger.info("Pack reconciliation on startup: %s", result)
-    except Exception as e:
-        logger.warning("Pack reconciliation skipped (non-fatal): %s", e)
-
-
 def startup_app(app: FastAPI) -> Callable:
     async def start_app() -> None:
         # Get STTI Hub Config
@@ -62,7 +50,6 @@ def startup_app(app: FastAPI) -> Callable:
         await auto_install()
 
         # Reconcile pack credits (Redis ↔ DB)
-        await _reconcile_packs()
 
         # Clean up stale migration temp directories (on startup + every 10 min)
         from src.services.courses.migration.migration_service import cleanup_old_temp_migrations
@@ -94,11 +81,6 @@ def startup_app(app: FastAPI) -> Callable:
         # daily prune of old rows. Never raises.
         from src.services.notifications.scheduler import start_scheduler as start_notifications
         start_notifications()
-
-        # SaaS trials: hourly expiry to Free and the trial email sequence.
-        # Never raises.
-        from src.services.plans.scheduler import start_scheduler as start_trial_job
-        start_trial_job()
 
         # One-time conversion of classic landing configs into page builder
         # home pages (batched, per-org transactions, backed up, idempotent).
@@ -191,8 +173,6 @@ def shutdown_app(app: FastAPI) -> Callable:
         await stop_messaging_emails()
         from src.services.notifications.scheduler import stop_scheduler as stop_notifications
         await stop_notifications()
-        from src.services.plans.scheduler import stop_scheduler as stop_trial_job
-        await stop_trial_job()
         # Close the embedded MCP session manager (started in startup_app).
         global _mcp_lifespan_stack
         if _mcp_lifespan_stack is not None:

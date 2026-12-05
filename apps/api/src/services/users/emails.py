@@ -66,13 +66,11 @@ def send_org_created_email(
     org_name: str,
     dashboard_url: str,
     lang: str = "en",
-    trial_plan: str | None = None,
-    trial_days: int = 0,
 ):
-    """Confirmation when a user creates an organization (mentions the trial)."""
+    """Confirmation when a user creates an organization."""
     return send_email(
         "org.created", email,
-        {"org_name": org_name, "dashboard_url": dashboard_url, "trial_plan": trial_plan, "trial_days": trial_days},
+        {"org_name": org_name, "dashboard_url": dashboard_url},
         lang=lang,
     )
 
@@ -290,22 +288,4 @@ def send_unread_messages_email(
         "messages.unread", email,
         {"username": username, "conversations": conversations, "cta_url": cta_url, "settings_url": settings_url},
         org=org_brand(org_name, lang, sender_name, logo_url, brand_color, powered_by), lang=lang,
-    )
-
-
-def send_plan_email(
-    stage: str,
-    email: EmailStr,
-    org_name: str,
-    cta_url: str,
-    lang: str = "en",
-    unsubscribe_url: str = "",
-    **copy_vars,
-):
-    """Mail from STTI Hub to an org's admins about its own plan (platform-branded)."""
-    return send_email(
-        "billing.plan", email,
-        {"stage": stage, "org_name": org_name, "cta_url": cta_url, "unsubscribe_url": unsubscribe_url,
-         "copy": copy_vars},
-        lang=lang,
     )

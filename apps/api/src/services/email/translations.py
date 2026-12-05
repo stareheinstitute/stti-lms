@@ -39,7 +39,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name} is ready for its first learners",
         "org_created.heading": "{org_name} is ready",
         "org_created.body": "Publish one course and invite a few people. That is all it takes to see your academy working for real learners.",
-        "org_created.body_trial": "Publish one course and invite a few people. Every {plan} feature is yours for {days} days while you do, with no card needed.",
         "org_created.cta": "Open your dashboard",
         "org_created.footer": "You created this organization on STTI Hub.",
 
@@ -171,7 +170,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "Tout est prêt pour les premiers apprenants de {org_name}",
         "org_created.heading": "Tout est prêt pour {org_name}",
         "org_created.body": "Publiez un cours et invitez quelques personnes. C'est tout ce qu'il faut pour voir votre académie fonctionner avec de vrais apprenants.",
-        "org_created.body_trial": "Publiez un cours et invitez quelques personnes. Toutes les fonctionnalités {plan} sont à vous pendant {days} jours, sans carte bancaire.",
         "org_created.cta": "Ouvrir votre tableau de bord",
         "org_created.footer": "Vous avez créé cette organisation sur STTI Hub.",
 
@@ -241,7 +239,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name} ist bereit für die ersten Lernenden",
         "org_created.heading": "{org_name} ist bereit",
         "org_created.body": "Veröffentliche einen Kurs und lade ein paar Leute ein. Mehr braucht es nicht, um deine Akademie mit echten Lernenden in Aktion zu sehen.",
-        "org_created.body_trial": "Veröffentliche einen Kurs und lade ein paar Leute ein. Dabei kannst du {days} Tage lang alle {plan}-Funktionen nutzen, ganz ohne Kreditkarte.",
         "org_created.cta": "Zum Dashboard",
         "org_created.footer": "Du hast diese Organisation auf STTI Hub erstellt.",
 
@@ -311,7 +308,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "Todo listo para los primeros estudiantes de {org_name}",
         "org_created.heading": "Todo listo en {org_name}",
         "org_created.body": "Publica un curso e invita a algunas personas. Es todo lo que necesitas para ver tu academia funcionando con estudiantes reales.",
-        "org_created.body_trial": "Publica un curso e invita a algunas personas. Mientras tanto, tienes todas las funciones de {plan} durante {days} días, sin tarjeta.",
         "org_created.cta": "Abrir tu panel",
         "org_created.footer": "Creaste esta organización en STTI Hub.",
 
@@ -381,7 +377,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "كل شيء جاهز لاستقبال أول المتعلمين في {org_name}",
         "org_created.heading": "كل شيء جاهز في {org_name}",
         "org_created.body": "انشر دورة واحدة وادعُ بعض الأشخاص. هذا كل ما يلزم لترى أكاديميتك تعمل مع متعلمين حقيقيين.",
-        "org_created.body_trial": "انشر دورة واحدة وادعُ بعض الأشخاص. وخلال ذلك، تتاح لك كل ميزات {plan} لمدة {days} يومًا، دون الحاجة إلى بطاقة.",
         "org_created.cta": "افتح لوحة التحكم",
         "org_created.footer": "أنشأت هذه المؤسسة على STTI Hub.",
 
@@ -451,7 +446,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name} で最初の受講者を迎える準備ができました",
         "org_created.heading": "{org_name} の準備ができました",
         "org_created.body": "コースを1つ公開して、何人か招待してみましょう。それだけで、実際の受講者とアカデミーが動き出す様子を確かめられます。",
-        "org_created.body_trial": "コースを1つ公開して、何人か招待してみましょう。その間の {days} 日間、{plan} のすべての機能をご利用いただけます。カードの登録は不要です。",
         "org_created.cta": "ダッシュボードを開く",
         "org_created.footer": "STTI Hub でこの組織を作成されました。",
 
@@ -521,7 +515,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "Tudo pronto para os primeiros alunos de {org_name}",
         "org_created.heading": "Tudo pronto em {org_name}",
         "org_created.body": "Publique um curso e convide algumas pessoas. Isso é tudo de que você precisa para ver sua academia funcionando com alunos de verdade.",
-        "org_created.body_trial": "Publique um curso e convide algumas pessoas. Enquanto isso, todos os recursos do {plan} são seus por {days} dias, sem precisar de cartão.",
         "org_created.cta": "Abrir seu painel",
         "org_created.footer": "Você criou esta organização no STTI Hub.",
 
@@ -591,7 +584,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name}: всё готово для первых учеников",
         "org_created.heading": "{org_name}: всё готово",
         "org_created.body": "Опубликуйте один курс и пригласите несколько человек. Этого достаточно, чтобы увидеть, как ваша академия работает с настоящими учениками.",
-        "org_created.body_trial": "Опубликуйте один курс и пригласите несколько человек. Все возможности {plan} открыты для вас на {days} дн., карта не нужна.",
         "org_created.cta": "Открыть панель управления",
         "org_created.footer": "Вы создали эту организацию в STTI Hub.",
 
@@ -661,7 +653,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name} 已准备好迎接第一批学员",
         "org_created.heading": "{org_name} 已准备就绪",
         "org_created.body": "发布一门课程，邀请几位学员。这样就能看到你的学院真正为学员运转起来。",
-        "org_created.body_trial": "发布一门课程，邀请几位学员。在此期间，{plan} 的全部功能可使用 {days} 天，无需绑定银行卡。",
         "org_created.cta": "打开控制台",
         "org_created.footer": "你在 STTI Hub 上创建了这个组织。",
 
@@ -731,7 +722,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name} अपने पहले शिक्षार्थियों के लिए तैयार है",
         "org_created.heading": "{org_name} तैयार है",
         "org_created.body": "एक कोर्स प्रकाशित करें और कुछ लोगों को आमंत्रित करें। बस इतने से आप देख पाएंगे कि आपकी अकादमी असली शिक्षार्थियों के साथ कैसे काम करती है।",
-        "org_created.body_trial": "एक कोर्स प्रकाशित करें और कुछ लोगों को आमंत्रित करें। इस दौरान {days} दिनों तक {plan} की हर सुविधा आपके लिए खुली है, कोई कार्ड नहीं चाहिए।",
         "org_created.cta": "अपना डैशबोर्ड खोलें",
         "org_created.footer": "आपने STTI Hub पर यह संगठन बनाया है।",
 
@@ -801,7 +791,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name}에서 첫 학습자를 맞을 준비가 끝났어요",
         "org_created.heading": "{org_name} 준비 완료",
         "org_created.body": "코스 하나를 게시하고 몇 명을 초대해 보세요. 그것만으로도 실제 학습자와 함께 아카데미가 어떻게 돌아가는지 확인할 수 있어요.",
-        "org_created.body_trial": "코스 하나를 게시하고 몇 명을 초대해 보세요. 그사이 {days}일 동안 {plan}의 모든 기능을 카드 등록 없이 사용할 수 있어요.",
         "org_created.cta": "대시보드 열기",
         "org_created.footer": "STTI Hub에서 이 조직을 만들었어요.",
 
@@ -871,7 +860,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "Tutto pronto per i primi studenti di {org_name}",
         "org_created.heading": "Tutto pronto per {org_name}",
         "org_created.body": "Pubblica un corso e invita qualche persona. Basta questo per vedere la tua accademia al lavoro con studenti veri.",
-        "org_created.body_trial": "Pubblica un corso e invita qualche persona. Nel frattempo hai tutte le funzionalità di {plan} per {days} giorni, senza carta di credito.",
         "org_created.cta": "Apri la tua dashboard",
         "org_created.footer": "Hai creato questa organizzazione su STTI Hub.",
 
@@ -941,7 +929,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name} ilk öğrencilerini karşılamaya hazır",
         "org_created.heading": "{org_name} hazır",
         "org_created.body": "Bir kurs yayınla ve birkaç kişiyi davet et. Akademinin gerçek öğrencilerle nasıl çalıştığını görmek için bu kadarı yeter.",
-        "org_created.body_trial": "Bir kurs yayınla ve birkaç kişiyi davet et. Bu sırada {days} gün boyunca tüm {plan} özellikleri senin, kart gerekmez.",
         "org_created.cta": "Panonu aç",
         "org_created.footer": "Bu organizasyonu STTI Hub'ta sen oluşturdun.",
 
@@ -1011,7 +998,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name} đã sẵn sàng đón những học viên đầu tiên",
         "org_created.heading": "{org_name} đã sẵn sàng",
         "org_created.body": "Hãy đăng một khóa học và mời vài người tham gia. Chỉ vậy là đủ để thấy học viện của bạn vận hành với học viên thật.",
-        "org_created.body_trial": "Hãy đăng một khóa học và mời vài người tham gia. Trong {days} ngày, bạn được dùng mọi tính năng của {plan} mà không cần thẻ.",
         "org_created.cta": "Mở bảng điều khiển",
         "org_created.footer": "Bạn đã tạo tổ chức này trên STTI Hub.",
 
@@ -1081,7 +1067,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name} siap menyambut peserta pertamanya",
         "org_created.heading": "{org_name} sudah siap",
         "org_created.body": "Terbitkan satu kursus dan undang beberapa orang. Hanya itu yang dibutuhkan untuk melihat akademi Anda berjalan bersama peserta sungguhan.",
-        "org_created.body_trial": "Terbitkan satu kursus dan undang beberapa orang. Selama {days} hari, semua fitur {plan} bisa Anda gunakan tanpa kartu.",
         "org_created.cta": "Buka dasbor Anda",
         "org_created.footer": "Anda membuat organisasi ini di STTI Hub.",
 
@@ -1151,7 +1136,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name} czeka na pierwszych uczestników",
         "org_created.heading": "{org_name}: wszystko gotowe",
         "org_created.body": "Opublikuj jeden kurs i zaproś kilka osób. Tyle wystarczy, by zobaczyć, jak Twoja akademia działa z prawdziwymi uczestnikami.",
-        "org_created.body_trial": "Opublikuj jeden kurs i zaproś kilka osób. Przez {days} dni masz w tym czasie dostęp do wszystkich funkcji {plan}, bez podawania karty.",
         "org_created.cta": "Otwórz panel",
         "org_created.footer": "Ta organizacja została przez Ciebie utworzona w STTI Hub.",
 
@@ -1221,7 +1205,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name}: усе готово для перших учнів",
         "org_created.heading": "{org_name}: усе готово",
         "org_created.body": "Опублікуйте один курс і запросіть кількох людей. Цього достатньо, щоб побачити, як ваша академія працює зі справжніми учнями.",
-        "org_created.body_trial": "Опублікуйте один курс і запросіть кількох людей. Тим часом усі можливості {plan} доступні вам на {days} дн., картка не потрібна.",
         "org_created.cta": "Відкрити панель керування",
         "org_created.footer": "Ви створили цю організацію в STTI Hub.",
 
@@ -1291,7 +1274,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name} is klaar voor de eerste cursisten",
         "org_created.heading": "{org_name} staat klaar",
         "org_created.body": "Publiceer één cursus en nodig een paar mensen uit. Meer is er niet nodig om je academie aan het werk te zien met echte cursisten.",
-        "org_created.body_trial": "Publiceer één cursus en nodig een paar mensen uit. Ondertussen kun je {days} dagen lang alle functies van {plan} gebruiken, zonder creditcard.",
         "org_created.cta": "Open je dashboard",
         "org_created.footer": "Je hebt deze organisatie aangemaakt op STTI Hub.",
 
@@ -1361,7 +1343,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name} พร้อมต้อนรับผู้เรียนกลุ่มแรกแล้ว",
         "org_created.heading": "{org_name} พร้อมแล้ว",
         "org_created.body": "เผยแพร่คอร์สสักหนึ่งคอร์สแล้วเชิญคนสักสองสามคน แค่นี้ก็จะเห็นสถาบันของคุณทำงานกับผู้เรียนจริงแล้ว",
-        "org_created.body_trial": "เผยแพร่คอร์สสักหนึ่งคอร์สแล้วเชิญคนสักสองสามคน ระหว่างนี้คุณใช้ฟีเจอร์ทั้งหมดของ {plan} ได้ {days} วัน โดยไม่ต้องใช้บัตร",
         "org_created.cta": "เปิดแดชบอร์ด",
         "org_created.footer": "คุณสร้างองค์กรนี้บน STTI Hub",
 
@@ -1431,7 +1412,6 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.subject": "{org_name} প্রথম শিক্ষার্থীদের জন্য প্রস্তুত",
         "org_created.heading": "{org_name} প্রস্তুত",
         "org_created.body": "একটি কোর্স প্রকাশ করুন এবং কয়েকজনকে আমন্ত্রণ জানান। আসল শিক্ষার্থীদের সঙ্গে আপনার অ্যাকাডেমি কীভাবে কাজ করে, তা দেখতে এটুকুই যথেষ্ট।",
-        "org_created.body_trial": "একটি কোর্স প্রকাশ করুন এবং কয়েকজনকে আমন্ত্রণ জানান। এই সময়ে {days} দিন ধরে {plan}-এর সব ফিচার আপনার, কোনো কার্ড লাগবে না।",
         "org_created.cta": "আপনার ড্যাশবোর্ড খুলুন",
         "org_created.footer": "আপনি STTI Hub-এ এই সংস্থাটি তৈরি করেছেন।",
 
@@ -1496,12 +1476,6 @@ from src.services.email.nudge_translations import NUDGE_TRANSLATIONS  # noqa: E4
 
 for _nudge_lang, _nudge_keys in NUDGE_TRANSLATIONS.items():
     EMAIL_TRANSLATIONS.setdefault(_nudge_lang, {}).update(_nudge_keys)
-
-# Plan and trial emails to org admins, same namespace and lookup.
-from src.services.email.plan_translations import PLAN_EMAIL_TRANSLATIONS  # noqa: E402
-
-for _plan_lang, _plan_keys in PLAN_EMAIL_TRANSLATIONS.items():
-    EMAIL_TRANSLATIONS.setdefault(_plan_lang, {}).update(_plan_keys)
 
 
 # Labels of the label / value rows (invitation, role change). Locales not

@@ -128,9 +128,6 @@ NOTIFICATION_TYPE_META: dict[str, TypeMeta] = {
     "poc_ending": TypeMeta("plan", "admin", "important", default_roles=("admins",)),
     "ai_credits_low": TypeMeta("plan", "admin", "important", default_roles=("admins",)),
     "org_payment_failed": TypeMeta("plan", "admin", "important", default_roles=("admins",)),
-    "trial_ending": TypeMeta("plan", "admin", "important", default_roles=("admins",)),
-    "plan_downgraded": TypeMeta("plan", "admin", "important", default_roles=("admins",)),
-    "plan_restored": TypeMeta("plan", "admin", default_roles=("admins",)),
     "agent_run_finished": TypeMeta("automation", "admin"),
     "agent_run_failed": TypeMeta("automation", "admin", "important"),
 }
@@ -197,9 +194,6 @@ NOTIFICATION_LINKS: dict[str, str] = {
     "poc_ending": "/dash/org/settings/plan",
     "ai_credits_low": "/dash/org/settings/plan",
     "org_payment_failed": "/dash/org/settings/plan",
-    "trial_ending": "/dash/org/settings/plan",
-    "plan_downgraded": "/dash/org/settings/plan",
-    "plan_restored": "/dash/org/settings/plan",
     "agent_run_finished": "/dash/atlas?tab=scheduled&run={run}",
     "agent_run_failed": "/dash/atlas?tab=scheduled&run={run}",
 }

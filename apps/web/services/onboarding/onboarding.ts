@@ -34,15 +34,6 @@ export type OnboardingState = {
   milestones: Record<string, string>
 }
 
-export type HubOrg = {
-  org_id: number
-  role: 'admin' | 'maintainer' | 'instructor' | 'member' | 'custom'
-  plan: string | null
-  status: string | null
-  poc_ends_at: string | null
-  setup: { done: number; total: number; goal: OnboardingGoal | null } | null
-}
-
 export type PendingInvite = {
   org_uuid: string
   org_id: number
@@ -65,14 +56,9 @@ export type PendingInvite = {
 
 // `invites` is empty until the user's email is verified (`email_verified`):
 // invitations belong to the verified owner of the address.
-export type HubSummary = { mode: string; orgs: HubOrg[]; invites: PendingInvite[]; email_verified: boolean }
-
 export type OnboardingEvent =
   | 'welcome_completed'
   | 'starter_skipped'
-  | 'plan_picker_viewed'
-  | 'continued_free'
-  | 'checkout_started'
   | 'invite_link_copied'
   | 'learners_imported'
   | 'first_publish_celebrated'
@@ -123,8 +109,6 @@ export const recordOnboardingEvent = (token: string | undefined, orgId: number, 
     body: JSON.stringify({ event }),
   })
 
-export const getHubSummary = (token: string | undefined) => request<HubSummary>('/hub', token)
-
 export const acceptInvite = (token: string | undefined, orgUuid: string) =>
   request<{ org_id: number; slug: string; name: string }>(`/invites/${encodeURIComponent(orgUuid)}/accept`, token, {
     method: 'POST',
@@ -137,7 +121,6 @@ export const declineInvite = (token: string | undefined, orgUuid: string) =>
 
 export const onboardingKeys = {
   state: (orgId: number | string | undefined) => ['onboarding', 'state', String(orgId ?? '')] as const,
-  plans: (orgId: number | string | undefined) => ['onboarding', 'plans', String(orgId ?? '')] as const,
   hub: () => ['onboarding', 'hub'] as const,
 }
 

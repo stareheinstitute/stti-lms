@@ -246,7 +246,6 @@ class TestChecklist:
     async def test_learner_and_other_admins_are_denied(self, make_app, regular_user, admin_user, org, other_org):
         assert (await call(make_app(regular_user), "GET", f"/orgs/{org.id}")).status_code == 403
         assert (await call(make_app(admin_user), "GET", f"/orgs/{other_org.id}")).status_code == 403
-        assert (await call(make_app(regular_user), "GET", f"/orgs/{org.id}/plans")).status_code == 403
 
     async def test_starter(self, make_app, admin_user, org, db):
         db.add(OrganizationConfig(org_id=org.id, config={"config_version": "2.0", "plan": "free"}, creation_date=str(datetime.now()), update_date=str(datetime.now())))
@@ -273,27 +272,10 @@ class TestChecklist:
         assert len(made) == 2 and all(c.org_id == org.id and not c.public for c in made)
         assert (await call(make_app(regular_user), "POST", f"/orgs/{org.id}/first-course")).status_code == 403
 
-class TestPlanPicker:
-    async def test_saas_only(self, make_app, admin_user, org, db):
-        assert (await call(make_app(admin_user), "GET", f"/orgs/{org.id}/plans")).status_code == 404
-        db.add(OrganizationConfig(org_id=org.id, config={"config_version": "2.0", "plan": "free"}, creation_date=str(datetime.now()), update_date=str(datetime.now())))
-        await db.commit()
-        with saas():
-            await call(make_app(admin_user), "PATCH", f"/orgs/{org.id}", json={"goal": "team"})
-            res = await call(make_app(admin_user), "GET", f"/orgs/{org.id}/plans")
-        assert res.status_code == 200
-        body = res.json()
-        assert body["current_plan"] == "free" and body["recommended_plan"] == "business" and body["can_continue_free"]
-
-
-class TestGoalsAndHub:
+class TestGoals:
     async def test_goals(self, make_app, admin_user):
         res = await call(make_app(admin_user), "GET", "/goals")
         assert [g["id"] for g in res.json()["goals"]] == ["sell", "team", "school", "customers", "community"]
-
-    async def test_hub(self, make_app, admin_user, org):
-        res = await call(make_app(admin_user), "GET", "/hub")
-        assert res.status_code == 200 and res.json()["orgs"][0]["role"] == "admin"
 
 
 class TestInvites:
@@ -329,8 +311,6 @@ class TestInvites:
         fake_redis.set("invited_user:m@x.com:org:org_other", json.dumps({"pending": True}))
         app = make_app(PublicUser(id=11, username="m", first_name="M", last_name="Q", email="m@x.com", user_uuid="user_m"))
         assert (await call(app, "GET", "/invites")).json() == []
-        hub = (await call(app, "GET", "/hub")).json()
-        assert hub["email_verified"] is False and hub["invites"] == []
         assert (await call(app, "POST", "/invites/org_other/decline")).status_code == 403
         assert (await call(app, "POST", "/invites/org_other/accept")).status_code == 403
         assert fake_redis.get("invited_user:m@x.com:org:org_other") is not None

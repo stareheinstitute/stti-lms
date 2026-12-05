@@ -373,22 +373,6 @@ def test_no_sender_bypasses_the_pipeline():
     assert offenders == []
 
 
-def test_send_billing_email_internal_endpoint(monkeypatch):
-    import asyncio
-
-    from fastapi import HTTPException
-
-    from src.routers.orgs.org_plan import SendBillingEmailRequest, send_billing_email_internal
-
-    with pytest.raises(HTTPException):
-        asyncio.run(send_billing_email_internal(SendBillingEmailRequest(template="account.magic_login", to=["a@test.com"])))
-    with patch("src.services.email.pipeline.deliver_message", side_effect=[True, RuntimeError("down")]):
-        out = asyncio.run(send_billing_email_internal(SendBillingEmailRequest(
-            template="billing.payment_failed", to=["a@test.com", "b@test.com", "b@test.com", "bad"],
-            context={"plan": "pro", "org_slug": "acme"})))
-    assert out == {"sent": 1, "recipients": 2}
-
-
 def test_categories_and_human_dates():
     from datetime import date, datetime
 
@@ -451,21 +435,3 @@ def test_every_template_icon_has_its_png():
         html = pipeline.render_email(tpl.name, sample.values, org=sample_org(sample)).html
         for icon, tone_name in re.findall(r"icons/([a-z-]+)-([a-z]+)\.png", html):
             assert tone_name in ICONS.get(icon, ()), (tpl.name, icon, tone_name)
-
-
-def test_preheader_from_a_hero_and_billing_url_from_the_org(monkeypatch):
-    import asyncio
-
-    from src.routers.orgs.org_plan import SendBillingEmailRequest, send_billing_email_internal
-    from src.services.email.blocks import Hero
-
-    assert layout._auto_preheader(Email(subject="s", blocks=[Hero("T", "Short one. Then more.")])) == "Short one."
-
-    async def base(slug):
-        return "https://acme.test/"
-
-    monkeypatch.setattr("src.services.email.utils.get_org_signup_base_url", base)
-    with patch("src.services.email.pipeline.deliver_message", return_value=True) as sent:
-        asyncio.run(send_billing_email_internal(SendBillingEmailRequest(
-            template="billing.payment_failed", to=["a@test.com"], context={"plan": "pro", "org_slug": "acme"})))
-    assert "https://acme.test/dash/org/settings/plan" in sent.call_args.kwargs["body"]

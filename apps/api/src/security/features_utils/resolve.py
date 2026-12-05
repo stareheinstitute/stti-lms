@@ -1,7 +1,7 @@
 """
 Central feature resolution logic (v2 config).
 
-4-layer resolution: deployment mode → plan config → overrides → purchased packs → admin toggles.
+Resolution order: deployment mode → plan config → overrides → admin toggles.
 """
 
 from datetime import datetime, timezone
@@ -93,45 +93,6 @@ def _get_overrides(config: dict, feature: str) -> dict:
     return config.get("overrides", {}).get(feature, {})
 
 
-def _fetch_purchased_extras(org_id: int) -> dict:
-    """Batch-fetch all purchased-extra values for an org with a single mget."""
-    defaults = {"ai": 0, "members": 0, "admin_seats": 0}
-    if not org_id:
-        return defaults
-    try:
-        from src.core.redis import get_redis_client
-        r = get_redis_client()
-        if r is None:
-            return defaults
-        ai_val = r.get(f"ai_credits_purchased:{org_id}")
-        return {
-            "ai": int(ai_val) if ai_val else 0,
-            "members": 0,
-            "admin_seats": 0,
-        }
-    except Exception:
-        return defaults
-
-
-def _get_purchased_extra(org_id: int, feature: str, _extras: dict | None = None) -> int:
-    """Get purchased extra capacity for a feature. Uses pre-fetched extras dict when available."""
-    if _extras is not None:
-        return _extras.get(feature, 0)
-    if not org_id:
-        return 0
-    try:
-        from src.core.redis import get_redis_client
-        r = get_redis_client()
-        if r is None:
-            return 0
-        if feature == "ai":
-            val = r.get(f"ai_credits_purchased:{org_id}")
-            return int(val) if val else 0
-    except Exception:
-        pass
-    return 0
-
-
 def _state(
     enabled: bool,
     available: bool,
@@ -159,7 +120,7 @@ def _toggle_off_reason(admin_toggle: dict, platform_applies: bool = True) -> str
     return None
 
 
-def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict | None = None) -> dict:
+def resolve_feature(feature: str, config: dict, org_id: int = 0) -> dict:
     """
     Resolve a single feature's state through all layers.
 
@@ -188,17 +149,16 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
     if feature in ALWAYS_ON_WITH_LIMITS:
         if mode == "oss":
             return _state(True, True, 0, required_plan)
-        # SaaS: always enabled, but respect the plan limit + overrides + packs
+        # SaaS: always enabled, but respect the plan limit + overrides
         plan = _get_plan_from_config(config)
         plan_config = get_plan_feature_config(plan, feature)
         plan_limit = plan_config.get("limit", 0)
         overrides = _get_overrides(config, feature)
         extra_limit = overrides.get("extra_limit", 0)
-        purchased_extra = _get_purchased_extra(org_id, feature, _extras) if org_id else 0
         if plan_limit == 0:
             effective_limit = 0
         else:
-            effective_limit = plan_limit + extra_limit + purchased_extra
+            effective_limit = plan_limit + extra_limit
         return _state(True, True, effective_limit, required_plan)
 
     admin_toggle = _get_admin_toggle(config, feature)
@@ -228,14 +188,11 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
     # it has been toggled off.
     available = plan_enabled or force_enabled
 
-    # Layer 3: Purchased packs
-    purchased_extra = _get_purchased_extra(org_id, feature, _extras) if org_id else 0
-
-    # Layer 4: Effective limit
+    # Layer 3: Effective limit
     if plan_limit == 0:
         effective_limit = 0  # unlimited stays unlimited
     else:
-        effective_limit = plan_limit + extra_limit + purchased_extra
+        effective_limit = plan_limit + extra_limit
 
     if not available:
         return _state(
@@ -243,7 +200,7 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
             upgrade_plan=get_upgrade_plan(plan, feature),
         )
 
-    # Layer 5: Toggles. The backoffice staff member kill switch never takes away a feature
+    # Layer 4: Toggles. The backoffice staff member kill switch never takes away a feature
     # the org is PAYING for; the org's own choice always applies.
     plan_guaranteed = plan_enabled and is_paying_plan(plan)
     off_by = _toggle_off_reason(admin_toggle, platform_applies=not plan_guaranteed)
@@ -253,8 +210,7 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
 
 def resolve_all_features(config: dict, org_id: int = 0) -> dict:
     """Resolve all features for an organization config."""
-    extras = _fetch_purchased_extras(org_id) if org_id else None
     return {
-        feature: resolve_feature(feature, config, org_id, extras)
+        feature: resolve_feature(feature, config, org_id)
         for feature in ALL_FEATURES
     }

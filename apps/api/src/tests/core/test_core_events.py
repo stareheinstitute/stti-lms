@@ -224,9 +224,6 @@ async def test_startup_and_shutdown_app(monkeypatch):
     async def check_content_directory():
         calls.append("content")
 
-    async def fake_reconcile_packs():
-        calls.append("reconcile")
-
     async def fake_auto_install():
         calls.append("install")
 
@@ -234,7 +231,6 @@ async def test_startup_and_shutdown_app(monkeypatch):
     monkeypatch.setattr(events, "create_logs_dir", create_logs_dir)
     monkeypatch.setattr(events, "check_content_directory", check_content_directory)
     monkeypatch.setattr(events, "auto_install", fake_auto_install)
-    monkeypatch.setattr(events, "_reconcile_packs", fake_reconcile_packs)
     monkeypatch.setattr(
         "src.services.courses.migration.migration_service.cleanup_old_temp_migrations",
         lambda: calls.append("cleanup"),
@@ -264,7 +260,7 @@ async def test_startup_and_shutdown_app(monkeypatch):
     await start_app()
 
     assert app.sttihub_config.name == "cfg"
-    assert calls[:5] == [("connect", app), "logs", "content", "install", "reconcile"]
+    assert calls[:4] == [("connect", app), "logs", "content", "install"]
     assert "cleanup" in calls
     assert created_tasks
 
@@ -305,7 +301,7 @@ async def test_startup_runs_and_shutdown_closes_the_mcp_session_manager(monkeypa
     monkeypatch.setattr(events, "get_sttihub_config", lambda: SimpleNamespace(name="cfg"))
     for name in ("connect_to_db", "close_database"):
         monkeypatch.setattr(events, name, AsyncMock())
-    for name in ("create_logs_dir", "check_content_directory", "auto_install", "_reconcile_packs"):
+    for name in ("create_logs_dir", "check_content_directory", "auto_install"):
         monkeypatch.setattr(events, name, AsyncMock())
     monkeypatch.setattr(
         "src.services.courses.migration.migration_service.cleanup_old_temp_migrations", lambda: None
@@ -334,50 +330,6 @@ async def test_startup_runs_and_shutdown_closes_the_mcp_session_manager(monkeypa
 
 
 @pytest.mark.asyncio
-async def test_reconcile_packs_success_and_failure(monkeypatch, caplog):
-    import contextlib
-    reconciled = []
-
-    # _reconcile_packs is now async and uses _async_session_factory from database.
-    # Patch the factory at the import location used inside events._reconcile_packs.
-    fake_session = SimpleNamespace()
-
-    @contextlib.asynccontextmanager
-    async def fake_session_factory():
-        yield fake_session
-
-    monkeypatch.setattr(
-        "src.core.events.database._async_session_factory",
-        fake_session_factory,
-    )
-
-    async def fake_reconcile_credits(db_session):
-        reconciled.append(db_session)
-        return "ok"
-
-    monkeypatch.setattr(
-        "src.services.packs.packs.reconcile_pack_credits",
-        fake_reconcile_credits,
-    )
-
-    await events._reconcile_packs()
-    assert reconciled == [fake_session]
-
-    async def boom_reconcile(db_session):
-        raise RuntimeError("boom")
-
-    monkeypatch.setattr(
-        "src.services.packs.packs.reconcile_pack_credits",
-        boom_reconcile,
-    )
-
-    with caplog.at_level(logging.WARNING):
-        await events._reconcile_packs()
-
-    assert "Pack reconciliation skipped (non-fatal)" in caplog.text
-
-
-@pytest.mark.asyncio
 async def test_periodic_migration_cleanup_logs_and_exits(monkeypatch, caplog):
     calls = []
 
@@ -397,5 +349,3 @@ async def test_periodic_migration_cleanup_logs_and_exits(monkeypatch, caplog):
             await events._periodic_migration_cleanup()
 
     assert "Periodic migration cleanup failed" in caplog.text
-
-

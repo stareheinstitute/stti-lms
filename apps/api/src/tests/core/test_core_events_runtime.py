@@ -178,7 +178,6 @@ async def test_events_startup_shutdown_and_reconcile(monkeypatch):
     create_logs_dir = AsyncMock()
     check_content_directory = AsyncMock()
     auto_install = AsyncMock()
-    reconcile_packs = AsyncMock()
     cleanup_temp_migrations = Mock()
 
     class _AwaitableFakeTask:
@@ -200,7 +199,6 @@ async def test_events_startup_shutdown_and_reconcile(monkeypatch):
     monkeypatch.setattr(core_events, "create_logs_dir", create_logs_dir)
     monkeypatch.setattr(core_events, "check_content_directory", check_content_directory)
     monkeypatch.setattr(core_events, "auto_install", auto_install)
-    monkeypatch.setattr(core_events, "_reconcile_packs", reconcile_packs)
     monkeypatch.setattr(core_events.asyncio, "create_task", fake_create_task)
     monkeypatch.setattr(
         "src.services.courses.migration.migration_service.cleanup_old_temp_migrations",
@@ -226,7 +224,6 @@ async def test_events_startup_shutdown_and_reconcile(monkeypatch):
     create_logs_dir.assert_awaited_once()
     check_content_directory.assert_awaited_once()
     auto_install.assert_called_once()
-    reconcile_packs.assert_called_once()
     cleanup_temp_migrations.assert_called_once()
     assert core_events._cleanup_task is fake_task
 
@@ -245,43 +242,6 @@ async def test_events_startup_shutdown_and_reconcile(monkeypatch):
     fake_task.cancel.assert_called_once()
     close_webhook_client.assert_awaited_once()
     close_database.assert_awaited_once_with(app)
-
-
-@pytest.mark.asyncio
-async def test_reconcile_packs_branches(monkeypatch, caplog):
-    reconciled = []
-    fake_session = SimpleNamespace()
-
-    @contextlib.asynccontextmanager
-    async def fake_session_factory():
-        yield fake_session
-
-    monkeypatch.setattr(
-        "src.core.events.database._async_session_factory",
-        fake_session_factory,
-    )
-
-    async def fake_reconcile(db_session):
-        reconciled.append(db_session)
-        return {"packs": 3}
-
-    monkeypatch.setattr(
-        "src.services.packs.packs.reconcile_pack_credits",
-        fake_reconcile,
-    )
-    await core_events._reconcile_packs()
-    assert reconciled == [fake_session]
-
-    async def boom_reconcile(db_session):
-        raise RuntimeError("boom")
-
-    monkeypatch.setattr(
-        "src.services.packs.packs.reconcile_pack_credits",
-        boom_reconcile,
-    )
-    with caplog.at_level(logging.WARNING):
-        await core_events._reconcile_packs()
-    assert "Pack reconciliation skipped (non-fatal)" in caplog.text
 
 
 @pytest.mark.asyncio

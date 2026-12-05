@@ -4,7 +4,6 @@ from src.routers import code_execution
 from src.routers import code_submissions
 from src.routers import health
 from src.routers import instance
-from src.routers import plans
 from src.routers import onboarding as onboarding_router_module
 from src.routers import usergroups
 from src.routers import usergroups_manage
@@ -26,11 +25,8 @@ from src.routers.integrations import zapier as zapier_integration
 from src.routers.ai import ai, magicblocks, courseplanning, rag, images, quiz, assignment_gen, scenario, audio
 from src.routers.orgs import ai_credits
 from src.routers.orgs import custom_domains
-from src.routers.orgs import packs
-from src.routers.orgs import org_plan
 from src.routers.orgs import member_panel as member_panel_router
 from src.routers.orgs import invitations as invitations_router
-from src.routers.orgs import plan_overview as plan_overview_router
 from src.routers.courses import chapters, courses, assignments, certifications
 from src.routers.folders import folders as folders_router_module
 from src.routers.paths import paths as paths_router_module
@@ -145,13 +141,6 @@ v1_router.include_router(
     tags=["ai-credits"],
     dependencies=[Depends(require_authenticated_user)]
 )
-# Settings → Plan & usage (admins and maintainers, session users only).
-v1_router.include_router(
-    plan_overview_router.router,
-    prefix="/orgs",
-    tags=["orgs"],
-    dependencies=[Depends(require_authenticated_user)]
-)
 v1_router.include_router(
     roles.router,
     prefix="/roles",
@@ -208,32 +197,6 @@ v1_router.include_router(
     prefix="/internal",
     tags=["custom-domains-internal"],
 )
-# Internal packs endpoint (protected by platform key)
-v1_router.include_router(
-    packs.internal_router,
-    prefix="/internal/packs",
-    tags=["packs-internal"],
-)
-# Org-facing packs endpoint (user auth, admin only)
-v1_router.include_router(
-    packs.router,
-    prefix="/orgs",
-    tags=["packs"],
-    dependencies=[Depends(require_authenticated_user)],
-)
-# Internal cloud plan-state endpoint (protected by cloud internal key).
-# SaaS-only: absent in oss/ee deployments. Extracted into a function so the
-# SaaS-only branch is unit-testable without reloading the module.
-def _mount_saas_only_routers(target_router: APIRouter) -> None:
-    if get_deployment_mode() == 'saas':
-        target_router.include_router(
-            org_plan.internal_router,
-            prefix="/cloud_internal",
-            tags=["cloud-internal"],
-        )
-
-
-_mount_saas_only_routers(v1_router)
 v1_router.include_router(
     blocks.router,
     prefix="/blocks",
@@ -471,11 +434,7 @@ v1_router.include_router(
     dependencies=[Depends(get_non_api_token_user)],
 )
 
-# Plan limits (public, no auth; used by frontend pricing pages)
-v1_router.include_router(plans.router, prefix="/plans", tags=["plans"])
-
-# Onboarding: one-step org creation, the setup checklist, the plan picker, the
-# organizations hub and pending invitations (session users only).
+# Onboarding: the setup checklist and pending invitations (session users only).
 v1_router.include_router(
     onboarding_router_module.router,
     prefix="/onboarding",

@@ -1,5 +1,5 @@
 """Onboarding services: goals, addresses, the server-side checklist, starter
-content, pending invitations, the hub summary, the plan picker and the funnel."""
+content, pending invitations and the funnel."""
 
 import json
 from contextlib import contextmanager
@@ -21,7 +21,7 @@ from src.db.user_organizations import UserOrganization
 from src.db.usergroups import UserGroup
 from src.db.users import User
 from src.security.features_utils.plans import FEATURE_PLAN_REQUIREMENTS, PLAN_HIERARCHY
-from src.services.onboarding import funnel, goals, hub, invites, plans, slugs, starter, state
+from src.services.onboarding import funnel, goals, invites, slugs, starter, state
 
 
 def _now_str(days_ago: float = 0) -> str:
@@ -329,32 +329,6 @@ class TestInvites:
             got = await invites.list_pending_invites(db, admin_user.id)
         assert [i["slug"] for i in got] == ["other-org", "third"]
 
-    async def test_unverified_email_sees_nothing_and_can_change_nothing(self, db, mock_request, other_org):
-        # Anyone can sign up with someone else's address: until it is verified,
-        # the invitations sent to it stay hidden and untouchable.
-        await add_user(db, 15, "victim@x.com", verified=False)
-        with redis() as r:
-            invite(r, "victim@x.com", "org_other")
-            assert await invites.list_pending_invites(db, 15) == []
-            for action in (
-                invites.decline_invite(db, 15, "org_other"),
-                invites.accept_invite(mock_request, db, 15, "org_other"),
-            ):
-                with pytest.raises(HTTPException) as e:
-                    await action
-                assert e.value.status_code == 403 and e.value.detail == invites.VERIFY_FIRST
-            assert r.get("invited_user:victim@x.com:org:org_other") is not None
-            with patch("src.core.redis.get_redis_client", return_value=r):
-                out = await hub.hub_summary(db, 15)
-            assert out["email_verified"] is False and out["invites"] == []
-
-    async def test_hub_lists_invites_once_verified(self, db, other_org):
-        await add_user(db, 16, "ok@x.com")
-        with redis() as r:
-            invite(r, "ok@x.com", "org_other")
-            out = await hub.hub_summary(db, 16)
-        assert out["email_verified"] is True and [i["slug"] for i in out["invites"]] == ["other-org"]
-
     async def test_no_redis_no_email_or_errors(self, db, admin_user):
         await verify(db, admin_user.id)
         with patch("src.core.redis.get_redis_client", return_value=None):
@@ -449,92 +423,6 @@ class TestInvites:
             invite(r, "d@x.com", "org_other")
             assert (await invites.decline_invite(db, 14, "org_other"))["declined"]
             assert r.get("invited_user:d@x.com:org:org_other") is None
-
-
-# ── hub ──────────────────────────────────────────────────────────────────
-
-
-class TestHub:
-    async def test_roles_plans_status_and_setup(self, db, org, other_org, admin_user):
-        await set_plan(db, org.id, "free")
-        await add_member(db, other_org.id, admin_user.id, role_id=4)
-        custom = Organization(id=5, name="Custom", slug="custom", email="a@b.c", org_uuid="org_c", creation_date=_now_str(), update_date=_now_str())
-        db.add(custom)
-        await db.commit()
-        await add_member(db, custom.id, admin_user.id, role_id=99)
-        with saas(), redis():
-            out = await hub.hub_summary(db, admin_user.id)
-        by_id = {o["org_id"]: o for o in out["orgs"]}
-        assert by_id[org.id]["role"] == "admin" and by_id[org.id]["status"] == "free"
-        assert by_id[org.id]["poc_ends_at"] is None
-        assert by_id[org.id]["setup"] == {"done": 0, "total": 6, "goal": None}
-        assert by_id[other_org.id]["role"] == "member" and by_id[other_org.id]["setup"] is None
-        assert by_id[custom.id]["role"] == "custom"
-        assert out["invites"] == []
-
-    async def test_outside_saas_no_plan_and_inactive_poc(self, db, org, admin_user):
-        with redis():
-            out = await hub.hub_summary(db, admin_user.id)
-        assert out["orgs"][0]["plan"] is None and out["orgs"][0]["status"] is None
-        with saas(), redis():
-            out = await hub.hub_summary(db, admin_user.id)
-        assert out["orgs"][0]["poc_ends_at"] is None and out["orgs"][0]["status"] == "free"
-
-    async def test_running_trial_reads_as_trial(self, db, org, admin_user):
-        from datetime import timezone
-
-        from src.db.org_plan_state import OrgTrial, TrialStatus
-
-        await set_plan(db, org.id, "pro")
-        now = datetime.now(timezone.utc)
-        db.add(OrgTrial(org_id=org.id, plan="pro", status=TrialStatus.ACTIVE, started_at=now, ends_at=now + timedelta(days=14)))
-        await db.commit()
-        with saas(), redis():
-            out = await hub.hub_summary(db, admin_user.id)
-        assert out["orgs"][0]["status"] == "trial"
-
-    async def test_no_orgs(self, db):
-        await add_user(db, 20, "lonely@x.com")
-        with redis():
-            assert (await hub.hub_summary(db, 20))["orgs"] == []
-
-    async def test_setup_hidden_when_old_demo_dismissed_or_done(self, db, org, course, activity):
-        assert await hub._setup(db, org, None) is not None
-        org.is_demo = True
-        assert await hub._setup(db, org, None) is None
-        org.is_demo = False
-        org.creation_date = _now_str(90)
-        assert await hub._setup(db, org, None) is None
-        org.creation_date = _now_str()
-        row = OrgOnboarding(org_id=org.id, state={"dismissed": True}, milestones={})
-        assert await hub._setup(db, org, row) is None
-        everything = OrgOnboarding(org_id=org.id, goal=None, state={"skipped": goals.DEFAULT_STEPS}, milestones={})
-        assert await hub._setup(db, org, everything) is None
-
-
-# ── plan picker ──────────────────────────────────────────────────────────
-
-
-class TestPlanPicker:
-    def test_plans_limits_and_unlocks(self):
-        out = plans.picker("free", "sell")
-        ids = [p["id"] for p in out["plans"]]
-        assert ids == ["free", "standard", "pro", "enterprise"]
-        std = out["plans"][1]
-        assert std["recommended"] and "payments" in std["unlocks"] and "payments" not in out["plans"][0]["unlocks"]
-        assert out["plans"][0]["current"] and out["can_continue_free"]
-        assert out["upgrades"] == ["standard", "pro", "enterprise"]
-        assert out["plans"][3]["contact_sales"]
-
-    def test_current_personal_plan_is_listed(self):
-        out = plans.picker("personal", None)
-        assert [p["id"] for p in out["plans"]][:2] == ["free", "personal"]
-        assert not out["can_continue_free"] and "free" not in out["upgrades"]
-
-    def test_recommended_never_flags_the_current_plan(self):
-        out = plans.picker("standard", "sell")
-        assert not any(p["recommended"] for p in out["plans"])
-        assert plans.picker(None, None)["can_continue_free"]
 
 
 # ── funnel ───────────────────────────────────────────────────────────────

@@ -53,7 +53,6 @@ OSS_TEMPLATE_MODULES = (
     "src.services.email.templates.account",
     "src.services.email.templates.org",
     "src.services.email.templates.learning",
-    "src.services.email.templates.billing",
 )
 
 

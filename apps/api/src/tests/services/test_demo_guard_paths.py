@@ -153,20 +153,6 @@ async def test_the_demo_name_can_still_be_changed(db, demo_org, visitor, monkeyp
 # plan and usage
 # ---------------------------------------------------------------------------
 
-async def test_the_plan_endpoint_refuses_the_demo(db, demo_org):
-    """The demo runs on pro by configuration, not by anyone buying it."""
-    from src.routers.orgs.org_plan import UpdateOrgPlanRequest, api_update_org_plan
-
-    with pytest.raises(HTTPException) as exc:
-        await api_update_org_plan(
-            request=None,  # type: ignore[arg-type]
-            body=UpdateOrgPlanRequest(org_id=demo_org.id, plan="free"),
-            db_session=db,
-        )
-    assert exc.value.status_code == 403
-    assert "demo" in str(exc.value.detail).lower()
-
-
 async def test_admin_seats_are_unlimited_in_the_demo(db, demo_org, visitor):
     """Every visitor becomes an admin, so a seat limit would lock the demo.
 

@@ -197,67 +197,8 @@ async def get_organization_by_slug(
 
 # Free-plan organizations a single user may own (as admin) before an upgrade is
 # required. Users who already pay for at least one org are exempt.
-MAX_FREE_ORGS = 3
 
 
-async def _enforce_free_org_cap(
-    current_user: PublicUser | AnonymousUser,
-    db_session: AsyncSession,
-) -> None:
-    """Block a free-tier user from owning more than MAX_FREE_ORGS organizations.
-
-    Only orgs where the user is admin count toward the cap. A user with at least
-    one paid organization is exempt (a customer, not free-tier).
-
-    The shared demo organization is excluded. Visitors are joined to it as
-    admin, so without this filter simply looking at the demo would consume one
-    of a user's three free slots, and a user who looked at it three times over
-    could not create a real organization at all.
-    """
-    admin_org_ids = (
-        await db_session.execute(
-            select(UserOrganization.org_id)
-            .join(Organization, Organization.id == UserOrganization.org_id)
-            .where(
-                UserOrganization.user_id == int(current_user.id),
-                UserOrganization.role_id == ADMIN_ROLE_ID,
-                Organization.is_demo.is_(False),
-            )
-        )
-    ).scalars().all()
-    if len(admin_org_ids) < MAX_FREE_ORGS:
-        return
-
-    configs = (
-        await db_session.execute(
-            select(OrganizationConfig.org_id, OrganizationConfig.config).where(
-                OrganizationConfig.org_id.in_(admin_org_ids)
-            )
-        )
-    ).all()
-
-    def _plan_of(cfg: dict | None) -> str:
-        cfg = cfg or {}
-        return cfg.get("plan") or (cfg.get("cloud") or {}).get("plan") or "free"
-
-    # A plan only counts as paid once it is paid for: an org mid-trial runs on
-    # the trial plan but is still a free org for this cap.
-    from src.services.plans.trial import active_trial_org_ids
-
-    trialing = await active_trial_org_ids(db_session, list(admin_org_ids))
-    if any(
-        _plan_of(c) not in ("free", "oss", None) and org_id not in trialing
-        for org_id, c in configs
-    ):
-        return
-
-    raise HTTPException(
-        status_code=status.HTTP_403_FORBIDDEN,
-        detail=(
-            f"Free plan is limited to {MAX_FREE_ORGS} organizations. "
-            "Upgrade an organization to create more."
-        ),
-    )
 
 
 async def _try_send_org_created(request: Request, org, current_user, db_session) -> None:
@@ -281,13 +222,7 @@ async def _try_send_org_created(request: Request, org, current_user, db_session)
         # Deliberately platform-branded: the org was created seconds ago, so it
         # has no configured sender name yet, and this mail is the platform
         # confirming an action taken on the platform.
-        from src.services.plans.trial import TRIAL_DAYS, get_active_trial
-
-        trial = await get_active_trial(db_session, org.id)
-        send_org_created_email(
-            email, org.name, f"{base.rstrip('/')}/dash",
-            trial_plan=trial.plan if trial else None, trial_days=TRIAL_DAYS,
-        )
+        send_org_created_email(email, org.name, f"{base.rstrip('/')}/dash")
     except Exception:
         logging.exception("send_org_created_email failed")
 
@@ -328,8 +263,6 @@ async def create_org(
             detail="You should be logged in to be able to achieve this action",
         )
 
-    await _enforce_free_org_cap(current_user, db_session)
-
     # Complete the org object
     org.org_uuid = f"org_{uuid4()}"
     org.creation_date = str(datetime.now())
@@ -357,14 +290,9 @@ async def create_org(
     _invalidate_session_cache(int(current_user.id))
 
     from src.db.organization_config import OrganizationConfigV2Base
-    from src.services.plans import trial as trial_service
-
-    # SaaS: a new org starts with a free trial of a paid plan (no card); the
-    # trial row below records it. Elsewhere there are no plans or trials.
-    trial_plan = trial_service.plan_for_new_org()
     org_config = OrganizationConfigV2Base(
         config_version="2.0",
-        plan=trial_plan or "free",
+        plan="free",
     )
 
     org_config = json.loads(org_config.model_dump_json())
@@ -380,9 +308,6 @@ async def create_org(
     db_session.add(org_settings)
     await db_session.commit()
     await db_session.refresh(org_settings)
-
-    if trial_plan:
-        await trial_service.begin_trial(db_session, int(org.id), int(current_user.id))
 
     # Get org config
     statement = select(OrganizationConfig).where(OrganizationConfig.org_id == org.id)
@@ -434,8 +359,6 @@ async def create_org_with_config(
             status_code=status.HTTP_409_CONFLICT,
             detail="You should be logged in to be able to achieve this action",
         )
-
-    await _enforce_free_org_cap(current_user, db_session)
 
     # Complete the org object
     org.org_uuid = f"org_{uuid4()}"
@@ -661,12 +584,6 @@ async def update_org_with_config_no_auth(
     db_session.add(org_config)
     await db_session.commit()
     await db_session.refresh(org_config)
-
-    # Trial bookkeeping, and the Free plan's content rules on a downgrade (or
-    # their undo on an upgrade). SaaS-only; never raises.
-    from src.services.plans.transitions import on_plan_changed
-
-    await on_plan_changed(db_session, org.id, old_plan, new_plan, reason="billing")
 
     return {"detail": "Organization updated"}
 

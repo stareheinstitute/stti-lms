@@ -14,19 +14,13 @@ from src.services.email.translations import t, th, tt
     "org.created",
     category="team",
     samples=(
-        Sample({"org_name": "Northwind Academy", "dashboard_url": "https://northwind.sttihub-app.example/dash",
-                "trial_plan": "pro", "trial_days": 14}, "With trial"),
-        Sample({"org_name": "Northwind Academy", "dashboard_url": "https://northwind.sttihub-app.example/dash"}, "No trial"),
+        Sample({"org_name": "Northwind Academy", "dashboard_url": "https://northwind.sttihub-app.example/dash"}),
     ),
 )
 def org_created(v: dict, lang: str, brand: Brand) -> Email:
-    """Confirmation when someone creates an organization (mentions the trial)."""
+    """Confirmation when someone creates an organization."""
     name = email_org_name(v["org_name"])
-    if v.get("trial_plan"):
-        plan = str(v["trial_plan"]).replace("-", " ").title()
-        body = th(lang, "org_created.body_trial", plan=plan, days=v.get("trial_days") or 0)
-    else:
-        body = th(lang, "org_created.body")
+    body = th(lang, "org_created.body")
     return Email(
         subject=tt(lang, "org_created.subject", org_name=name),
         blocks=[

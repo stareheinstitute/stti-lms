@@ -108,7 +108,6 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
         "health",
         "instance",
         "monitoring",
-        "plans",
         "usergroups",
         "usergroups_manage",
         "dev",
@@ -167,24 +166,12 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
         public_router=_named_router("src.routers.orgs.custom_domains.public_router"),
         internal_router=_named_router("src.routers.orgs.custom_domains.internal_router"),
     )
-    install_router_module(
-        "src.routers.orgs.packs",
-        "src.routers.orgs.packs",
-        internal_router=_named_router("src.routers.orgs.packs.internal_router"),
-    )
-    install_router_module(
-        "src.routers.orgs.org_plan",
-        "src.routers.orgs.org_plan",
-        internal_router=_named_router("src.routers.orgs.org_plan.internal_router"),
-    )
     sys.modules["src.routers.orgs"].ai_credits = sys.modules[
         "src.routers.orgs.ai_credits"
     ]
     sys.modules["src.routers.orgs"].custom_domains = sys.modules[
         "src.routers.orgs.custom_domains"
     ]
-    sys.modules["src.routers.orgs"].packs = sys.modules["src.routers.orgs.packs"]
-    sys.modules["src.routers.orgs"].org_plan = sys.modules["src.routers.orgs.org_plan"]
 
     install_router_module("src.routers.courses.chapters", "src.routers.courses.chapters")
     install_router_module(
@@ -391,12 +378,6 @@ class TestRootRouter:
         )
         assert custom_domains_internal["prefix"] == "/internal"
         assert custom_domains_internal["tags"] == ["custom-domains-internal"]
-
-        packs_internal = next(
-            call for call in calls if call["router_name"] == "src.routers.orgs.packs.internal_router"
-        )
-        assert packs_internal["prefix"] == "/internal/packs"
-        assert packs_internal["tags"] == ["packs-internal"]
 
         # Boards are mounted by EE (ee/hooks.py), never by core.
         assert not any("boards" in str(call["router_name"]) for call in calls)

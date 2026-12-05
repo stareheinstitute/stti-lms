@@ -18,8 +18,9 @@ TEST_FILES = [p for p in (SRC_ROOT / "tests").rglob("*.py")]
 
 # Number of audit emit points the app had when the hook seam was removed
 # (78 `audit_event(` calls before, 79 `record_event(` calls after: the extra one is
-# the agent-tool entry that used to be a separate hook). It may grow, never shrink.
-AUDIT_EMIT_POINTS_FLOOR = 79
+# the agent-tool entry that used to be a separate hook). One went with the plan
+# downgrade job (00.04). Otherwise it may grow, never shrink.
+AUDIT_EMIT_POINTS_FLOOR = 78
 
 
 def _calls_named(name: str, files: list[pathlib.Path]) -> list[ast.Call]:

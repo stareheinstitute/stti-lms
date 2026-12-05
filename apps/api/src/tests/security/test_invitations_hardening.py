@@ -21,7 +21,6 @@ from sqlmodel import select
 
 from src.db.org_invitations import OrgInvitation, OrgInviteCode
 from src.db.users import User
-from src.services.onboarding import hub
 from src.services.onboarding import invites as hub_invites
 from src.services.orgs.invitations import apply, codes, policy, service
 from src.tests.conftest import USER_RIGHTS
@@ -158,8 +157,6 @@ async def test_unproven_self_hosted_account_cannot_claim_invitations(world, mock
     with pytest.raises(HTTPException) as exc:
         await apply.accept_invitation(mock_request, db, boss, world.org, await _row(db, "boss@test.com"), via="hub")
     assert exc.value.status_code == 404
-    summary = await hub.hub_summary(db, 80)
-    assert summary["email_verified"] is False and summary["invites"] == []
 
     # The emailed personal link is itself the proof.
     inv = await _row(db, "boss@test.com")

@@ -1007,16 +1007,8 @@ def is_role_dashboard_enabled(role: Role) -> bool:
 # ============================================================================
 
 async def _base_ai_credits(org_id: int, org_plan: str, db_session: AsyncSession) -> int:
-    """The plan's AI credit allowance, capped while the org is on a free trial."""
-    base = get_ai_credit_limit(org_plan)
-    if base == 0:
-        return base
-    from src.services.plans.trial import trial_ai_credit_cap
-
-    cap = await trial_ai_credit_cap(db_session, org_id, org_plan)
-    if cap is None:
-        return base
-    return cap if base == -1 else min(base, cap)
+    """The plan's AI credit allowance."""
+    return get_ai_credit_limit(org_plan)
 
 
 async def check_ai_credits(

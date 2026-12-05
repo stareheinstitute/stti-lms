@@ -26,9 +26,7 @@ from src.security.features_utils.resolve import _get_plan_from_config
 from src.security.org_auth import require_org_admin
 from src.security.session_context import refuse_lms_session
 from src.services.onboarding import goals as goal_defs
-from src.services.onboarding import hub as hub_service
 from src.services.onboarding import invites as invite_service
-from src.services.onboarding import plans as plan_service
 from src.services.onboarding import slugs
 from src.services.onboarding import starter as starter_service
 from src.services.onboarding import state as state_service
@@ -378,28 +376,6 @@ async def api_record_event(
 
 
 @router.get(
-    "/orgs/{org_id}/plans",
-    summary="Plan picker data",
-    description="The plans an organization can pick, their limits and what each adds, the current plan and the one recommended for the goal. Prices come from billing.",
-    responses={200: {"description": "Plans."}, 403: {"description": "Not an administrator"}},
-)
-async def api_plan_picker(
-    org_id: int,
-    current_user: PublicUser = Depends(get_current_user),
-    db_session: AsyncSession = Depends(get_db_session),
-) -> dict:
-    _user_id, org = await _admin_org(org_id, current_user, db_session)
-    if deployment_mode.get_deployment_mode() != "saas":
-        raise HTTPException(status_code=404, detail="Plans are only sold on STTI Hub Cloud")
-    from src.services.plans.trial import get_active_trial
-
-    row = await state_service.get_or_create(db_session, org)
-    config = await state_service._config(db_session, org.id)
-    trial = await get_active_trial(db_session, org.id)
-    return plan_service.picker(_get_plan_from_config(config), row.goal, trial.plan if trial else None)
-
-
-@router.get(
     "/goals",
     summary="Onboarding goals",
     description="The goals an admin can pick, with the setup steps, website template and recommended plan of each.",
@@ -417,19 +393,6 @@ async def api_goals() -> dict:
             for g in goal_defs.GOAL_IDS
         ]
     }
-
-
-@router.get(
-    "/hub",
-    summary="Organizations hub summary",
-    description="For each of the user's organizations: their role, the plan and its state, and setup progress in the orgs they run; plus invitations waiting for them.",
-    responses={200: {"description": "Hub summary."}},
-)
-async def api_hub(
-    current_user: PublicUser = Depends(get_current_user),
-    db_session: AsyncSession = Depends(get_db_session),
-) -> dict:
-    return await hub_service.hub_summary(db_session, resolve_acting_user_id(current_user))
 
 
 @router.get(
