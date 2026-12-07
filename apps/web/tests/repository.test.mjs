@@ -1,6 +1,7 @@
 // What must never be committed: secrets, local databases and backups.
 import { describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
 const repository = path.resolve(import.meta.dir, '../../..')
@@ -38,4 +39,12 @@ describe('tracked files', () => {
 
     expect(local).toEqual([])
   })
+})
+
+// The old system was live and open when this app started: what was done about
+// it has to stay on record.
+test('the owner decision about the old system is recorded', () => {
+  const overview = readFileSync(path.join(repository, 'plan/phase-00-safe-base/overview.md'), 'utf8')
+
+  expect(overview).toMatch(/owner's decision on the old system: .+\(\d{4}-\d{2}-\d{2}\)/i)
 })

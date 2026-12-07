@@ -2,6 +2,10 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import UnavailableActivity from '../components/Objects/Activities/Unavailable/UnavailableActivity.tsx'
+import { isFeatureAvailable } from '../services/features/availability.ts'
 import { OPTIONAL_FEATURES } from '../services/features/optionalFeatures.ts'
 
 const web = path.resolve(import.meta.dir, '..')
@@ -60,5 +64,44 @@ describe('removed features', () => {
     ].map((file) => readFileSync(path.join(web, file), 'utf8')).join('\n')
 
     expect(lists).not.toMatch(/dash\/(boards|playgrounds|live-sessions|payments|newsletter|analytics|companies|training|atlas)/)
+  })
+
+  test('a saved activity of a removed type renders a notice', () => {
+    const notice = renderToStaticMarkup(createElement(UnavailableActivity))
+    const viewers = [
+      'app/orgs/[orgslug]/(withmenu)/course/[courseuuid]/activity/[activityid]/activity.tsx',
+      'components/Objects/Activities/ActivitySession/SessionContent.tsx',
+    ].map((file) => readFileSync(path.join(web, file), 'utf8'))
+
+    expect(notice).toContain('role="status"')
+    expect(notice).toContain('This kind of lesson is not available.')
+    for (const viewer of viewers) {
+      expect(viewer).toMatch(/case 'TYPE_SCORM':\s+case 'TYPE_LIVE_SESSION':\s+case 'TYPE_PLAY':[\s\S]{0,160}<UnavailableActivity \/>/)
+    }
+  })
+
+  // The placeholders answered "off"; the constants that replaced them still do.
+  test('what a placeholder switched off stays off', () => {
+    const members = readFileSync(path.join(web, 'components/Dashboard/Pages/Users/OrgUsers/OrgUsers.tsx'), 'utf8')
+
+    expect(['payments', 'scorm', 'live_sessions', 'audit_logs'].filter(isFeatureAvailable)).toEqual([])
+    expect(members).toMatch(/const PEOPLE_DATA_OFF = \{ enabled: false,/)
+  })
+
+  test('no test imports a file that does not exist', () => {
+    const tests = path.join(web, 'tests')
+    const missing = readdirSync(tests, { recursive: true })
+      .map(String)
+      .filter((file) => /\.(tsx?|js|mjs)$/.test(file))
+      .flatMap((file) => {
+        const source = readFileSync(path.join(tests, file), 'utf8')
+        const specifiers = [...source.matchAll(/^\s*import\s[^'"\n]*?['"](\.{1,2}\/[^'"]+)['"]/gm)]
+        return specifiers
+          .map(([, specifier]) => path.resolve(tests, path.dirname(file), specifier))
+          .filter((target) => !['', '.ts', '.tsx', '.js', '.mjs', '/index.ts'].some((end) => existsSync(target + end)))
+          .map((target) => `${file}: ${path.relative(web, target)}`)
+      })
+
+    expect(missing).toEqual([])
   })
 })
