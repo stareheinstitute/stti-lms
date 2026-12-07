@@ -20,7 +20,6 @@ from sqlalchemy import func
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core import deployment_mode
 from src.db.communities.communities import Community
 from src.db.courses.activities import Activity
 from src.db.courses.courses import Course
@@ -185,7 +184,6 @@ async def build_state(db_session: AsyncSession, org: Organization, user_id: Opti
     row = await get_or_create(db_session, org)
     state = dict(row.state or {})
     config = await _config(db_session, org.id)
-    mode = deployment_mode.get_deployment_mode()
 
     done = await data_signals(db_session, org) | set(state.get("clicked") or [])
     skipped = set(state.get("skipped") or [])
@@ -215,7 +213,6 @@ async def build_state(db_session: AsyncSession, org: Organization, user_id: Opti
         "org_id": org.id,
         "goal": row.goal,
         "goals": list(goal_defs.GOAL_IDS),
-        "mode": mode,
         "steps": steps,
         "done_count": done_count,
         "total": len(steps),

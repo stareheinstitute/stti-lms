@@ -113,3 +113,44 @@ async def test_limits_still_enforced_where_needed(db, org):
     assert refused.value.code == ai_features.AI_MONTHLY_CAP_REACHED
     assert await check_feature_enabled("members", org.id, db) is True
     assert await check_feature_enabled("courses", org.id, db) is True
+
+
+@pytest.mark.parametrize(
+    "module",
+    ["src.db.custom_domains", "src.routers.orgs.custom_domains", "src.services.orgs.custom_domains"],
+)
+def test_custom_domain_modules_are_gone(module):
+    assert importlib.util.find_spec(module) is None
+
+
+def test_the_backend_has_no_tenancy_or_hosting_mode():
+    markers = ("get_deployment_mode", "STTIHUB_SAAS", "STTIHUB_TENANCY", "STTIHUB_COOKIE_DOMAIN")
+    mentions = [
+        path.name for path in PRODUCTION_FILES
+        if any(marker in path.read_text(encoding="utf-8") for marker in markers)
+    ]
+
+    assert mentions == []
+
+
+def test_no_route_manages_a_custom_domain():
+    paths = [getattr(route, "path", "") for route in v1_router.routes]
+
+    assert paths, "the router lists its routes"
+    assert [path for path in paths if "domains" in path] == []
+
+
+async def test_a_second_organization_cannot_be_created(db, org, mock_request, admin_user):
+    from fastapi import HTTPException
+    from sqlmodel import select
+
+    from src.db.organizations import Organization, OrganizationCreate
+    from src.services.orgs.orgs import create_org
+
+    second = OrganizationCreate(name="Second Institute", slug="second", email="second@example.com")
+
+    with pytest.raises(HTTPException) as refused:
+        await create_org(mock_request, second, admin_user, db)
+
+    assert refused.value.status_code == 403
+    assert [row.slug for row in (await db.execute(select(Organization))).scalars()] == [org.slug]

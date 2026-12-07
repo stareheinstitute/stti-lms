@@ -1568,41 +1568,9 @@ def _magic_link_landing_url(base: str, token: str, redirect_to: Optional[str]) -
 
 
 async def _magic_link_base_url(
-    org: Organization, request: Request, db_session: AsyncSession, host: Optional[str] = None
+    org: Organization, request: Request, db_session: AsyncSession
 ) -> str:
-    """The org's own frontend: its verified custom domain, else ``{slug}.{domain}``.
-
-    Never the request's own host: integrations call this server to server, so
-    the request carries no Origin and that fallback is the platform apex, where
-    the student lands outside their org.
-
-    ``host`` lets the integration name one of the org's verified custom domains
-    outright. A domain behind a CDN fails the live DNS check behind
-    ``get_org_signup_base_url`` (it resolves to the CDN), and nothing the
-    platform can probe tells a CDN from a server relaying to us, so this is the
-    org's explicit choice rather than a guess. It adds no exposure: the
-    integration receives the raw token anyway and could put it on any host.
-    """
-    if host:
-        from config.config import get_sttihub_config
-        from src.db.custom_domains import CustomDomain
-
-        wanted = host.strip().lower().rstrip(".")
-        domain = (await db_session.execute(
-            select(CustomDomain).where(
-                CustomDomain.org_id == org.id,
-                CustomDomain.domain == wanted,
-                CustomDomain.status == "verified",
-            )
-        )).scalars().first()
-        if domain is None:
-            raise HTTPException(
-                status_code=400,
-                detail="host must be one of the organization's verified custom domains",
-            )
-        scheme = "https" if get_sttihub_config().hosting_config.ssl else "http"
-        return f"{scheme}://{domain.domain}"
-
+    """The frontend an emailed or integration-built sign-in link opens."""
     return await get_org_signup_base_url(
         org.slug, request, db_session=db_session, org_id=org.id
     ) or get_base_url_from_request(request)
@@ -1616,7 +1584,6 @@ async def issue_magic_link(
     org_slug: str,
     request: Request,
     db_session: AsyncSession,
-    host: Optional[str] = None,
 ) -> dict:
     """Issue a short-lived, single-use JWT wrapped in a browser-clickable URL
     on the org's own frontend (see ``_magic_link_base_url``)."""
@@ -1652,7 +1619,7 @@ async def issue_magic_link(
     token = create_access_token(data=payload, expires_delta=expires_delta)
 
     org = await db_session.get(Organization, token_user.org_id)
-    base = await _magic_link_base_url(org, request, db_session, host=host)
+    base = await _magic_link_base_url(org, request, db_session)
     url = _magic_link_landing_url(base, token, safe_redirect)
 
     expires_at = (datetime.now() + expires_delta).isoformat()

@@ -15,7 +15,6 @@ from sqlmodel import select
 from starlette.requests import Request
 
 from src.db.courses.courses import Course
-from src.db.custom_domains import CustomDomain, CustomDomainCreate
 from src.db.podcasts.podcasts import Podcast
 from src.db.resource_authors import (
     ResourceAuthor,
@@ -30,7 +29,6 @@ from src.security.rbac import AccessAction, check_resource_access
 from src.security.session_context import SessionProvenance
 from src.services.courses.contributors import update_course_contributor
 from src.services.orgs import mfa_policy
-from src.services.orgs.custom_domains import add_custom_domain
 from src.services.orgs.mfa_policy import OrgMFAPolicy, evaluate_mfa_compliance
 from src.services.roles import roles as roles_service
 from src.services.roles.roles import create_role, update_role
@@ -466,38 +464,3 @@ async def _claim(db, org_id, *, created, status="pending", verified_at=None, dom
 
 async def _add(db, org, user, domain="learn.example.com"):
     return await add_custom_domain(_request(), db, CustomDomainCreate(domain=domain), org.id, user)
-
-
-class TestStaleDomainClaims:
-    OLD = str(datetime.now() - timedelta(days=30))
-
-    @pytest.mark.asyncio
-    async def test_stale_unverified_claim_is_released(self, db, org, other_org, admin_user):
-        await _claim(db, other_org.id, created=self.OLD)
-        result = await _add(db, org, admin_user)
-        assert result.org_id == org.id
-        rows = (await db.execute(select(CustomDomain))).scalars().all()
-        assert [r.org_id for r in rows] == [org.id]
-
-    @pytest.mark.asyncio
-    @pytest.mark.parametrize(
-        "claim",
-        [
-            {"created": str(datetime.now())},  # still fresh
-            {"created": OLD, "status": "verified", "verified_at": OLD},
-            {"created": OLD, "verified_at": OLD},  # verified once, DNS check failing now
-            {"created": "not a date"},
-        ],
-    )
-    async def test_live_claims_still_block(self, db, org, other_org, admin_user, claim):
-        await _claim(db, other_org.id, **claim)
-        with pytest.raises(HTTPException) as exc:
-            await _add(db, org, admin_user)
-        assert exc.value.status_code == 409
-
-    @pytest.mark.asyncio
-    async def test_own_stale_claim_still_conflicts(self, db, org, admin_user):
-        await _claim(db, org.id, created=self.OLD)
-        with pytest.raises(HTTPException) as exc:
-            await _add(db, org, admin_user)
-        assert exc.value.status_code == 409

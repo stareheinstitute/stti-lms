@@ -43,7 +43,7 @@ def ee_mode():
     of the behaviour under test runs. Tests that specifically want OSS patch
     the same target again; the inner patch wins.
     """
-    with patch("src.core.deployment_mode.get_deployment_mode", return_value="ee"):
+    with patch("src.routers.orgs.ai_credits.refuse_backoffice_console"):
         yield
 
 
@@ -188,29 +188,35 @@ class TestAICreditsOSSGate:
     """The credit mutators are Enterprise-only; the read endpoint is not."""
 
     async def test_mutators_403_in_oss(self, client, org):
-        with patch("src.core.deployment_mode.get_deployment_mode", return_value="oss"):
+        from src.security.backoffice import refuse_backoffice_console
+
+        # The module fixture opens the console; put the real refusal back.
+        with patch("src.routers.orgs.ai_credits.refuse_backoffice_console", new=refuse_backoffice_console):
             response = await client.post(f"/api/v1/orgs/{org.id}/ai-credits/reset", json={})
-            assert response.status_code == 403
-            assert response.json()["detail"]["error"] == "ee_required"
+        assert response.status_code == 403
+        assert response.json()["detail"]["error"] == "ee_required"
 
     async def test_get_still_works_in_oss(self, client, org):
         # Regression guard: three non-admin billing and usage surfaces read
         # this endpoint. Gating it would break org billing in every mode.
-        with patch("src.core.deployment_mode.get_deployment_mode", return_value="oss"), patch(
-            "src.routers.orgs.ai_credits.verify_user_is_org_member",
-            new_callable=AsyncMock,
-            return_value=True,
-        ), patch(
-            "src.routers.orgs.ai_credits.get_ai_credits_summary",
-            return_value={
-                "plan": "free",
-                "base_credits": 100,
-                "purchased_credits": 0,
-                "total_credits": 100,
-                "used_credits": 0,
-                "remaining_credits": 100,
-                "mode": "v1",
-            },
+        with (
+            patch(
+                "src.routers.orgs.ai_credits.verify_user_is_org_member",
+                new_callable=AsyncMock,
+                return_value=True,
+            ),
+            patch(
+                "src.routers.orgs.ai_credits.get_ai_credits_summary",
+                return_value={
+                    "plan": "free",
+                    "base_credits": 100,
+                    "purchased_credits": 0,
+                    "total_credits": 100,
+                    "used_credits": 0,
+                    "remaining_credits": 100,
+                    "mode": "v1",
+                },
+            ),
         ):
             response = await client.get(f"/api/v1/orgs/{org.id}/ai-credits")
         assert response.status_code == 200

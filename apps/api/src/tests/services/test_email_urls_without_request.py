@@ -82,12 +82,6 @@ class TestConfiguredFrontendBaseUrl:
 
 
 class TestOrgSignupBaseUrlWithoutRequest:
-    async def test_multi_tenant_builds_the_org_subdomain(self, monkeypatch, clean_env):
-        monkeypatch.setattr(email_utils, "get_sttihub_config", _config)
-
-        url = await email_utils.get_org_signup_base_url("acme")
-        assert url == "https://acme.sttihub.example"
-
     async def test_single_tenant_uses_configured_url(self, monkeypatch, clean_env):
         monkeypatch.setenv("STTIHUB_PLATFORM_URL", "https://school.example.com")
         monkeypatch.setattr(
@@ -134,33 +128,6 @@ class TestOrgSignupBaseUrlWithoutRequest:
         )
 
         assert await email_utils.get_org_signup_base_url("acme") == ""
-
-    async def test_a_verified_custom_domain_still_wins(self, monkeypatch, clean_env):
-        """An org on a custom domain keeps its session there; linking to the
-        generic subdomain would land the reader cross-origin."""
-        monkeypatch.setattr(email_utils, "get_sttihub_config", _config)
-
-        async def fake_custom_domain(_db, _org_id):
-            return "learn.acme.com"
-
-        monkeypatch.setattr(
-            email_utils, "_get_primary_verified_custom_domain", fake_custom_domain
-        )
-
-        async def points_at_platform(_domain, _slug=""):
-            return True
-
-        import src.services.orgs.custom_domains as custom_domains
-
-        monkeypatch.setattr(
-            custom_domains, "custom_domain_points_at_platform", points_at_platform
-        )
-
-        url = await email_utils.get_org_signup_base_url(
-            "acme", None, db_session=object(), org_id=1
-        )
-        assert url == "https://learn.acme.com"
-
 
 class TestMediaBaseUrlWithoutRequest:
     def test_explicit_override_wins(self, monkeypatch, clean_env):

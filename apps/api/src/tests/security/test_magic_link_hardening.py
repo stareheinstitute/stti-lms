@@ -169,65 +169,6 @@ async def _domain(db, org, name, status="verified"):
     await db.commit()
 
 
-@pytest.mark.asyncio
-class TestExplicitHost:
-    """A domain behind a CDN fails the live DNS check, so the integration may
-    name one of the org's verified custom domains itself."""
-
-    async def _base(self, org, db, mock_request, host):
-        from src.services.admin.admin import _magic_link_base_url
-
-        cfg = MagicMock()
-        cfg.hosting_config.ssl = True
-        with patch("config.config.get_sttihub_config", return_value=cfg), patch(
-            "src.services.admin.admin.get_org_signup_base_url",
-            new_callable=AsyncMock,
-            return_value="https://acme.sttihub.example",
-        ):
-            return await _magic_link_base_url(org, mock_request, db, host=host)
-
-    async def test_verified_domain_is_used(self, org, db, mock_request):
-        await _domain(db, org, "academy.acme.test")
-        assert await self._base(org, db, mock_request, " Academy.Acme.test. ") == "https://academy.acme.test"
-
-    async def test_default_is_the_org_site(self, org, db, mock_request):
-        assert await self._base(org, db, mock_request, None) == "https://acme.sttihub.example"
-
-    async def test_unverified_domain_refused(self, org, db, mock_request):
-        await _domain(db, org, "pending.acme.test", status="pending")
-        with pytest.raises(HTTPException) as exc:
-            await self._base(org, db, mock_request, "pending.acme.test")
-        assert exc.value.status_code == 400
-
-    async def test_another_orgs_domain_refused(self, org, other_org, db, mock_request):
-        await _domain(db, other_org, "other.example.test")
-        with pytest.raises(HTTPException):
-            await self._base(org, db, mock_request, "other.example.test")
-
-    async def test_arbitrary_host_refused(self, org, db, mock_request):
-        with pytest.raises(HTTPException):
-            await self._base(org, db, mock_request, "evil.example")
-
-    async def test_issue_endpoint_passes_it_through(self, db, org, regular_user, mock_request):
-        from src.db.users import APITokenUser
-        from src.services.admin.admin import issue_magic_link
-
-        await _domain(db, org, "academy.acme.test")
-        cfg = MagicMock()
-        cfg.hosting_config.ssl = True
-        token_user = APITokenUser(id=7, org_id=org.id, rights=FULL_ADMIN_API_RIGHTS)
-        with patch("config.config.get_sttihub_config", return_value=cfg), patch(
-            "src.services.admin.admin._check_token_can_impersonate", new_callable=AsyncMock
-        ):
-            result = await issue_magic_link(
-                token_user=token_user, user_id=regular_user.id, redirect_to="/course/a",
-                ttl_seconds=300, org_slug=org.slug, request=mock_request, db_session=db,
-                host="academy.acme.test",
-            )
-        assert result["url"].startswith("https://academy.acme.test/auth/magic?token=")
-        assert result["url"].endswith("&next=%2Fcourse%2Fa")
-
-
 # ── Single-use store edge cases ──────────────────────────────────────────────
 
 

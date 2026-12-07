@@ -11,7 +11,6 @@ from src.db.users import AnonymousUser, APITokenUser, User, UserRead
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.events.database import get_db_session
 from config.config import get_sttihub_config
-from src.core.deployment_mode import get_deployment_mode
 from src.security.auth import (
     authenticate_user,
     get_current_user,
@@ -104,154 +103,6 @@ INVALID_CREDENTIALS_MESSAGE = (
 )
 
 
-def get_cookie_domain_for_request(request: Request) -> str | None:
-    """
-    Determine the appropriate cookie domain based on the tenancy mode.
-
-    - tenancy == "single": always returns None. Cookies are host-only on
-      whatever Host the request arrived with; the same code path serves
-      localhost dev and self-hosted VPS deployments on any domain.
-    - tenancy == "multi":
-        - request from a subdomain of STTIHUB_DOMAIN → configured cookie
-          domain (e.g. ".sttihub.example") so subdomains share the session.
-        - request from a custom (per-org) domain or unknown host → None
-          (host-only cookie).
-    """
-    config = get_sttihub_config()
-    tenancy = config.hosting_config.tenancy
-
-    if tenancy == "single":
-        return None
-
-    config_domain = config.hosting_config.domain
-    config_cookie_domain = config.hosting_config.cookie_config.domain
-
-    check_value = _request_hostname(request)
-    if check_value is None:
-        return config_cookie_domain
-
-    # In multi mode, localhost should not appear in practice (would indicate
-    # misconfig). Treat it as host-only as a safety net.
-    if "localhost" in check_value or "127.0.0.1" in check_value:
-        return None
-
-    is_subdomain = (
-        check_value.endswith(f".{config_domain}")
-        or check_value == config_domain
-    )
-
-    if is_subdomain:
-        return config_cookie_domain
-
-    # Custom (per-org) domain, or an unrecognized/forged origin → host-only
-    # cookie. This is the safe boundary: a host-only cookie is scoped to the
-    # exact Host that received it, so a request carrying a forged Origin/Referer
-    # can never cause a session cookie to be written on the shared
-    # `.{top_domain}` scope (which is the only thing that would enable
-    # cross-domain theft). Registered custom domains are deliberately a separate
-    # auth realm and also get host-only cookies here.
-    #
-    # We intentionally do NOT query the CustomDomain table to *reject*
-    # unrecognized origins: that would add an async DB lookup to the login/
-    # refresh hot path and risk locking out legitimate custom domains during DNS
-    # propagation / verification lag, for no real gain, since the host-only
-    # fallback already removes the cross-domain leakage vector. If an explicit
-    # allowlist is ever required (e.g. to harden against cache-poisoning of the
-    # Host header), enforce it in a dedicated dependency on the login/oauth
-    # routes, not in this cookie-scope resolver.
-    return None
-
-
-# Set by the web app's auth proxy to the host the browser is on. The proxy
-# rebuilds request headers, so without it a sign-in made through the proxy only
-# shows the backend's own host here. A client can send it too, but it can only
-# narrow its own session (bind it to an org, or refuse a backoffice staff member), never widen it.
-CLIENT_HOST_HEADER = "x-sttihub-client-host"
-
-
-def _request_hostname(request: Request, *, trust_client_host: bool = False) -> Optional[str]:
-    """The browser-facing hostname of a request (Origin, else Referer, else
-    Host), without protocol, path or port. None when none is present.
-
-    ``trust_client_host`` also consults the auth proxy's client-host header,
-    after Origin; only for checks where a forged value can only restrict."""
-    check_value = (
-        request.headers.get("origin", "")
-        or (request.headers.get(CLIENT_HOST_HEADER, "") if trust_client_host else "")
-        or request.headers.get("referer", "")
-        or request.headers.get("host", "")
-    )
-    if not check_value:
-        return None
-    # Strip protocol, path, and port for hostname comparison.
-    check_value = check_value.replace("https://", "").replace("http://", "")
-    return check_value.split("/")[0].split(":")[0]
-
-
-async def custom_domain_org_id(request: Request, db_session: AsyncSession) -> Optional[int]:
-    """The org whose custom domain this sign-in request arrived on, or None.
-
-    Same host classification as :func:`get_cookie_domain_for_request`: only a
-    multi-tenant deployment has custom domains, and the platform's own hosts
-    (and localhost) never count as one.
-    """
-    config = get_sttihub_config()
-    if config.hosting_config.tenancy == "single":
-        return None
-    hostname = (_request_hostname(request, trust_client_host=True) or "").lower()
-    if not hostname or "localhost" in hostname or "127.0.0.1" in hostname:
-        return None
-    config_domain = config.hosting_config.domain
-    if hostname == config_domain or hostname.endswith(f".{config_domain}"):
-        return None
-    from src.db.custom_domains import CustomDomain
-
-    domain = (
-        await db_session.execute(
-            select(CustomDomain).where(
-                CustomDomain.domain == hostname,
-                CustomDomain.status.in_(("verified", "active")),  # type: ignore[union-attr]
-            )
-        )
-    ).scalars().first()
-    return domain.org_id if domain else None
-
-
-async def _bind_session_to_custom_domain(
-    request: Request,
-    db_session: AsyncSession,
-    user_id: int,
-    org_id: Optional[int],
-    method: str,
-) -> tuple[Optional[int], bool]:
-    """The org a new session is minted for, and whether it is custom-domain bound.
-
-    A sign-in on an org's custom domain goes through a host that org controls,
-    so the session is bound to that org whatever the page said, and a platform
-    backoffice may not sign in there at all: their session would be readable by
-    one tenant and valid in every other.
-    """
-    domain_org_id = await custom_domain_org_id(request, db_session)
-    if domain_org_id is None:
-        return org_id, False
-
-    from src.security.backoffice import is_user_backoffice_staff
-
-    if await is_user_backoffice_staff(user_id, db_session):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": "PLATFORM_SIGN_IN_REQUIRED",
-                "message": "Platform administrators must sign in on the platform's own sign-in page.",
-            },
-        )
-    if domain_org_id != org_id:
-        from src.services.orgs.auth_policy import enforce_login_auth_method
-
-        await enforce_login_auth_method(db_session, domain_org_id, method)
-    return domain_org_id, True
-
-
 def is_request_secure(request: Request | None) -> bool:
     """
     Determine if the request is over HTTPS.
@@ -295,14 +146,12 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str, 
     browser is on and adds the readable ``LH_session`` marker the client checks
     before it will even try to restore a session. Setting these cookies here on
     a ``RedirectResponse`` the browser follows directly leaves the user
-    signed in server-side and anonymous client-side, with the cookie domain
-    guessed from headers a custom-domain hairpin does not carry. Sign-in flows
+    signed in server-side and anonymous client-side. Sign-in flows
     that start from a link therefore land on a web page that posts the
     credential to the API; see ``/auth/magic``.
     ``test_session_cookies_only_on_json_responses`` enforces this.
     """
     is_secure = is_request_secure(request)
-    cookie_domain = get_cookie_domain_for_request(request) if request else None
 
     response.set_cookie(
         key=JWT_COOKIE_NAME,
@@ -310,7 +159,6 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str, 
         httponly=True,
         secure=is_secure,
         samesite="lax",
-        domain=cookie_domain,
         max_age=int(timedelta(hours=8).total_seconds()),
     )
     response.set_cookie(
@@ -319,17 +167,14 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str, 
         httponly=True,
         secure=is_secure,
         samesite="lax",
-        domain=cookie_domain,
         max_age=int(timedelta(days=30).total_seconds()),
     )
 
 
 def unset_auth_cookies(response: Response, request: Request = None):
     """Helper to unset authentication cookies."""
-    cookie_domain = get_cookie_domain_for_request(request) if request else None
-
-    response.delete_cookie(key=JWT_COOKIE_NAME, domain=cookie_domain)
-    response.delete_cookie(key=JWT_REFRESH_COOKIE_NAME, domain=cookie_domain)
+    response.delete_cookie(key=JWT_COOKIE_NAME)
+    response.delete_cookie(key=JWT_REFRESH_COOKIE_NAME)
 
 
 _refresh_logger = logging.getLogger("sttihub.auth.refresh")
@@ -585,7 +430,6 @@ async def refresh(
             if new_jti:
                 _record_refresh_successor(user.id, jti, new_jti)
 
-    cookie_domain = get_cookie_domain_for_request(request)
     is_secure = is_request_secure(request)
     response.set_cookie(
         key=JWT_COOKIE_NAME,
@@ -593,7 +437,6 @@ async def refresh(
         httponly=True,
         secure=is_secure,
         samesite="lax",
-        domain=cookie_domain,
         max_age=int(timedelta(hours=8).total_seconds()),
     )
     response.set_cookie(
@@ -602,7 +445,6 @@ async def refresh(
         httponly=True,
         secure=is_secure,
         samesite="lax",
-        domain=cookie_domain,
         max_age=int(JWT_REFRESH_TOKEN_EXPIRES.total_seconds()),
     )
     _log_refresh_outcome(
@@ -628,13 +470,11 @@ async def refresh(
     description=(
         "Authenticate a user with username (email) and password. On success, sets "
         "httpOnly access and refresh cookies and returns the user profile and tokens. "
-        "Subject to IP-based rate limiting and account lockout after repeated failures. "
-        "In SaaS mode, the account's email must be verified."
+        "Subject to IP-based rate limiting and account lockout after repeated failures."
     ),
     responses={
         200: {"description": "Login successful; cookies set and body contains user + tokens."},
         401: {"description": "Incorrect email or password"},
-        403: {"description": "Email not verified (SaaS mode)"},
         429: {"description": "Too many login attempts from this IP"},
     },
 )
@@ -717,46 +557,16 @@ async def login(
     # disclosing verification state no longer enables enumeration since the
     # caller has proven they control the account.
 
-    # Step 4: Check email verification (required for SaaS login only)
-    if not user.email_verified and get_deployment_mode() == 'saas':
-        record_event(
-            request,
-            action="auth.login.failed",
-            org_id=await _resolve_org_id_from_slug(org_slug, db_session) if org_slug else None,
-            actor=user.id,
-            target_type="user",
-            target_id=user.user_uuid,
-            target_name=user.username,
-            outcome="denied",
-            reason="email_not_verified",
-            details={"method": "password"},
-            require_member=True,
-        )
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": "EMAIL_NOT_VERIFIED",
-                "message": "Please verify your email address before logging in. Check your inbox for the verification email.",
-                "email": user.email,
-            },
-        )
-
-    # Step 5: Enforce the org's allowed sign-in methods. Only meaningful when the
+    # Step 4: Enforce the org's allowed sign-in methods. Only meaningful when the
     # login page named an org (the apex login belongs to no single org, and is
     # caught by the per-request gate instead). Runs after the password check so
     # the refusal can never be used to probe which orgs exist.
     from src.services.orgs.auth_policy import enforce_login_auth_method
 
-    session_org_id, on_custom_domain = await _bind_session_to_custom_domain(
-        request,
-        db_session,
-        user.id,
-        await _resolve_org_id_from_slug(org_slug, db_session),
-        AUTH_METHOD_PASSWORD,
-    )
+    session_org_id = await _resolve_org_id_from_slug(org_slug, db_session)
     await enforce_login_auth_method(db_session, session_org_id, AUTH_METHOD_PASSWORD)
 
-    # Step 6: Reset failed attempts and update login info
+    # Step 5: Reset failed attempts and update login info
     await reset_failed_attempts(user, db_session)
     client_ip = get_client_ip(request)
     await update_login_info(user, client_ip, db_session)
@@ -772,7 +582,7 @@ async def login(
         metadata={"method": "password"},
     )
 
-    # Step 7: Issue a session, unless the account carries a second factor, in
+    # Step 6: Issue a session, unless the account carries a second factor, in
     # which case this returns a short-lived pending token instead and the caller
     # must complete /auth/login/mfa. No cookies and no user object are returned
     # on that branch: nothing is authenticated until the code is verified.
@@ -781,7 +591,6 @@ async def login(
         user,
         amr=AUTH_METHOD_PASSWORD,
         org_id=session_org_id,
-        custom_domain=on_custom_domain,
     )
     if issue.mfa_required:
         return {
@@ -1177,11 +986,8 @@ async def third_party_login(
         # The session (or second-factor challenge) first: with a second
         # factor to complete, the invitation waits. Once signed in, the
         # person accepts it from the link (invite_accepted: false).
-        session_org_id, on_custom_domain = await _bind_session_to_custom_domain(
-            request, db_session, user.id, org_id, AUTH_METHOD_GOOGLE
-        )
         _issue = await issue_session_or_challenge(
-            db_session, user, amr=AUTH_METHOD_GOOGLE, org_id=session_org_id, custom_domain=on_custom_domain,
+            db_session, user, amr=AUTH_METHOD_GOOGLE, org_id=org_id,
         )
         if not _issue.mfa_required:
             from src.services.onboarding.invite_links import accept_after_google
@@ -1235,15 +1041,11 @@ async def third_party_login(
     # provenance (amr/sorg) is stamped either way for the org auth-method policy.
     issue = _issue
     if issue is None:
-        session_org_id, on_custom_domain = await _bind_session_to_custom_domain(
-            request, db_session, user.id, org_id, AUTH_METHOD_GOOGLE
-        )
         issue = await issue_session_or_challenge(
             db_session,
             user,
             amr=AUTH_METHOD_GOOGLE,
-            org_id=session_org_id,
-            custom_domain=on_custom_domain,
+            org_id=org_id,
         )
     if issue.mfa_required:
         out = {
@@ -1346,11 +1148,6 @@ async def magic_link_request(
     ).scalars().first()
     if user is None:
         return generic
-    # In SaaS mode an unverified account can't log in by password; keep parity so
-    # a magic link can't be a verification-bypass side channel.
-    if not user.email_verified and get_deployment_mode() == "saas":
-        return generic
-
     # The org's host and branding are only for its members; anyone else gets
     # the platform link, so an org cannot mail sign-in links for accounts it
     # has nothing to do with from (or to) a host it controls.
@@ -1368,11 +1165,10 @@ async def magic_link_request(
 
     try:
         token = issue_magic_login_token(user.email, org.id if org else None, body.next)
-        base_url = await get_member_link_base_url(request, db_session, user.id)
+        base_url = get_member_link_base_url(request)
         branding_kwargs: dict = dict(invitee_branding)
         if org is not None:
-            # Org-scoped request: the link lands on the org's own host (its
-            # verified custom domain when it has one) and the mail is branded
+            # Org-scoped request: the mail is branded
             # as the org's: logo, color, From name, language.
             from src.db.organization_config import OrganizationConfig
             from src.services.email.branding import resolve_org_email_branding
@@ -1501,10 +1297,6 @@ async def magic_link_verify(
     # been a Google sign-in rule, and changing it would sign such members out.
     await claim_account_on_inbox_proof(user, db_session, drop_admin_set_password=False)
 
-    org_id, on_custom_domain = await _bind_session_to_custom_domain(
-        request, db_session, user.id, org_id, AUTH_METHOD_MAGIC_LOGIN
-    )
-
     # Issue first, then the bookkeeping: its rollback on failure expires
     # ``user``, which issuing reads.
     user_read = UserRead.model_validate(user)
@@ -1513,7 +1305,6 @@ async def magic_link_verify(
         user,
         amr=AUTH_METHOD_MAGIC_LOGIN,
         org_id=org_id,
-        custom_domain=on_custom_domain,
     )
     await _record_login_quietly(user, request, db_session)
     if issue.mfa_required:
@@ -1703,18 +1494,8 @@ async def api_verify_email(
 
     # The address is verified either way; the automatic sign-in is held to the
     # same gates as any other sign-in (account lockout, the org's allowed
-    # methods, no backoffice session on a custom domain). When one refuses, the
-    # user simply signs in normally afterwards.
-    try:
-        session_org_id, on_custom_domain = await _bind_session_to_custom_domain(
-            request,
-            db_session,
-            user.id,
-            verified_org.id if verified_org else None,
-            AUTH_METHOD_MAGIC_LOGIN,
-        )
-    except HTTPException:
-        return {"message": message, **landing}
+    # methods). When one refuses, the user simply signs in normally afterwards.
+    session_org_id = verified_org.id if verified_org else None
     if check_account_locked(user)[0] or not await is_login_method_allowed(
         db_session, session_org_id, AUTH_METHOD_MAGIC_LOGIN
     ):
@@ -1725,7 +1506,6 @@ async def api_verify_email(
         user,
         amr=AUTH_METHOD_MAGIC_LOGIN,
         org_id=session_org_id,
-        custom_domain=on_custom_domain,
     )
     if issue.mfa_required:  # pragma: no cover - same 2FA branch as /login, exercised there
         return {

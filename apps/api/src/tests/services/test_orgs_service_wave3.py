@@ -90,7 +90,7 @@ async def _attach_user_to_org(db, user_id, org_id, role_id):
 
 class TestOrgCreationAndListingWave3:
     @pytest.mark.asyncio
-    @patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True)
+    @patch("src.services.orgs.orgs._refuse_second_organization")
     @patch("src.routers.users._invalidate_session_cache")
     async def test_create_org_with_config_persists_v2_config(
         self,
@@ -128,7 +128,7 @@ class TestOrgCreationAndListingWave3:
         assert stored.config["plan"] == "pro"
 
     @pytest.mark.asyncio
-    @patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True)
+    @patch("src.services.orgs.orgs._refuse_second_organization")
     @patch("src.routers.users._invalidate_session_cache")
     async def test_update_org_with_config_no_auth_updates_existing_config(
         self,
@@ -174,7 +174,7 @@ class TestOrgCreationAndListingWave3:
         mock_invalidate.assert_called_once_with(admin_user.id)
 
     @pytest.mark.asyncio
-    @patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True)
+    @patch("src.services.orgs.orgs._refuse_second_organization")
     @patch("src.routers.users._invalidate_session_cache")
     async def test_create_org_skips_missing_config_logging(
         self,
@@ -219,7 +219,7 @@ class TestOrgCreationAndListingWave3:
         assert mock_invalidate.call_count == 1
 
     @pytest.mark.asyncio
-    @patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True)
+    @patch("src.services.orgs.orgs._refuse_second_organization")
     @patch("src.routers.users._invalidate_session_cache")
     async def test_create_org_with_config_skips_missing_config_logging(
         self,
@@ -265,7 +265,7 @@ class TestOrgCreationAndListingWave3:
         assert mock_invalidate.call_count == 1
 
     @pytest.mark.asyncio
-    @patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True)
+    @patch("src.services.orgs.orgs._refuse_second_organization")
     async def test_create_org_with_config_failure_branches(
         self,
         mock_multi_org,
@@ -305,24 +305,6 @@ class TestOrgCreationAndListingWave3:
                 {"config_version": "2.0", "plan": "free"},
             )
         assert anon_exc.value.status_code == 409
-
-        with patch(
-            "src.services.orgs.orgs.is_multi_org_allowed",
-            return_value=False,
-        ):
-            with pytest.raises(HTTPException) as ee_exc:
-                await create_org_with_config(
-                    mock_request,
-                    OrganizationCreate(
-                        name="Blocked Config Org",
-                        slug="blocked-config-org",
-                        email="blocked-config@org.com",
-                    ),
-                    admin_user,
-                    db,
-                    {"config_version": "2.0", "plan": "free"},
-                )
-        assert ee_exc.value.status_code == 403
 
     @pytest.mark.asyncio
     async def test_get_org_listing_filters_orgs_by_membership(
@@ -889,23 +871,25 @@ class TestOrgConfigBranchesWave3:
             },
         )
 
-        with patch(
-            "src.services.orgs.orgs.rbac_check",
-            new_callable=AsyncMock,
-            return_value=True,
-        ), patch(
-            "src.services.orgs.orgs.require_org_role_permission",
-            new_callable=AsyncMock,
-        ), patch(
-            "src.services.orgs.orgs.upload_org_favicon",
-            new_callable=AsyncMock,
-            return_value="stored-favicon.png",
-        ), patch(
-            "src.services.orgs.orgs.dispatch_webhooks",
-            new_callable=AsyncMock,
-        ), patch(
-            "src.core.deployment_mode.get_deployment_mode",
-            return_value="saas",
+        with (
+            patch(
+                "src.services.orgs.orgs.rbac_check",
+                new_callable=AsyncMock,
+                return_value=True,
+            ),
+            patch(
+                "src.services.orgs.orgs.require_org_role_permission",
+                new_callable=AsyncMock,
+            ),
+            patch(
+                "src.services.orgs.orgs.upload_org_favicon",
+                new_callable=AsyncMock,
+                return_value="stored-favicon.png",
+            ),
+            patch(
+                "src.services.orgs.orgs.dispatch_webhooks",
+                new_callable=AsyncMock,
+            ),
         ):
             await update_org_favicon(
                 mock_request,

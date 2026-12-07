@@ -166,7 +166,6 @@ class TestChecklist:
             first = await state.build_state(db, org, admin_user.id)
             assert first["celebrate"] == []  # the course existed before the checklist
             assert {s["id"]: s["done"] for s in first["steps"]}["create_course"]
-            assert first["mode"] == "oss"
             assert not {"plan", "recommended_plan"} & set(first)
             org.logo_image = "l.png"
             db.add(org)

@@ -40,15 +40,15 @@ def registry():
 
 @pytest.fixture(autouse=True)
 def quiet_services():
-    """Keep analytics, webhooks, audit rows and links local; run the plan gate
-    as on the cloud (SaaS mode), with the org on Pro."""
+    """Keep analytics, webhooks, audit rows and links local."""
     hooks = AsyncMock()
-    with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), \
-         patch(f"{CERTS}.track", new=AsyncMock()), \
-         patch(f"{CERTS}.dispatch_webhooks", new=hooks), \
-         patch(f"{CERTS}.record_audit_event", new=AsyncMock()), \
-         patch("src.services.courses.contributors.dispatch_webhooks", new=AsyncMock()), \
-         patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
+    with (
+        patch(f"{CERTS}.track", new=AsyncMock()),
+        patch(f"{CERTS}.dispatch_webhooks", new=hooks),
+        patch(f"{CERTS}.record_audit_event", new=AsyncMock()),
+        patch("src.services.courses.contributors.dispatch_webhooks", new=AsyncMock()),
+        patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")),
+    ):
         yield hooks
 
 

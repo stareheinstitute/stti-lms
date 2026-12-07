@@ -25,7 +25,6 @@ from src.security.auth import create_access_token, create_refresh_token, decode_
 from src.security.session_context import (
     AMR_CLAIM,
     AUTH_METHOD_API_TOKEN,
-    CUSTOM_DOMAIN_CLAIM,
     SORG_CLAIM,
     session_claims,
 )
@@ -54,7 +53,6 @@ def create_mfa_pending_token(
     email: str,
     amr: Optional[str] = None,
     org_id: Optional[int] = None,
-    custom_domain: bool = False,
 ) -> str:
     """Mint the interim token. It carries the session's provenance (``amr`` /
     ``sorg``) so that when the second factor is completed at ``/auth/login/mfa``
@@ -66,7 +64,7 @@ def create_mfa_pending_token(
             # Single use: completing the second factor spends it, so a pending
             # token seen once cannot start another session.
             "jti": secrets.token_urlsafe(16),
-            **session_claims(amr, org_id, custom_domain=custom_domain),
+            **session_claims(amr, org_id),
         },
         expires_delta=MFA_PENDING_TTL,
     )
@@ -123,18 +121,10 @@ def decode_mfa_pending_provenance(token: str) -> tuple[Optional[str], Optional[i
     return payload.get(AMR_CLAIM), org_id
 
 
-def decode_mfa_pending_custom_domain(token: str) -> bool:
-    """Whether a pending token was started on an org's custom domain, so the
-    session completed from it stays bound to that org. Same caveat as
-    :func:`decode_mfa_pending_provenance`."""
-    return (decode_jwt(token) or {}).get(CUSTOM_DOMAIN_CLAIM) is True
-
-
 def mint_session_tokens(
     email: str,
     amr: Optional[str] = None,
     org_id: Optional[int] = None,
-    custom_domain: bool = False,
 ) -> SessionIssueResult:
     """Mint a real session unconditionally. Only for callers that have already
     satisfied (or deliberately bypassed) the second factor.
@@ -142,10 +132,8 @@ def mint_session_tokens(
     ``amr`` records how the user authenticated and ``org_id`` records which org
     the session was established for; both are stamped into the token so the
     per-org auth-method / session-sharing policy can evaluate the session later.
-    ``custom_domain`` marks a session signed in on the org's own domain, which
-    that policy then holds to ``org_id`` alone.
     """
-    claims = session_claims(amr, org_id, custom_domain=custom_domain)
+    claims = session_claims(amr, org_id)
     return SessionIssueResult(
         mfa_required=False,
         access_token=create_access_token(data={"sub": email, "purpose": "session", **claims}),
@@ -196,7 +184,6 @@ async def issue_session_or_challenge(
     user: User,
     amr: Optional[str] = None,
     org_id: Optional[int] = None,
-    custom_domain: bool = False,
 ) -> SessionIssueResult:
     """Mint a session, unless the user has a confirmed second factor, in which
     case mint a short-lived pending token instead and demand a code. Provenance
@@ -204,8 +191,8 @@ async def issue_session_or_challenge(
     if await is_mfa_active(db_session, user.id):
         return SessionIssueResult(
             mfa_required=True,
-            mfa_token=create_mfa_pending_token(user.email, amr, org_id, custom_domain),
+            mfa_token=create_mfa_pending_token(user.email, amr, org_id),
         )
-    result = mint_session_tokens(user.email, amr, org_id, custom_domain)
+    result = mint_session_tokens(user.email, amr, org_id)
     await track_login(user.id, amr, org_id)
     return result

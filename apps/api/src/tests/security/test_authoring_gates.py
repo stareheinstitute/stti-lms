@@ -29,7 +29,7 @@ class TestCatchAllAllowedRegexpIsIgnored:
         with patch("src.core.middleware.cors.get_sttihub_config", return_value=_hosting(default)):
             assert effective_allowed_regexp() is None
             regex = get_cors_origin_regex()
-        assert re.match(regex, "https://tenant.example.com")
+        assert re.match(regex, "https://app.example.com")
         assert not re.match(regex, "https://attacker.invalid")
 
     def test_scoped_pattern_is_kept(self):

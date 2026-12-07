@@ -57,7 +57,6 @@ def _google(db, user_id, email, org=None):
         patch("src.routers.auth.get_google_user_info", AsyncMock(return_value={"email": email, "email_verified": True})),
         patch("src.routers.auth.set_auth_cookies"),
         patch("src.routers.auth.get_sttihub_config", return_value=_CONFIG),
-        patch("src.routers.auth._bind_session_to_custom_domain", AsyncMock(return_value=(org.id if org else None, False))),
         patch("src.routers.auth.issue_session_or_challenge", AsyncMock(return_value=SimpleNamespace(mfa_required=False, access_token="a", refresh_token="r"))),
         patch("src.routers.auth.UserRead", SimpleNamespace(model_validate=lambda u: u)),
     )

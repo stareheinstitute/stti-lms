@@ -126,7 +126,7 @@ class TestActivityRedisGuard:
         broken.set.side_effect = ConnectionError("redis down")
         insert = AsyncMock(return_value=True)
 
-        with patch.object(activity, "_activity_tracking_enabled", return_value=True), patch.object(
+        with patch.object(
             activity, "get_redis_client", return_value=broken
         ), patch.object(activity, "_insert_activity_row", insert):
             await activity.record_user_activity(5, org_id=3)
@@ -138,7 +138,7 @@ class TestActivityRedisGuard:
     async def test_unexpected_failure_never_escapes_the_background_task(self):
         insert = AsyncMock()
 
-        with patch.object(activity, "_activity_tracking_enabled", return_value=True), patch.object(
+        with patch.object(
             activity, "_resolve_org_id", AsyncMock(side_effect=RuntimeError("db gone"))
         ), patch.object(activity, "_insert_activity_row", insert):
             # Must not raise.

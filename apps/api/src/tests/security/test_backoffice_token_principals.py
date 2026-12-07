@@ -23,12 +23,10 @@ from src.security.backoffice import require_backoffice
 
 @pytest.fixture
 def enterprise_mode(monkeypatch):
-    """conftest pins the suite to OSS, where the backoffice surface refuses
-    every caller up front. The gate resolves the mode lazily from this module,
-    so patching the definition reaches it."""
-    import src.core.deployment_mode as deployment_mode
+    """The platform console is closed; open it to reach the logic behind it."""
+    import src.security.backoffice as backoffice
 
-    monkeypatch.setattr(deployment_mode, "get_deployment_mode", lambda: "ee")
+    monkeypatch.setattr(backoffice, "refuse_backoffice_console", lambda: None)
 
 
 async def _make_user(db, user_id: int, *, is_backoffice_staff: bool) -> User:

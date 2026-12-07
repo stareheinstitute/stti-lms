@@ -9,9 +9,7 @@ Matching works on words, so real names that merely contain the letters pass:
 "Contest Prep Academy", "Latest Skills", "Demolition Training", "Attestation
 Hub". Non-Latin names are never called gibberish.
 
-On by default on SaaS only. ``STTIHUB_ORG_NAME_CHECK=1`` turns it on for a
-self-hosted install, ``=0`` turns it off. Platform staff creating orgs from the
-backoffice don't go through this.
+Off unless ``STTIHUB_ORG_NAME_CHECK=1``.
 """
 
 import os
@@ -56,13 +54,7 @@ ty vy wy dy fy ky ny cy by hy zy
 
 def check_enabled() -> bool:
     raw = os.environ.get("STTIHUB_ORG_NAME_CHECK", "").strip().lower()
-    if raw in ("1", "true", "yes", "on"):
-        return True
-    if raw in ("0", "false", "no", "off"):
-        return False
-    from src.core.deployment_mode import get_deployment_mode
-
-    return get_deployment_mode() == "saas"
+    return raw in ("1", "true", "yes", "on")
 
 
 def _tokens(text: str) -> list[str]:

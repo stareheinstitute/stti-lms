@@ -75,13 +75,14 @@ def app(db):
 @pytest.fixture
 def redis():
     fake = _FakeRedis()
-    with patch("src.security.auth._get_revocation_redis_client", return_value=fake), \
-         patch("src.routers.auth.check_refresh_rate_limit", return_value=(True, None)), \
-         patch("src.routers.auth.security_get_user", new_callable=AsyncMock, return_value=USER), \
-         patch("src.routers.auth._is_token_revoked_for_user", return_value=False), \
-         patch("src.routers.auth.get_cookie_domain_for_request", return_value=None), \
-         patch("src.routers.auth.is_request_secure", return_value=False), \
-         patch("asyncio.sleep", new_callable=AsyncMock):
+    with (
+        patch("src.security.auth._get_revocation_redis_client", return_value=fake),
+        patch("src.routers.auth.check_refresh_rate_limit", return_value=(True, None)),
+        patch("src.routers.auth.security_get_user", new_callable=AsyncMock, return_value=USER),
+        patch("src.routers.auth._is_token_revoked_for_user", return_value=False),
+        patch("src.routers.auth.is_request_secure", return_value=False),
+        patch("asyncio.sleep", new_callable=AsyncMock),
+    ):
         yield fake
 
 

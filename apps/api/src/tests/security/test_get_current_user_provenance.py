@@ -74,9 +74,10 @@ class TestProvenancePublished:
 
         # Backoffice tokens are an EE credential and are refused outright in
         # 'oss', which the suite pins globally. Run this against EE.
-        with patch(
-            "src.core.deployment_mode.get_deployment_mode", return_value="ee"
-        ), patch("src.security.auth.validate_backoffice_api_token", return_value=sa_user):
+        with (
+            patch("src.security.backoffice.refuse_backoffice_console"),
+            patch("src.security.auth.validate_backoffice_api_token", return_value=sa_user),
+        ):
             result = await get_current_user(req, db)
 
         assert result is sa_user

@@ -1,7 +1,6 @@
 import logging
 import os
 import re
-import time
 from typing import Optional
 from urllib.parse import urlparse
 
@@ -10,7 +9,7 @@ from config.config import get_sttihub_config
 
 logger = logging.getLogger(__name__)
 
-# An org slug is a single DNS label: it becomes {slug}.{domain} in links.
+# An org slug is a single DNS label.
 ORG_SLUG_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 
 
@@ -31,130 +30,23 @@ def _configured_host(cfg_value: Optional[str]) -> str:
     return host.removeprefix("www.").lower()
 
 
-# A regexp that matches an unrelated, randomly-named host is a catch-all, not an
-# allowlist, and `re.fullmatch` accepted the historical shipped default
-# (`\b((?:https?://)[^\s/$.?#].[^\s]*)\b`) for *any* http(s) URL, which let an
-# attacker's Origin header become the base URL of an emailed magic-login link.
-# Probe every configured regexp with a canary host before trusting it.
-_ORIGIN_REGEXP_CANARIES = (
-    "https://not-an-allowed-origin-canary.invalid",
-    "http://not-an-allowed-origin-canary.invalid:8443",
-)
-
-
-def _is_scoped_origin_regexp(pattern: str) -> bool:
-    """True when ``pattern`` is a usable origin allowlist rather than a catch-all."""
-    try:
-        compiled = re.compile(pattern)
-    except re.error:
-        logger.error("Ignoring unparsable allowed_regexp for email URLs: %r", pattern)
-        return False
-    if any(compiled.fullmatch(canary) for canary in _ORIGIN_REGEXP_CANARIES):
-        logger.error(
-            "Ignoring catch-all allowed_regexp %r for email URLs: it matches "
-            "arbitrary hosts. Configure an anchored, domain-scoped pattern.",
-            pattern,
-        )
-        return False
-    return True
-
-
-def _is_verified_custom_domain(host: str) -> bool:
-    """True when ``host`` is a VERIFIED org custom domain for this deployment.
-
-    Multi-tenant orgs legitimately reach the API from their own domain, so a
-    check pinned to the platform domain alone would send their users links on
-    the wrong host. The CSRF middleware already resolves the request's Origin
-    against the ``custom_domains`` table (verified rows only) before the handler
-    runs and memoizes the answer for a short TTL. Read that, because this
-    helper is synchronous and cannot await a DB session. On a miss the caller
-    falls back to the configured canonical base URL: correct-by-default and
-    never attacker-controlled.
-    """
-    if not host:
-        return False
-    try:
-        from src.security.csrf import _CUSTOM_DOMAIN_CACHE
-    except Exception:  # pragma: no cover - defensive, csrf has no heavy imports
-        return False
-    cached = _CUSTOM_DOMAIN_CACHE.get(host)
-    if not cached:
-        return False
-    allowed, expires_at = cached
-    if not (bool(allowed) and expires_at > time.monotonic()):
-        return False
-    # Origin-derived links carry reset/magic codes: also require the domain's
-    # live DNS to still point at the platform (cached; fails closed).
-    from src.services.orgs.custom_domains import domain_points_at_platform
-
-    return domain_points_at_platform(host)
-
-
 def _is_allowed_base_url(url: str) -> bool:
-    """Validate that a URL is an allowed origin for email links."""
+    """Validate that a URL is an allowed origin for email links: a configured
+    host, or localhost in development mode. ``url`` comes from an
+    attacker-controllable Origin/Referer header."""
     config = get_sttihub_config()
-    url_stripped = url.rstrip("/")
-
-    parsed = urlparse(url_stripped)
+    parsed = urlparse(url.rstrip("/"))
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         return False
 
     req_host = parsed.hostname.removeprefix("www.").lower()
-    base_domain = _configured_host(config.hosting_config.domain)
-    frontend_host = _configured_host(config.hosting_config.frontend_domain)
-    configured_hosts = {host for host in (base_domain, frontend_host) if host}
-
-    if config.hosting_config.tenancy == "single":
-        if req_host in configured_hosts:
-            return True
-
-        if config.general_config.development_mode and req_host in ("localhost", "127.0.0.1"):
-            return True
-
-        return False
-
-    # Multi-tenancy. `url` comes from an attacker-controllable Origin/Referer
-    # header and ends up as the base of an emailed login link, so every branch
-    # below has to name a host the operator actually vouched for.
-
-    # Check against configured allowed origins
-    for allowed in config.hosting_config.allowed_origins:
-        if url_stripped == allowed.rstrip("/"):
-            return True
-
-    # The platform domain and any org subdomain of it (slug.sttihub.example).
+    configured_hosts = {
+        _configured_host(config.hosting_config.domain),
+        _configured_host(config.hosting_config.frontend_domain),
+    } - {""}
     if req_host in configured_hosts:
         return True
-    if base_domain and req_host.endswith(f".{base_domain}"):
-        return True
-
-    # Check against allowed_regexp, but only when it is actually scoped
-    allowed_regexp = config.hosting_config.allowed_regexp
-    if allowed_regexp and _is_scoped_origin_regexp(allowed_regexp):
-        if re.fullmatch(allowed_regexp, url_stripped):
-            return True
-
-    # Orgs on a verified custom domain must keep getting links on their own host
-    if _is_verified_custom_domain(parsed.hostname.lower()):
-        return True
-
-    # Check against STTIHUB_PLATFORM_URL (the main platform, e.g. https://www.sttihub-app.example)
-    platform_url = os.environ.get("STTIHUB_PLATFORM_URL", "").rstrip("/")
-    if platform_url:
-        platform_host = (
-            (urlparse(platform_url).hostname or "").removeprefix("www.").lower()
-        )
-        if platform_host and req_host == platform_host and parsed.scheme == "https":
-            return True
-
-    # In development mode, allow localhost
-    if config.general_config.development_mode and parsed.hostname in (
-        "localhost",
-        "127.0.0.1",
-    ):
-        return True
-
-    return False
+    return config.general_config.development_mode and req_host in ("localhost", "127.0.0.1")
 
 
 def _configured_frontend_base_url() -> Optional[str]:
@@ -182,72 +74,27 @@ def _configured_frontend_base_url() -> Optional[str]:
     return None
 
 
+# Known debt (phase 00 overview): with one organisation, ``org_slug``,
+# ``db_session`` and ``org_id`` are unused; collapse the callers when invitation
+# links are rebuilt.
 async def get_org_signup_base_url(
     org_slug: str,
     request: Optional[Request] = None,
     db_session=None,
     org_id: Optional[int] = None,
 ) -> str:
-    """
-    Return the org-scoped frontend base URL for invitation / signup links.
-
-    Branches on tenancy:
-
-    - tenancy == "single": always use the URL the request came in on. Same
-      code path serves localhost dev and self-hosted VPS deployments; there
-      is no subdomain concept and no custom-domain table to consult.
-    - tenancy == "multi":
-        1. If ``db_session`` and ``org_id`` are supplied, prefer the org's
-           verified custom domain (primary first). Using the generic
-           subdomain for orgs that have a custom domain would be cross-origin
-           to the user's existing session on the custom domain.
-        2. Else fall back to ``{slug}.{hosting_config.domain}``.
-        3. Misconfigured (no domain or localhost) → request-derived URL.
-
-    ``request`` is optional so background jobs can build links too; without
-    one, the request-derived fallbacks resolve from config instead.
-    """
-    config = get_sttihub_config()
-
-    if config.hosting_config.tenancy == "single":
-        if request is not None:
-            return get_base_url_from_request(request)
-        return _configured_frontend_base_url() or ""
-
-    scheme = "https" if config.hosting_config.ssl else "http"
-
-    if db_session is not None and org_id is not None:
-        custom_domain = await _get_primary_verified_custom_domain(db_session, org_id)
-        # A verified domain can be repointed away later; never email a
-        # credential-bearing link to it unless its DNS still routes to us.
-        if custom_domain:
-            from src.services.orgs.custom_domains import custom_domain_points_at_platform
-
-            if await custom_domain_points_at_platform(custom_domain, org_slug):
-                return f"{scheme}://{custom_domain}"
-
-    base_domain = (config.hosting_config.domain or "").strip().rstrip("/")
-    if not base_domain or "localhost" in base_domain:
-        if request is not None:
-            return get_base_url_from_request(request)
-        return _configured_frontend_base_url() or ""
-
-    # The slug becomes a hostname label; anything that is not a plain DNS label
-    # could steer a credential-bearing link to another host.
-    if not ORG_SLUG_LABEL.fullmatch(org_slug or ""):
-        logger.warning("Refusing to build an org link from a non-hostname slug")
-        return get_platform_base_url(request)
-
-    return f"{scheme}://{org_slug}.{base_domain}"
+    """Frontend base URL for invitation and signup links: where the request came
+    from, or the configured frontend for background jobs (``request`` None)."""
+    if request is not None:
+        return get_base_url_from_request(request)
+    return _configured_frontend_base_url() or ""
 
 
 def get_platform_base_url(request: Optional[Request] = None) -> str:
     """Platform frontend base URL for links that carry a credential.
 
-    Never derived from the request's Origin/Referer: those are only checked
-    against an allowlist that includes every org's verified custom domain, so
-    an org owner could otherwise have a reset or login link for any account
-    pointed at a host they control. Falls back to the request's own URL only
+    Never derived from the request's Origin/Referer, which the caller of a
+    reset or login endpoint controls. Falls back to the request's own URL only
     when nothing is configured (local dev).
     """
     configured = _configured_frontend_base_url()
@@ -263,68 +110,11 @@ def get_platform_base_url(request: Optional[Request] = None) -> str:
     return f"{request.url.scheme}://{request.url.netloc}"
 
 
-async def get_member_link_base_url(
-    request: Optional[Request], db_session, user_id: int
-) -> str:
-    """Base URL for a credential link sent without an org in the request.
-
-    Lands on the org host the request came from (subdomain or verified custom
-    domain) only when the user is a member of that org, so the link keeps the
-    user on the site they started from without letting an unrelated org owner
-    route someone else's link to a host they control. Anything else gets the
-    platform URL.
-    """
-    config = get_sttihub_config()
-    if request is None:
-        return get_platform_base_url(request)
-    trusted = get_trusted_base_url_from_request(request)
-    if config.hosting_config.tenancy == "single":
-        # One org per instance: an allowlisted origin is the instance itself.
-        return trusted or get_platform_base_url(request)
-
-    host = (urlparse(trusted).hostname or "").lower() if trusted else ""
-    base_domain = (config.hosting_config.domain or "").strip().rstrip("/").lower()
-    if not host or not base_domain:
-        return get_platform_base_url(request)
-
-    from sqlmodel import select
-    from src.db.organizations import Organization
-    from src.db.user_organizations import UserOrganization
-
-    org = None
-    if host.endswith(f".{base_domain}"):
-        slug = host[: -len(base_domain) - 1]
-        if ORG_SLUG_LABEL.fullmatch(slug):
-            org = (await db_session.execute(
-                select(Organization).where(Organization.slug == slug)
-            )).scalars().first()
-    else:
-        from src.db.custom_domains import CustomDomain
-
-        domain = (await db_session.execute(
-            select(CustomDomain).where(
-                CustomDomain.domain == host,
-                CustomDomain.status == "verified",
-            )
-        )).scalars().first()
-        if domain:
-            org = await db_session.get(Organization, domain.org_id)
-
-    if org is None:
-        return get_platform_base_url(request)
-
-    membership = (await db_session.execute(
-        select(UserOrganization).where(
-            UserOrganization.user_id == user_id,
-            UserOrganization.org_id == org.id,
-        )
-    )).scalars().first()
-    if membership is None:
-        return get_platform_base_url(request)
-
-    return await get_org_signup_base_url(
-        org.slug, request, db_session=db_session, org_id=org.id
-    ) or get_platform_base_url(request)
+def get_member_link_base_url(request: Optional[Request]) -> str:
+    """Base URL for a credential link sent without an org in the request: the
+    request's origin when it is an allowed one, else the platform URL."""
+    trusted = get_trusted_base_url_from_request(request) if request is not None else None
+    return trusted or get_platform_base_url(request)
 
 
 def get_media_base_url(request: Optional[Request] = None) -> str:
@@ -338,10 +128,9 @@ def get_media_base_url(request: Optional[Request] = None) -> str:
 
     1. An explicit backend override (``STTIHUB_MEDIA_URL`` /
        ``STTIHUB_BACKEND_URL``). Set this if the media host isn't ``api.``.
-    2. The SaaS convention ``{scheme}://api.{domain}`` (e.g. api.sttihub.example)
+    2. The convention ``{scheme}://api.{domain}`` (e.g. api.sttihub.example)
        when a real domain is configured.
-    3. The request's own host as a last resort (correct for single-tenant /
-       self-hosted where API and content share the request origin).
+    3. The request's own host as a last resort (correct where API and content share the request origin).
 
     ``request`` is optional so background jobs can resolve a logo URL; without
     one, step 3 is unavailable and this returns "" rather than guessing.
@@ -358,7 +147,7 @@ def get_media_base_url(request: Optional[Request] = None) -> str:
         scheme = "https" if config.hosting_config.ssl else "http"
         return f"{scheme}://api.{base_domain}"
 
-    # Single-tenant / dev: the API answering this request also serves /content.
+    # Dev: the API answering this request also serves /content.
     if request is None:
         return ""
     return str(request.base_url).rstrip("/")
@@ -421,34 +210,6 @@ def get_org_brand_logo_url(org, org_config, request: Optional[Request] = None) -
     into 180×40 when no square variant was uploaded.
     """
     return get_org_square_logo_url(org, org_config, request) or get_org_logo_url(org, request)
-
-
-async def _get_primary_verified_custom_domain(db_session, org_id: int) -> Optional[str]:
-    """Return the org's primary verified custom domain, or any verified one."""
-    try:
-        from sqlmodel import select
-        from src.db.custom_domains import CustomDomain
-
-        primary = (await db_session.execute(
-            select(CustomDomain).where(
-                CustomDomain.org_id == org_id,
-                CustomDomain.status == "verified",
-                CustomDomain.primary == True,  # noqa: E712
-            )
-        )).scalars().first()
-        if primary:
-            return primary.domain
-
-        any_verified = (await db_session.execute(
-            select(CustomDomain).where(
-                CustomDomain.org_id == org_id,
-                CustomDomain.status == "verified",
-            )
-        )).scalars().first()
-        return any_verified.domain if any_verified else None
-    except Exception:
-        logger.exception("Failed to look up custom domain for org %s", org_id)
-        return None
 
 
 def get_trusted_base_url_from_request(request: Request) -> Optional[str]:

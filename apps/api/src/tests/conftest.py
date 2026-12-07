@@ -40,18 +40,6 @@ def pytest_collection_modifyitems(config, items):
         if item.get_closest_marker("needs_symlinks"):
             item.add_marker(reason)
 
-# Pin the deployment mode to 'oss' for the whole suite.
-#
-# Unpinned, get_deployment_mode() resolves against the filesystem: 'oss' in CI
-# (no ee/ checkout) but potentially 'ee' on a developer machine with the
-# apps/api/ee symlink. That divergence hides EE-gating regressions locally.
-# Going through STTIHUB_DISABLE_EE rather than patching
-# get_deployment_mode is deliberate: several modules import that symbol at
-# load time, so a patch would reach only the lazy importers and leave the
-# suite split-brained, silently relaxing the SaaS plan gates that key off the
-# same function. Tests that need 'saas' or 'ee' patch it explicitly.
-os.environ["STTIHUB_DISABLE_EE"] = "1"
-
 # Pin the demo organization off for the whole suite.
 #
 # config.py calls load_dotenv() while parsing, so a developer running the local

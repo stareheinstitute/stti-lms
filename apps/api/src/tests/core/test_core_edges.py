@@ -5,7 +5,6 @@ from unittest.mock import patch
 
 import pytest
 
-from src.core.deployment_mode import get_deployment_mode
 
 
 @pytest.mark.asyncio

@@ -426,7 +426,7 @@ async def send_reset_password_code_platform(
     user_read = UserRead.model_validate(user)
     user_read = user_read.model_copy(update={"username": email_user_name(user_read.username)})
 
-    base_url = await get_member_link_base_url(request, db_session, user.id)
+    base_url = get_member_link_base_url(request)
     isEmailSent = send_password_reset_email_platform(
         generated_reset_code=generated_reset_code,
         user=user_read,

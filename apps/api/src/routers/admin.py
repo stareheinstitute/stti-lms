@@ -204,16 +204,6 @@ class MagicLinkRequest(BaseModel):
     user_id: int
     redirect_to: Optional[str] = Field(default=None, description="Same-origin path to open once the user is signed in")
     ttl_seconds: int = Field(default=300, ge=60, le=900, description="Token lifetime in seconds (60–900)")
-    host: Optional[str] = Field(
-        default=None,
-        max_length=253,
-        description=(
-            "One of the organization's verified custom domains to build the link on, "
-            "e.g. a domain served through a CDN. The link goes to that host as given, "
-            "so only name a domain the organization still controls. Defaults to the "
-            "organization's own site."
-        ),
-    )
 
 
 class MagicLinkResponse(BaseModel):
@@ -994,7 +984,7 @@ async def api_admin_get_user_by_email(
     ),
     responses={
         200: {"description": "Magic sign-in URL and underlying JWT. Token lifetime is already clamped.", "model": MagicLinkResponse},
-        400: {"description": "redirect_to is not a same-origin path, or host is not a verified custom domain of the organization"},
+        400: {"description": "redirect_to is not a same-origin path"},
         403: {
             "description": (
                 "User not in this org, or the target is an Admin, Maintainer or "
@@ -1022,7 +1012,6 @@ async def api_admin_issue_magic_link(
         org_slug=org_slug,
         request=request,
         db_session=db_session,
-        host=body.host,
     )
     return MagicLinkResponse(**result)
 

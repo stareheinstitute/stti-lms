@@ -61,47 +61,9 @@ def _pending(world, email, role_id=4, **kw):
 # ---------------------------------------------------------------------------
 
 
-async def test_copied_link_signup_creates_an_unverified_account_and_waits(world, mock_request, db):
-    token, inv = await _token_for(world, mock_request, db, "ceo@bigcorp.com", delivery="copied", role_id=3)
-    # Kept apart from the emailed link, which still works.
-    assert inv.copy_token_hash == policy.hash_token(token) and inv.token_delivery == "email"
-    peek = await _post(_app(db), f"{LINKS}/peek", {"token": token})
-    assert peek.json()["invitation"]["proves_inbox"] is False
-
-    with signup_side_effects() as side, join_side_effects():
-        res = await _post(_app(db), f"{LINKS}/signup", {"token": token, "password": "blue river 42"})
-    assert res.status_code == 200, res.text
-    assert res.json()["verification_required"] is True
-    user = (await db.execute(select(User).where(User.email == "ceo@bigcorp.com"))).scalars().one()
-    # SaaS: the account waits for its verification email; no membership, no role.
-    assert user.email_verified is False
-    side["send_verification_email"].assert_awaited_once()
-    assert await _membership(db, user.id, world.org.id) is None
-    await db.refresh(inv)
-    assert inv.status == "pending"
-
-    # Signed in but still unverified: the copied link can't be accepted.
-    app = _app(db, _public(user))
-    with join_side_effects():
-        refused = await _post(app, f"{LINKS}/accept", {"token": token})
-    assert refused.status_code == 403 and refused.json()["detail"]["code"] == "INVITE_VERIFY_EMAIL"
-    await db.refresh(user)
-    assert user.email_verified is False
-
-    # Once the email is verified, accepting through the same link works.
-    user.email_verified = True
-    user.email_verified_at = policy.utcnow().isoformat()
-    db.add(user)
-    await db.commit()
-    with join_side_effects():
-        ok = await _post(app, f"{LINKS}/accept", {"token": token})
-    assert ok.status_code == 200, ok.text
-    assert (await _membership(db, user.id, world.org.id)).role_id == 3
-
-
 async def test_copied_link_on_self_hosted_sends_a_proof_request(world, mock_request, db):
     token, _inv = await _token_for(world, mock_request, db, "new@self.host", delivery="copied")
-    with signup_side_effects(mode="oss"), join_side_effects(), patch(
+    with signup_side_effects(), join_side_effects(), patch(
         "src.services.users.email_verification.send_verification_email", new_callable=AsyncMock
     ) as proof:
         res = await _post(_app(db), f"{LINKS}/signup", {"token": token, "password": "blue river 42"})
@@ -116,7 +78,7 @@ async def test_copied_link_on_self_hosted_sends_a_proof_request(world, mock_requ
 
     # A failure to send never fails the signup.
     token2, _inv2 = await _token_for(world, mock_request, db, "new2@self.host", delivery="copied")
-    with signup_side_effects(mode="oss"), join_side_effects(), patch(
+    with signup_side_effects(), join_side_effects(), patch(
         "src.services.users.email_verification.send_verification_email", AsyncMock(side_effect=RuntimeError("smtp"))
     ):
         res = await _post(_app(db), f"{LINKS}/signup", {"token": token2, "password": "blue river 42"})

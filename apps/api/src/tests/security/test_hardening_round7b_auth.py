@@ -20,7 +20,6 @@ from sqlmodel import select
 
 from src.core.events.database import get_db_session
 from src.db.api_tokens import APIToken
-from src.db.custom_domains import CustomDomain
 from src.db.organizations import Organization
 from src.db.roles import Role
 from src.db.user_organizations import UserOrganization
@@ -29,7 +28,6 @@ from src.security.auth import create_access_token
 from src.security.security import ALGORITHM, SECRET_KEY
 from src.security.session_context import (
     AUTH_METHOD_PASSWORD,
-    CUSTOM_DOMAIN_CLAIM,
     LEGACY_GRACE_CLAIM,
     SORG_CLAIM,
     SessionProvenance,
@@ -47,29 +45,11 @@ def _claims(token: str) -> dict:
     return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
 
 
-def _config(tenancy: str = "multi"):
-    return SimpleNamespace(
-        hosting_config=SimpleNamespace(
-            tenancy=tenancy,
-            domain="sttihub.test",
-            cookie_config=SimpleNamespace(domain=".sttihub.test"),
-        )
-    )
-
-
 def _request(headers: dict | None = None, method: str = "POST") -> Request:
     return Request({
         "type": "http", "method": method, "path": "/", "query_string": b"",
         "headers": [(k.lower().encode(), v.encode()) for k, v in (headers or {}).items()],
     })
-
-
-async def _custom_domain(db, org_id: int, domain: str = "academy.example.com", status="verified"):
-    db.add(CustomDomain(
-        domain=domain, domain_uuid=f"domain_{domain}", org_id=org_id, status=status,
-        creation_date=NOW, update_date=NOW,
-    ))
-    await db.commit()
 
 
 async def _set_backoffice(db, user_id: int, value: bool = True):
@@ -109,20 +89,21 @@ class TestSessionEpoch:
         payload["iat"] = payload["iat"] - 60
         stale = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
-        with patch("src.services.users.users.rbac_check", new_callable=AsyncMock), \
-             patch(
-            "src.services.users.users.check_feature_enabled", new_callable=AsyncMock
-        ), \
-             patch(
-            "src.services.users.users.track", new_callable=AsyncMock
-        ), \
-             patch("src.services.users.users.dispatch_webhooks", new_callable=AsyncMock), \
-             patch(
-            "src.services.users.users.send_account_creation_email"
-        ), \
-             patch("src.services.users.users.get_deployment_mode", return_value="oss"), \
-             patch(
-            "src.services.users.users._get_welcome_cta_url", new_callable=AsyncMock, return_value="/"
+        with (
+            patch("src.services.users.users.rbac_check", new_callable=AsyncMock),
+            patch(
+                "src.services.users.users.check_feature_enabled", new_callable=AsyncMock
+            ),
+            patch(
+                "src.services.users.users.track", new_callable=AsyncMock
+            ),
+            patch("src.services.users.users.dispatch_webhooks", new_callable=AsyncMock),
+            patch(
+                "src.services.users.users.send_account_creation_email"
+            ),
+            patch(
+                "src.services.users.users._get_welcome_cta_url", new_callable=AsyncMock, return_value="/"
+            ),
         ):
             await create_user(
                 mock_request, db, anonymous_user,
@@ -355,184 +336,12 @@ class TestRightsShape:
 # -- 3. Custom-domain sessions ----------------------------------------------------
 
 
-class TestSessionClaims:
-    def test_custom_domain_claim_needs_an_org(self):
-        assert session_claims("password", 3, custom_domain=True)[CUSTOM_DOMAIN_CLAIM] is True
-        assert CUSTOM_DOMAIN_CLAIM not in session_claims("password", None, custom_domain=True)
-        assert CUSTOM_DOMAIN_CLAIM not in session_claims("password", 3)
-
-    def test_rotation_carries_the_binding(self):
-        carried = carry_session_claims({"amr": "password", SORG_CLAIM: 3, CUSTOM_DOMAIN_CLAIM: True})
-        assert carried[CUSTOM_DOMAIN_CLAIM] is True
-        assert CUSTOM_DOMAIN_CLAIM not in carry_session_claims({"amr": "password", SORG_CLAIM: 3})
-
-    async def test_get_current_user_publishes_binding(self, db, regular_user):
-        from src.security.auth import get_current_user
-
-        token = create_access_token({
-            "sub": regular_user.email, "purpose": "session",
-            **session_claims("password", 1, custom_domain=True),
-        })
-        await get_current_user(_request({"authorization": f"Bearer {token}"}), db)
-        provenance = get_session_provenance()
-        assert provenance.custom_domain is True and provenance.org_id == 1
-
-    def test_pending_and_minted_tokens_carry_binding(self):
-        from src.services.auth.session import (
-            create_mfa_pending_token,
-            decode_mfa_pending_custom_domain,
-            mint_session_tokens,
-        )
-
-        assert decode_mfa_pending_custom_domain(create_mfa_pending_token("a@test.com", "password", 2, True))
-        assert not decode_mfa_pending_custom_domain(create_mfa_pending_token("a@test.com", "password", 2))
-        minted = mint_session_tokens("a@test.com", "password", 2, True)
-        assert _claims(minted.access_token)[CUSTOM_DOMAIN_CLAIM] is True
-        assert _claims(minted.refresh_token)[CUSTOM_DOMAIN_CLAIM] is True
-
-    async def test_issue_passes_binding_on_both_branches(self, db):
-        from src.services.auth.session import issue_session_or_challenge
-
-        user = SimpleNamespace(id=5, email="a@test.com")
-        with patch("src.services.auth.session.is_mfa_active", new_callable=AsyncMock, return_value=True):
-            pending = await issue_session_or_challenge(db, user, "password", 2, custom_domain=True)
-        with patch("src.services.auth.session.is_mfa_active", new_callable=AsyncMock, return_value=False):
-            live = await issue_session_or_challenge(db, user, "password", 2, custom_domain=True)
-        assert _claims(pending.mfa_token)[CUSTOM_DOMAIN_CLAIM] is True
-        assert _claims(live.access_token)[CUSTOM_DOMAIN_CLAIM] is True
-
-
 class TestDomainBoundPolicy:
-    async def test_bound_session_only_reaches_its_org(self, db, org, other_org, regular_user):
-        from src.services.orgs.auth_policy import SESSION_NOT_BOUND_CODE, evaluate_org_auth
-
-        set_session_provenance(SessionProvenance(amr="password", org_id=org.id, custom_domain=True))
-        assert await evaluate_org_auth(db, regular_user.id, org.id) is None
-        block = await evaluate_org_auth(db, regular_user.id, other_org.id)
-        assert block == {"code": SESSION_NOT_BOUND_CODE}
-
     async def test_unbound_session_keeps_default_sharing(self, db, org, other_org, regular_user):
         from src.services.orgs.auth_policy import evaluate_org_auth
 
         set_session_provenance(SessionProvenance(amr="password", org_id=org.id))
         assert await evaluate_org_auth(db, regular_user.id, other_org.id) is None
-
-    async def test_bound_session_lists_other_org_as_a_visitor(
-        self, db, org, other_org, regular_user, mock_request
-    ):
-        from src.db.courses.courses import Course
-        from src.services.courses.courses import get_courses_orgslug, search_courses
-        from src.services.search.search import search_across_org
-
-        db.add(UserOrganization(
-            user_id=regular_user.id, org_id=other_org.id, role_id=4, creation_date=NOW, update_date=NOW,
-        ))
-        db.add(Course(
-            name="Members Only", description="hidden", public=False, published=True,
-            open_to_contributors=False, org_id=other_org.id, course_uuid="course_members_only",
-            creation_date=NOW, update_date=NOW,
-        ))
-        await db.commit()
-
-        async def visible():
-            db._auth_policy_cache = {}  # memoized per request; provenance changes here
-            listed = await get_courses_orgslug(mock_request, regular_user, other_org.slug, db)
-            found = await search_courses(mock_request, regular_user, other_org.slug, "Members", db)
-            searched = await search_across_org(mock_request, regular_user, other_org.slug, "Members", db)
-            return [
-                [c.course_uuid for c in listed],
-                [c.course_uuid for c in found],
-                [c.course_uuid for c in searched.courses],
-            ]
-
-        set_session_provenance(SessionProvenance(amr="password", org_id=org.id))
-        assert await visible() == [["course_members_only"]] * 3
-
-        set_session_provenance(SessionProvenance(amr="password", org_id=org.id, custom_domain=True))
-        assert await visible() == [[], [], []]
-
-        # Its own org still lists as a member.
-        set_session_provenance(SessionProvenance(amr="password", org_id=other_org.id, custom_domain=True))
-        assert await visible() == [["course_members_only"]] * 3
-
-    async def test_viewer_for_org_keeps_machine_and_anonymous_callers(self, db, other_org):
-        from src.db.users import APITokenUser
-        from src.services.orgs.auth_policy import viewer_for_org
-
-        set_session_provenance(SessionProvenance(amr="password", org_id=1, custom_domain=True))
-        anon = AnonymousUser()
-        token = APITokenUser(id=1, user_uuid="t", username="t", org_id=other_org.id, token_name="t", created_by_user_id=1)
-        assert await viewer_for_org(db, anon, other_org.id) is anon
-        assert await viewer_for_org(db, token, other_org.id) is token
-        nobody = SimpleNamespace(id=None)
-        assert await viewer_for_org(db, nobody, other_org.id) is nobody
-
-
-class TestCustomDomainDetection:
-    async def test_custom_domain_org_id(self, db, org):
-        from src.routers.auth import _request_hostname, custom_domain_org_id
-
-        await _custom_domain(db, org.id)
-        assert _request_hostname(_request()) is None
-        with patch("src.routers.auth.get_sttihub_config", return_value=_config()):
-            assert await custom_domain_org_id(_request({"origin": "https://Academy.example.com"}), db) == org.id
-            assert await custom_domain_org_id(_request({"origin": "https://other.example.com"}), db) is None
-            assert await custom_domain_org_id(_request({"origin": "https://org.sttihub.test"}), db) is None
-            assert await custom_domain_org_id(_request({"origin": "http://localhost:3000"}), db) is None
-            assert await custom_domain_org_id(_request(), db) is None
-        with patch("src.routers.auth.get_sttihub_config", return_value=_config("single")):
-            assert await custom_domain_org_id(_request({"origin": "https://academy.example.com"}), db) is None
-
-    async def test_proxied_sign_in_uses_the_client_host(self, db, org):
-        from src.routers.auth import _request_hostname, custom_domain_org_id
-
-        await _custom_domain(db, org.id)
-        proxied = _request({"host": "api.internal:9000", "x-sttihub-client-host": "academy.example.com"})
-        with patch("src.routers.auth.get_sttihub_config", return_value=_config()):
-            assert await custom_domain_org_id(proxied, db) == org.id
-        # The cookie-scope resolver keeps ignoring it.
-        assert _request_hostname(proxied) == "api.internal"
-
-    async def test_unproven_claim_does_not_bind(self, db, org):
-        from src.routers.auth import custom_domain_org_id
-
-        await _custom_domain(db, org.id, "pending.example.com", status="pending")
-        await _custom_domain(db, org.id, "live.example.com", status="active")
-        with patch("src.routers.auth.get_sttihub_config", return_value=_config()):
-            assert await custom_domain_org_id(_request({"origin": "https://pending.example.com"}), db) is None
-            assert await custom_domain_org_id(_request({"origin": "https://live.example.com"}), db) == org.id
-
-    async def test_cookie_domain_without_headers_is_shared(self):
-        from src.routers.auth import get_cookie_domain_for_request
-
-        with patch("src.routers.auth.get_sttihub_config", return_value=_config()):
-            assert get_cookie_domain_for_request(_request()) == ".sttihub.test"
-
-    async def test_bind_session(self, db, org, other_org, regular_user):
-        from src.routers.auth import _bind_session_to_custom_domain
-
-        await _custom_domain(db, org.id)
-        custom = _request({"origin": "https://academy.example.com"})
-        with patch("src.routers.auth.get_sttihub_config", return_value=_config()):
-            assert await _bind_session_to_custom_domain(
-                _request({"origin": "https://org.sttihub.test"}), db, regular_user.id, other_org.id, "password"
-            ) == (other_org.id, False)
-            assert await _bind_session_to_custom_domain(
-                custom, db, regular_user.id, org.id, "password"
-            ) == (org.id, True)
-            with patch(
-                "src.services.orgs.auth_policy.enforce_login_auth_method", new_callable=AsyncMock
-            ) as enforce:
-                assert await _bind_session_to_custom_domain(
-                    custom, db, regular_user.id, None, "password"
-                ) == (org.id, True)
-            enforce.assert_awaited_once_with(db, org.id, "password")
-
-            await _set_backoffice(db, regular_user.id)
-            with pytest.raises(HTTPException) as exc:
-                await _bind_session_to_custom_domain(custom, db, regular_user.id, org.id, "password")
-        assert exc.value.detail["code"] == "PLATFORM_SIGN_IN_REQUIRED"
-
 
 @pytest.fixture
 def auth_app(db):
@@ -557,77 +366,13 @@ async def _post(app, path, **kwargs):
 ORIGIN = {"origin": "https://academy.example.com"}
 
 
-class TestCustomDomainSignIn:
-    async def test_password_login_binds_session_and_refuses_backoffice(
-        self, auth_app, db, org, other_org, regular_user
-    ):
-        await _custom_domain(db, org.id)
-        user = (await db.execute(select(User).where(User.id == regular_user.id))).scalars().first()
-        with patch("src.routers.auth.get_sttihub_config", return_value=_config()), patch(
-            "src.routers.auth.check_login_rate_limit", return_value=(True, None)
-        ), patch("src.routers.auth.authenticate_user", new_callable=AsyncMock, return_value=user), patch(
-            "src.routers.auth.get_deployment_mode", return_value="oss"
-        ), patch("src.routers.auth.record_audit_event", new_callable=AsyncMock):
-            ok = await _post(
-                auth_app, "/api/v1/auth/login", headers=ORIGIN,
-                data={"username": user.email, "password": "pw", "org_slug": other_org.slug},
-            )
-            await _set_backoffice(db, regular_user.id)
-            refused = await _post(
-                auth_app, "/api/v1/auth/login", headers=ORIGIN,
-                data={"username": user.email, "password": "pw"},
-            )
-        assert ok.status_code == 200
-        claims = _claims(ok.json()["tokens"]["access_token"])
-        assert claims[SORG_CLAIM] == org.id and claims[CUSTOM_DOMAIN_CLAIM] is True
-        assert refused.status_code == 403
-        assert refused.json()["detail"]["code"] == "PLATFORM_SIGN_IN_REQUIRED"
-
-    async def test_google_and_magic_link_bind_session(self, auth_app, db, org, regular_user):
-        await _custom_domain(db, org.id)
-        user_read = UserRead.model_validate(
-            (await db.execute(select(User).where(User.id == regular_user.id))).scalars().first()
-        )
-        with patch("src.routers.auth.get_sttihub_config", return_value=_config()), patch(
-            "src.routers.auth.signWithGoogle", new_callable=AsyncMock, return_value=user_read
-        ), patch(
-            "src.services.auth.magic_login.consume_magic_login_token",
-            new_callable=AsyncMock, return_value=(regular_user.email, org.id),
-        ), patch("src.routers.auth.update_login_info", new_callable=AsyncMock):
-            google = await _post(
-                auth_app, "/api/v1/auth/oauth", headers=ORIGIN,
-                json={"email": regular_user.email, "provider": "google", "access_token": "t"},
-            )
-            magic = await _post(
-                auth_app, "/api/v1/auth/magic-link/verify", headers=ORIGIN, json={"token": "x"},
-            )
-        for response in (google, magic):
-            assert response.status_code == 200, response.text
-            claims = _claims(response.json()["tokens"]["access_token"])
-            assert claims[SORG_CLAIM] == org.id and claims[CUSTOM_DOMAIN_CLAIM] is True
-
-    async def test_mfa_completion_keeps_binding(self, auth_app, db, org, regular_user):
-        from src.services.auth.session import create_mfa_pending_token
-
-        pending = create_mfa_pending_token(regular_user.email, AUTH_METHOD_PASSWORD, org.id, True)
-        with patch("src.routers.mfa.check_rate_limit", return_value=(True, 0, None)):
-            response = await _post(
-                auth_app, "/api/v1/auth/login/mfa", json={"mfa_token": pending, "code": "123456"},
-            )
-        assert response.status_code == 200, response.text
-        assert _claims(response.json()["tokens"]["access_token"])[CUSTOM_DOMAIN_CLAIM] is True
-
-
-# -- 4. 2FA changes rotate every session ---------------------------------------------
-
-
 class TestMfaRotatesSessions:
     def test_rotation_revokes_all_and_reissues_with_same_provenance(self):
         from src.routers.mfa import _rotate_sessions
 
         old = create_access_token({
             "sub": "a@test.com", "purpose": "session",
-            **session_claims("password", 4, custom_domain=True),
+            **session_claims("password", 4),
         })
         response = Response()
         with patch("src.routers.mfa.revoke_user_sessions_before") as revoke:
@@ -638,7 +383,6 @@ class TestMfaRotatesSessions:
         revoke.assert_called_once_with(9)
         claims = _claims(tokens["access_token"])
         assert claims["amr"] == "password" and claims[SORG_CLAIM] == 4
-        assert claims[CUSTOM_DOMAIN_CLAIM] is True
         assert _claims(tokens["refresh_token"])["type"] == "refresh"
         assert "LH_access=" in response.headers.get("set-cookie", "")
 
@@ -692,7 +436,7 @@ class TestVerifyEmailSignInGates:
         with patch("src.routers.auth.check_email_verification_rate_limit", return_value=(True, 0)), patch(
             "src.routers.auth.verify_email_token", new_callable=AsyncMock,
             return_value=(user_row, "Email verified"),
-        ), patch("src.routers.auth.get_sttihub_config", return_value=_config()):
+        ):
             return await _post(
                 auth_app, "/api/v1/auth/verify-email", headers=headers or {},
                 json={"token": "t", "user_uuid": user_row.user_uuid, "org_uuid": "org_test"},
@@ -718,14 +462,6 @@ class TestVerifyEmailSignInGates:
         ):
             response = await self._verify(auth_app, db, row)
         assert response.json() == {"message": "Email verified"}
-
-    async def test_backoffice_on_custom_domain_is_not_signed_in(self, auth_app, db, org, regular_user):
-        await _custom_domain(db, org.id)
-        await _set_backoffice(db, regular_user.id)
-        row = (await db.execute(select(User).where(User.id == regular_user.id))).scalars().first()
-        response = await self._verify(auth_app, db, row, headers=ORIGIN)
-        assert response.json() == {"message": "Email verified"}
-
 
 # -- 6. Demo guard on the org security policy -------------------------------------
 
@@ -789,5 +525,3 @@ class TestSessionOrgEmail:
 
 
 # -- 9. SSO links on a Google claim ------------------------------------------------------
-
-

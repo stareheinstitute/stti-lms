@@ -9,7 +9,6 @@ from src.services.email.branding import (
     normalize_brand_color,
     resolve_org_brand_color,
     resolve_org_email_branding,
-    resolve_org_powered_by,
 )
 
 
@@ -64,51 +63,6 @@ class TestResolveOrgBrandColor:
         assert resolve_org_brand_color(cfg) is None
 
 
-class TestResolveOrgPoweredBy:
-    def test_defaults_to_shown(self):
-        for mode in ("oss", "ee", "saas"):
-            with patch("src.core.deployment_mode.get_deployment_mode", return_value=mode):
-                assert resolve_org_powered_by(None) is True, mode
-                assert resolve_org_powered_by(_config({})) is True, mode
-                assert resolve_org_powered_by(_config({"customization": {"general": {}}})) is True, mode
-
-    def test_org_can_turn_it_off_on_a_paid_plan(self):
-        cfg = _config({"plan": "pro", "customization": {"general": {"watermark": False}}})
-        with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
-            assert resolve_org_powered_by(cfg) is False
-
-    def test_v1_watermark_flag_is_honored(self):
-        cfg = _config({"cloud": {"plan": "standard"}, "general": {"watermark": False}})
-        with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
-            assert resolve_org_powered_by(cfg) is False
-
-    def test_saas_free_plan_always_shows_it(self):
-        # Same rule as the site watermark: the write path refuses `false` for
-        # free orgs, but a downgrade can leave a stale `false` behind.
-        for cfg in (
-            _config({"plan": "free", "customization": {"general": {"watermark": False}}}),
-            _config({"cloud": {"plan": "free"}, "general": {"watermark": False}}),
-            _config({"customization": {"general": {"watermark": False}}}),  # no plan = free
-        ):
-            with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
-                assert resolve_org_powered_by(cfg) is True
-
-    def test_open_source_edition_always_shows_it(self):
-        # Attribution is part of the OSS deal: no stored flag or plan turns it off.
-        for cfg in (
-            _config({"plan": "pro", "customization": {"general": {"watermark": False}}}),
-            _config({"cloud": {"plan": "enterprise"}, "general": {"watermark": False}}),
-            _config({"customization": {"general": {"watermark": False}}}),
-        ):
-            with patch("src.core.deployment_mode.get_deployment_mode", return_value="oss"):
-                assert resolve_org_powered_by(cfg) is True
-
-    def test_enterprise_licence_can_turn_it_off(self):
-        cfg = _config({"plan": "free", "customization": {"general": {"watermark": False}}})
-        with patch("src.core.deployment_mode.get_deployment_mode", return_value="ee"):
-            assert resolve_org_powered_by(cfg) is False
-
-
 class TestResolveOrgEmailBranding:
     def _org(self, **overrides):
         data = dict(name="Acme & Co", org_uuid="org_uuid", logo_image="logo.png")
@@ -129,7 +83,7 @@ class TestResolveOrgEmailBranding:
         })
         with patch(
             "src.services.email.utils.get_media_base_url", return_value="https://api.test"
-        ), patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
+        ):
             branding = resolve_org_email_branding(self._org(), cfg, request=None)
 
         assert branding == OrgEmailBranding(
@@ -138,7 +92,7 @@ class TestResolveOrgEmailBranding:
             sender_name="Acme Academy",
             logo_url="https://api.test/content/orgs/org_uuid/logos/logo.png",
             brand_color="#ff5500",
-            powered_by=False,
+            powered_by=True,
         )
 
     def test_square_logo_wins_over_the_wide_logo(self):

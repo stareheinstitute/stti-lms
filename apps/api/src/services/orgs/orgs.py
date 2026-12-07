@@ -35,7 +35,6 @@ from fastapi import HTTPException, UploadFile, status, Request
 
 from src.services.orgs.uploads import upload_org_logo, upload_org_preview, upload_org_thumbnail, upload_org_landing_content, upload_org_auth_background, upload_org_og_image, upload_org_favicon, upload_org_square_logo
 from src.db.organization_config import AuthBrandingConfig, SeoOrgConfig
-from src.core.deployment_mode import is_multi_org_allowed
 from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.orgs.name_check import reject_throwaway_org_name
 
@@ -227,20 +226,22 @@ async def _try_send_org_created(request: Request, org, current_user, db_session)
         logging.exception("send_org_created_email failed")
 
 
+async def _refuse_second_organization(db_session: AsyncSession) -> None:
+    """This app serves one institute."""
+    if (await db_session.execute(select(Organization).limit(1))).scalars().first() is not None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This installation serves one organization.",
+        )
+
+
 async def create_org(
     request: Request,
     org_object: OrganizationCreate,
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,
 ):
-    # Only SaaS allows more than one organization (removed in plan step 00.04).
-    if not is_multi_org_allowed():
-        existing_org = (await db_session.execute(select(Organization).limit(1))).scalars().first()
-        if existing_org is not None:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Multi-organization mode requires Enterprise Edition",
-            )
+    await _refuse_second_organization(db_session)
 
     org_object.slug = normalize_org_slug(org_object.slug)
     statement = select(Organization).where(Organization.slug == org_object.slug)
@@ -330,14 +331,7 @@ async def create_org_with_config(
     db_session: AsyncSession,
     submitted_config: dict | OrganizationConfigBase,
 ):
-    # Only SaaS allows more than one organization (removed in plan step 00.04).
-    if not is_multi_org_allowed():
-        existing_org = (await db_session.execute(select(Organization).limit(1))).scalars().first()
-        if existing_org is not None:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Multi-organization mode requires Enterprise Edition",
-            )
+    await _refuse_second_organization(db_session)
 
     org_object.slug = normalize_org_slug(org_object.slug)
     statement = select(Organization).where(Organization.slug == org_object.slug)

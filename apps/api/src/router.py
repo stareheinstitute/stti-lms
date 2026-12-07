@@ -24,7 +24,6 @@ from src.routers import webhooks
 from src.routers.integrations import zapier as zapier_integration
 from src.routers.ai import ai, magicblocks, courseplanning, rag, images, quiz, assignment_gen, scenario, audio
 from src.routers.orgs import ai_credits
-from src.routers.orgs import custom_domains
 from src.routers.orgs import member_panel as member_panel_router
 from src.routers.orgs import invitations as invitations_router
 from src.routers.courses import chapters, courses, assignments, certifications
@@ -44,7 +43,6 @@ from src.routers import learner_notes as learner_notes_router_module
 from src.routers.courses import translations as course_translations_router_module
 from src.routers.podcasts import podcasts as podcasts_router_module
 from src.routers.podcasts import episodes as episodes_router_module
-from src.core.deployment_mode import get_deployment_mode
 from src.services.dev.dev import isDevModeEnabledOrRaise
 from src.routers.utils import router as utils_router
 from src.security.auth import get_current_user
@@ -162,30 +160,12 @@ v1_router.include_router(
     prefix="/integrations/zapier",
     tags=["integrations", "zapier"],
 )
-v1_router.include_router(
-    custom_domains.router,
-    prefix="/orgs",
-    tags=["custom-domains"],
-    dependencies=[Depends(require_authenticated_user)]
-)
-# Public domain resolution endpoint (no auth required)
-v1_router.include_router(
-    custom_domains.public_router,
-    prefix="/orgs",
-    tags=["custom-domains"],
-)
 # Email delivery feedback from the provider (protected by a shared secret).
 # Bounces and complaints have to reach us or a dead address is mailed forever.
 v1_router.include_router(
     email_delivery.internal_router,
     prefix="/internal/emails",
     tags=["emails-internal"],
-)
-# Internal domain listing endpoint (protected by internal key)
-v1_router.include_router(
-    custom_domains.internal_router,
-    prefix="/internal",
-    tags=["custom-domains-internal"],
 )
 v1_router.include_router(
     blocks.router,

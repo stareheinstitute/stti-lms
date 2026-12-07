@@ -24,7 +24,6 @@ from fastapi import HTTPException, Request, UploadFile
 from sqlmodel import select
 
 from src.db.courses.certifications import CertificateUser, Certifications
-from src.db.custom_domains import CustomDomain, CustomDomainCreate
 from src.db.folders.folder_content import FolderContent
 from src.db.folders.folders import Folder
 from src.db.media.media import Media, MediaCreate, MediaTypeEnum
@@ -512,97 +511,6 @@ class _Txt:
 
     def __str__(self):
         return f'"{self.value}"'
-
-
-class TestCustomDomainTokens:
-    @pytest.mark.asyncio
-    async def test_tokens_only_for_domain_managers(self, db, org, admin_user, regular_user):
-        from src.services.orgs.custom_domains import (
-            get_custom_domain,
-            get_domain_verification_info,
-            list_custom_domains,
-        )
-
-        db.add(_domain_row(org.id, "learn.example.com"))
-        await db.commit()
-
-        listed = await list_custom_domains(_req(), db, org.id, regular_user)
-        assert [d.verification_token for d in listed] == [""]
-        single = await get_custom_domain(_req(), db, org.id, "domain_learn.example.com", regular_user)
-        assert single.verification_token == ""
-        with pytest.raises(HTTPException) as exc:
-            await get_domain_verification_info(_req(), db, org.id, "domain_learn.example.com", regular_user)
-        assert exc.value.status_code == 403
-
-        listed = await list_custom_domains(_req(), db, org.id, admin_user)
-        assert [d.verification_token for d in listed] == ["secret-token"]
-        single = await get_custom_domain(_req(), db, org.id, "domain_learn.example.com", admin_user)
-        assert single.verification_token == "secret-token"
-        info = await get_domain_verification_info(_req(), db, org.id, "domain_learn.example.com", admin_user)
-        assert info.txt_record_value == "sttihub-verify=secret-token"
-
-
-class TestCustomDomainTakeover:
-    @pytest.fixture
-    async def other_admin(self, db, org, other_org, admin_role):
-        return await _user(db, other_org, 50, admin_role.id)
-
-    async def _add(self, db, other_org, user, domain):
-        from src.services.orgs.custom_domains import add_custom_domain
-
-        return await add_custom_domain(_req(), db, CustomDomainCreate(domain=domain), other_org.id, user)
-
-    @pytest.mark.asyncio
-    async def test_fresh_unverified_claim_needs_dns_proof(self, db, org, other_org, other_admin):
-        from src.services.orgs import custom_domains as cd
-
-        db.add(_domain_row(org.id, "squat.example.com"))
-        await db.commit()
-        token = cd.takeover_verification_token("squat.example.com", other_org.id)
-
-        with patch("dns.resolver.resolve", return_value=[_Txt("sttihub-verify=someone-else")]):
-            with pytest.raises(HTTPException) as exc:
-                await self._add(db, other_org, other_admin, "squat.example.com")
-        assert exc.value.status_code == 409
-        assert f"sttihub-verify={token}" in exc.value.detail
-        assert "_sttihub-verification.squat.example.com" in exc.value.detail
-
-        with patch("dns.resolver.resolve", return_value=[_Txt(f"sttihub-verify={token}")]) as resolve:
-            result = await self._add(db, other_org, other_admin, "squat.example.com")
-        resolve.assert_called_once_with("_sttihub-verification.squat.example.com", "TXT")
-        assert result.org_id == other_org.id
-        assert result.status == "verified" and result.verified_at
-        rows = (await db.execute(select(CustomDomain).where(CustomDomain.domain == "squat.example.com"))).scalars().all()
-        assert [r.org_id for r in rows] == [other_org.id]
-
-    @pytest.mark.asyncio
-    async def test_verified_claims_stay_protected(self, db, org, other_org, other_admin):
-        db.add(_domain_row(org.id, "owned.example.com", status="verified", verified_at=_now()))
-        await db.commit()
-        with patch("dns.resolver.resolve") as resolve:
-            with pytest.raises(HTTPException) as exc:
-                await self._add(db, other_org, other_admin, "owned.example.com")
-        assert exc.value.status_code == 409
-        assert exc.value.detail == "This domain is already registered"
-        resolve.assert_not_called()
-
-    @pytest.mark.asyncio
-    async def test_stale_claim_still_released_without_dns(self, db, org, other_org, other_admin):
-        db.add(_domain_row(org.id, "old.example.com", created="2000-01-01T00:00:00"))
-        await db.commit()
-        result = await self._add(db, other_org, other_admin, "old.example.com")
-        assert result.status == "pending"
-
-    def test_txt_lookup_failure_is_not_proof(self):
-        from src.services.orgs.custom_domains import _txt_record_present
-
-        with patch("dns.resolver.resolve", side_effect=RuntimeError("timeout")):
-            assert not _txt_record_present("x.example.com", "t")
-
-    def test_takeover_token_is_bound_to_the_org(self):
-        from src.services.orgs.custom_domains import takeover_verification_token
-
-        assert takeover_verification_token("x.example.com", 1) != takeover_verification_token("x.example.com", 2)
 
 
 # ---------------------------------------------------------------------------

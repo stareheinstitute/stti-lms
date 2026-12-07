@@ -357,43 +357,41 @@ class TestCreateAndUpdateUser:
     async def test_create_user_and_update_flows(
         self, mock_request, db, admin_user, org, act_as_backoffice
     ):
-        with patch(
-            "src.services.users.users.validate_password_complexity",
-            return_value=Mock(is_valid=True),
-        ), \
-             patch(
-            "src.services.users.users.check_feature_enabled"
-        ), \
-             patch(
-            "src.services.users.users.track",
-            new_callable=AsyncMock,
-        ) as mock_track, \
-             patch(
-            "src.services.users.users.dispatch_webhooks",
-            new_callable=AsyncMock,
-        ), \
-             patch(
-            "src.services.users.users.send_account_creation_email"
-        ), \
-             patch(
-            "src.services.users.email_verification.send_verification_email",
-            new_callable=AsyncMock,
-        ), \
-             patch(
-            "src.services.users.users.get_deployment_mode",
-            return_value="oss",
-        ), \
-             patch(
-            "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
-            new_callable=AsyncMock,
-        ), \
-             patch(
-            "src.services.users.users._require_reauth_for_email_change",
-            new_callable=AsyncMock,
-        ), \
-             patch(
-            "src.services.users.users._after_email_change",
-            new_callable=AsyncMock,
+        with (
+            patch(
+                "src.services.users.users.validate_password_complexity",
+                return_value=Mock(is_valid=True),
+            ),
+            patch(
+                "src.services.users.users.check_feature_enabled"
+            ),
+            patch(
+                "src.services.users.users.track",
+                new_callable=AsyncMock,
+            ) as mock_track,
+            patch(
+                "src.services.users.users.dispatch_webhooks",
+                new_callable=AsyncMock,
+            ),
+            patch(
+                "src.services.users.users.send_account_creation_email"
+            ),
+            patch(
+                "src.services.users.email_verification.send_verification_email",
+                new_callable=AsyncMock,
+            ),
+            patch(
+                "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
+                new_callable=AsyncMock,
+            ),
+            patch(
+                "src.services.users.users._require_reauth_for_email_change",
+                new_callable=AsyncMock,
+            ),
+            patch(
+                "src.services.users.users._after_email_change",
+                new_callable=AsyncMock,
+            ),
         ):
             created = await create_user(
                 mock_request,
@@ -439,33 +437,31 @@ class TestCreateAndUpdateUser:
     async def test_create_user_branch_modes_and_duplicate_guards(
         self, mock_request, db, admin_user, org
     ):
-        with patch(
-            "src.services.users.users.validate_password_complexity",
-            return_value=Mock(is_valid=True),
-        ), \
-             patch("src.services.users.users.check_feature_enabled"), \
-             patch(
-            "src.services.users.users.track",
-            new_callable=AsyncMock,
-        ), \
-             patch(
-            "src.services.users.users.dispatch_webhooks",
-            new_callable=AsyncMock,
-        ), \
-             patch(
-            "src.services.users.email_verification.send_verification_email",
-            new_callable=AsyncMock,
-        ) as mock_verification_email, \
-             patch(
-            "src.services.users.users.send_account_creation_email"
-        ) as mock_account_email, \
-             patch(
-            "src.services.users.users.get_deployment_mode",
-            return_value="saas",
-        ), \
-             patch(
-            "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
-            new_callable=AsyncMock,
+        with (
+            patch(
+                "src.services.users.users.validate_password_complexity",
+                return_value=Mock(is_valid=True),
+            ),
+            patch("src.services.users.users.check_feature_enabled"),
+            patch(
+                "src.services.users.users.track",
+                new_callable=AsyncMock,
+            ),
+            patch(
+                "src.services.users.users.dispatch_webhooks",
+                new_callable=AsyncMock,
+            ),
+            patch(
+                "src.services.users.email_verification.send_verification_email",
+                new_callable=AsyncMock,
+            ) as mock_verification_email,
+            patch(
+                "src.services.users.users.send_account_creation_email"
+            ) as mock_account_email,
+            patch(
+                "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
+                new_callable=AsyncMock,
+            ),
         ):
             created = await create_user(
                 mock_request,
@@ -503,41 +499,39 @@ class TestCreateAndUpdateUser:
                     org.id,
                 )
 
-        assert created.email_verified is False
+        assert created.email_verified is True
         assert created.signup_method == "email"
         assert oauth_created.email_verified is True
         assert oauth_created.signup_method == "google"
-        assert mock_verification_email.await_count == 1
+        mock_verification_email.assert_not_awaited()
         mock_account_email.assert_called_once()
         assert username_exc.value.status_code == 400
         assert email_exc.value.status_code == 400
 
     @pytest.mark.asyncio
     async def test_create_user_missing_org(self, mock_request, db, admin_user):
-        with patch(
-            "src.services.users.users.validate_password_complexity",
-            return_value=Mock(is_valid=True),
-        ), \
-             patch("src.services.users.users.check_feature_enabled"), \
-             patch(
-            "src.services.users.users.track",
-            new_callable=AsyncMock,
-        ), \
-             patch(
-            "src.services.users.users.dispatch_webhooks",
-            new_callable=AsyncMock,
-        ), \
-             patch(
-            "src.services.users.email_verification.send_verification_email",
-            new_callable=AsyncMock,
-        ), \
-             patch(
-            "src.services.users.users.get_deployment_mode",
-            return_value="saas",
-        ), \
-             patch(
-            "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
-            new_callable=AsyncMock,
+        with (
+            patch(
+                "src.services.users.users.validate_password_complexity",
+                return_value=Mock(is_valid=True),
+            ),
+            patch("src.services.users.users.check_feature_enabled"),
+            patch(
+                "src.services.users.users.track",
+                new_callable=AsyncMock,
+            ),
+            patch(
+                "src.services.users.users.dispatch_webhooks",
+                new_callable=AsyncMock,
+            ),
+            patch(
+                "src.services.users.email_verification.send_verification_email",
+                new_callable=AsyncMock,
+            ),
+            patch(
+                "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
+                new_callable=AsyncMock,
+            ),
         ):
             with pytest.raises(HTTPException) as exc_info:
                 await create_user(
@@ -554,17 +548,18 @@ class TestCreateAndUpdateUser:
     async def test_create_user_without_org_and_duplicate_guards(
         self, mock_request, db, admin_user
     ):
-        with patch(
-            "src.services.users.users.validate_password_complexity",
-            return_value=Mock(is_valid=True),
-        ), patch(
-            "src.services.users.users.send_account_creation_email"
-        ), patch(
-            "src.services.users.users.get_deployment_mode",
-            return_value="oss",
-        ), patch(
-            "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
-            new_callable=AsyncMock,
+        with (
+            patch(
+                "src.services.users.users.validate_password_complexity",
+                return_value=Mock(is_valid=True),
+            ),
+            patch(
+                "src.services.users.users.send_account_creation_email"
+            ),
+            patch(
+                "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
+                new_callable=AsyncMock,
+            ),
         ):
             created = await create_user_without_org(
                 mock_request,
@@ -737,20 +732,22 @@ class TestUserPasswordAvatarSession:
     async def test_create_user_without_org_branch_modes_and_duplicate_email(
         self, mock_request, db, admin_user
     ):
-        with patch(
-            "src.services.users.users.validate_password_complexity",
-            return_value=Mock(is_valid=True),
-        ), patch(
-            "src.services.users.email_verification.send_verification_email",
-            new_callable=AsyncMock,
-        ) as mock_verification_email, patch(
-            "src.services.users.users.send_account_creation_email"
-        ) as mock_account_email, patch(
-            "src.services.users.users.get_deployment_mode",
-            return_value="saas",
-        ), patch(
-            "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
-            new_callable=AsyncMock,
+        with (
+            patch(
+                "src.services.users.users.validate_password_complexity",
+                return_value=Mock(is_valid=True),
+            ),
+            patch(
+                "src.services.users.email_verification.send_verification_email",
+                new_callable=AsyncMock,
+            ) as mock_verification_email,
+            patch(
+                "src.services.users.users.send_account_creation_email"
+            ) as mock_account_email,
+            patch(
+                "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
+                new_callable=AsyncMock,
+            ),
         ):
             created = await create_user_without_org(
                 mock_request,
@@ -776,14 +773,14 @@ class TestUserPasswordAvatarSession:
                     _user_create("platform-email-dup", "platform-user@test.com"),
                 )
 
-        assert created.email_verified is False
+        assert created.email_verified is True
         assert oauth_created.email_verified is True
-        assert mock_verification_email.await_count == 1
-        mock_account_email.assert_called_once()
+        mock_verification_email.assert_not_awaited()
+        assert mock_account_email.call_count == 2
         assert dup_email_exc.value.status_code == 400
 
     @pytest.mark.asyncio
-    async def test_create_user_without_org_weak_password_and_email_failure(
+    async def test_create_user_without_org_weak_password(
         self, mock_request, db, admin_user
     ):
         weak_validation = Mock(
@@ -809,18 +806,19 @@ class TestUserPasswordAvatarSession:
                 )
         assert weak_exc.value.status_code == 400
 
-        with patch(
-            "src.services.users.users.validate_password_complexity",
-            return_value=Mock(is_valid=True),
-        ), patch(
-            "src.services.users.email_verification.send_verification_email",
-            new_callable=AsyncMock,
-        ) as mock_send, patch(
-            "src.services.users.users.get_deployment_mode",
-            return_value="saas",
-        ), patch(
-            "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
-            new_callable=AsyncMock,
+        with (
+            patch(
+                "src.services.users.users.validate_password_complexity",
+                return_value=Mock(is_valid=True),
+            ),
+            patch(
+                "src.services.users.email_verification.send_verification_email",
+                new_callable=AsyncMock,
+            ) as mock_send,
+            patch(
+                "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
+                new_callable=AsyncMock,
+            ),
         ):
             created = await create_user_without_org(
                 mock_request,
@@ -829,32 +827,8 @@ class TestUserPasswordAvatarSession:
                 _user_create("weak-platform-ok", "weak-platform-ok@test.com"),
             )
 
-        assert created.email_verified is False
-        mock_send.assert_awaited_once()
-
-        # Surface that send-email failures are intentionally not swallowed;
-        # callers may need to react (e.g., roll back analytics, notify ops).
-        with patch(
-            "src.services.users.users.validate_password_complexity",
-            return_value=Mock(is_valid=True),
-        ), patch(
-            "src.services.users.email_verification.send_verification_email",
-            new_callable=AsyncMock,
-            side_effect=Exception("boom"),
-        ), patch(
-            "src.services.users.users.get_deployment_mode",
-            return_value="saas",
-        ), patch(
-            "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
-            new_callable=AsyncMock,
-        ):
-            with pytest.raises(Exception, match="boom"):
-                await create_user_without_org(
-                    mock_request,
-                    db,
-                    admin_user,
-                    _user_create("weak-platform-fail", "weak-platform-fail@test.com"),
-                )
+        assert created.email_verified is True
+        mock_send.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_create_user_with_invite_success_and_redis_update(

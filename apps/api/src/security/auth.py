@@ -31,7 +31,6 @@ from src.security.session_context import (
     AMR_CLAIM,
     AUTH_METHOD_API_TOKEN,
     AUTH_METHOD_EMBED,
-    CUSTOM_DOMAIN_CLAIM,
     LEGACY_GRACE_CLAIM,
     SORG_CLAIM,
     SessionProvenance,
@@ -39,7 +38,7 @@ from src.security.session_context import (
 )
 
 
-def _publish_session_provenance(amr, org_id, legacy_grace_expires=None, custom_domain=False) -> None:
+def _publish_session_provenance(amr, org_id, legacy_grace_expires=None) -> None:
     """Store the current request's session provenance for the org-policy gates.
 
     Coerces ``sorg`` to int defensively (JWT numbers survive as int, but a
@@ -59,7 +58,6 @@ def _publish_session_provenance(amr, org_id, legacy_grace_expires=None, custom_d
             amr=amr,
             org_id=parsed_org,
             legacy_grace_expires=parsed_grace,
-            custom_domain=custom_domain is True,
         )
     )
 
@@ -98,7 +96,6 @@ JWT_SECRET_KEY = SECRET_KEY
 JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=8)
 JWT_COOKIE_SAMESITE = "lax"
 JWT_COOKIE_SECURE = True
-JWT_COOKIE_DOMAIN = get_sttihub_config().hosting_config.cookie_config.domain
 JWT_COOKIE_NAME = "LH_access"
 
 
@@ -686,14 +683,13 @@ async def _resolve_current_user(
     # cleanliness") or every backoffice token will silently fall through
     # to org-token validation and fail.
     if auth_lower.startswith("bearer lh_sa_"):
-        # Backoffice tokens are an Enterprise Edition credential. On an OSS
-        # deployment they can only exist through a lapsed license or a direct
-        # DB insert, so refuse before touching the database. This matters
-        # because BackofficeAPITokenUser is not an APITokenUser subclass and
+        # The backoffice console is closed, so such a token can only exist
+        # through a direct DB insert; refuse before touching the database.
+        # This matters because BackofficeAPITokenUser is not an APITokenUser subclass and
         # therefore passes the api-token rejection on core routers.
-        from src.security.backoffice import ensure_ee_backoffice_surface
+        from src.security.backoffice import refuse_backoffice_console
 
-        ensure_ee_backoffice_surface()
+        refuse_backoffice_console()
         token = auth_header[7:].strip()  # strip "Bearer "
         sa_user = await validate_backoffice_api_token(token, db_session)
         if sa_user:
@@ -846,7 +842,6 @@ async def _resolve_current_user(
             payload.get(AMR_CLAIM),
             payload.get(SORG_CLAIM),
             payload.get(LEGACY_GRACE_CLAIM),
-            payload.get(CUSTOM_DOMAIN_CLAIM),
         )
         _record_activity_from_request(request, public_user.id)
         return public_user

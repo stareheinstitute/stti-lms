@@ -15,7 +15,6 @@ import pytest
 from fastapi import HTTPException
 
 from src.db.api_tokens import APIToken
-from src.db.custom_domains import CustomDomain, CustomDomainCreate
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import OrganizationCreate, OrganizationUpdate
 from src.db.resource_authors import (
@@ -44,18 +43,6 @@ async def _org_config(db, org, plan="free"):
         config={"config_version": "2.0", "plan": plan, "admin_toggles": {}},
     ))
     await db.commit()
-
-
-def _saas():
-    """Patch both bindings of get_deployment_mode used by plan checks."""
-    from contextlib import ExitStack
-
-    stack = ExitStack()
-    stack.enter_context(patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"))
-    stack.enter_context(
-        patch("src.security.features_utils.plan_check.get_deployment_mode", return_value="saas")
-    )
-    return stack
 
 
 async def _outsider(db, user_id=9, username="outsider"):
@@ -125,32 +112,6 @@ class TestSensitiveOrgSettings:
             mock_request, org.id, maintainer_user.id, db, admin_user
         )
         assert result["detail"] == "User removed from org"
-
-    async def test_maintainer_cannot_manage_custom_domains(
-        self, db, org, admin_user, maintainer_user, mock_request
-    ):
-        from src.services.orgs.custom_domains import (
-            add_custom_domain,
-            delete_custom_domain,
-            verify_custom_domain,
-        )
-
-        db.add(CustomDomain(
-            domain_uuid="domain_1", domain="learn.example.com", org_id=org.id,
-            status="verified", creation_date=NOW, update_date=NOW,
-        ))
-        await db.commit()
-        for call in (
-            add_custom_domain(
-                mock_request, db, CustomDomainCreate(domain="new.example.com"),
-                org.id, maintainer_user,
-            ),
-            verify_custom_domain(mock_request, db, org.id, "domain_1", maintainer_user),
-            delete_custom_domain(mock_request, db, org.id, "domain_1", maintainer_user),
-        ):
-            with pytest.raises(HTTPException) as exc:
-                await call
-            assert exc.value.status_code == 403
 
     async def test_maintainer_cannot_create_webhook(
         self, db, org, admin_user, maintainer_user, mock_request
@@ -401,7 +362,7 @@ class TestSlugFormat:
     async def test_create_rejects_bad_slug(self, db, org, admin_user, mock_request, slug):
         from src.services.orgs.orgs import create_org
 
-        with patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True):
+        with patch("src.services.orgs.orgs._refuse_second_organization"):
             with pytest.raises(HTTPException) as exc:
                 await create_org(
                     mock_request, OrganizationCreate(name="N", slug=slug, email="a@b.com"),
@@ -445,12 +406,4 @@ class TestCsvAndKeys:
         monkeypatch.setenv("COLLAB_INTERNAL_KEY", "secret")
         with pytest.raises(HTTPException) as exc:
             await verify_collab_internal_key("é")
-        assert exc.value.status_code == 403
-
-    async def test_domains_internal_key_non_ascii(self, db, mock_request, monkeypatch):
-        from src.routers.orgs.custom_domains import api_list_all_verified_domains
-
-        monkeypatch.setenv("CLOUD_INTERNAL_KEY", "secret")
-        with pytest.raises(HTTPException) as exc:
-            await api_list_all_verified_domains(mock_request, x_internal_key="é", db_session=db)
         assert exc.value.status_code == 403

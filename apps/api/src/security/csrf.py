@@ -15,16 +15,13 @@ server-to-server call (Next.js route handlers, collab, cron, integrations).
 import hmac
 import logging
 import re
-import time
 from typing import Callable
-from urllib.parse import urlparse
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 from config.config import get_sttihub_config, shared_secret_from_env
 from src.core.middleware.cors import (
-    _host_from,
-    _single_tenancy_origin_regex,
+    configured_origin_regex,
     effective_allowed_regexp,
 )
 from src.security.auth import JWT_COOKIE_NAME, JWT_REFRESH_COOKIE_NAME
@@ -42,36 +39,9 @@ STATE_CHANGING_METHODS = {"POST", "PUT", "DELETE", "PATCH"}
 # (an LMS on the same site as STTI Hub) is not what lets them through.
 _LTI_LAUNCH_PATH = re.compile(r"^/api/v1/lti/[A-Za-z0-9_-]+/(login|launch)$")
 
-# Short-TTL cache for the verified-custom-domain origin check, so we don't hit the
-# DB on every mutation. Only consulted when the static allowlist/regex fails, so
-# platform/subdomain traffic never touches it; bounds attacker random-origin
-# lookups (negative results are cached too). Capped to avoid unbounded growth.
-_CUSTOM_DOMAIN_CACHE: dict[str, tuple[bool, float]] = {}
-_CUSTOM_DOMAIN_TTL_SECONDS = 60.0
-_CUSTOM_DOMAIN_CACHE_MAX = 2048
-
 # Cookies that authenticate a browser session. Only requests carrying one of
 # these can be forged cross-site with the victim's credentials.
 AUTH_COOKIE_NAMES = (JWT_COOKIE_NAME, JWT_REFRESH_COOKIE_NAME, IMPERSONATION_COOKIE)
-
-
-def _cors_origin_regex(config) -> str | None:
-    """The origin regex CORS admits with credentials, built from ``config``.
-
-    Mirrors ``get_cors_origin_regex`` so every origin the browser is allowed to
-    send credentialed requests from also passes CSRF (otherwise mounting this
-    middleware would break the platform's own subdomains when
-    STTIHUB_ALLOWED_REGEXP is unset).
-    """
-    tenancy = getattr(config.hosting_config, "tenancy", None)
-    if tenancy == "single":
-        return _single_tenancy_origin_regex(config)
-    if tenancy == "multi":
-        domain = config.hosting_config.domain
-        host = _host_from(domain) if isinstance(domain, str) else ""
-        if host:
-            return rf"^https?://(?:[a-z0-9-]+\.)*{re.escape(host)}(:\d+)?$"
-    return None
 
 
 def _matches_any_key(provided: str | None, env_names: tuple[str, ...]) -> bool:
@@ -106,10 +76,8 @@ class CSRFProtectionMiddleware(BaseHTTPMiddleware):
 
         # Compile the regexp for performance
         self.compiled_regexp = None
-        self.cors_regexp = None
-        cors_pattern = _cors_origin_regex(config)
-        if cors_pattern:
-            self.cors_regexp = re.compile(cors_pattern)
+        # Every origin CORS admits with credentials also passes here.
+        self.cors_regexp = re.compile(configured_origin_regex(config))
         if self.allowed_regexp:
             try:
                 self.compiled_regexp = re.compile(self.allowed_regexp)
@@ -155,7 +123,7 @@ class CSRFProtectionMiddleware(BaseHTTPMiddleware):
         if self.compiled_regexp and self.compiled_regexp.fullmatch(origin):
             return True
 
-        if self.cors_regexp and self.cors_regexp.fullmatch(origin):
+        if self.cors_regexp.fullmatch(origin):
             return True
 
         if self.development_mode:
@@ -180,52 +148,6 @@ class CSRFProtectionMiddleware(BaseHTTPMiddleware):
                 return self._is_origin_allowed(referer_origin)
 
         return False
-
-    async def _is_verified_custom_domain_origin(self, candidate_origin: str) -> bool:
-        """Allow an origin whose host is a VERIFIED org custom domain.
-
-        The static allowlist/regex only covers the platform domain, so browsers on
-        a custom domain (learn.acme.org) would otherwise fail CSRF on same-origin
-        mutations. We resolve the host against the custom_domains table (verified
-        only), short-cached. This does NOT weaken CSRF: browsers set the Origin
-        header themselves, so a cross-site request from attacker.com carries
-        Origin: attacker.com (rejected); only genuine custom-domain requests carry
-        the custom-domain Origin.
-        """
-        try:
-            host = (urlparse(candidate_origin).hostname or "").lower()
-        except Exception:
-            return False
-        if not host:
-            return False
-
-        now = time.monotonic()
-        cached = _CUSTOM_DOMAIN_CACHE.get(host)
-        if cached and cached[1] > now:
-            return cached[0]
-
-        allowed = False
-        try:
-            from sqlmodel import select
-            from src.db.custom_domains import CustomDomain
-            from src.core.events.database import _async_session_factory
-
-            async with _async_session_factory() as session:
-                row = (await session.execute(
-                    select(CustomDomain).where(
-                        CustomDomain.domain == host,
-                        CustomDomain.status == "verified",
-                    )
-                )).scalars().first()
-                allowed = row is not None
-        except Exception:
-            logger.exception("CSRF: custom-domain verification failed for host %s", host)
-            allowed = False
-
-        if len(_CUSTOM_DOMAIN_CACHE) >= _CUSTOM_DOMAIN_CACHE_MAX:
-            _CUSTOM_DOMAIN_CACHE.clear()
-        _CUSTOM_DOMAIN_CACHE[host] = (allowed, now + _CUSTOM_DOMAIN_TTL_SECONDS)
-        return allowed
 
     def _is_csrf_exempt(self, request: Request) -> bool:
         """Check if the request is exempt from CSRF validation.
@@ -306,13 +228,8 @@ class CSRFProtectionMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         # "null" (sandboxed iframes, data: URLs, some redirects) never matches
-        # the allowlist and has no host, so it is rejected below.
+        # the allowlist, so it is rejected below.
         if self._is_origin_allowed(candidate):
-            return await call_next(request)
-
-        # Fall back to a DB check for VERIFIED org custom domains (which the
-        # platform-domain-only config can't express). Slow path only, cached.
-        if await self._is_verified_custom_domain_origin(candidate):
             return await call_next(request)
 
         return self._reject()

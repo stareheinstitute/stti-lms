@@ -146,16 +146,12 @@ async def evaluate_org_auth(
         elif not await is_backoffice_staff_account(user_id, db_session):
             policy = await get_org_auth_policy(db_session, org_id)
             provenance = get_session_provenance() or SessionProvenance()
-            # A session signed in on an org's custom domain went through a host
-            # that org controls, so it is bound to that org even when the org
-            # leaves session sharing on: sharing lets sessions in, it never lets
-            # one org's session out into another org.
-            domain_bound = provenance.custom_domain and provenance.org_id is not None
-            # An LTI launch session is held to the org that registered the LMS
-            # the same way: an LMS that org runs must never sign anyone in to
-            # their other organizations. An embed session a host app minted
-            # with the org's API token is held to that org for the same reason.
-            domain_bound = domain_bound or (
+            # An LTI launch session is held to the org that registered the LMS,
+            # even when the org leaves session sharing on: an LMS that org runs
+            # must never sign anyone in to their other organizations. An embed
+            # session a host app minted with the org's API token is held to that
+            # org for the same reason.
+            org_bound = (
                 provenance.amr in ORG_HELD_AUTH_METHODS and provenance.org_id is not None
             )
 
@@ -165,7 +161,7 @@ async def evaluate_org_auth(
             if (
                 policy.method_restricted
                 or not policy.allow_central_session_sharing
-                or domain_bound
+                or org_bound
             ):
 
                 # Machine credentials carry their own org boundary
@@ -212,7 +208,7 @@ async def evaluate_org_auth(
                         "allowed_methods": sorted(allowed),
                     }
                 elif (
-                    (not policy.allow_central_session_sharing or domain_bound)
+                    (not policy.allow_central_session_sharing or org_bound)
                     and not cross_org_token
                     and provenance.org_id != org_id
                 ):
@@ -313,7 +309,7 @@ async def enforce_login_auth_method(
 
 async def viewer_for_org(db_session: AsyncSession, current_user: Any, org_id: int) -> Any:
     """``current_user``, or an anonymous viewer when the org's policy refuses
-    their session (e.g. one bound to another org's custom domain).
+    their session (e.g. one held to another org by an LMS launch).
 
     Listings and search shape their results instead of raising, so they read
     the org through this: a refused session sees what a visitor would."""

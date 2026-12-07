@@ -29,6 +29,8 @@ def _make_mock_config(
     config = MagicMock()
     config.hosting_config.allowed_origins = allowed_origins or []
     config.hosting_config.allowed_regexp = allowed_regexp or ""
+    config.hosting_config.domain = ""
+    config.hosting_config.frontend_domain = ""
     config.general_config.development_mode = development_mode
     return config
 
@@ -107,17 +109,26 @@ class TestCSRFOriginValidation:
             assert mw.is_allowed_origin("http://localhost:3000") is True
             assert mw.is_allowed_origin("http://127.0.0.1:8000") is True
 
-    def test_production_mode_no_localhost(self):
+    def test_production_mode_admits_only_localhost_and_configured_hosts(self):
+        # Same rule as CORS: localhost always passes (see the phase 00 debt list).
         with patch("src.security.csrf.get_sttihub_config", return_value=_make_mock_config(
             allowed_origins=[],
             development_mode=False
         )):
             from src.security.csrf import CSRFProtectionMiddleware
             mw = CSRFProtectionMiddleware(MagicMock())
-            assert mw.is_allowed_origin("http://localhost:3000") is False
+            assert mw.is_allowed_origin("http://localhost:3000") is True
+            assert mw.is_allowed_origin("https://elsewhere.example") is False
 
     def test_invalid_regex_is_logged_and_disabled(self):
-        with patch("src.security.csrf.re.compile", side_effect=re.error("bad regex")), patch(
+        compile_pattern = re.compile
+
+        def refuse_the_operators_pattern(pattern, *args):
+            if pattern == "[":
+                raise re.error("bad regex")
+            return compile_pattern(pattern, *args)
+
+        with patch("src.security.csrf.re.compile", side_effect=refuse_the_operators_pattern), patch(
             "src.security.csrf.logger.error"
         ) as mock_error, patch("src.security.csrf.get_sttihub_config", return_value=_make_mock_config(
             allowed_origins=[],
@@ -319,92 +330,3 @@ def _mock_session_factory(row):
     ctx.__aexit__ = AsyncMock(return_value=False)
     return MagicMock(return_value=ctx)
 
-
-class TestCSRFCustomDomain:
-    """The Origin allowlist is platform-domain only; verified org custom domains
-    are allowed via a cached DB lookup on the slow path."""
-
-    def test_verified_custom_domain_origin_allowed(self):
-        with patch("src.security.csrf.get_sttihub_config", return_value=_make_mock_config(
-            allowed_origins=["https://example.com"]
-        )):
-            from src.security.csrf import CSRFProtectionMiddleware, _CUSTOM_DOMAIN_CACHE
-            _CUSTOM_DOMAIN_CACHE.clear()
-            mw = CSRFProtectionMiddleware(MagicMock())
-            with patch("src.core.events.database._async_session_factory", _mock_session_factory(object())):
-                assert asyncio.run(mw._is_verified_custom_domain_origin("https://learn.acme.org")) is True
-                # Second call hits the cache (no factory needed).
-            assert asyncio.run(mw._is_verified_custom_domain_origin("https://learn.acme.org")) is True
-
-    def test_unverified_custom_domain_origin_denied(self):
-        with patch("src.security.csrf.get_sttihub_config", return_value=_make_mock_config(
-            allowed_origins=["https://example.com"]
-        )):
-            from src.security.csrf import CSRFProtectionMiddleware, _CUSTOM_DOMAIN_CACHE
-            _CUSTOM_DOMAIN_CACHE.clear()
-            mw = CSRFProtectionMiddleware(MagicMock())
-            with patch("src.core.events.database._async_session_factory", _mock_session_factory(None)):
-                assert asyncio.run(mw._is_verified_custom_domain_origin("https://attacker.com")) is False
-
-    def test_invalid_origin_has_no_host(self):
-        with patch("src.security.csrf.get_sttihub_config", return_value=_make_mock_config()):
-            from src.security.csrf import CSRFProtectionMiddleware
-            mw = CSRFProtectionMiddleware(MagicMock())
-            assert asyncio.run(mw._is_verified_custom_domain_origin("not-a-url")) is False
-
-    def test_urlparse_raises_is_denied(self):
-        # If URL parsing itself blows up, the origin is denied (fail-closed).
-        with patch("src.security.csrf.get_sttihub_config", return_value=_make_mock_config()):
-            from src.security.csrf import CSRFProtectionMiddleware
-            mw = CSRFProtectionMiddleware(MagicMock())
-            with patch("src.security.csrf.urlparse", side_effect=ValueError("boom")):
-                assert asyncio.run(mw._is_verified_custom_domain_origin("https://x.example")) is False
-
-    def test_cache_evicts_when_full(self):
-        # When the cache hits its cap it is cleared before inserting, so it never
-        # grows unbounded. Cap patched low to exercise the eviction branch.
-        with patch("src.security.csrf.get_sttihub_config", return_value=_make_mock_config()):
-            from src.security.csrf import CSRFProtectionMiddleware, _CUSTOM_DOMAIN_CACHE
-            _CUSTOM_DOMAIN_CACHE.clear()
-            _CUSTOM_DOMAIN_CACHE["stale.example"] = (True, 9999999999.0)
-            mw = CSRFProtectionMiddleware(MagicMock())
-            with patch("src.security.csrf._CUSTOM_DOMAIN_CACHE_MAX", 1):
-                with patch("src.core.events.database._async_session_factory", _mock_session_factory(None)):
-                    assert asyncio.run(mw._is_verified_custom_domain_origin("https://fresh.example")) is False
-            # The pre-existing entry was evicted by the clear(); only the new host remains.
-            assert "stale.example" not in _CUSTOM_DOMAIN_CACHE
-            assert "fresh.example" in _CUSTOM_DOMAIN_CACHE
-
-    def test_dispatch_allows_verified_custom_domain(self):
-        with patch("src.security.csrf.get_sttihub_config", return_value=_make_mock_config(
-            allowed_origins=["https://example.com"]
-        )):
-            from src.security.csrf import CSRFProtectionMiddleware, _CUSTOM_DOMAIN_CACHE
-            _CUSTOM_DOMAIN_CACHE.clear()
-            mw = CSRFProtectionMiddleware(MagicMock())
-            req = _make_request("POST", {"origin": "https://learn.acme.org"})
-            called = {"v": False}
-
-            async def call_next(_r):
-                called["v"] = True
-                return JSONResponse({"ok": True})
-
-            with patch("src.core.events.database._async_session_factory", _mock_session_factory(object())):
-                asyncio.run(mw.dispatch(req, call_next))
-            assert called["v"] is True
-
-    def test_dispatch_rejects_unverified_origin(self):
-        with patch("src.security.csrf.get_sttihub_config", return_value=_make_mock_config(
-            allowed_origins=["https://example.com"]
-        )):
-            from src.security.csrf import CSRFProtectionMiddleware, _CUSTOM_DOMAIN_CACHE
-            _CUSTOM_DOMAIN_CACHE.clear()
-            mw = CSRFProtectionMiddleware(MagicMock())
-            req = _make_request("POST", {"origin": "https://attacker.com"})
-
-            async def call_next(_r):
-                return JSONResponse({"ok": True})
-
-            with patch("src.core.events.database._async_session_factory", _mock_session_factory(None)):
-                resp = asyncio.run(mw.dispatch(req, call_next))
-            assert resp.status_code == 403

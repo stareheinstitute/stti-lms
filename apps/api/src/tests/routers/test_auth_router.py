@@ -15,7 +15,6 @@ from src.db.users import AnonymousUser, User
 from src.routers.auth import (
     JWT_COOKIE_NAME,
     JWT_REFRESH_COOKIE_NAME,
-    get_cookie_domain_for_request,
     get_token_expiry_ms,
     is_request_secure,
     router as auth_router,
@@ -86,54 +85,6 @@ def auth_user(db):
 
 
 class TestAuthHelpers:
-    def test_get_cookie_domain_for_configured_subdomain(self):
-        request = Mock()
-        request.headers = {
-            "origin": "https://app.sttihub.test",
-            "referer": "",
-            "host": "",
-        }
-
-        with patch("src.routers.auth.get_sttihub_config", return_value=_mock_config()):
-            assert get_cookie_domain_for_request(request) == ".sttihub.test"
-
-    def test_get_cookie_domain_for_custom_domain_and_localhost(self):
-        custom_request = Mock()
-        custom_request.headers = {
-            "origin": "https://academy.example.com",
-            "referer": "",
-            "host": "",
-        }
-        localhost_request = Mock()
-        localhost_request.headers = {
-            "origin": "http://localhost:3000",
-            "referer": "",
-            "host": "",
-        }
-
-        with patch("src.routers.auth.get_sttihub_config", return_value=_mock_config()):
-            assert get_cookie_domain_for_request(custom_request) is None
-            assert get_cookie_domain_for_request(localhost_request) is None
-
-    def test_get_cookie_domain_single_tenancy_is_always_host_only(self):
-        # In single tenancy the same code path serves localhost dev and any
-        # self-hosted VPS hostname; cookies are always host-only.
-        for origin in (
-            "https://app.sttihub.test",  # would be subdomain match in multi
-            "https://learn.someschool.edu",  # arbitrary VPS host
-            "http://localhost:3000",
-            "",
-        ):
-            request = Mock()
-            request.headers = {"origin": origin, "referer": "", "host": ""}
-            with patch(
-                "src.routers.auth.get_sttihub_config",
-                return_value=_mock_config(tenancy="single"),
-            ):
-                assert get_cookie_domain_for_request(request) is None, (
-                    f"single tenancy must return None for origin {origin!r}"
-                )
-
     def test_is_request_secure_prefers_proxy_headers_for_local_proxy(self):
         request = Mock()
         request.client = SimpleNamespace(host="127.0.0.1")
@@ -190,30 +141,6 @@ class TestAuthHelpers:
 
         assert expiry_ms == int((fixed_now + timedelta(minutes=15)).timestamp() * 1000)
 
-    def test_cookie_domain_and_secure_fallback_branches(self):
-        empty_request = Mock()
-        empty_request.headers = {}
-
-        invalid_ip_request = Mock()
-        invalid_ip_request.client = SimpleNamespace(host="not-an-ip")
-        invalid_ip_request.headers = {}
-        invalid_ip_request.url = SimpleNamespace(scheme="http")
-
-        http_proxy_request = Mock()
-        http_proxy_request.client = SimpleNamespace(host="127.0.0.1")
-        http_proxy_request.headers = {"x-forwarded-proto": "http"}
-        http_proxy_request.url = SimpleNamespace(scheme="https")
-
-        with patch("src.routers.auth.get_sttihub_config", return_value=_mock_config()), patch(
-            "src.routers.auth.isDevModeEnabled",
-            return_value=False,
-        ):
-            assert get_cookie_domain_for_request(empty_request) == ".sttihub.test"
-            assert is_request_secure(None) is True
-            assert is_request_secure(invalid_ip_request) is True
-            assert is_request_secure(http_proxy_request) is False
-
-
 class TestAuthRouter:
     async def test_refresh_success(self, client, auth_user):
         """Refresh issues a new access token AND rotates the refresh cookie.
@@ -223,42 +150,49 @@ class TestAuthRouter:
         refresh token's ``jti`` as consumed. Each mock below corresponds to
         one of those guards running on a clean happy-path token.
         """
-        with patch(
-            "src.routers.auth.check_refresh_rate_limit",
-            return_value=(True, None),
-        ), patch(
-            "src.routers.auth.decode_refresh_token",
-            return_value={
-                "sub": auth_user.email,
-                "iat": 1,
-                "exp": 9_999_999_999,
-                "jti": "legit-jti",
-            },
-        ), patch(
-            "src.routers.auth.security_get_user",
-            new_callable=AsyncMock,
-            return_value=auth_user,
-        ), patch(
-            "src.routers.auth._is_token_revoked_for_user",
-            return_value=False,
-        ), patch(
-            "src.routers.auth._mark_refresh_jti_used",
-            return_value=True,
-        ), patch(
-            "src.routers.auth.create_access_token",
-            return_value="new-access-token",
-        ), patch(
-            "src.routers.auth.create_refresh_token",
-            return_value="new-refresh-token",
-        ), patch(
-            "src.routers.auth.get_token_expiry_ms",
-            return_value=12345,
-        ), patch(
-            "src.routers.auth.get_cookie_domain_for_request",
-            return_value=None,
-        ), patch(
-            "src.routers.auth.is_request_secure",
-            return_value=False,
+        with (
+            patch(
+                "src.routers.auth.check_refresh_rate_limit",
+                return_value=(True, None),
+            ),
+            patch(
+                "src.routers.auth.decode_refresh_token",
+                return_value={
+                    "sub": auth_user.email,
+                    "iat": 1,
+                    "exp": 9_999_999_999,
+                    "jti": "legit-jti",
+                },
+            ),
+            patch(
+                "src.routers.auth.security_get_user",
+                new_callable=AsyncMock,
+                return_value=auth_user,
+            ),
+            patch(
+                "src.routers.auth._is_token_revoked_for_user",
+                return_value=False,
+            ),
+            patch(
+                "src.routers.auth._mark_refresh_jti_used",
+                return_value=True,
+            ),
+            patch(
+                "src.routers.auth.create_access_token",
+                return_value="new-access-token",
+            ),
+            patch(
+                "src.routers.auth.create_refresh_token",
+                return_value="new-refresh-token",
+            ),
+            patch(
+                "src.routers.auth.get_token_expiry_ms",
+                return_value=12345,
+            ),
+            patch(
+                "src.routers.auth.is_request_secure",
+                return_value=False,
+            ),
         ):
             response = await client.get(
                 "/api/v1/auth/refresh",
@@ -335,31 +269,39 @@ class TestAuthRouter:
         assert response.status_code == 401
 
     async def test_login_success(self, client, auth_user):
-        with patch(
-            "src.routers.auth.check_login_rate_limit",
-            return_value=(True, None),
-        ), patch(
-            "src.routers.auth.check_account_locked",
-            return_value=(False, None),
-        ), patch(
-            "src.routers.auth.authenticate_user",
-            new_callable=AsyncMock,
-            return_value=auth_user,
-        ), patch("src.routers.auth.reset_failed_attempts"), patch(
-            "src.routers.auth.get_client_ip",
-            return_value="127.0.0.1",
-        ), patch("src.routers.auth.update_login_info"), patch(
-            "src.routers.auth.create_access_token",
-            return_value="access-token",
-        ), patch(
-            "src.routers.auth.create_refresh_token",
-            return_value="refresh-token",
-        ), patch("src.routers.auth.set_auth_cookies"), patch(
-            "src.routers.auth.get_deployment_mode",
-            return_value="oss",
-        ), patch(
-            "src.routers.auth.get_token_expiry_ms",
-            return_value=12345,
+        with (
+            patch(
+                "src.routers.auth.check_login_rate_limit",
+                return_value=(True, None),
+            ),
+            patch(
+                "src.routers.auth.check_account_locked",
+                return_value=(False, None),
+            ),
+            patch(
+                "src.routers.auth.authenticate_user",
+                new_callable=AsyncMock,
+                return_value=auth_user,
+            ),
+            patch("src.routers.auth.reset_failed_attempts"),
+            patch(
+                "src.routers.auth.get_client_ip",
+                return_value="127.0.0.1",
+            ),
+            patch("src.routers.auth.update_login_info"),
+            patch(
+                "src.routers.auth.create_access_token",
+                return_value="access-token",
+            ),
+            patch(
+                "src.routers.auth.create_refresh_token",
+                return_value="refresh-token",
+            ),
+            patch("src.routers.auth.set_auth_cookies"),
+            patch(
+                "src.routers.auth.get_token_expiry_ms",
+                return_value=12345,
+            ),
         ):
             response = await client.post(
                 "/api/v1/auth/login",
@@ -369,7 +311,7 @@ class TestAuthRouter:
         assert response.status_code == 200
         assert response.json()["user"]["email"] == auth_user.email
 
-    async def test_login_invalid_credentials_and_email_not_verified(self, client, auth_user):
+    async def test_login_invalid_credentials(self, client, auth_user):
         with patch(
             "src.routers.auth.check_login_rate_limit",
             return_value=(True, None),
@@ -391,26 +333,6 @@ class TestAuthRouter:
         assert response.status_code == 401
 
         auth_user.email_verified = False
-        with patch(
-            "src.routers.auth.check_login_rate_limit",
-            return_value=(True, None),
-        ), patch(
-            "src.routers.auth.check_account_locked",
-            return_value=(False, None),
-        ), patch(
-            "src.routers.auth.authenticate_user",
-            new_callable=AsyncMock,
-            return_value=auth_user,
-        ), patch(
-            "src.routers.auth.get_deployment_mode",
-            return_value="saas",
-        ):
-            response = await client.post(
-                "/api/v1/auth/login",
-                data={"username": auth_user.email, "password": "secret"},
-            )
-        assert response.status_code == 403
-
     async def test_login_rate_limited_and_account_locked(self, client, auth_user):
         with patch(
             "src.routers.auth.check_login_rate_limit",
@@ -831,28 +753,33 @@ class TestRefreshOutcomeTelemetry:
         assert record.token_age_seconds > 3000
 
     async def test_success_logs_ok(self, client, auth_user, caplog):
-        with patch(
-            "src.routers.auth.check_refresh_rate_limit", return_value=(True, None)
-        ), patch(
-            "src.routers.auth.decode_refresh_token",
-            return_value={
-                "sub": auth_user.email,
-                "iat": int(datetime.now(timezone.utc).timestamp()),
-                "exp": 9_999_999_999,
-                "jti": "legit-jti",
-            },
-        ), patch(
-            "src.routers.auth.security_get_user",
-            new_callable=AsyncMock,
-            return_value=auth_user,
-        ), patch(
-            "src.routers.auth._is_token_revoked_for_user", return_value=False
-        ), patch(
-            "src.routers.auth._mark_refresh_jti_used", return_value=True
-        ), patch(
-            "src.routers.auth.get_cookie_domain_for_request", return_value=None
-        ), patch(
-            "src.routers.auth.is_request_secure", return_value=False
+        with (
+            patch(
+                "src.routers.auth.check_refresh_rate_limit", return_value=(True, None)
+            ),
+            patch(
+                "src.routers.auth.decode_refresh_token",
+                return_value={
+                    "sub": auth_user.email,
+                    "iat": int(datetime.now(timezone.utc).timestamp()),
+                    "exp": 9_999_999_999,
+                    "jti": "legit-jti",
+                },
+            ),
+            patch(
+                "src.routers.auth.security_get_user",
+                new_callable=AsyncMock,
+                return_value=auth_user,
+            ),
+            patch(
+                "src.routers.auth._is_token_revoked_for_user", return_value=False
+            ),
+            patch(
+                "src.routers.auth._mark_refresh_jti_used", return_value=True
+            ),
+            patch(
+                "src.routers.auth.is_request_secure", return_value=False
+            ),
         ):
             with caplog.at_level(logging.INFO, logger="sttihub.auth.refresh"):
                 response = await client.get(
@@ -880,10 +807,13 @@ class TestVerifyEmailLandsWhereSignupStarted:
     async def test_next_comes_back_when_sign_in_is_refused(self, client, auth_user):
         from fastapi import HTTPException
 
-        with patch("src.routers.auth.check_email_verification_rate_limit", return_value=(True, None)), patch(
-            "src.services.users.email_verification.verification_next_path", return_value="/course/abc"
-        ), patch("src.routers.auth.verify_email_token", new_callable=AsyncMock, return_value=(auth_user, "Email verified")), patch(
-            "src.routers.auth._bind_session_to_custom_domain", new_callable=AsyncMock, side_effect=HTTPException(403)
+        with (
+            patch("src.routers.auth.check_email_verification_rate_limit", return_value=(True, None)),
+            patch(
+                "src.services.users.email_verification.verification_next_path", return_value="/course/abc"
+            ),
+            patch("src.routers.auth.verify_email_token", new_callable=AsyncMock, return_value=(auth_user, "Email verified")),
+            patch("src.services.orgs.auth_policy.is_login_method_allowed", new_callable=AsyncMock, return_value=False),
         ):
             res = await client.post("/api/v1/auth/verify-email", json={"token": "t", "user_uuid": "user_auth", "org_uuid": "org_test"})
         assert res.json() == {"message": "Email verified", "next": "/course/abc"}

@@ -42,7 +42,6 @@ from src.services.auth.mfa import (
     verify_and_consume_totp,
 )
 from src.services.auth.session import (
-    decode_mfa_pending_custom_domain,
     decode_mfa_pending_token,
     decode_mfa_pending_provenance,
     mfa_pending_token_usable,
@@ -480,7 +479,6 @@ async def api_login_mfa(
     # pending token at the password/magic-link/SSO step; carry it into the real
     # session so the org auth-method / sharing policy sees the true method.
     pending_amr, pending_org_id = decode_mfa_pending_provenance(form.mfa_token)
-    pending_custom_domain = decode_mfa_pending_custom_domain(form.mfa_token)
 
     user = (
         await db_session.execute(select(User).where(User.email == email))
@@ -496,9 +494,7 @@ async def api_login_mfa(
         # The factor was removed between password step and code step. Nothing
         # left to verify, so fall through to a normal session rather than
         # stranding the user at a challenge they can never satisfy.
-        result = mint_session_tokens(
-            user.email, pending_amr, pending_org_id, pending_custom_domain
-        )
+        result = mint_session_tokens(user.email, pending_amr, pending_org_id)
     else:
         accepted = False
         if form.is_backup_code:
@@ -538,9 +534,7 @@ async def api_login_mfa(
                 },
             )
 
-        result = mint_session_tokens(
-            user.email, pending_amr, pending_org_id, pending_custom_domain
-        )
+        result = mint_session_tokens(user.email, pending_amr, pending_org_id)
 
     # One pending token, one session: replaying it with another valid code
     # (a second backup code, the next TOTP step) must not mint a second one.

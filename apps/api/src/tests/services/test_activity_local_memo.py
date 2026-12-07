@@ -15,14 +15,10 @@ def _clean_memo():
     activity._TOUCHED_LOCAL.clear()
 
 
-def _enabled():
-    return patch.object(activity, "_activity_tracking_enabled", return_value=True)
-
-
 async def test_written_day_is_not_rechecked():
     r = fakeredis.FakeRedis()
     insert = AsyncMock(return_value=True)
-    with _enabled(), patch.object(activity, "get_redis_client", return_value=r), patch.object(
+    with patch.object(activity, "get_redis_client", return_value=r), patch.object(
         activity, "_insert_activity_row", insert
     ):
         await activity.record_user_activity(7, org_id=3)
@@ -37,7 +33,7 @@ async def test_key_set_elsewhere_is_remembered():
     r = fakeredis.FakeRedis()
     key_prefix = "activity_touched:3:8:"
     insert = AsyncMock(return_value=True)
-    with _enabled(), patch.object(activity, "get_redis_client", return_value=r), patch.object(
+    with patch.object(activity, "get_redis_client", return_value=r), patch.object(
         activity, "_insert_activity_row", insert
     ):
         # Another pod already wrote today's row.
@@ -52,7 +48,7 @@ async def test_key_set_elsewhere_is_remembered():
 async def test_non_member_answer_is_not_remembered():
     r = fakeredis.FakeRedis()
     insert = AsyncMock(return_value=False)
-    with _enabled(), patch.object(activity, "get_redis_client", return_value=r), patch.object(
+    with patch.object(activity, "get_redis_client", return_value=r), patch.object(
         activity, "_insert_activity_row", insert
     ):
         await activity.record_user_activity(9, org_id=3)  # not a member: guard set to "0"
@@ -63,7 +59,7 @@ async def test_non_member_answer_is_not_remembered():
 
 async def test_memo_is_skipped_without_redis():
     insert = AsyncMock(return_value=True)
-    with _enabled(), patch.object(activity, "get_redis_client", return_value=None), patch.object(
+    with patch.object(activity, "get_redis_client", return_value=None), patch.object(
         activity, "_insert_activity_row", insert
     ):
         await activity.record_user_activity(10, org_id=3)

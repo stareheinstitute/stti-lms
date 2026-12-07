@@ -4,10 +4,8 @@ from typing import Literal, Optional
 from pydantic import BaseModel
 from dotenv import load_dotenv
 
-# One-shot guard for the missing-credential report below: config is loaded on
-# every request, and repeating the report drowns out every other startup log.
-_LOGGED_MISSING_INTERNAL_KEYS = False
-# Same, for the example-JWT-secret warning.
+# One-shot guard for the example-JWT-secret warning: config is loaded on every
+# request, and repeating it drowns out every other startup log.
 _LOGGED_PLACEHOLDER_JWT_SECRET = False
 
 # Example values from .env.example files and the docs. A deployment that kept
@@ -26,10 +24,6 @@ def shared_secret_from_env(name: str) -> str:
     still an example value (which anyone can read, so it must open nothing)."""
     value = os.getenv(name, "")
     return "" if value in PLACEHOLDER_SECRETS else value
-
-
-class CookieConfig(BaseModel):
-    domain: str
 
 
 class SentryConfig(BaseModel):
@@ -51,7 +45,6 @@ class Judge0Config(BaseModel):
 class GeneralConfig(BaseModel):
     development_mode: bool
     sentry_config: SentryConfig
-    saas_mode: bool
     env: str
 
 
@@ -130,16 +123,12 @@ class ContentDeliveryConfig(BaseModel):
 
 
 class HostingConfig(BaseModel):
-    tenancy: Literal["multi", "single"]
     domain: str
     frontend_domain: str
     ssl: bool
     port: int
-    use_default_org: bool
     allowed_origins: list
     allowed_regexp: str
-    self_hosted: bool
-    cookie_config: CookieConfig
     content_delivery: ContentDeliveryConfig
     # Cap for non-multipart request bodies (JSON, form-urlencoded, raw);
     # 0 disables it. Multipart uploads keep their per-route limits.
@@ -205,13 +194,11 @@ def _env_bool(env_value, yaml_value):
 
     Env vars arrive as strings, and `"false" or yaml_value` evaluates to the
     string "false", which is truthy. So `STTIHUB_SELF_HOSTED=false` used to
-    read as True and pin tenancy to "single", collapsing the CORS regex and
-    making the session cookie host-only; `STTIHUB_SSL=false` produced https
+    read as True; `STTIHUB_SSL=false` produced https
     magic links on a plain-HTTP install. Both failed with no error, and
     explicitly disabling a flag is the natural way to write it.
 
-    `development_mode` and `saas_mode` already parse correctly above; this is
-    the same logic for the settings that were still using bare `or`.
+    `development_mode` already parses correctly above; this is the same logic for the settings that were still using bare `or`.
     """
     value = yaml_value if env_value is None or env_value == "" else env_value
     if value is None or isinstance(value, bool):
@@ -332,13 +319,6 @@ def _build_sttihub_config(yaml_config: dict) -> SttiHubConfig:
     # Environment (dev or prod)
     sttihub_env = os.environ.get("STTIHUB_ENV", "dev")
 
-    # SaaS Mode (enables plan-based gating and usage limits)
-    env_saas_mode = os.environ.get("STTIHUB_SAAS", "None")
-    saas_mode = (
-        env_saas_mode.lower() in ("true", "1", "yes") if env_saas_mode != "None"
-        else yaml_config.get("general", {}).get("saas_mode", False)
-    )
-
     # Security Config
     env_auth_jwt_secret_key = os.environ.get("STTIHUB_AUTH_JWT_SECRET_KEY")
     auth_jwt_secret_key = env_auth_jwt_secret_key or yaml_config.get(
@@ -382,17 +362,13 @@ def _build_sttihub_config(yaml_config: dict) -> SttiHubConfig:
     os.environ.get("STTIHUB_PORT")
     env_ssl = os.environ.get("STTIHUB_SSL")
     env_port = os.environ.get("STTIHUB_PORT")
-    env_use_default_org = os.environ.get("STTIHUB_USE_DEFAULT_ORG")
     env_allowed_origins = os.environ.get("STTIHUB_ALLOWED_ORIGINS")
-    env_cookie_domain = os.environ.get("STTIHUB_COOKIE_DOMAIN")
     env_frontend_domain = os.environ.get("STTIHUB_FRONTEND_DOMAIN")
-    env_tenancy = os.environ.get("STTIHUB_TENANCY")
 
     # Allowed origins should be a comma separated string
     if env_allowed_origins:
         env_allowed_origins = env_allowed_origins.split(",")
     env_allowed_regexp = os.environ.get("STTIHUB_ALLOWED_REGEXP")
-    env_self_hosted = os.environ.get("STTIHUB_SELF_HOSTED")
     env_sql_connection_string = os.environ.get("STTIHUB_SQL_CONNECTION_STRING")
 
     
@@ -405,103 +381,15 @@ def _build_sttihub_config(yaml_config: dict) -> SttiHubConfig:
     domain = env_domain or yaml_config.get("hosting_config", {}).get("domain")
     ssl = _env_bool(env_ssl, yaml_config.get("hosting_config", {}).get("ssl"))
     port = env_port or yaml_config.get("hosting_config", {}).get("port")
-    use_default_org = _env_bool(
-        env_use_default_org, yaml_config.get("hosting_config", {}).get("use_default_org")
-    )
     allowed_origins = env_allowed_origins or yaml_config.get("hosting_config", {}).get(
         "allowed_origins"
     )
     allowed_regexp = env_allowed_regexp or yaml_config.get("hosting_config", {}).get(
         "allowed_regexp"
     )
-    self_hosted = _env_bool(
-        env_self_hosted, yaml_config.get("hosting_config", {}).get("self_hosted")
-    )
     max_request_body_mb = os.environ.get("STTIHUB_MAX_REQUEST_BODY_MB") or yaml_config.get(
         "hosting_config", {}
     ).get("max_request_body_mb", 25)
-
-    # Tenancy mode: a single explicit knob that supersedes the older overlapping
-    # flags (`self_hosted`, `use_default_org`). Two values:
-    #   - "multi":  slug.{STTIHUB_DOMAIN} subdomain detection. Requires EE
-    #               and a configured domain.
-    #   - "single": always serve the default org. Works for localhost dev and
-    #               for self-hosted VPS deployments on any hostname.
-    #
-    # When unset, we infer a default from existing flags so the introduction of
-    # this env var is backward-compatible:
-    #   - EE/SaaS deploys with a real (non-localhost) domain that aren't marked
-    #     self-hosted/dev → "multi" (preserves prior behavior of routing
-    #     `acme.sttihub.example` to org `acme`).
-    #   - Anything else → "single".
-    # Existing operators upgrading do not need to set STTIHUB_TENANCY for
-    # behavior to stay the same; new operators only need to set it to opt in
-    # to multi tenancy.
-    tenancy_explicit = env_tenancy or yaml_config.get("hosting_config", {}).get("tenancy")
-    if tenancy_explicit:
-        tenancy_raw = tenancy_explicit
-    else:
-        # Inference picks "multi" only when SaaS mode is on (STTIHUB_SAAS=true):
-        # SaaS deployments are always multi-tenant by definition. Removed
-        # together with SaaS mode in plan step 00.04.
-        _dev_for_tenancy = (
-            env_development_mode if env_development_mode is not None
-            else yaml_config.get("general", {}).get("development_mode")
-        )
-        _has_real_domain = bool(domain) and "localhost" not in str(domain).lower()
-        _is_self_or_dev = bool(self_hosted) or bool(_dev_for_tenancy)
-        _multi_intent = bool(saas_mode)
-        tenancy_raw = "multi" if (_multi_intent and _has_real_domain and not _is_self_or_dev) else "single"
-
-    tenancy = str(tenancy_raw).strip().lower()
-    if tenancy not in ("multi", "single"):
-        raise ValueError(
-            f"STTIHUB_TENANCY must be 'multi' or 'single' (got {tenancy_raw!r})."
-        )
-
-    cookies_domain = env_cookie_domain or yaml_config.get("hosting_config", {}).get(
-        "cookies_config", {}
-    ).get("domain")
-
-    # Cookie-domain guard: a broad parent like ".example.com" means every
-    # subdomain can read the session cookie. Refuse single-label public
-    # parents outright (e.g. ".com"); warn on any other broad parent unless
-    # the operator opts in with STTIHUB_COOKIE_DOMAIN_ALLOW_BROAD=true.
-    # ".localhost" is exempt; it's an RFC 6761 reserved TLD, not routable.
-    _eff_dev_mode = (
-        env_development_mode
-        if env_development_mode is not None
-        else yaml_config.get("general", {}).get("development_mode")
-    )
-    _TESTING = os.environ.get("TESTING", "").lower() in ("true", "1", "yes")
-    if (
-        not _eff_dev_mode
-        and not _TESTING
-        and cookies_domain
-        and cookies_domain.startswith(".")
-        and cookies_domain.lower() != ".localhost"
-    ):
-        tenant_eTLD = cookies_domain.lstrip(".")
-        allow_broad = os.environ.get(
-            "STTIHUB_COOKIE_DOMAIN_ALLOW_BROAD", ""
-        ).lower() in ("true", "1", "yes")
-        if "." not in tenant_eTLD:
-            raise ValueError(
-                f"SECURITY ERROR: STTIHUB_COOKIE_DOMAIN={cookies_domain!r} is "
-                "too broad (single-label parent). Use a specific domain like "
-                "'.app.example.com'."
-            )
-        if not allow_broad:
-            import logging as _cfg_log
-            _cfg_log.getLogger(__name__).warning(
-                "STTIHUB_COOKIE_DOMAIN is set to the broad parent %r. "
-                "Every subdomain will share the session cookie. If that is "
-                "intentional, set STTIHUB_COOKIE_DOMAIN_ALLOW_BROAD=true to "
-                "silence this warning.",
-                cookies_domain,
-            )
-
-    cookie_config = CookieConfig(domain=cookies_domain)
 
     frontend_domain = env_frontend_domain or yaml_config.get("hosting_config", {}).get(
         "frontend_domain", "localhost:3000"
@@ -669,67 +557,16 @@ def _build_sttihub_config(yaml_config: dict) -> SttiHubConfig:
 
     # Create HostingConfig and DatabaseConfig objects
     hosting_config = HostingConfig(
-        tenancy=tenancy,
         domain=domain,
         frontend_domain=frontend_domain,
         ssl=bool(ssl),
         port=int(port),
-        use_default_org=bool(use_default_org),
         allowed_origins=list(allowed_origins),
         allowed_regexp=allowed_regexp,
-        self_hosted=bool(self_hosted),
-        cookie_config=cookie_config,
         content_delivery=content_delivery,
         max_request_body_mb=int(max_request_body_mb),
     )
 
-    # Tenancy validation and deprecation warnings: only enforce in non-test
-    # contexts so unit tests can construct configs with arbitrary values.
-    _TESTING_TENANCY = os.environ.get("TESTING", "").lower() in ("true", "1", "yes")
-    if not _TESTING_TENANCY:
-        import logging as _t_log
-        _t_logger = _t_log.getLogger(__name__)
-
-        if tenancy == "multi":
-            # Multi mode requires SaaS and an explicit base domain. Localhost
-            # is not a routable subdomain parent for browsers in production,
-            # so `STTIHUB_DOMAIN=localhost` is rejected here.
-            if not saas_mode:
-                raise ValueError(
-                    "STTIHUB_TENANCY=multi requires STTIHUB_SAAS=true. "
-                    "Use STTIHUB_TENANCY=single."
-                )
-            if not domain or "localhost" in str(domain).lower():
-                raise ValueError(
-                    "STTIHUB_TENANCY=multi requires STTIHUB_DOMAIN to be set "
-                    "to a routable parent domain (e.g. 'sttihub.example'). "
-                    f"Got domain={domain!r}."
-                )
-
-        if tenancy == "single":
-            # In single mode the cookie domain is always host-only; operators
-            # who set STTIHUB_COOKIE_DOMAIN expecting cross-subdomain auth
-            # will be surprised. Warn loudly.
-            if env_cookie_domain:
-                _t_logger.warning(
-                    "STTIHUB_COOKIE_DOMAIN=%r is set but STTIHUB_TENANCY=single "
-                    "ignores it (cookies are host-only in single mode).",
-                    env_cookie_domain,
-                )
-
-        # Deprecations: both flags are subsumed by STTIHUB_TENANCY.
-        if env_use_default_org is not None:
-            _t_logger.warning(
-                "STTIHUB_USE_DEFAULT_ORG is deprecated; tenancy mode "
-                "(STTIHUB_TENANCY=%s) now controls default-org behavior.",
-                tenancy,
-            )
-        if env_self_hosted is not None:
-            _t_logger.warning(
-                "STTIHUB_SELF_HOSTED is deprecated; use STTIHUB_TENANCY=single "
-                "instead (currently tenancy=%s).",
-                tenancy,
-            )
     database_config = DatabaseConfig(
         sql_connection_string=sql_connection_string,
     )
@@ -777,50 +614,6 @@ def _build_sttihub_config(yaml_config: dict) -> SttiHubConfig:
         ),
     )
 
-    # Surface missing internal-service keys at boot rather than at first
-    # request: the per-endpoint handlers fail closed either way, but a
-    # 403 from a cron job is harder to diagnose than a startup log line.
-    #
-    # These keys are SaaS-only: they secure RPC calls from the platform
-    # control plane (custom domains, plans, internal cron) to the per-tenant
-    # backend. Self-hosted EE / OSS deployments don't run that control plane
-    # and don't need them, so suppress the warning in those modes.
-    # Reported ONCE per process, as a single aggregated line. This block used to
-    # warn on every config load, which emitted the same two lines thousands of
-    # times a day and buried the one-shot warnings around them; a disabled
-    # Google audience check sat unnoticed in that noise. One loud line per
-    # process is what actually gets read.
-    global _LOGGED_MISSING_INTERNAL_KEYS
-    if not development_mode and saas_mode and not _LOGGED_MISSING_INTERNAL_KEYS:
-        _LOGGED_MISSING_INTERNAL_KEYS = True
-        import logging as _cfg_log
-        _log = _cfg_log.getLogger(__name__)
-
-        missing = []
-        if not os.environ.get("CLOUD_INTERNAL_KEY"):
-            missing.append(
-                "CLOUD_INTERNAL_KEY (custom domain sync, cloud_internal plan writes)"
-            )
-        if not os.environ.get("STTIHUB_PLATFORM_API_KEY"):
-            missing.append(
-                "STTIHUB_PLATFORM_API_KEY (pack activation, active-user overage billing)"
-            )
-        if not (
-            os.environ.get("STTIHUB_GOOGLE_OAUTH_CLIENT_ID")
-            or os.environ.get("STTIHUB_GOOGLE_CLIENT_ID")
-        ):
-            missing.append(
-                "STTIHUB_GOOGLE_OAUTH_CLIENT_ID (Google OAuth audience "
-                "verification; absent means it is DISABLED, not merely unset)"
-            )
-        if missing:
-            _log.critical(
-                "SaaS deployment is missing %d required credential(s); the "
-                "features behind them fail silently until these are set: %s",
-                len(missing),
-                "; ".join(missing),
-            )
-
     # Create SttiHubConfig object
     config = SttiHubConfig(
         site_name=site_name,
@@ -829,7 +622,6 @@ def _build_sttihub_config(yaml_config: dict) -> SttiHubConfig:
         general_config=GeneralConfig(
             development_mode=bool(development_mode),
             sentry_config=SentryConfig(dsn=sentry_dsn),
-            saas_mode=bool(saas_mode),
             env=sttihub_env,
         ),
         hosting_config=hosting_config,

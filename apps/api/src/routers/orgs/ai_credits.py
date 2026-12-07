@@ -20,7 +20,7 @@ from src.security.features_utils.usage import (
     reset_ai_credits_usage,
 )
 from src.security.org_auth import is_org_member, is_org_admin, enforce_org_mfa
-from src.security.backoffice import ensure_ee_backoffice_surface, is_user_backoffice_staff
+from src.security.backoffice import is_user_backoffice_staff, refuse_backoffice_console
 
 
 router = APIRouter()
@@ -226,7 +226,7 @@ async def reset_org_ai_credits(
     # Resetting consumed usage effectively grants free metered AI usage, letting
     # a tenant zero out its own usage at will and bypass the plan's AI quota.
     # This is a billing-platform / backoffice operation (same posture as /set).
-    ensure_ee_backoffice_surface()
+    refuse_backoffice_console()
     user_id = resolve_acting_user_id(current_user)
     if not user_id or not await is_user_backoffice_staff(user_id, db_session):
         raise HTTPException(

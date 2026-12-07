@@ -82,44 +82,6 @@ async def test_platform_reset_legacy_path_variant_still_works(users_client):
 # F-17: cookie domain validation at boot
 # ---------------------------------------------------------------------------
 
-def test_single_label_cookie_domain_refused_in_prod(monkeypatch):
-    """
-    F-17: ``STTIHUB_COOKIE_DOMAIN=.com`` must raise at config load in
-    non-dev mode. Single-label public parents are always a bug.
-    """
-    monkeypatch.setenv("STTIHUB_AUTH_JWT_SECRET_KEY", "x" * 40)
-    monkeypatch.setenv("STTIHUB_DEVELOPMENT_MODE", "false")
-    monkeypatch.setenv("STTIHUB_COOKIE_DOMAIN", ".com")
-    monkeypatch.setenv("TESTING", "false")  # intentionally opt out of test bypass
-
-    # Force a fresh import of the config module so the env takes effect.
-    import importlib
-
-    import config.config as cfg_module
-
-    importlib.reload(cfg_module)
-    with pytest.raises(ValueError) as exc:
-        cfg_module.get_sttihub_config()
-    assert "too broad" in str(exc.value).lower()
-
-
-def test_dotted_cookie_domain_ok(monkeypatch):
-    """F-17: ``.app.example.com`` (the normal SaaS setup) must load cleanly."""
-    monkeypatch.setenv("STTIHUB_AUTH_JWT_SECRET_KEY", "x" * 40)
-    monkeypatch.setenv("STTIHUB_DEVELOPMENT_MODE", "false")
-    monkeypatch.setenv("STTIHUB_COOKIE_DOMAIN", ".app.example.com")
-    monkeypatch.setenv("STTIHUB_COOKIE_DOMAIN_ALLOW_BROAD", "true")
-    monkeypatch.setenv("TESTING", "false")
-
-    import importlib
-
-    import config.config as cfg_module
-
-    importlib.reload(cfg_module)
-    cfg = cfg_module.get_sttihub_config()
-    assert cfg.hosting_config.cookie_config.domain == ".app.example.com"
-
-
 def test_documented_example_jwt_secret_warns_but_boots(monkeypatch, caplog):
     """The docs' example secret is public, but rotating it re-keys stored secrets,
     so an existing install must keep booting and get a loud warning instead."""

@@ -155,7 +155,7 @@ class TestGetOrgByUuid:
 
 class TestCreateOrg:
     @pytest.mark.asyncio
-    @patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True)
+    @patch("src.services.orgs.orgs._refuse_second_organization")
     @patch("src.routers.users._invalidate_session_cache")
     async def test_create_org_success(
         self, mock_cache, mock_multi_org, mock_request, db, admin_user
@@ -180,7 +180,7 @@ class TestCreateOrg:
         assert row.name == "New Org"
 
     @pytest.mark.asyncio
-    @patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True)
+    @patch("src.services.orgs.orgs._refuse_second_organization")
     async def test_create_org_duplicate_slug(
         self, mock_multi_org, mock_request, db, org, admin_user
     ):
@@ -196,7 +196,7 @@ class TestCreateOrg:
         assert exc_info.value.status_code == 409
 
     @pytest.mark.asyncio
-    @patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True)
+    @patch("src.services.orgs.orgs._refuse_second_organization")
     async def test_create_org_anonymous_rejected(
         self, mock_multi_org, mock_request, db, anonymous_user
     ):
@@ -212,9 +212,8 @@ class TestCreateOrg:
         assert exc_info.value.status_code == 409
 
     @pytest.mark.asyncio
-    @patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=False)
-    async def test_create_org_requires_enterprise_for_second_org(
-        self, mock_multi_org, mock_request, db, org, admin_user
+    async def test_create_org_refuses_a_second_organization(
+        self, mock_request, db, org, admin_user
     ):
         new_org = OrganizationCreate(
             name="Blocked Org",
@@ -226,10 +225,10 @@ class TestCreateOrg:
             await create_org(mock_request, new_org, admin_user, db)
 
         assert exc_info.value.status_code == 403
-        assert "Enterprise Edition" in exc_info.value.detail
+        assert "one organization" in exc_info.value.detail
 
     @pytest.mark.asyncio
-    @patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True)
+    @patch("src.services.orgs.orgs._refuse_second_organization")
     @patch("src.routers.users._invalidate_session_cache")
     async def test_create_org_with_config_success(
         self, mock_cache, mock_multi_org, mock_request, db, admin_user

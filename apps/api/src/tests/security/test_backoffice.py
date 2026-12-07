@@ -117,11 +117,12 @@ class TestRequireBackoffice:
         )
         # 'ee' is the self-hosted-EE baseline: the suite pins 'oss' globally
         # (see conftest), which would trip the EE gate before this assertion.
-        with patch(
-            "src.core.deployment_mode.get_deployment_mode", return_value="ee"
-        ), patch(
-            "src.security.backoffice.is_user_backoffice_staff",
-            new=AsyncMock(return_value=False),
+        with (
+            patch("src.security.backoffice.refuse_backoffice_console"),
+            patch(
+                "src.security.backoffice.is_user_backoffice_staff",
+                new=AsyncMock(return_value=False),
+            ),
         ):
             with pytest.raises(HTTPException) as exc_info:
                 await require_backoffice(current_user=public_user, db_session=db)
@@ -137,11 +138,12 @@ class TestRequireBackoffice:
             email="sadmin@test.com",
             user_uuid="user_sadmin31",
         )
-        with patch(
-            "src.core.deployment_mode.get_deployment_mode", return_value="ee"
-        ), patch(
-            "src.security.backoffice.is_user_backoffice_staff",
-            new=AsyncMock(return_value=True),
+        with (
+            patch("src.security.backoffice.refuse_backoffice_console"),
+            patch(
+                "src.security.backoffice.is_user_backoffice_staff",
+                new=AsyncMock(return_value=True),
+            ),
         ):
             result = await require_backoffice(current_user=public_user, db_session=db)
         assert result is public_user

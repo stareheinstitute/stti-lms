@@ -166,14 +166,12 @@ async def test_local_cache_is_bounded(monkeypatch):
 # ── the gate ────────────────────────────────────────────────────────────
 
 
-@pytest.mark.parametrize("value,mode,on", [
-    ("1", "oss", True), ("on", "oss", True), ("0", "saas", False), ("off", "saas", False),
-    ("", "saas", True), ("", "oss", False), ("", "ee", False),
+@pytest.mark.parametrize("value,on", [
+    ("1", True), ("on", True), ("yes", True), ("0", False), ("off", False), ("", False),
 ])
-def test_check_enabled(monkeypatch, value, mode, on):
+def test_check_enabled(monkeypatch, value, on):
     monkeypatch.setenv("STTIHUB_FAKE_EMAIL_CHECK", value)
-    with patch("src.core.deployment_mode.get_deployment_mode", return_value=mode):
-        assert ec.check_enabled() is on
+    assert ec.check_enabled() is on
 
 
 async def test_ensure_real_email(monkeypatch):

@@ -24,13 +24,6 @@ from src.security.auth import get_current_user
 BASE = "/api/v1/onboarding"
 
 
-@contextmanager
-def saas():
-    with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), \
-         patch("src.routers.onboarding.deployment_mode.get_deployment_mode", return_value="saas"):
-        yield
-
-
 @pytest.fixture
 def fake_redis():
     r = fakeredis.FakeRedis()
@@ -59,9 +52,13 @@ async def call(app, method: str, path: str, **kw):
 
 @contextmanager
 def org_creation():
-    with patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True), patch(
-        "src.routers.users._invalidate_session_cache"
-    ), patch("src.services.orgs.orgs._try_send_org_created", new=AsyncMock()):
+    with (
+        patch("src.services.orgs.orgs._refuse_second_organization"),
+        patch(
+            "src.routers.users._invalidate_session_cache"
+        ),
+        patch("src.services.orgs.orgs._try_send_org_created", new=AsyncMock()),
+    ):
         yield
 
 

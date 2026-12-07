@@ -26,12 +26,10 @@ def registry():
 
 
 @pytest.fixture(autouse=True)
-def saas_pro():
-    """Run the plan gate as on the cloud, with the org on Pro."""
-    plan = AsyncMock(return_value="pro")
-    with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), \
-         patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
-        yield plan
+def local_web_base():
+    """Keep links local."""
+    with patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
+        yield
 
 
 @pytest.fixture

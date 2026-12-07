@@ -325,20 +325,6 @@ async def test_zapier_subscription_ops_require_org_admin(op):
 # ---------------------------------------------------------------------------
 
 
-def _saas():
-    """Both the router-dependency bypass and the plan comparison read the mode."""
-    from contextlib import ExitStack
-
-    stack = ExitStack()
-    stack.enter_context(
-        patch("src.security.features_utils.plan_check.get_deployment_mode", return_value="saas")
-    )
-    stack.enter_context(
-        patch("src.core.deployment_mode.get_deployment_mode", return_value="saas")
-    )
-    return stack
-
-
 def _token_db(token_row):
     scalars = MagicMock()
     scalars.all.return_value = [token_row]

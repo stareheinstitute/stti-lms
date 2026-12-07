@@ -12,24 +12,9 @@ from starlette.datastructures import Headers
 
 from src.routers import local_content, monitoring
 from src.routers.integrations.zapier import _require_token_right
-from src.routers.orgs.custom_domains import api_check_domain
 
 
 # ─── custom domains ──────────────────────────────────────────────────────────
-
-
-async def test_domain_check_allows_registered_domains(db, mock_request):
-    with patch("src.routers.orgs.custom_domains.resolve_org_by_domain", new=AsyncMock(return_value={"org_id": 1})) as resolve:
-        assert await api_check_domain(mock_request, "school.example.com", db) == {"ok": True}
-    resolve.assert_awaited_once_with(db, "school.example.com")
-
-
-async def test_domain_check_denies_unknown_domains(db, mock_request):
-    with patch("src.routers.orgs.custom_domains.resolve_org_by_domain", new=AsyncMock(return_value=None)):
-        with pytest.raises(HTTPException) as exc:
-            await api_check_domain(mock_request, "nope.example.com", db)
-    assert exc.value.status_code == 404
-    assert exc.value.detail == "not allowed"
 
 
 # ─── monitoring feedback relay ───────────────────────────────────────────────

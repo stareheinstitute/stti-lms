@@ -32,7 +32,6 @@ from src.tests.fixtures.invitations import (
     _rights,
     _row,
     _user,
-    saas,
 )
 
 # ---------------------------------------------------------------------------

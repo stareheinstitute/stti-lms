@@ -165,18 +165,22 @@ class TestMagicLinkRequest:
             )
         )
         await db.commit()
-        with patch(
-            "src.routers.auth.check_login_rate_limit", return_value=(True, None)
-        ), patch(
-            "src.services.auth.magic_login.issue_magic_login_token", return_value="tok"
-        ), patch(
-            "src.services.auth.magic_login.send_magic_login_email"
-        ) as send_mock, patch(
-            "src.services.email.utils.get_media_base_url", return_value="https://api.test"
-        ), patch(
-            "src.core.deployment_mode.get_deployment_mode", return_value="saas"
-        ), patch(
-            "src.routers.auth.get_base_url_from_request", return_value="http://test", create=True
+        with (
+            patch(
+                "src.routers.auth.check_login_rate_limit", return_value=(True, None)
+            ),
+            patch(
+                "src.services.auth.magic_login.issue_magic_login_token", return_value="tok"
+            ),
+            patch(
+                "src.services.auth.magic_login.send_magic_login_email"
+            ) as send_mock,
+            patch(
+                "src.services.email.utils.get_media_base_url", return_value="https://api.test"
+            ),
+            patch(
+                "src.routers.auth.get_base_url_from_request", return_value="http://test", create=True
+            ),
         ):
             response = await client.post(
                 "/api/v1/auth/magic-link/request",
@@ -190,7 +194,7 @@ class TestMagicLinkRequest:
         assert kwargs["sender_name"] == "Test Academy"
         assert kwargs["logo_url"] == "https://api.test/content/orgs/org_test/logos/logo.png"
         assert kwargs["brand_color"] == "#1d4ed8"
-        assert kwargs["powered_by"] is False
+        assert kwargs["powered_by"] is True
 
     async def test_platform_request_sends_unbranded_mail(self, client, verified_user):
         with patch(
@@ -225,39 +229,6 @@ class TestMagicLinkRequest:
             response = await client.post(
                 "/api/v1/auth/magic-link/request",
                 json={"email": verified_user.email, "org_slug": org.slug},
-            )
-        assert response.status_code == 200
-        send_mock.assert_not_called()
-
-    async def test_saas_unverified_user_sends_nothing(self, client, db):
-        # In SaaS mode an unverified account can't log in by password; a magic
-        # link must not become a verification-bypass side channel.
-        unverified = User(
-            id=22,
-            username="unverified",
-            first_name="Un",
-            last_name="Verified",
-            email="unverified@test.com",
-            password="hashed_password",
-            user_uuid="user_unverified",
-            email_verified=False,
-            creation_date=str(datetime.now()),
-            update_date=str(datetime.now()),
-        )
-        db.add(unverified)
-        await db.commit()
-        with patch(
-            "src.routers.auth.check_login_rate_limit", return_value=(True, None)
-        ), patch(
-            "src.routers.auth.get_deployment_mode", return_value="saas"
-        ), patch(
-            "src.services.auth.magic_login.send_magic_login_email"
-        ) as send_mock, patch(
-            "src.services.auth.magic_login.issue_magic_login_token", return_value="tok"
-        ):
-            response = await client.post(
-                "/api/v1/auth/magic-link/request",
-                json={"email": unverified.email},
             )
         assert response.status_code == 200
         send_mock.assert_not_called()
@@ -515,30 +486,35 @@ class TestRefreshPreservesProvenance:
     mocked) so the carried claims are asserted on the actual rotated token."""
 
     async def test_rotated_token_carries_amr_and_sorg(self, client, verified_user):
-        with patch(
-            "src.routers.auth.check_refresh_rate_limit", return_value=(True, None)
-        ), patch(
-            "src.routers.auth.decode_refresh_token",
-            return_value={
-                "sub": verified_user.email,
-                "iat": 1,
-                "exp": 9_999_999_999,
-                "jti": "legit-jti",
-                AMR_CLAIM: "magic_login",
-                SORG_CLAIM: 1,
-            },
-        ), patch(
-            "src.routers.auth.security_get_user",
-            new_callable=AsyncMock,
-            return_value=verified_user,
-        ), patch(
-            "src.routers.auth._is_token_revoked_for_user", return_value=False
-        ), patch(
-            "src.routers.auth._mark_refresh_jti_used", return_value=True
-        ), patch(
-            "src.routers.auth.get_cookie_domain_for_request", return_value=None
-        ), patch(
-            "src.routers.auth.is_request_secure", return_value=False
+        with (
+            patch(
+                "src.routers.auth.check_refresh_rate_limit", return_value=(True, None)
+            ),
+            patch(
+                "src.routers.auth.decode_refresh_token",
+                return_value={
+                    "sub": verified_user.email,
+                    "iat": 1,
+                    "exp": 9_999_999_999,
+                    "jti": "legit-jti",
+                    AMR_CLAIM: "magic_login",
+                    SORG_CLAIM: 1,
+                },
+            ),
+            patch(
+                "src.routers.auth.security_get_user",
+                new_callable=AsyncMock,
+                return_value=verified_user,
+            ),
+            patch(
+                "src.routers.auth._is_token_revoked_for_user", return_value=False
+            ),
+            patch(
+                "src.routers.auth._mark_refresh_jti_used", return_value=True
+            ),
+            patch(
+                "src.routers.auth.is_request_secure", return_value=False
+            ),
         ):
             response = await client.get(
                 "/api/v1/auth/refresh",

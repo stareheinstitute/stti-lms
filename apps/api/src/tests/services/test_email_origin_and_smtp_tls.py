@@ -32,8 +32,6 @@ from src.routers.auth import router as auth_router
 from src.security.auth import get_current_user
 from src.services.email.utils import (
     _is_allowed_base_url,
-    _is_scoped_origin_regexp,
-    _is_verified_custom_domain,
 )
 from src.services.email.transport import send_message as send_email
 
@@ -100,23 +98,6 @@ class TestOriginAllowlist:
             assert not _is_allowed_base_url("https://sttihub.example.evil.com")
             assert not _is_allowed_base_url("https://evil.com/sttihub.example")
 
-    def test_platform_domain_and_org_subdomains_are_accepted(self):
-        with _patch_config(allowed_regexp=CATCH_ALL_REGEXP), _no_platform_url():
-            assert _is_allowed_base_url("https://sttihub.example")
-            assert _is_allowed_base_url("https://www.sttihub.example")
-            assert _is_allowed_base_url("https://acme.sttihub.example")
-            assert _is_allowed_base_url("https://app.sttihub.example")
-            assert _is_allowed_base_url("https://sttihub.example/")
-
-    def test_explicit_allowed_origin_and_scoped_regexp_still_work(self):
-        with _patch_config(
-            allowed_origins=["https://partner.test/"],
-            allowed_regexp=r"^https://scoped\.test$",
-        ), _no_platform_url():
-            assert _is_allowed_base_url("https://partner.test")
-            assert _is_allowed_base_url("https://scoped.test")
-            assert not _is_allowed_base_url("https://other.test")
-
     def test_non_http_scheme_is_rejected_before_any_allowlist(self):
         with _patch_config(
             allowed_origins=["javascript:alert(1)"], allowed_regexp=CATCH_ALL_REGEXP
@@ -142,97 +123,6 @@ class TestOriginAllowlist:
             # Single tenancy has never honoured allowed_origins/allowed_regexp.
             assert not _is_allowed_base_url("https://evil.com")
             assert not _is_allowed_base_url("https://sub.learn.myschool.org")
-
-    def test_platform_url_env_still_accepted_over_https_only(self):
-        with _patch_config(), patch.dict(
-            "src.services.email.utils.os.environ",
-            {"STTIHUB_PLATFORM_URL": "https://www.platform.test"},
-            clear=True,
-        ):
-            assert _is_allowed_base_url("https://platform.test")
-            assert not _is_allowed_base_url("http://platform.test")
-
-
-class TestScopedOriginRegexp:
-    @pytest.mark.parametrize(
-        "pattern",
-        [
-            CATCH_ALL_REGEXP,
-            r".*",
-            r"^https?://.*$",
-            r"(",  # unparsable
-        ],
-    )
-    def test_catch_all_and_broken_patterns_are_refused(self, pattern):
-        assert not _is_scoped_origin_regexp(pattern)
-
-    @pytest.mark.parametrize(
-        "pattern",
-        [
-            r"^https://scoped\.test$",
-            r"^https://(?:[a-z0-9-]+\.)*sttihub\.example$",
-        ],
-    )
-    def test_domain_scoped_patterns_are_accepted(self, pattern):
-        assert _is_scoped_origin_regexp(pattern)
-
-    def test_shipped_catch_all_default_cannot_host_an_email_link(self):
-        """The shipped default stays a catch-all on purpose: the same value
-        drives CORS and CSRF, so narrowing it would lock out every deployment
-        that relies on it. What must hold is that a catch-all can never decide
-        the host of an emailed link: it is recognized and ignored."""
-        shipped = yaml.safe_load((API_ROOT / "config" / "config.yaml").read_text())
-        pattern = shipped["hosting_config"]["allowed_regexp"]
-
-        # It really does match anything (that is why CORS/CSRF still work)...
-        assert re.fullmatch(pattern, "https://evil.com")
-        # ...and it is exactly why email link building refuses to trust it.
-        assert not _is_scoped_origin_regexp(pattern)
-
-
-class TestVerifiedCustomDomains:
-    """Custom-domain tenants must keep receiving links on their own host."""
-
-    @pytest.fixture(autouse=True)
-    def _clean_cache(self):
-        from src.security.csrf import _CUSTOM_DOMAIN_CACHE
-
-        _CUSTOM_DOMAIN_CACHE.clear()
-        yield
-        _CUSTOM_DOMAIN_CACHE.clear()
-
-    def _seed(self, host, allowed, ttl=60.0):
-        from src.security.csrf import _CUSTOM_DOMAIN_CACHE
-
-        _CUSTOM_DOMAIN_CACHE[host] = (allowed, time.monotonic() + ttl)
-
-    def test_verified_custom_domain_is_accepted(self):
-        self._seed("learn.acme.org", True)
-        with _patch_config(), _no_platform_url(), patch(
-            "src.services.orgs.custom_domains.domain_points_at_platform",
-            return_value=True,
-        ):
-            assert _is_allowed_base_url("https://learn.acme.org")
-
-    def test_verified_custom_domain_repointed_away_is_rejected(self):
-        self._seed("learn.acme.org", True)
-        with _patch_config(), _no_platform_url(), patch(
-            "src.services.orgs.custom_domains.domain_points_at_platform",
-            return_value=False,
-        ):
-            assert not _is_allowed_base_url("https://learn.acme.org")
-
-    def test_unverified_and_expired_and_unknown_hosts_are_rejected(self):
-        self._seed("notverified.acme.org", False)
-        self._seed("stale.acme.org", True, ttl=-1.0)
-        with _patch_config(), _no_platform_url():
-            assert not _is_allowed_base_url("https://notverified.acme.org")
-            assert not _is_allowed_base_url("https://stale.acme.org")
-            assert not _is_allowed_base_url("https://never-seen.acme.org")
-
-    def test_helper_rejects_empty_host(self):
-        assert not _is_verified_custom_domain("")
-
 
 @pytest.fixture
 def magic_app(db):
@@ -401,3 +291,16 @@ class TestSmtpTls:
         assert exc_info.value.status_code == 503
         assert exc_info.value.detail == "Email service TLS verification failed"
         smtp_client.login.assert_not_called()
+
+
+def test_shipped_catch_all_default_cannot_host_an_email_link():
+    """The shipped ``allowed_regexp`` matches any URL, so email link building
+    must not read it at all."""
+    shipped = yaml.safe_load((API_ROOT / "config" / "config.yaml").read_text())
+    pattern = shipped["hosting_config"]["allowed_regexp"]
+    assert re.fullmatch(pattern, "https://evil.com")
+
+    config = _config(allowed_regexp=pattern)
+    with patch("src.services.email.utils.get_sttihub_config", return_value=config):
+        assert not _is_allowed_base_url("https://evil.com")
+        assert _is_allowed_base_url("https://app.sttihub.example")

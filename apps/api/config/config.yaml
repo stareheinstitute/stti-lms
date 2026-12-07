@@ -14,10 +14,6 @@ security:
   auth_jwt_secret_key: ""
 
 hosting_config:
-  # tenancy: "single" (default) serves the default org on any host (localhost
-  # or self-hosted VPS). "multi" enables slug.{domain} subdomain detection and
-  # requires the EE folder. Override with STTIHUB_TENANCY.
-  tenancy: single
   domain: localhost:3000
   frontend_domain: localhost:3000
   ssl: false
@@ -25,8 +21,6 @@ hosting_config:
   allowed_origins:
     - http://localhost:3000
     - http://localhost:3001
-  cookies_config:
-    domain: ".localhost"
   # This one value is read by three consumers: CORS (core/middleware/cors.py),
   # CSRF (security/csrf.py) and the base URL of emailed login / verification
   # links (services/email/utils.py). The default below is a catch-all, which
@@ -37,8 +31,7 @@ hosting_config:
   # Narrowing this default is deliberately NOT done here: it would CORS-block
   # and CSRF-403 every deployment that relies on it. Email links do not depend
   # on it being scoped; services/email/utils.py ignores a catch-all pattern
-  # and validates the Origin against the configured domain, its subdomains and
-  # the verified custom domains instead.
+  # and validates the Origin against the configured domain instead.
   allowed_regexp: '\b((?:https?://)[^\s/$.?#].[^\s]*)\b'
   content_delivery:
     type: "filesystem" # "filesystem" or "s3api"

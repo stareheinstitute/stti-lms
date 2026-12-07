@@ -138,16 +138,6 @@ def quiet_side_effects():
         yield collab, index
 
 
-def saas_free():
-    from contextlib import ExitStack
-
-    stack = ExitStack()
-    stack.enter_context(patch("src.security.features_utils.plan_check.get_deployment_mode", return_value="saas"))
-    stack.enter_context(patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"))
-    stack.enter_context(patch("src.security.features_utils.plan_check.get_org_plan", new=AsyncMock(return_value="free")))
-    return stack
-
-
 def edit(text="The sky is blue.", index=1, before=None, note="Fix colour"):
     return {
         "base_version": 3,

@@ -51,7 +51,6 @@ def _patch_happy_path(payload):
         patch("src.routers.auth.create_access_token", return_value="new-access-token"),
         patch("src.routers.auth.create_refresh_token", return_value="rotated-refresh"),
         patch("src.routers.auth.get_token_expiry_ms", return_value=123),
-        patch("src.routers.auth.get_cookie_domain_for_request", return_value=None),
         patch("src.routers.auth.is_request_secure", return_value=False),
     ]
 
@@ -126,7 +125,7 @@ async def test_refresh_happy_path_rotates_refresh_cookie(client):
         # isn't flagged as a replay across runs; first use returns True.
         patch("src.routers.auth._mark_refresh_jti_used", return_value=True),
     ]
-    with stack[0], stack[1], stack[2], stack[3], stack[4], stack[5], stack[6], \
+    with stack[0], stack[1], stack[2], stack[3], stack[4], stack[5], \
          ctxs[0], ctxs[1], ctxs[2]:
         response = await client.get(
             "/api/v1/auth/refresh",
@@ -151,7 +150,7 @@ async def test_refresh_replay_within_grace_window_reuses_pair(client):
     stack = _patch_happy_path(
         {"sub": user.email, "iat": 1, "exp": 9_999_999_999, "jti": "concurrent-jti"}
     )
-    with stack[0], stack[1], stack[2], stack[3], stack[4], stack[5], stack[6], \
+    with stack[0], stack[1], stack[2], stack[3], stack[4], stack[5], \
          patch("src.routers.auth.security_get_user", new_callable=AsyncMock, return_value=user), \
          patch("src.routers.auth._is_token_revoked_for_user", return_value=False), \
          patch("src.routers.auth._mark_refresh_jti_used", return_value=False), \
@@ -183,7 +182,7 @@ async def test_refresh_replay_outside_grace_window_revokes(client):
     stack = _patch_happy_path(
         {"sub": user.email, "iat": 1, "exp": 9_999_999_999, "jti": "stolen-jti"}
     )
-    with stack[0], stack[1], stack[2], stack[3], stack[4], stack[5], stack[6], \
+    with stack[0], stack[1], stack[2], stack[3], stack[4], stack[5], \
          patch("src.routers.auth.security_get_user", new_callable=AsyncMock, return_value=user), \
          patch("src.routers.auth._is_token_revoked_for_user", return_value=False), \
          patch("src.routers.auth._mark_refresh_jti_used", return_value=False), \

@@ -435,31 +435,37 @@ class TestGooglePreHijack:
 
 
 class TestSignupInboxMarker:
-    @pytest.mark.parametrize("mode,marked", [("oss", True), ("saas", False)])
-    async def test_email_signup_marked_only_off_saas(self, db, mock_request, mode, marked):
+    async def test_email_signup_is_marked_unproven(self, db, mock_request):
         from src.db.users import AnonymousUser, UserCreate
         from src.services.users.users import create_user_without_org, inbox_unproven
 
-        body = UserCreate(username=f"s{mode}", email=f"{mode}@test.com", password="Passw0rd!x")
-        with patch("src.services.users.users.get_deployment_mode", return_value=mode), patch(
-            "src.services.users.users.rbac_check", new=AsyncMock()
-        ), patch(
-            "src.services.users.email_verification.send_verification_email", new=AsyncMock()
-        ), patch("src.services.users.users.send_account_creation_email"):
+        body = UserCreate(username="email-signup", email="email-signup@test.com", password="Passw0rd!x")
+        with (
+            patch(
+                "src.services.users.users.rbac_check", new=AsyncMock()
+            ),
+            patch(
+                "src.services.users.email_verification.send_verification_email", new=AsyncMock()
+            ),
+            patch("src.services.users.users.send_account_creation_email"),
+        ):
             created = await create_user_without_org(mock_request, db, AnonymousUser(), body)
         from src.db.users import User
 
         row = await db.get(User, created.id)
-        assert inbox_unproven(row) is marked
+        assert inbox_unproven(row) is True
 
     async def test_google_signup_is_not_marked(self, db, mock_request):
         from src.db.users import AnonymousUser, User, UserCreate
         from src.services.users.users import create_user_without_org, inbox_unproven
 
         body = UserCreate(username="g", email="g@test.com", password="")
-        with patch("src.services.users.users.get_deployment_mode", return_value="oss"), patch(
-            "src.services.users.users.rbac_check", new=AsyncMock()
-        ), patch("src.services.users.users.send_account_creation_email"):
+        with (
+            patch(
+                "src.services.users.users.rbac_check", new=AsyncMock()
+            ),
+            patch("src.services.users.users.send_account_creation_email"),
+        ):
             created = await create_user_without_org(
                 mock_request, db, AnonymousUser(), body, is_oauth=True, signup_provider="google"
             )
@@ -540,7 +546,6 @@ class TestPasswordReset:
             "src.services.users.password_reset._get_redis_connection", return_value=fake_redis
         ), patch(
             "src.services.users.password_reset.get_member_link_base_url",
-            new_callable=AsyncMock,
             return_value="https://platform.test",
         ) as base_mock, patch(
             "src.services.users.password_reset.send_password_reset_email_platform",
@@ -574,23 +579,6 @@ class TestPasswordReset:
 
 
 class TestLinkHosts:
-    async def test_non_hostname_slug_falls_back_to_platform(self):
-        from types import SimpleNamespace
-
-        from src.services.email.utils import get_org_signup_base_url
-
-        cfg = SimpleNamespace(
-            hosting_config=SimpleNamespace(
-                tenancy="multi", ssl=True, domain="sttihub.test", frontend_domain="app.sttihub.test"
-            )
-        )
-        with patch("src.services.email.utils.get_sttihub_config", return_value=cfg), patch.dict(
-            "os.environ", {"STTIHUB_PLATFORM_URL": "https://platform.test"}
-        ):
-            assert await get_org_signup_base_url("acme") == "https://acme.sttihub.test"
-            assert await get_org_signup_base_url("evil.com/x") == "https://platform.test"
-            assert await get_org_signup_base_url("Bad_Slug") == "https://platform.test"
-
     def test_reset_and_verification_hrefs_are_escaped(self):
         from src.db.users import UserRead
         from src.services.users import emails
@@ -636,7 +624,6 @@ class TestMagicLinkBranding:
             "src.services.auth.magic_login.send_magic_login_email"
         ) as send_mock, patch(
             "src.services.email.utils.get_member_link_base_url",
-            new_callable=AsyncMock,
             return_value="https://platform.test",
         ):
             async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
@@ -762,83 +749,26 @@ class TestMfaSessionRevocation:
 
 
 class TestMemberLinkBaseUrl:
-    """Org-less reset and magic links stay on the org host the request came
-    from only when the user belongs to that org."""
+    """Org-less reset and magic links follow an allowed request origin only."""
 
-    @staticmethod
-    def _multi_tenant_config():
-        from types import SimpleNamespace
-
-        return SimpleNamespace(
-            hosting_config=SimpleNamespace(
-                tenancy="multi", domain="sttihub.test", ssl=True, frontend_domain=""
-            )
-        )
-
-    async def _resolve(self, db, user_id, origin):
+    def test_allowed_origin_is_kept(self):
         from src.services.email import utils
 
-        request = Request({
-            "type": "http", "method": "POST", "path": "/", "query_string": b"",
-            "headers": [(b"origin", origin.encode())], "client": ("127.0.0.1", 0),
-        })
-        with patch.object(utils, "get_sttihub_config", self._multi_tenant_config), patch.object(
-            utils, "get_trusted_base_url_from_request", return_value=origin
-        ), patch.object(utils, "get_platform_base_url", return_value="https://platform.test"):
-            return await utils.get_member_link_base_url(request, db, user_id)
+        with patch.object(utils, "get_trusted_base_url_from_request", return_value="https://app.sttihub.test"):
+            assert utils.get_member_link_base_url(MagicMock()) == "https://app.sttihub.test"
 
-    async def test_member_keeps_their_org_host(self, db, org):
-        await _make_user(db, 96, "member-link@test.com")
-        await _join(db, 96, org.id)
-        url = await self._resolve(db, 96, "https://test-org.sttihub.test")
-        assert url == "https://test-org.sttihub.test"
-
-    async def test_non_member_gets_platform_host(self, db, org):
-        await _make_user(db, 97, "outsider-link@test.com")
-        url = await self._resolve(db, 97, "https://test-org.sttihub.test")
-        assert url == "https://platform.test"
-
-    async def test_unknown_host_gets_platform_host(self, db, org):
-        await _make_user(db, 98, "elsewhere-link@test.com")
-        await _join(db, 98, org.id)
-        url = await self._resolve(db, 98, "https://unknown.example")
-        assert url == "https://platform.test"
-
-    async def test_member_keeps_their_verified_custom_domain(self, db, org):
-        from src.db.custom_domains import CustomDomain
+    def test_unknown_origin_gets_the_platform_host(self):
         from src.services.email import utils
 
-        db.add(CustomDomain(
-            domain_uuid="domain_link", domain="learn.example.com", org_id=org.id,
-            status="verified", creation_date="now", update_date="now",
-        ))
-        await db.commit()
-        await _make_user(db, 99, "custom-link@test.com")
-        await _join(db, 99, org.id)
-        with patch.object(
-            utils, "get_org_signup_base_url", new=AsyncMock(return_value="https://learn.example.com")
-        ) as org_url:
-            url = await self._resolve(db, 99, "https://learn.example.com")
-        assert url == "https://learn.example.com"
-        assert org_url.await_args.args[0] == org.slug
+        with patch.object(utils, "get_trusted_base_url_from_request", return_value=None), patch.object(
+            utils, "get_platform_base_url", return_value="https://platform.test"
+        ):
+            assert utils.get_member_link_base_url(MagicMock()) == "https://platform.test"
 
-    async def test_no_request_gets_platform_host(self, db):
+    def test_no_request_gets_the_platform_host(self):
         from src.services.email import utils
 
         with patch.object(utils, "get_platform_base_url", return_value="https://platform.test"):
-            assert await utils.get_member_link_base_url(None, db, 1) == "https://platform.test"
+            assert utils.get_member_link_base_url(None) == "https://platform.test"
 
-    def test_unconfigured_platform_url_falls_back_to_the_request(self, monkeypatch):
-        from src.services.email import utils
 
-        monkeypatch.delenv("STTIHUB_PLATFORM_URL", raising=False)
-        cfg = self._multi_tenant_config()
-        cfg.hosting_config.domain = ""
-        request = Request({
-            "type": "http", "method": "POST", "path": "/", "query_string": b"",
-            "headers": [(b"host", b"localhost:3000")], "scheme": "http",
-            "server": ("localhost", 3000),
-        })
-        with patch.object(utils, "get_sttihub_config", return_value=cfg):
-            assert utils.get_platform_base_url(None) == ""
-            assert utils.get_platform_base_url(request) == "http://localhost:3000"

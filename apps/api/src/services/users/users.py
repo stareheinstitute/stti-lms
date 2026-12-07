@@ -12,7 +12,6 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from config.config import get_sttihub_config
 from src.security.backoffice import is_user_backoffice_staff
 from src.security.features_utils.usage import check_feature_enabled
-from src.core.deployment_mode import get_deployment_mode
 from src.services.users.email_check import ensure_real_email
 from src.services.users.emails import (
     send_account_creation_email,
@@ -75,22 +74,6 @@ def inbox_proven(user) -> bool:
     addressed to the email go only to such an account (or through the emailed
     personal link, which is itself the proof)."""
     return bool(getattr(user, "email_verified", False)) and getattr(user, "email_verified_at", None) != _INBOX_UNPROVEN
-
-
-async def _unverified_marker(db_session: AsyncSession, user_object: UserCreate) -> str | None:
-    """``email_verified_at`` for a new unverified (SaaS) account. When the
-    address has an invitation waiting, whoever signs up with it may not own
-    the inbox, yet verifying would hand the invitation (its role) to this
-    account: the password is marked as set before the proof, so verifying
-    drops it and the owner sets their own (``claim_account_on_inbox_proof``).
-    Other signups keep their password as before."""
-    if not user_object.password:
-        return None
-    from src.services.onboarding.invites import _db_pending, _pending_records
-
-    if await _db_pending(db_session, user_object.email) or _pending_records(user_object.email):
-        return _INBOX_UNPROVEN
-    return None
 
 
 def clear_inbox_unproven(user) -> None:
@@ -167,7 +150,7 @@ async def _get_welcome_cta_url(
     """Where the welcome email's "Get Started" button should land.
 
     - Account created inside an org → that org's own home, on the org's host
-      (verified custom domain when it has one). Mirrors the verification and
+      Mirrors the verification and
       invite emails so the user stays on the host their session lives on.
     - Org-less signup → the platform's organizations list, so the user picks
       or creates an org rather than landing somewhere with no org context.
@@ -272,20 +255,15 @@ async def create_user(
     user.user_uuid = f"user_{uuid4()}"
     user.password = security_hash_password(user_object.password) if user_object.password else ""
 
-    # OAuth users, invitation-link signups and OSS mode get auto-verified
-    # email. A self-hosted email signup never proved the inbox, so it is
-    # marked unproven until it does; an emailed invitation link proves it.
-    if is_oauth or email_verified_by_link or get_deployment_mode() != 'saas':
-        user.email_verified = True
-        user.email_verified_at = (
-            datetime.now(timezone.utc).isoformat() if (is_oauth or email_verified_by_link)
-            else _INBOX_UNPROVEN
-        )
-        user.signup_method = signup_provider if is_oauth else "email"
-    else:
-        user.email_verified = False
-        user.email_verified_at = await _unverified_marker(db_session, user_object)
-        user.signup_method = "email"
+    # Every account may sign in at once. An email signup never proved the
+    # inbox, so it is marked unproven until it does; OAuth and an emailed
+    # invitation link prove it.
+    user.email_verified = True
+    user.email_verified_at = (
+        datetime.now(timezone.utc).isoformat() if (is_oauth or email_verified_by_link)
+        else _INBOX_UNPROVEN
+    )
+    user.signup_method = signup_provider if is_oauth else "email"
 
     user.creation_date = str(datetime.now())
     user.update_date = str(datetime.now())
@@ -425,10 +403,6 @@ async def create_user(
             org_name=org.name if org else None,
             **resolve_org_email_branding(org, org_config, request).as_kwargs(),
         )
-    elif get_deployment_mode() == 'saas':
-        # Import here to avoid circular imports
-        from src.services.users.email_verification import send_verification_email
-        await send_verification_email(request, db_session, user, org_id, next_path=next_path)
 
     return user_read
 
@@ -560,18 +534,13 @@ async def create_user_without_org(
     user.user_uuid = f"user_{uuid4()}"
     user.password = security_hash_password(user_object.password) if user_object.password else ""
 
-    # OAuth users and OSS mode get auto-verified email. A self-hosted email
-    # signup never proved the inbox, so it is marked unproven until it does.
-    if is_oauth or get_deployment_mode() != 'saas':
-        user.email_verified = True
-        user.email_verified_at = (
-            datetime.now(timezone.utc).isoformat() if is_oauth else _INBOX_UNPROVEN
-        )
-        user.signup_method = signup_provider if is_oauth else "email"
-    else:
-        user.email_verified = False
-        user.email_verified_at = await _unverified_marker(db_session, user_object)
-        user.signup_method = "email"
+    # Every account may sign in at once. An email signup never proved the
+    # inbox, so it is marked unproven until it does.
+    user.email_verified = True
+    user.email_verified_at = (
+        datetime.now(timezone.utc).isoformat() if is_oauth else _INBOX_UNPROVEN
+    )
+    user.signup_method = signup_provider if is_oauth else "email"
 
     user.creation_date = str(datetime.now())
     user.update_date = str(datetime.now())
@@ -622,28 +591,22 @@ async def create_user_without_org(
 
     user_read = UserRead.model_validate(user)
 
-    # OAuth users get welcome email (already verified)
-    # Non-OAuth SaaS users get verification email (no org needed)
-    if is_oauth or get_deployment_mode() != 'saas':
-        send_account_creation_email(
-            user=user_read,
-            email=user_read.email,
-            cta_url=await _get_welcome_cta_url(request, db_session, org_id=None),
-        )
-        if invited_org_id is not None and inbox_unproven(user):
-            # Marked verified without a round trip, but the invitation waits
-            # for a proven inbox: send the proof request. Never fails the signup.
-            from src.services.users.email_verification import send_verification_email
-
-            try:
-                await send_verification_email(request, db_session, user, invited_org_id, next_path=next_path)
-            except Exception:
-                logging.getLogger(__name__).warning(
-                    "Could not send the verification email for user %s", user.id, exc_info=True
-                )
-    else:
+    send_account_creation_email(
+        user=user_read,
+        email=user_read.email,
+        cta_url=await _get_welcome_cta_url(request, db_session, org_id=None),
+    )
+    if invited_org_id is not None and inbox_unproven(user):
+        # Marked verified without a round trip, but the invitation waits
+        # for a proven inbox: send the proof request. Never fails the signup.
         from src.services.users.email_verification import send_verification_email
-        await send_verification_email(request, db_session, user, org_id=invited_org_id, next_path=next_path)
+
+        try:
+            await send_verification_email(request, db_session, user, invited_org_id, next_path=next_path)
+        except Exception:
+            logging.getLogger(__name__).warning(
+                "Could not send the verification email for user %s", user.id, exc_info=True
+            )
 
     return user_read
 
@@ -746,9 +709,8 @@ async def update_user(
         user_data.pop("email", None)
 
     # SECURITY: if the email actually changed, force re-verification on the
-    # new address. SaaS login requires email_verified=True, so this prevents
-    # a compromised session from pivoting to an attacker-controlled address
-    # while keeping the trusted-since-signup flag set.
+    # new address. This prevents a compromised session from pivoting to an
+    # attacker-controlled address while keeping the trusted-since-signup flag.
     previous_email = user.email
     if email_changed:
         user.email_verified = False

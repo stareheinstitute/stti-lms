@@ -51,14 +51,12 @@ def test_gibberish_edges():
     assert nc.gibberish("qwertyab")  # keyboard row
 
 
-@pytest.mark.parametrize("value,mode,on", [
-    ("1", "oss", True), ("yes", "oss", True), ("0", "saas", False), ("off", "saas", False),
-    ("", "saas", True), ("", "oss", False),
+@pytest.mark.parametrize("value,on", [
+    ("1", True), ("on", True), ("yes", True), ("0", False), ("off", False), ("", False),
 ])
-def test_check_enabled(monkeypatch, value, mode, on):
+def test_check_enabled(monkeypatch, value, on):
     monkeypatch.setenv("STTIHUB_ORG_NAME_CHECK", value)
-    with patch("src.core.deployment_mode.get_deployment_mode", return_value=mode):
-        assert nc.check_enabled() is on
+    assert nc.check_enabled() is on
 
 
 def test_reject(monkeypatch):
@@ -75,7 +73,7 @@ async def test_create_paths_refuse(monkeypatch, db, org, admin_user, mock_reques
     from src.services.orgs.orgs import create_org, create_org_with_config
 
     monkeypatch.setenv("STTIHUB_ORG_NAME_CHECK", "1")
-    with patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True):
+    with patch("src.services.orgs.orgs._refuse_second_organization"):
         for name, slug in (("Test", "brand-new-org"), ("Acme School", "demo-org")):
             with pytest.raises(HTTPException) as e:
                 await create_org(mock_request, OrganizationCreate(name=name, slug=slug, email="a@b.com"), admin_user, db)

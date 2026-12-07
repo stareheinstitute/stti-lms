@@ -20,28 +20,19 @@ logger = logging.getLogger(__name__)
 EE_BACKOFFICE_REQUIRED_DETAIL = {
     "error": "ee_required",
     "feature": "backoffice",
-    "message": "Enterprise Edition license required.",
+    "message": "The platform console is not available.",
 }
 
 
-def ensure_ee_backoffice_surface() -> None:
-    """Block the backoffice surface on OSS deployments.
-
-    Denies only when the mode is definitively 'oss'; 'saas' passes through
-    untouched.
-
-    The import is lazy so the mode is resolved per request rather than frozen
-    when the dependency is constructed, and to stay clear of the
-    rbac -> backoffice -> auth -> users -> rbac import cycle this module
-    already works around.
-    """
-    from src.core.deployment_mode import get_deployment_mode
-
-    if get_deployment_mode() == 'oss':
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=dict(EE_BACKOFFICE_REQUIRED_DETAIL),
-        )
+# Known debt (phase 00 overview): the platform console served the multi-
+# organisation product and has been unreachable since. Delete its routes and this
+# gate together.
+def refuse_backoffice_console() -> None:
+    """Refuse every request for the platform console."""
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail=dict(EE_BACKOFFICE_REQUIRED_DETAIL),
+    )
 
 
 # The backoffice staff member's own browser session used to pass every org gate: the old
@@ -147,13 +138,9 @@ async def require_backoffice(
             detail="Authentication required",
         )
 
-    # Defense in depth. The EE backoffice routers are already mounted behind
-    # their own OSS check, so on those routes this never fires. It is here so
-    # that any core route which adopts require_backoffice later inherits the
-    # gate instead of quietly shipping a backoffice surface to OSS.
     # Ordered after the 401 so anonymous callers still get 401, and before the
-    # principal-type branches so OSS never reveals which principals would pass.
-    ensure_ee_backoffice_surface()
+    # principal-type branches so the refusal never reveals which would pass.
+    refuse_backoffice_console()
 
     # Org-scoped API tokens are never backoffice staff, regardless of who minted them.
     if isinstance(current_user, APITokenUser):

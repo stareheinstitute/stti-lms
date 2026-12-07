@@ -17,9 +17,7 @@ DNS trouble (timeout, SERVFAIL, no nameserver answering) fails open: a
 resolver outage must never lock real people out. Verdicts are cached per
 domain in Redis (and in process when Redis is down).
 
-On by default on SaaS only. ``STTIHUB_FAKE_EMAIL_CHECK=1`` turns it on for
-a self-hosted install, ``=0`` turns it off everywhere (an intranet whose mail
-domains don't resolve publicly).
+Off unless ``STTIHUB_FAKE_EMAIL_CHECK=1``.
 """
 
 import ipaddress
@@ -78,13 +76,7 @@ class EmailVerdict:
 
 def check_enabled() -> bool:
     raw = os.environ.get("STTIHUB_FAKE_EMAIL_CHECK", "").strip().lower()
-    if raw in ("1", "true", "yes", "on"):
-        return True
-    if raw in ("0", "false", "no", "off"):
-        return False
-    from src.core.deployment_mode import get_deployment_mode
-
-    return get_deployment_mode() == "saas"
+    return raw in ("1", "true", "yes", "on")
 
 
 def _env_domains(name: str) -> set[str]:

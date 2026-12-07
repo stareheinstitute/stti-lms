@@ -23,6 +23,8 @@ def _middleware():
     config = MagicMock()
     config.hosting_config.allowed_origins = ["https://example.com"]
     config.hosting_config.allowed_regexp = ""
+    config.hosting_config.domain = ""
+    config.hosting_config.frontend_domain = ""
     config.general_config.development_mode = False
     with patch("src.security.csrf.get_sttihub_config", return_value=config):
         from src.security.csrf import CSRFProtectionMiddleware

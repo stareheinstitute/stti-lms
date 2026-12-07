@@ -155,8 +155,7 @@ async def _org_config(org_id: int, db: AsyncSession) -> Optional[dict]:
 async def require_messaging(org_id: int, user_id: int, db: AsyncSession) -> None:
     """Membership, org session policy, then the ``messaging`` feature.
 
-    The feature resolves through deployment mode (OSS never has it, EE always
-    does), the org's plan in SaaS (Pro and up) and the admin toggle.
+    The feature resolves through its availability and the admin toggle.
     """
     if not user_id or not await is_org_member(user_id, org_id, db):
         raise HTTPException(status_code=403, detail="You are not a member of this organization")

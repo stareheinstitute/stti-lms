@@ -86,31 +86,3 @@ async def test_resend_keeps_the_destination(mock_request, db, org):
     ):
         await resend_verification_email(mock_request, db, "nx@test.com", org.id, next_path="/course/abc")
     assert send.await_args.kwargs["next_path"] == "/course/abc"
-
-
-async def test_signup_passes_next_to_the_verification_email(mock_request, db, org, user_role):
-    from src.db.users import AnonymousUser, UserCreate
-    from src.services.users.users import create_user, create_user_without_org
-
-    send = AsyncMock()
-    with patch("src.services.users.users.check_feature_enabled", new=AsyncMock()), \
-         patch("src.services.users.users.track", new=AsyncMock()), \
-         patch(
-        "src.services.users.users.dispatch_webhooks", new=AsyncMock()
-    ), \
-         patch("src.services.users.users.get_deployment_mode", return_value="saas"), \
-         patch(
-        "src.services.users.users.rbac_check", new=AsyncMock()
-    ), \
-         patch("src.services.feature_notifications.notify_member_joined", new=AsyncMock()), \
-         patch(
-        "src.services.users.email_verification.send_verification_email", new=send
-    ):
-        await create_user(mock_request, db, AnonymousUser(), UserCreate(
-            email="a1@test.com", username="aone1", first_name="", last_name="", password="blue river 42"
-        ), org.id, next_path="/course/abc")
-        assert send.await_args.kwargs["next_path"] == "/course/abc"
-        await create_user_without_org(mock_request, db, AnonymousUser(), UserCreate(
-            email="a2@test.com", username="atwo2", first_name="", last_name="", password="blue river 42"
-        ), next_path="/start")
-        assert send.await_args.kwargs["next_path"] == "/start"

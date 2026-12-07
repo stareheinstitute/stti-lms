@@ -68,7 +68,7 @@ def invite(r, org, email=EMAIL, code_uuid=None, pending=True):
 
 
 @contextmanager
-def signup_side_effects(mode="saas"):
+def signup_side_effects():
     """Silence email, analytics, quota and webhooks around create_user."""
     stack = ExitStack()
     mocks = {}
@@ -78,7 +78,6 @@ def signup_side_effects(mode="saas"):
         ("src.services.users.users.dispatch_webhooks", {"new_callable": AsyncMock}),
         ("src.services.users.users.send_account_creation_email", {}),
         ("src.services.users.email_verification.send_verification_email", {"new_callable": AsyncMock}),
-        ("src.services.users.users.get_deployment_mode", {"return_value": mode}),
         ("src.services.users.users.authorization_verify_based_on_roles_and_authorship", {"new_callable": AsyncMock}),
         ("src.services.feature_notifications.notify_member_joined", {"new_callable": AsyncMock}),
         ("src.services.users.users.rbac_check", {"new_callable": AsyncMock}),

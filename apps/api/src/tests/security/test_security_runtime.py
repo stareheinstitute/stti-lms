@@ -143,9 +143,10 @@ class TestBackofficeRuntime:
 
         # 'ee' is the self-hosted-EE baseline; the suite pins 'oss' globally,
         # which would trip the EE gate before the backoffice flag is read.
-        with patch(
-            "src.core.deployment_mode.get_deployment_mode", return_value="ee"
-        ), patch("src.security.backoffice.is_user_backoffice_staff", return_value=False):
+        with (
+            patch("src.security.backoffice.refuse_backoffice_console"),
+            patch("src.security.backoffice.is_user_backoffice_staff", return_value=False),
+        ):
             with pytest.raises(HTTPException) as exc_info:
                 await require_backoffice(current_user=current_user, db_session=Mock(spec=Session))
 
@@ -164,9 +165,10 @@ class TestBackofficeRuntime:
         )
         db_session = Mock(spec=Session)
 
-        with patch(
-            "src.core.deployment_mode.get_deployment_mode", return_value="ee"
-        ), patch("src.security.backoffice.is_user_backoffice_staff", return_value=True) as mock_is_backoffice_staff:
+        with (
+            patch("src.security.backoffice.refuse_backoffice_console"),
+            patch("src.security.backoffice.is_user_backoffice_staff", return_value=True) as mock_is_backoffice_staff,
+        ):
             result = await require_backoffice(current_user=current_user, db_session=db_session)
 
         assert result == current_user

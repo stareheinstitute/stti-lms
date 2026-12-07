@@ -9,7 +9,7 @@ Rules this module keeps:
 
 - Opt-in per assignment. Without a settings row, or with ``enabled = False``,
   every learner endpoint answers 404 and nothing about the assignment changes.
-- Plan gate ``peer_review`` (Standard and up on SaaS, always on self-hosted).
+- Feature gate ``peer_review``.
   Enabling needs it; an org that lost it gets a 403 on learner endpoints while
   the assignment itself keeps working.
 - Peer review only ever reads ``AssignmentUserSubmission``; it never writes a

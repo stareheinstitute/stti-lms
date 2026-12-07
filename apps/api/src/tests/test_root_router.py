@@ -160,17 +160,8 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
     sys.modules["src.routers.ai"].scenario = sys.modules["src.routers.ai.scenario"]
 
     install_router_module("src.routers.orgs.ai_credits", "src.routers.orgs.ai_credits")
-    install_router_module(
-        "src.routers.orgs.custom_domains",
-        "src.routers.orgs.custom_domains",
-        public_router=_named_router("src.routers.orgs.custom_domains.public_router"),
-        internal_router=_named_router("src.routers.orgs.custom_domains.internal_router"),
-    )
     sys.modules["src.routers.orgs"].ai_credits = sys.modules[
         "src.routers.orgs.ai_credits"
-    ]
-    sys.modules["src.routers.orgs"].custom_domains = sys.modules[
-        "src.routers.orgs.custom_domains"
     ]
 
     install_router_module("src.routers.courses.chapters", "src.routers.courses.chapters")
@@ -325,6 +316,17 @@ def _dependency_names(call_record):
 
 
 class TestRootRouter:
+    async def test_get_non_api_token_user_delegates(self, root_router):
+        with patch.object(
+            root_router,
+            "require_non_api_token_user",
+            new=AsyncMock(return_value="delegated-user"),
+        ) as mock_require:
+            result = await root_router.get_non_api_token_user("user")
+
+        mock_require.assert_awaited_once_with("user")
+        assert result == "delegated-user"
+
     def test_root_router_wires_key_routes_and_dependencies(self, root_router):
         assert root_router.v1_router.prefix == "/api/v1"
 
@@ -355,25 +357,7 @@ class TestRootRouter:
         # F-2: api_tokens uses the stricter auth dep that also rejects anon.
         assert _dependency_names(api_tokens) == ["get_authenticated_non_api_token_user"]
 
-        custom_domains_public = next(
-            call
-            for call in calls
-            if call["router_name"] == "src.routers.orgs.custom_domains.public_router"
-            and call["prefix"] == "/orgs"
-            and call["tags"] == ["custom-domains"]
-            and not call["dependencies"]
-        )
-        assert custom_domains_public["prefix"] == "/orgs"
-
-        custom_domains_internal = next(
-            call
-            for call in calls
-            if call["router_name"] == "src.routers.orgs.custom_domains.internal_router"
-        )
-        assert custom_domains_internal["prefix"] == "/internal"
-        assert custom_domains_internal["tags"] == ["custom-domains-internal"]
-
-        # Boards are mounted by EE (ee/hooks.py), never by core.
+        # Boards are not part of this app.
         assert not any("boards" in str(call["router_name"]) for call in calls)
 
         dev = next(call for call in calls if call["router_name"] == "src.routers.dev")
@@ -393,14 +377,3 @@ class TestRootRouter:
         assert health["prefix"] == "/health"
         assert health["tags"] == ["health"]
         assert _dependency_names(health) == ["get_non_api_token_user"]
-
-    async def test_get_non_api_token_user_delegates(self, root_router):
-        with patch.object(
-            root_router,
-            "require_non_api_token_user",
-            new=AsyncMock(return_value="delegated-user"),
-        ) as mock_require:
-            result = await root_router.get_non_api_token_user("user")
-
-        mock_require.assert_awaited_once_with("user")
-        assert result == "delegated-user"

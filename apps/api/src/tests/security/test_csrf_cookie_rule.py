@@ -65,22 +65,14 @@ def test_allowed_origin_with_cookie_passes():
 
 
 def test_foreign_origin_with_cookie_rejected():
-    from src.security.csrf import _CUSTOM_DOMAIN_CACHE
-
-    _CUSTOM_DOMAIN_CACHE.clear()
-    with patch("src.core.events.database._async_session_factory", _session_factory(None)):
-        result, call_next = _run(_middleware(), _request({"origin": "https://evil.test"}, COOKIE))
+    result, call_next = _run(_middleware(), _request({"origin": "https://evil.test"}, COOKIE))
     _assert_rejected(result, call_next)
 
 
 def test_foreign_origin_with_refresh_cookie_only_rejected():
-    from src.security.csrf import _CUSTOM_DOMAIN_CACHE
-
-    _CUSTOM_DOMAIN_CACHE.clear()
-    with patch("src.core.events.database._async_session_factory", _session_factory(None)):
-        result, call_next = _run(
-            _middleware(), _request({"origin": "https://evil.test"}, {"LH_refresh": "r"})
-        )
+    result, call_next = _run(
+        _middleware(), _request({"origin": "https://evil.test"}, {"LH_refresh": "r"})
+    )
     _assert_rejected(result, call_next)
 
 
@@ -100,13 +92,9 @@ def test_no_origin_no_referer_with_cookie_passes():
 
 
 def test_foreign_referer_with_cookie_rejected():
-    from src.security.csrf import _CUSTOM_DOMAIN_CACHE
-
-    _CUSTOM_DOMAIN_CACHE.clear()
-    with patch("src.core.events.database._async_session_factory", _session_factory(None)):
-        result, call_next = _run(
-            _middleware(), _request({"referer": "https://evil.test/page"}, COOKIE)
-        )
+    result, call_next = _run(
+        _middleware(), _request({"referer": "https://evil.test/page"}, COOKIE)
+    )
     _assert_rejected(result, call_next)
 
 
@@ -130,15 +118,6 @@ def test_null_origin_does_not_fall_back_to_referer():
     _assert_rejected(result, call_next)
 
 
-def test_custom_domain_origin_with_cookie_passes():
-    from src.security.csrf import _CUSTOM_DOMAIN_CACHE
-
-    _CUSTOM_DOMAIN_CACHE.clear()
-    with patch("src.core.events.database._async_session_factory", _session_factory(object())):
-        result, _ = _run(_middleware(), _request({"origin": "https://learn.school.test"}, COOKIE))
-    assert result == "ok"
-
-
 def test_api_token_exemption_kept():
     result, _ = _run(
         _middleware(),
@@ -150,15 +129,6 @@ def test_api_token_exemption_kept():
 def test_get_not_checked():
     result, _ = _run(_middleware(), _request({"origin": "https://evil.test"}, COOKIE, method="GET"))
     assert result == "ok"
-
-
-def test_multi_tenancy_subdomains_allowed_without_regexp():
-    # The allowlist mirrors CORS: with STTIHUB_ALLOWED_REGEXP unset, the
-    # platform's own org subdomains must still pass.
-    mw = _middleware(allowed_origins=["https://unused.test"], tenancy="multi", domain="example.com")
-    result, _ = _run(mw, _request({"origin": "https://org1.example.com"}, COOKIE))
-    assert result == "ok"
-    assert mw._is_origin_allowed("https://example.com.evil.test") is False
 
 
 def test_single_tenancy_frontend_domain_allowed():

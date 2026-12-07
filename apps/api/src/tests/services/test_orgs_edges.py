@@ -11,7 +11,6 @@ import pytest
 from fastapi import HTTPException
 
 from src.db.users import APITokenUser, PublicUser, User
-from src.services.orgs import custom_domains as cd
 from src.services.orgs import orgs as orgs_service
 from src.services.orgs import users as org_users
 from src.services.orgs.auth_policy import is_login_method_allowed
@@ -81,36 +80,6 @@ async def test_backoffice_counts_as_org_admin(db):
 
 
 # ─── custom_domains.py (live DNS check) ──────────────────────────────────────
-
-
-def test_points_at_platform_needs_a_base_domain_and_a_domain():
-    with patch.object(cd, "STTIHUB_DOMAIN", ""):
-        assert cd._check_points_at_platform("school.example.com", "acme") is False
-    with patch.object(cd, "STTIHUB_DOMAIN", "sttihub.test"):
-        assert cd._check_points_at_platform("", "acme") is False
-
-
-def test_platform_subdomains_always_point_at_the_platform():
-    with patch.object(cd, "STTIHUB_DOMAIN", "sttihub.test"), \
-         patch.object(cd, "_dns_records") as dns:
-        assert cd._check_points_at_platform("acme.sttihub.test", "acme") is True
-        assert cd._check_points_at_platform("sttihub.test", "") is True
-    dns.assert_not_called()
-
-
-def test_points_at_platform_cache_is_bounded(monkeypatch):
-    monkeypatch.delenv("STTIHUB_CUSTOM_DOMAIN_DEV_MODE", raising=False)
-    monkeypatch.setattr(cd, "_POINTS_AT_PLATFORM_CACHE", {("stale.example.com", ""): (False, 0.0)})
-    monkeypatch.setattr(cd, "_POINTS_AT_PLATFORM_CACHE_MAX", 1)
-    with patch.object(cd, "_check_points_at_platform", return_value=True):
-        assert cd.domain_points_at_platform("school.example.com", "acme") is True
-    assert list(cd._POINTS_AT_PLATFORM_CACHE) == [("school.example.com", "acme")]
-
-
-async def test_async_points_at_platform_runs_the_blocking_check():
-    with patch.object(cd, "domain_points_at_platform", return_value=True) as check:
-        assert await cd.custom_domain_points_at_platform("school.example.com", "acme") is True
-    check.assert_called_once_with("school.example.com", "acme")
 
 
 # ─── join.py / auth_policy.py / org_config_lookup.py ─────────────────────────

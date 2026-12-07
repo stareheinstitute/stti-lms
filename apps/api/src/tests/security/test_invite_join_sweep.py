@@ -31,7 +31,7 @@ from src.services.onboarding import invite_links
 from src.services.onboarding import invites as hub
 from src.services.orgs.invitations import apply, policy, service
 from src.tests.conftest import ADMIN_RIGHTS
-from src.tests.fixtures.invitations import _invite, _membership, _public, _row, _user, saas
+from src.tests.fixtures.invitations import _invite, _membership, _public, _row, _user
 from src.tests.routers.test_auth_invitations_v2 import _CONFIG, _google, _signup_mode, _with
 from src.tests.routers.test_invite_links_router import invite as legacy_link, join_side_effects, signup_side_effects
 from src.tests.security.test_invitations_security import LINKS, _app, _post, _token_for
@@ -128,9 +128,10 @@ async def test_invite_only_signup_with_an_invitation_creates_the_account_first(w
     # back on the page the person came from. Whoever signed up may not own
     # the inbox: the password is marked as set before the proof.
     assert await _membership(db, user.id, world.org.id) is None
-    assert user.email_verified is False and user.email_verified_at == "" and user.password
+    assert user.email_verified_at == "" and user.password
     side["send_verification_email"].assert_awaited_once()
-    assert side["send_verification_email"].await_args.kwargs == {"org_id": world.org.id, "next_path": "/courses"}
+    assert side["send_verification_email"].await_args.args[-1] == world.org.id
+    assert side["send_verification_email"].await_args.kwargs == {"next_path": "/courses"}
 
     # Verifying drops that password (the owner sets their own), then applies
     # the invitation.
@@ -296,7 +297,7 @@ async def test_a_self_hosted_proof_from_a_copied_link_drops_the_password_and_ask
     from src.routers.auth import router as auth_router
 
     token, inv = await _token_for(world, mock_request, db, "new@self.host", delivery="copied", role_id=9)
-    with signup_side_effects(mode="oss"), join_side_effects(), patch(
+    with signup_side_effects(), join_side_effects(), patch(
         "src.services.users.email_verification.send_verification_email", new_callable=AsyncMock
     ) as proof:
         res = await _post(_app(db), f"{LINKS}/signup", {"token": token, "password": "blue river 42"})
@@ -312,9 +313,15 @@ async def test_a_self_hosted_proof_from_a_copied_link_drops_the_password_and_ask
     app = FastAPI()
     app.include_router(auth_router, prefix="/api/v1/auth")
     app.dependency_overrides[get_db_session] = lambda: db
-    with join_side_effects(), patch("src.routers.auth.check_email_verification_rate_limit", return_value=(True, 0)), patch(
-        "src.security.auth.revoke_user_sessions_before"
-    ), patch("src.routers.auth._bind_session_to_custom_domain", AsyncMock(side_effect=HTTPException(403, "no auto sign-in"))):
+    with (
+        join_side_effects(),
+        patch("src.routers.auth.check_email_verification_rate_limit", return_value=(True, 0)),
+        patch(
+            "src.security.auth.revoke_user_sessions_before"
+        ),
+        # No automatic sign-in: the page answers with where to go next.
+        patch("src.services.orgs.auth_policy.is_login_method_allowed", AsyncMock(return_value=False)),
+    ):
         out = await _post(app, "/api/v1/auth/verify-email", {"token": "tok", "user_uuid": user.user_uuid, "org_uuid": "none"})
     assert out.json() == {
         "message": "Email verified. Set a new password to sign in with one.",
@@ -870,7 +877,7 @@ async def test_an_invitees_magic_link_is_the_platforms(world, mock_request, db):
     with patch("src.routers.auth.check_login_rate_limit", return_value=(True, None)), patch(
         "src.routers.auth.check_rate_limit", return_value=(True, 1, 900)
     ), patch("src.services.auth.magic_login.send_magic_login_email") as send, patch(
-        "src.services.email.utils.get_member_link_base_url", AsyncMock(return_value="https://platform.test")
+        "src.services.email.utils.get_member_link_base_url", return_value="https://platform.test"
     ), patch("src.services.email.utils.get_org_signup_base_url", AsyncMock(return_value="https://acme.test")):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
             await c.post("/api/v1/auth/magic-link/request", json={"email": "inv@test.com", "org_slug": world.org.slug})
@@ -959,21 +966,6 @@ async def test_a_code_still_applies_over_an_older_redis_invitation(world, mock_r
         assert _legacy_record(redis, email, world.org)["pending"] is False
 
 
-async def test_signups_with_a_waiting_invitation_lose_their_password_on_proof(world, mock_request, db, redis):
-    from src.db.users import UserCreate
-    from src.services.users.users import _unverified_marker, create_user
-
-    # Open org, SaaS, an invitation waiting elsewhere (another org's Redis
-    # record): marked. No invitation, or no password (Google): not marked.
-    _legacy(redis, "zed@test.com", world.other_org)
-    with signup_side_effects():
-        zed = await create_user(mock_request, db, AnonymousUser(), UserCreate(email="zed@test.com", username="zeduser", password="Blue river 42!"), world.org.id)
-        plain = await create_user(mock_request, db, AnonymousUser(), UserCreate(email="pat@test.com", username="patuser", password="Blue river 42!"), world.org.id)
-    assert (await db.get(User, zed.id)).email_verified_at == ""
-    assert (await db.get(User, plain.id)).email_verified_at is None
-    assert await _unverified_marker(db, UserCreate(email="zed@test.com", username="g", password="")) is None
-
-
 async def test_a_failing_grant_rolls_the_claim_back(world, mock_request, db):
     db.add(_pending(world, "rex@test.com", role_id=9))
     await db.commit()
@@ -1030,7 +1022,7 @@ async def test_an_invitation_sent_after_the_signup_still_drops_the_password(worl
     with signup_side_effects():
         created = await create_user_without_org(mock_request, db, AnonymousUser(), UserCreate(email="late@test.com", username="lateuser", password="Blue river 42!"))
     user = await db.get(User, created.id)
-    assert user.email_verified_at is None  # nothing waited at signup
+    assert user.email_verified_at == ""  # an email signup never proved the inbox
     db.add(_pending(world, "late@test.com", role_id=9))
     await db.commit()
     verified, message = await _verify(mock_request, db, redis, user)

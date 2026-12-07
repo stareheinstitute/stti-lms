@@ -191,20 +191,23 @@ class TestEmailVerificationService:
         )
         await _join_org(db, user, org)
 
-        with patch(
-            "src.services.users.email_verification.get_redis_connection",
-            return_value=Mock(setex=Mock()),
-        ), patch(
-            "src.services.users.email_verification.get_base_url_from_request",
-            return_value="https://sttihub.test",
-        ), patch(
-            "src.services.email.utils.get_media_base_url", return_value="https://api.test"
-        ), patch(
-            "src.core.deployment_mode.get_deployment_mode", return_value="saas"
-        ), patch(
-            "src.services.users.email_verification.send_email_verification_email",
-            return_value=True,
-        ) as mock_send:
+        with (
+            patch(
+                "src.services.users.email_verification.get_redis_connection",
+                return_value=Mock(setex=Mock()),
+            ),
+            patch(
+                "src.services.users.email_verification.get_base_url_from_request",
+                return_value="https://sttihub.test",
+            ),
+            patch(
+                "src.services.email.utils.get_media_base_url", return_value="https://api.test"
+            ),
+            patch(
+                "src.services.users.email_verification.send_email_verification_email",
+                return_value=True,
+            ) as mock_send,
+        ):
             await send_verification_email(mock_request, db, user, org.id)
             await send_verification_email(mock_request, db, user, None)
 
@@ -213,7 +216,7 @@ class TestEmailVerificationService:
         assert org_call["sender_name"] == "Test Academy"
         assert org_call["logo_url"] == "https://api.test/content/orgs/org_test/logos/logo.png"
         assert org_call["brand_color"] == "#aabbcc"
-        assert org_call["powered_by"] is False
+        assert org_call["powered_by"] is True
 
         # Platform signup: nothing borrowed from any organization.
         platform_call = mock_send.call_args_list[1].kwargs

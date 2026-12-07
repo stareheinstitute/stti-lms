@@ -112,13 +112,6 @@ def quiet():
         yield SimpleNamespace(send=send, rate=rate, hooks=hooks, joined=joined)
 
 
-@contextmanager
-def saas():
-    """Plan limits on: SaaS mode for usage, resolution and plan limits."""
-    with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
-        yield
-
-
 def _body(emails, **kw):
     return service.InvitationCreate(emails=emails, **kw)
 

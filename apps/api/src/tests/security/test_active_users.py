@@ -1,6 +1,5 @@
 """Tests for recording and counting the days members were active."""
 
-from contextlib import ExitStack
 from datetime import date
 from unittest.mock import patch
 
@@ -12,23 +11,6 @@ from src.security.features_utils.active_users import get_visit_days_for_users
 
 ORG = 1
 OTHER_ORG = 2
-
-
-def _mode(mode: str):
-    """Patch the deployment mode."""
-    stack = ExitStack()
-    stack.enter_context(
-        patch("src.core.deployment_mode.get_deployment_mode", return_value=mode)
-    )
-    return stack
-
-
-def _saas():
-    return _mode("saas")
-
-
-def _oss():
-    return _mode("oss")
 
 
 async def _add_days(db, org_id, user_id, days: list[date]):
@@ -57,18 +39,6 @@ class TestMemberActiveStatus:
 
 
 class TestRecordActivity:
-    async def test_oss_is_noop(self):
-        """Plain OSS has no consumer for the rows, so it must not write them."""
-        from src.services.security import activity
-        called = {"db": False}
-
-        async def _fail_insert(*a, **k):
-            called["db"] = True
-
-        with _oss(), patch.object(activity, "_insert_activity_row", _fail_insert):
-            await activity.record_user_activity(1, org_id=ORG)
-        assert called["db"] is False
-
     async def test_no_org_ref_is_noop(self):
         from src.services.security import activity
         called = {"db": False}
@@ -77,7 +47,7 @@ class TestRecordActivity:
             called["db"] = True
 
         # No org id/slug/uuid resolvable -> nothing recorded.
-        with _saas(), patch.object(activity, "_insert_activity_row", _fail_insert):
+        with patch.object(activity, "_insert_activity_row", _fail_insert):
             await activity.record_user_activity(1)
         assert called["db"] is False
 
@@ -88,7 +58,7 @@ class TestRecordActivity:
             raise RuntimeError("db down")
 
         # Even if the DB insert path explodes, the caller must not see it.
-        with _saas(), patch.object(activity, "_insert_activity_row", _boom):
+        with patch.object(activity, "_insert_activity_row", _boom):
             await activity.record_user_activity(1, org_id=ORG)  # must not raise
 
 
@@ -168,7 +138,7 @@ class TestActivityCapture:
 
     async def test_records_a_row_when_redis_absent(self, db, org):
         from src.services.security import activity
-        with _saas(), _patch_session_factory(db), patch(
+        with _patch_session_factory(db), patch(
             "src.services.security.activity.get_redis_client", return_value=None
         ):
             await _add_member(db, ORG, 55)
@@ -177,7 +147,7 @@ class TestActivityCapture:
 
     async def test_redis_guard_skips_db_when_already_touched(self, db, org):
         from src.services.security import activity
-        with _saas(), _patch_session_factory(db), patch(
+        with _patch_session_factory(db), patch(
             "src.services.security.activity.get_redis_client",
             return_value=_FakeRedis(set_result=False),  # key already set today
         ):
@@ -187,7 +157,7 @@ class TestActivityCapture:
     async def test_non_member_is_not_recorded_and_rechecked_soon(self, db, org):
         from src.services.security import activity
         redis = _FakeRedis(set_result=True)
-        with _saas(), _patch_session_factory(db), patch(
+        with _patch_session_factory(db), patch(
             "src.services.security.activity.get_redis_client", return_value=redis
         ):
             await activity.record_user_activity(59, org_id=ORG)
@@ -205,7 +175,7 @@ class TestActivityCapture:
                 return super().set(key, value, **kwargs)
 
         redis = _GuardThenFail(set_result=True)
-        with _saas(), _patch_session_factory(db), patch(
+        with _patch_session_factory(db), patch(
             "src.services.security.activity.get_redis_client", return_value=redis
         ), patch.object(activity.logger, "debug") as debug:
             await activity.record_user_activity(60, org_id=ORG)
@@ -216,7 +186,7 @@ class TestActivityCapture:
 
     async def test_redis_guard_allows_first_touch(self, db, org):
         from src.services.security import activity
-        with _saas(), _patch_session_factory(db), patch(
+        with _patch_session_factory(db), patch(
             "src.services.security.activity.get_redis_client",
             return_value=_FakeRedis(set_result=True),  # first touch of the day
         ):
@@ -226,7 +196,7 @@ class TestActivityCapture:
 
     async def test_duplicate_same_day_is_idempotent(self, db, org):
         from src.services.security import activity
-        with _saas(), _patch_session_factory(db), patch(
+        with _patch_session_factory(db), patch(
             "src.services.security.activity.get_redis_client", return_value=None
         ):
             await _add_member(db, ORG, 58)
@@ -295,9 +265,9 @@ class TestActivityCapture:
             assert await activity._resolve_org_id(None, "test-org", None) == org.id
 
     async def test_anonymous_user_is_noop(self, db, org):
-        """No user id (anonymous request) -> nothing recorded, even in SaaS."""
+        """No user id (anonymous request) -> nothing recorded."""
         from src.services.security import activity
-        with _saas(), _patch_session_factory(db), patch(
+        with _patch_session_factory(db), patch(
             "src.services.security.activity.get_redis_client", return_value=None
         ):
             await activity.record_user_activity(0, org_id=ORG)

@@ -395,7 +395,7 @@ class TestUpdateOrgFields:
     async def test_create_rejects_url_in_name(self, db, org, admin_user, mock_request):
         from src.services.orgs.orgs import create_org
 
-        with patch("src.services.orgs.orgs.is_multi_org_allowed", return_value=True):
+        with patch("src.services.orgs.orgs._refuse_second_organization"):
             with pytest.raises(HTTPException) as exc:
                 await create_org(
                     mock_request,
