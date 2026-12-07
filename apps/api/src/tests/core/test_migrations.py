@@ -493,3 +493,44 @@ class TestStartupHook:
         with pytest.raises(SchemaMigrationError):
             await database.connect_to_db(MagicMock())
         assert len(calls) == 1
+
+
+# The first real migration after the removed features: run it for real, from the
+# revision before it, on a database that still has the old tables.
+class TestDropSalesTables:
+    def _old_database(self, db_url, rows_in: str | None = None):
+        ensure_schema(db_url, metadata=_models())
+        engine = create_engine(db_url)
+        try:
+            with engine.begin() as c:
+                c.execute(text("UPDATE alembic_version SET version_num = 'x4p1a2s3t4m5'"))
+                for table in ("org_trial", "customdomain", "email_preference"):
+                    c.execute(text(f"CREATE TABLE {table} (id INTEGER PRIMARY KEY)"))
+                if rows_in:
+                    c.execute(text(f"INSERT INTO {rows_in} (id) VALUES (1)"))
+        finally:
+            engine.dispose()
+
+    def test_new_head_applies_to_an_empty_database(self, db_url):
+        report = ensure_schema(db_url, metadata=_models())
+
+        assert report.state == "empty"
+        assert report.after == head_revisions()
+
+    def test_new_head_applies_to_a_current_database(self, db_url):
+        self._old_database(db_url)
+
+        report = ensure_schema(db_url, metadata=_models())
+
+        assert report.before == ["x4p1a2s3t4m5"]
+        assert report.after == head_revisions()
+        assert set(_tables(db_url)) == {"widget", "gadget", "email_preference", "alembic_version"}
+
+    def test_drop_migration_refuses_non_empty_tables(self, db_url):
+        self._old_database(db_url, rows_in="customdomain")
+
+        with pytest.raises(SchemaMigrationError, match="customdomain"):
+            ensure_schema(db_url, metadata=_models())
+
+        assert {"org_trial", "customdomain"} <= set(_tables(db_url))
+        assert _revisions(db_url) == ["x4p1a2s3t4m5"]
