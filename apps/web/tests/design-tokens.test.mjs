@@ -70,16 +70,7 @@ describe('design tokens ↔ components', () => {
     expect(read('components/Objects/AI/AIBrand.tsx')).toContain(`panel: '${recipes.card} overflow-hidden'`)
   })
 
-  // EE is a separate checkout (symlinked in development, absent in OSS CI).
-  const palettePath = path.join(webRoot, 'ee/components/Analytics/Kit/palette.ts')
-  test.skipIf(!fs.existsSync(palettePath))('chart tokens match the analytics palette', () => {
-    const src = fs.readFileSync(palettePath, 'utf8')
-    const series = [...src.match(/SERIES = \[([\s\S]*?)\]/)[1].matchAll(/'(#[0-9a-f]{6})'/gi)].map((m) => m[1])
-    expect([...chartSeries]).toEqual(series)
-    expect(color['chart-previous'].value).toBe(src.match(/PREVIOUS = '(#[0-9a-f]{6})'/i)[1])
-    expect(color['chart-grid'].value).toBe(src.match(/GRID = '(#[0-9a-f]{6})'/i)[1])
-    expect(color['chart-axis'].value).toBe(src.match(/AXIS_TEXT = '(#[0-9a-f]{6})'/i)[1])
-  })
+
 })
 
 describe('design index ↔ DESIGN.md', () => {

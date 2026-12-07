@@ -693,6 +693,9 @@ async def test_scheduler_claim_with_redis():
 
 
 async def test_scheduler_start_stop(monkeypatch):
+    # The task handle and the environment outlive a test, so set both here.
+    monkeypatch.setattr(scheduler, "_task", None)
+    monkeypatch.setenv("TESTING", "true")
     scheduler.start_scheduler()  # TESTING=true: no task
     assert scheduler._task is None
     await scheduler.stop_scheduler()
@@ -721,6 +724,14 @@ async def test_scheduler_start_stop(monkeypatch):
 
     with patch("asyncio.create_task", side_effect=RuntimeError), patch.object(scheduler, "_loop", MagicMock()):
         scheduler.start_scheduler()  # never raises
+
+
+async def test_scheduler_test_is_order_independent(monkeypatch):
+    # What an earlier test could leave behind: a stale handle and TESTING off.
+    monkeypatch.setattr(scheduler, "_task", MagicMock())
+    monkeypatch.setenv("TESTING", "false")
+
+    await test_scheduler_start_stop(monkeypatch)
 
 
 def test_helpers_edge_cases():

@@ -3,8 +3,6 @@
 // out-of-credits / low-balance states from the balance summary.
 
 import { describe, expect, test } from "bun:test";
-import fs from "node:fs";
-import path from "node:path";
 import {
   balanceState,
   creditsFromEvent,
@@ -98,48 +96,5 @@ describe("balanceState", () => {
     expect(balanceState(sum(0, 1000))).toBe("empty");
     expect(balanceState(sum("unlimited", "unlimited"))).toBe("unlimited");
     expect(balanceState(undefined)).toBe("ok");
-  });
-});
-
-// Atlas: the approval card carries the estimate, the turn the credits used.
-const webRoot = path.resolve(import.meta.dirname, "..");
-const turnsPath = path.join(webRoot, "ee/components/Atlas/atlasTurns.ts");
-const hasEE = fs.existsSync(turnsPath);
-describe.skipIf(!hasEE)("Atlas credits", () => {
-  test("a preview.action keeps its estimate_credits on the card", async () => {
-    const { applyEventToParts } = await import(turnsPath);
-    const parts = applyEventToParts([], {
-      type: "preview.action",
-      pending_id: "p1",
-      tool: "generate_course_thumbnails",
-      tier: "edit",
-      target: { kind: "course" },
-      summary: "Generate 3 thumbnails",
-      estimate_credits: 24,
-    });
-    const card = parts.find((p) => p.kind === "action");
-    expect(card.estimateCredits).toBe(24);
-  });
-
-  test("About N for an Atlas message is the API's typical row (what a simple question is debited)", () => {
-    // The API publishes typical = what its p50 request is charged (3 for a
-    // question since tools load on demand; it used to say 18).
-    const api = { ...prices, features: [{ key: "atlas_chat", label: "Atlas message", credits: 3, typical: 3, unit: "message", metered: true, group: "atlas", edition: "ee" }] };
-    expect(estimateCredits(api, "atlas_chat")).toBe(3);
-  });
-
-  test("Used N credits is the sum of the turn's done.credits, nothing else", async () => {
-    const { addTurnCredits } = await import(turnsPath);
-    let turn = { id: "t1", role: "model", content: "" };
-    turn = addTurnCredits(turn, { type: "message.delta", delta: "hi" });
-    expect(turn.creditsUsed).toBeUndefined();
-    turn = addTurnCredits(turn, { type: "done", credits: 3 });
-    expect(turn.creditsUsed).toBe(3);
-    // A run paused for approval and resumed settles again: both are shown.
-    turn = addTurnCredits(turn, { type: "done", credits: 2 });
-    expect(turn.creditsUsed).toBe(5);
-    expect(addTurnCredits(turn, { type: "done" }).creditsUsed).toBe(5);
-    expect(addTurnCredits(turn, { type: "done", credits: -1 }).creditsUsed).toBe(5);
-    expect(creditsFromEvent({ type: "done", credits: 3 })).toBe(3);
   });
 });

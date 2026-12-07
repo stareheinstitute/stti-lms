@@ -1,0 +1,101 @@
+name: CI
+
+# Runs on every push and pull request. It needs no repository secret: every
+# value it uses is a throwaway created for the run.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Website (types and tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+        working-directory: apps/web
+      # Some website tests load the editor schema through the collaboration
+      # server's packages; without them they are skipped.
+      - run: bun install --frozen-lockfile
+        working-directory: apps/collab
+      - name: Type check
+        run: ./node_modules/.bin/tsc --noEmit --incremental false -p tsconfig.json
+        working-directory: apps/web
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - name: Tests
+        run: bun run test
+        working-directory: apps/web
+
+  web-build:
+    name: Website (production build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+        working-directory: apps/web
+      - run: bun run build
+        working-directory: apps/web
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NODE_OPTIONS: --max-old-space-size=6144
+
+  api:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          # A database that exists only for this run, reachable only from it.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+        working-directory: apps/api
+      - name: Tests
+        run: uv run pytest -q -n 4 -rs
+        working-directory: apps/api
+      - name: PostgreSQL tests
+        # Their own run: they empty the shared database before every test.
+        run: uv run pytest -q -rs src/tests/integrations/test_postgres_drivers.py
+        working-directory: apps/api
+        env:
+          TESTING: "true"
+          STTIHUB_TEST_POSTGRES_URL: postgresql://postgres@localhost:5432/postgres
+
+  lockfiles:
+    name: Lockfiles are current
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - uses: astral-sh/setup-uv@v6
+      - run: scripts/lockfiles.sh --check
