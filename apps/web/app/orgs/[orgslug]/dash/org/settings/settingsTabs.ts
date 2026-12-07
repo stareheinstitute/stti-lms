@@ -12,7 +12,6 @@ export const MOVED_TO_DEVELOPERS: Record<string, string> = {
   developers: 'api',
   api: 'api',
   automations: 'automations',
-  domains: 'domains',
   seo: 'seo',
   sso: 'sso',
 }

@@ -1,21 +1,14 @@
 // Behaviour tests for the signup gateway (app/api/signup).
 //
 // Covers the two anti-abuse gaps: the backend's per-IP signup limit only works
-// if the caller's IP is relayed, and the custom-domain Turnstile skip must only
-// cover signups into the org that owns that domain. All fixtures are synthetic.
+// if the caller's IP is relayed, and no account is created without a passed
+// challenge. All fixtures are synthetic.
 
 import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
 
 mock.module("server-only", () => ({}));
 
-let customDomainOrgId = null;
 const turnstileCalls = [];
-
-mock.module("@lib/saas", () => ({
-  isSaaSMode: async () => true,
-  getCustomDomainOrgId: async () => customDomainOrgId,
-  isCustomDomainRequest: async () => customDomainOrgId !== null,
-}));
 
 mock.module("@lib/turnstile", () => ({
   verifyTurnstile: async (token) => {
@@ -27,10 +20,6 @@ mock.module("@lib/turnstile", () => ({
 
 mock.module("@services/config/config", () => ({
   getServerAPIUrl: () => "http://api.test/api/v1/",
-}));
-
-mock.module("@services/emails/disposableEmail", () => ({
-  validateSignupEmail: async () => ({ ok: true }),
 }));
 
 const backendCalls = [];
@@ -64,7 +53,6 @@ function signup(body, headers = {}) {
 }
 
 beforeEach(() => {
-  customDomainOrgId = null;
   turnstileCalls.length = 0;
   backendCalls.length = 0;
 });
@@ -91,33 +79,17 @@ describe("client IP relay", () => {
   });
 });
 
-describe("Turnstile on custom domains", () => {
-  test("platform host: a missing token is rejected", async () => {
+describe("Turnstile", () => {
+  test("a missing token is rejected before the backend is asked", async () => {
     const res = await signup({ org_id: 7 });
     expect(res.status).toBe(403);
     expect(backendCalls).toHaveLength(0);
   });
 
-  test("custom domain: signing up into the domain's own org skips the challenge", async () => {
-    customDomainOrgId = 7;
-    const res = await signup({ org_id: 7 });
+  test("a passed challenge creates the account in that org", async () => {
+    const res = await signup({ org_id: 7, turnstileToken: "tok" });
     expect(res.status).toBe(200);
-    expect(turnstileCalls).toHaveLength(0);
     expect(backendCalls[0].url).toBe("http://api.test/api/v1/users/7");
-  });
-
-  test("custom domain: an org-less signup still needs the challenge", async () => {
-    customDomainOrgId = 7;
-    const res = await signup({});
-    expect(res.status).toBe(403);
-    expect(backendCalls).toHaveLength(0);
-  });
-
-  test("custom domain: a signup into a different org still needs the challenge", async () => {
-    customDomainOrgId = 7;
-    const res = await signup({ org_id: "8" });
-    expect(res.status).toBe(403);
-    expect(backendCalls).toHaveLength(0);
   });
 });
 

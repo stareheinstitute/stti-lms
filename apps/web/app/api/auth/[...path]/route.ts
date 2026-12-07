@@ -58,21 +58,12 @@ const REFRESH_FAST_PATH_HEADROOM_MS = 2 * 60 * 1000
 // keep being sent, so the user appears logged in with a dead token ("cookie
 // staling").
 //
-// Crucially, the domain-scoped attribute is derived from env/host (via
-// getDomainFromRequest), NOT from the LH_tenancy cookie: on a browser-restart-
-// then-logout, LH_tenancy can be absent, and gating the domain clear on it
-// (the old getCookieDomain path) left a multi-tenant session's .{top}-scoped
-// 30-day refresh cookie alive forever. We always attempt both variants.
-//
 // We clear exactly the SESSION-sensitive cookies: the httpOnly auth tokens, the
-// "session exists" marker (LH_session), the current-org marker (LH_org), and the
-// per-session custom-domain marker. We deliberately do NOT clear the instance
-// metadata cookies (LH_tenancy/LH_mode/LH_top_domain/LH_frontend_domain/
-// LH_default_org): those describe the deployment, are non-sensitive, are needed
-// by anonymous visitors, and the proxy re-sets them on the very next request, so
-// clearing them is both pointless and would briefly break tenancy resolution.
+// "session exists" marker (LH_session) and the current-org marker (LH_org). The
+// instance cookies (LH_top_domain/LH_frontend_domain/LH_default_org) describe
+// the deployment, are not sensitive and are needed by anonymous visitors.
 // LH_imp: an impersonation ends with its backoffice staff member's sign-out.
-const CLEAR_HTTPONLY = [ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE, 'LH_custom_domain', IMPERSONATION_COOKIE]
+const CLEAR_HTTPONLY = [ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE, IMPERSONATION_COOKIE]
 const CLEAR_MARKERS = ['LH_session', 'LH_org']
 
 // A refresh failure only justifies destroying the session when the backend
@@ -146,12 +137,6 @@ function requestHosts(request: NextRequest): string[] {
     .filter(Boolean)
 }
 
-const CLIENT_HOST_HEADER = 'x-sttihub-client-host'
-
-/** The host the browser addressed (the proxy's x-forwarded-host, else Host). */
-function browserHost(request: NextRequest): string | null {
-  return requestHosts(request)[0] ?? null
-}
 
 function isCrossSiteRequest(request: NextRequest): boolean {
   const origin = request.headers.get('origin')
@@ -272,12 +257,6 @@ async function proxyRequest(
     const value = request.headers.get(name)
     if (value) headers[name] = value
   }
-
-  // The host the browser is on. The backend can't see it through this proxy,
-  // and needs it to hold a session signed in on an org's custom domain to that
-  // org (and to refuse platform backoffice staff there).
-  const clientHost = browserHost(request)
-  if (clientHost) headers[CLIENT_HOST_HEADER] = clientHost
 
   // Login CSRF: every state-changing call here can mint or destroy session
   // cookies, and the backend never sees the browser's Origin, so its own CSRF

@@ -1,31 +1,16 @@
 import { getAPIUrl } from './services/config/config'
 import { NextResponse, userAgent } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { isLocalhost as isLocalhostCheck } from './services/utils/ts/hostUtils'
 import { isThirdPartyRelayPath, withoutCredentialHeaders } from './lib/thirdPartyRelay'
 import { landingDecision, threadRedirect } from './lib/seo/legacyRedirect'
 import { healSessionMarker } from './lib/auth/sessionMarker'
 import { seoRouteFor } from './lib/seo/publicRoutes'
 
-// =============================================================================
-// Tenancy
-// =============================================================================
-//
-// Three runtime behaviors selected by `instance.tenancy`:
-//
-//   1. multi: not supported; the app serves one institute.
-//   2. single (localhost): always serves the default org. Host-only cookies.
-//   3. single (VPS):       any domain on a self-hosted VPS. Same as #2: we
-//                         trust the incoming Host header.
-//
-// Modes 2 and 3 share `tenancy === "single"`. The OSS code path returns the
-// default org without ever calling subdomain extraction.
+// The app serves one institute, so every request resolves to the instance's
+// default organization. Nothing is read from the Host header to choose it.
 
 interface InstanceInfo {
-  multi_org_enabled: boolean
   default_org_slug: string
-  mode: 'saas' | 'oss' | 'ee'
-  tenancy: 'multi' | 'single'
   frontend_domain: string
   top_domain: string
   // Set when the backend couldn't be reached and the defaults below stand in.
@@ -43,10 +28,7 @@ const INSTANCE_CACHE_TTL = 30 * 1000
 const INSTANCE_RETRY_AFTER = 5 * 1000
 
 const FALLBACK_INSTANCE_INFO: InstanceInfo = {
-  multi_org_enabled: false,
   default_org_slug: 'default',
-  mode: 'oss',
-  tenancy: 'single',
   frontend_domain: 'localhost:3000',
   top_domain: 'localhost',
   fallback: true,
@@ -59,19 +41,14 @@ function fetchInstanceInfo(): Promise<InstanceInfo> {
       const apiUrl = getAPIUrl()
       const res = await fetch(`${apiUrl}instance/info`, { signal: AbortSignal.timeout(3000) })
       if (res.ok) {
-        const raw = await res.json()
-        // Older backends only return `multi_org_enabled`; derive `tenancy`.
-        const tenancy: 'multi' | 'single' =
-          raw.tenancy === 'multi' || raw.multi_org_enabled ? 'multi' : 'single'
-        _instanceCache = { data: { ...raw, tenancy }, ts: Date.now() }
+        _instanceCache = { data: await res.json(), ts: Date.now() }
         return _instanceCache.data
       }
     } catch {
       // Backend unavailable; use safe defaults
     }
-    // Keep serving the last real answer if there is one (the defaults would
-    // misroute a multi-tenant deployment); otherwise the defaults. Either way,
-    // try again shortly.
+    // Keep serving the last real answer if there is one, otherwise the
+    // defaults. Either way, try again shortly.
     const data =
       _instanceCache && !_instanceCache.data.fallback ? _instanceCache.data : FALLBACK_INSTANCE_INFO
     _instanceCache = { data, ts: Date.now() - INSTANCE_CACHE_TTL + INSTANCE_RETRY_AFTER }
@@ -97,78 +74,11 @@ async function getInstanceInfo(): Promise<InstanceInfo> {
 }
 
 // =============================================================================
-// Resolver
-// =============================================================================
-
-interface ResolvedTenant {
-  slug: string
-  customDomain?: string
-  source: 'custom-domain' | 'subdomain' | 'cookie' | 'default'
-}
-
-/**
- * Resolve the active tenant for this request.
- *
- * In `single` tenancy this is unconditionally the default org: no EE code
- * loaded, no custom-domain lookup, no subdomain extraction. In `multi`
- * tenancy we delegate to the EE resolver via dynamic import; if the import
- * or resolver throws (e.g. EE folder removed at deploy time), we log and
- * fall back to the default org so the site stays up.
- */
-async function resolveTenant(req: NextRequest, instance: InstanceInfo): Promise<ResolvedTenant> {
-  return { slug: instance.default_org_slug, source: 'default' }
-}
-
-/**
- * In `multi` tenancy, ask the EE module whether this Host is a custom domain
- * (used by the `/redirect_from_auth` handler). Always false in `single`.
- */
-async function hostIsCustomDomain(_host: string | null, _instance: InstanceInfo): Promise<boolean> {
-  return false
-}
-
-/** STTI Hub Backoffice (the platform console) lives under /backoffice. */
-function isBackofficePath(pathname: string): boolean {
-  return pathname === '/backoffice' || pathname.startsWith('/backoffice/')
-}
-
-/** The rest of a pre-rename /admin console path ('' for /admin itself), or null. */
-function legacyBackofficeRest(pathname: string): string | null {
-  if (pathname === '/admin') return ''
-  if (pathname.startsWith('/admin/')) return pathname.slice('/admin'.length)
-  return null
-}
-
-/**
- * Detect the Backoffice subdomain, admin.{domain} (multi tenancy only). In
- * single mode there is no such subdomain; operators use the /backoffice path.
- */
-async function isAdminSubdomain(_host: string | null, _instance: InstanceInfo): Promise<boolean> {
-  return false
-}
-
-// =============================================================================
 // Cookies
 // =============================================================================
 
-/**
- * Compute the cookie `domain` attribute given the current tenant.
- * - single tenancy → '' (host-only cookie)
- * - multi tenancy + custom domain → '' (host-only cookie)
- * - multi tenancy + apex/subdomain → '.{top_domain}' (cross-subdomain auth)
- * - localhost in either mode → '' (browsers refuse `Domain=.localhost`)
- */
-function cookieDomainFor(instance: InstanceInfo, customDomain?: string): string {
-  if (instance.tenancy === 'single') return ''
-  if (customDomain) return ''
-  if (instance.top_domain === 'localhost') return ''
-  return `.${instance.top_domain}`
-}
-
-// Host-only cookies are only (re)sent when the browser doesn't already hold
-// the value, which keeps a row of Set-Cookie headers off nearly every response.
-// Domain-scoped ones are always sent: a matching value in the request could
-// come from a cookie with a different scope.
+// Cookies are only (re)sent when the browser doesn't already hold the value,
+// which keeps a row of Set-Cookie headers off nearly every response.
 function setHostCookie(
   req: NextRequest,
   response: NextResponse,
@@ -179,72 +89,14 @@ function setHostCookie(
   response.cookies.set({ name, value, path: '/' })
 }
 
-function setOrgCookies(
-  req: NextRequest,
-  response: NextResponse,
-  resolved: ResolvedTenant,
-  instance: InstanceInfo,
-) {
-  const domain = cookieDomainFor(instance, resolved.customDomain)
-  if (domain) {
-    response.cookies.set({
-      name: 'LH_org',
-      value: resolved.slug,
-      domain,
-      path: '/',
-    })
-  } else {
-    setHostCookie(req, response, 'LH_org', resolved.slug)
-  }
-  if (resolved.customDomain) {
-    setHostCookie(req, response, 'LH_custom_domain', resolved.customDomain)
-    response.headers.set('x-custom-domain', resolved.customDomain)
-  }
+function setOrgCookie(req: NextRequest, response: NextResponse, info: InstanceInfo) {
+  setHostCookie(req, response, 'LH_org', info.default_org_slug)
 }
 
 function setInstanceCookies(req: NextRequest, response: NextResponse, info: InstanceInfo) {
-  setHostCookie(req, response, 'LH_tenancy', info.tenancy)
   setHostCookie(req, response, 'LH_default_org', info.default_org_slug)
   setHostCookie(req, response, 'LH_frontend_domain', info.frontend_domain)
   setHostCookie(req, response, 'LH_top_domain', info.top_domain)
-  setHostCookie(req, response, 'LH_mode', info.mode)
-  return response
-}
-
-/**
- * Build a request-header bag that propagates tenancy context to downstream
- * Server Components on THIS request. Cookies set in the response only become
- * visible to RSC on the *next* request, so server-side helpers like
- * `getCanonicalUrl` can't rely on them on the first cold load. Reading the
- * `x-lh-*` headers via `next/headers` gives them an immediately-available
- * source of truth.
- */
-function tenantRequestHeaders(
-  req: NextRequest,
-  resolved: ResolvedTenant,
-  instance: InstanceInfo,
-): Headers {
-  const headers = new Headers(req.headers)
-  // Downstream code trusts x-lh-* as the proxy's own resolution, so a client
-  // must not be able to supply any of them (x-lh-custom-domain is only set below
-  // when the host really is one).
-  for (const name of [...headers.keys()]) {
-    if (name.startsWith('x-lh-')) headers.delete(name)
-  }
-  headers.set('x-lh-tenancy', instance.tenancy)
-  headers.set('x-lh-org', resolved.slug)
-  headers.set('x-lh-top-domain', instance.top_domain)
-  headers.set('x-lh-frontend-domain', instance.frontend_domain)
-  headers.set('x-lh-mode', instance.mode)
-  if (resolved.customDomain) {
-    headers.set('x-lh-custom-domain', resolved.customDomain)
-  }
-  // The fallback's 'single' is a guess, not the deployment's tenancy, so
-  // anything that relaxes on single tenancy (org scripts) must not trust it.
-  if (instance.fallback) {
-    headers.set('x-lh-instance-fallback', '1')
-  }
-  return headers
 }
 
 // Org-context headers the per-org metadata route handlers trust. Only the proxy
@@ -305,7 +157,6 @@ async function route(req: NextRequest) {
 
   const instance = await getInstanceInfo()
   const { pathname, search } = req.nextUrl
-  const fullhost = req.headers.get('host')
 
   // SEO: canonicalize mixed-case top-level route names (/Login → /login). Scoped
   // to KNOWN static routes only so it never lowercases data-bearing segments
@@ -319,35 +170,6 @@ async function route(req: NextRequest) {
   }
 
   // -------------------------------------------------------------------------
-  // 1. Backoffice subdomain (admin.{domain}, multi only) → rewrite to the
-  //    /backoffice route group. Idempotent: internal nav uses /backoffice/...
-  //    so it works in both subdomain and path mode; don't double-prefix.
-  //    Pre-rename /admin/... links on the subdomain land on the same page.
-  // -------------------------------------------------------------------------
-  if (await isAdminSubdomain(fullhost, instance)) {
-    const target = isBackofficePath(pathname) ? pathname : `/backoffice${legacyBackofficeRest(pathname) ?? pathname}`
-    const response = NextResponse.rewrite(new URL(`${target}${search}`, req.url))
-    setInstanceCookies(req, response, instance)
-    return response
-  }
-
-  // -------------------------------------------------------------------------
-  // 1b. Backoffice path: direct /backoffice access works in any tenancy mode.
-  //     In single mode this is the only way to reach STTI Hub Backoffice;
-  //     in multi mode it's an alternative to the admin.{domain} subdomain.
-  //     The old /admin path redirects so bookmarks keep working.
-  // -------------------------------------------------------------------------
-  const legacyRest = legacyBackofficeRest(pathname)
-  if (legacyRest !== null) {
-    return NextResponse.redirect(new URL(`/backoffice${legacyRest}${search}`, req.url), 308)
-  }
-  if (isBackofficePath(pathname)) {
-    const response = NextResponse.rewrite(new URL(`${pathname}${search}`, req.url))
-    setInstanceCookies(req, response, instance)
-    return response
-  }
-
-  // -------------------------------------------------------------------------
   // 2. /home: sign-in, signup and verify paths default to it; the institute's
   //    home page is `/`.
   // -------------------------------------------------------------------------
@@ -356,7 +178,7 @@ async function route(req: NextRequest) {
   }
 
   // -------------------------------------------------------------------------
-  // 3. Auth pages: resolve tenant for cookie context, rewrite to /auth
+  // 3. Auth pages: set the org cookies, rewrite to /auth
   // -------------------------------------------------------------------------
   const authPaths = ['/login', '/signup', '/reset', '/forgot', '/verify-email']
   if (authPaths.includes(pathname)) {
@@ -370,30 +192,10 @@ async function route(req: NextRequest) {
       return NextResponse.redirect(new URL('/', req.url))
     }
 
-    const resolved = await resolveTenant(req, instance)
-
-    // `/signup` is NOT only a signup page: for a signed-in user on an org host
-    // it is the JOIN screen (the "Join this organization" banner and every
-    // invite link point at it), so only redirect a signed-in visitor when there
-    // is genuinely nothing to join: the org-less apex with no invite in hand.
-    if (pathname === '/signup' && hasSession) {
-      const onOrgHost =
-        instance.tenancy === 'single'
-        || resolved.source === 'subdomain'
-        || resolved.source === 'custom-domain'
-      // An invitation email's personal link (?invite=) is also a join.
-      const hasInviteCode = !!req.nextUrl.searchParams.get('inviteCode') || !!req.nextUrl.searchParams.get('invite')
-      if (!onOrgHost && !hasInviteCode) {
-        return NextResponse.redirect(new URL('/', req.url))
-      }
-    }
-
-    const requestHeaders = tenantRequestHeaders(req, resolved, instance)
-    const response = NextResponse.rewrite(
-      new URL(`/auth${pathname}${search}`, req.url),
-      { request: { headers: requestHeaders } },
-    )
-    setOrgCookies(req, response, resolved, instance)
+    // `/signup` stays open to a signed-in visitor: it is also the JOIN screen
+    // that every invite link points at.
+    const response = NextResponse.rewrite(new URL(`/auth${pathname}${search}`, req.url))
+    setOrgCookie(req, response, instance)
     setInstanceCookies(req, response, instance)
     return response
   }
@@ -405,8 +207,7 @@ async function route(req: NextRequest) {
     pathname.startsWith('/auth/sso/')
     || pathname.startsWith('/auth/callback/')
     || pathname.startsWith('/auth/token-exchange')
-    // Consent screen for AI apps connecting over MCP: org-less by design, the
-    // member picks the organization on the page.
+    // Consent screen for AI apps connecting over MCP.
     || pathname === '/oauth/consent'
     // Where a member approves a sensitive action an AI app asked for.
     || pathname === '/oauth/approve'
@@ -419,17 +220,11 @@ async function route(req: NextRequest) {
   // Magic login links are emailed as /auth/magic?token=…, already the internal
   // path, so it needs a pass-through of its own. Without one it fell to the
   // tenant catch-all, was rewritten to /orgs/{slug}/auth/magic, and every
-  // emailed link 404'd. Tenant is resolved (unlike the callbacks above) because
-  // the page finishes through /redirect_from_auth, which reads the org cookies
-  // to know which host to land on.
+  // emailed link 404'd. The org cookie is set (unlike the callbacks above)
+  // because the page finishes through /redirect_from_auth, which reads it.
   if (pathname === '/auth/magic') {
-    const resolved = await resolveTenant(req, instance)
-    const requestHeaders = tenantRequestHeaders(req, resolved, instance)
-    const response = NextResponse.rewrite(
-      new URL(`${pathname}${search}`, req.url),
-      { request: { headers: requestHeaders } },
-    )
-    setOrgCookies(req, response, resolved, instance)
+    const response = NextResponse.rewrite(new URL(`${pathname}${search}`, req.url))
+    setOrgCookie(req, response, instance)
     setInstanceCookies(req, response, instance)
     return response
   }
@@ -452,8 +247,8 @@ async function route(req: NextRequest) {
   }
 
   // -------------------------------------------------------------------------
-  // 6. Stripe Connect OAuth callback: served as-is on every host, never
-  //    rewritten into an org route. The page reads code/state itself.
+  // 6. Stripe Connect OAuth callback: served as-is, never rewritten into an
+  //    org route. The page reads code/state itself.
   // -------------------------------------------------------------------------
   if (req.nextUrl.pathname.startsWith('/payments/stripe/connect/oauth')) {
     return NextResponse.rewrite(new URL(pathname + search, req.url))
@@ -467,7 +262,7 @@ async function route(req: NextRequest) {
   }
 
   // -------------------------------------------------------------------------
-  // 8. Auth redirect bridge (cross-domain return path)
+  // 8. Auth redirect bridge (return path after sign-in)
   // -------------------------------------------------------------------------
   if (pathname === '/redirect_from_auth') {
     const params = new URLSearchParams(req.nextUrl.searchParams)
@@ -475,22 +270,15 @@ async function route(req: NextRequest) {
     const rawNext = params.get('next')
     params.delete('next')
 
-    // Land on the host this request came in on. The LH_custom_domain cookie is
-    // readable/settable by script (cookie tossing), so it must not pick the
-    // redirect host; the Host header is only used once it's a known custom domain.
-    const base = fullhost && await hostIsCustomDomain(fullhost, instance)
-      ? `${req.nextUrl.protocol}//${fullhost}`
-      : req.url
-    const baseOrigin = new URL(base).origin
-
     // Every auth flow forwards where the user was headed as ?next. Landing them
     // on "/" instead threw that away, so a deep link that prompted a sign-in
-    // always returned to the org picker.
+    // never returned there.
     //
     // Resolve the candidate and compare origins rather than pattern-matching the
     // raw string: this is an open-redirect sink, and a prefix test lets through
     // anything the URL parser later normalises into another origin ("//evil",
     // "/\evil", encoded control characters). Only the path survives.
+    const baseOrigin = new URL(req.url).origin
     let dest = '/'
     if (rawNext) {
       try {
@@ -503,7 +291,7 @@ async function route(req: NextRequest) {
       }
     }
 
-    const redirectUrl = new URL(dest, base)
+    const redirectUrl = new URL(dest, req.url)
     const remaining = params.toString()
     if (remaining) {
       redirectUrl.search = redirectUrl.search
@@ -518,7 +306,7 @@ async function route(req: NextRequest) {
   // -------------------------------------------------------------------------
   // The route handlers read the org from a REQUEST header. It used to be set on
   // the response, where the handler never saw it, so these endpoints 400'd.
-  // Any client-sent copy is dropped first so only the resolved tenant counts.
+  // Any client-sent copy is dropped first so only the proxy's value counts.
   const orgslugRequestHeaders = (name: string, slug: string) => {
     const headers = new Headers(req.headers)
     for (const h of ORGSLUG_HEADERS) headers.delete(h)
@@ -527,93 +315,53 @@ async function route(req: NextRequest) {
   }
   // Podcast feeds moved to the shared feed handler (seoRouteFor, below).
   if (pathname.match(/^\/course\/([^/]+)\/updates\/feed$/)) {
-    const resolved = await resolveTenant(req, instance)
     const feedUrl = new URL(`/api${pathname}`, req.url)
-    return NextResponse.rewrite(feedUrl, orgslugRequestHeaders('X-Feed-Orgslug', resolved.slug))
+    return NextResponse.rewrite(feedUrl, orgslugRequestHeaders('X-Feed-Orgslug', instance.default_org_slug))
   }
   if (pathname.startsWith('/sitemap.xml')) {
-    const resolved = await resolveTenant(req, instance)
     const sitemapUrl = new URL(`/api/sitemap${search}`, req.url)
-    return NextResponse.rewrite(sitemapUrl, orgslugRequestHeaders('X-Sitemap-Orgslug', resolved.slug))
+    return NextResponse.rewrite(sitemapUrl, orgslugRequestHeaders('X-Sitemap-Orgslug', instance.default_org_slug))
   }
   // Feeds (RSS/Atom/JSON), llms.txt, Markdown alternates, manifest, IndexNow key.
   const seoRoute = seoRouteFor(pathname, search)
   if (seoRoute) {
-    const resolved = await resolveTenant(req, instance)
     const target = new URL(seoRoute, req.url)
-    const init = orgslugRequestHeaders('X-Seo-Orgslug', resolved.slug)
+    const init = orgslugRequestHeaders('X-Seo-Orgslug', instance.default_org_slug)
     // Route handlers see the original URL's query on a rewrite, so the
     // handler's parameters travel in a header only the proxy may set.
     init.request.headers.set('X-Seo-Params', target.search.replace(/^\?/, ''))
     return NextResponse.rewrite(target, init)
   }
   if (pathname === '/robots.txt') {
-    const resolved = await resolveTenant(req, instance)
     const robotsUrl = new URL(`/api/robots`, req.url)
-    return NextResponse.rewrite(robotsUrl, orgslugRequestHeaders('X-Robots-Orgslug', resolved.slug))
+    return NextResponse.rewrite(robotsUrl, orgslugRequestHeaders('X-Robots-Orgslug', instance.default_org_slug))
   }
 
   // -------------------------------------------------------------------------
-  // 10. Apex root (multi tenancy only): login-first, then org picker.
-  //
-  //     The bare apex (sttihub.example) is NOT org-scoped. An unauthenticated
-  //     visitor lands on the login page; once signed in they get the /home org
-  //     picker and choose an org, which lives on its own subdomain
-  //     ({slug}.sttihub.example) or custom domain. Org content is ONLY served on
-  //     a subdomain/custom domain, never at the apex. Mirrors the platform's
-  //     "log in, then choose an org" flow. We branch on the non-httpOnly
-  //     LH_session marker cookie (best-effort; the page itself re-verifies).
+  // 10. Everything else lives under /orgs/{slug}
   // -------------------------------------------------------------------------
-  if (
-    instance.tenancy === 'multi'
-    && pathname === '/'
-    && fullhost
-    && !isLocalhostCheck(fullhost)
-    && !(await hostIsCustomDomain(fullhost, instance))
-  ) {
-    const resolved = await resolveTenant(req, instance)
-    if (resolved.source === 'default') {
-      const hasSession = !!req.cookies.get('LH_session')?.value
-      const target = hasSession ? `/home${search}` : `/auth/login${search}`
-      const requestHeaders = tenantRequestHeaders(req, resolved, instance)
-      const response = NextResponse.rewrite(new URL(target, req.url), {
-        request: { headers: requestHeaders },
-      })
-      setOrgCookies(req, response, resolved, instance)
-      setInstanceCookies(req, response, instance)
-      return response
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // 11. Tenant-scoped rewrite: the catch-all that puts us under /orgs/{slug}
-  // -------------------------------------------------------------------------
-  const resolved = await resolveTenant(req, instance)
+  const slug = instance.default_org_slug
   // SEO: uuid URLs of resources with a slug (and, for crawlers, old slugs)
   // 308 to the slug URL; crawlers get a real 404 for missing resources.
   // Old uuid thread URLs: 301 to the readable /community/{key}/{id}-{slug}.
-  const thread = await threadRedirect(getAPIUrl(), resolved.slug, pathname, fetch, Date.now(), { isBot: userAgent(req).isBot })
+  const thread = await threadRedirect(getAPIUrl(), slug, pathname, fetch, Date.now(), { isBot: userAgent(req).isBot })
   if (thread) {
     return NextResponse.redirect(new URL(`${thread}${search}`, req.url), 301)
   }
-  const landing = await landingDecision(getAPIUrl(), resolved.slug, pathname, { isBot: userAgent(req).isBot })
+  const landing = await landingDecision(getAPIUrl(), slug, pathname, { isBot: userAgent(req).isBot })
   if (landing && 'redirect' in landing) {
     return NextResponse.redirect(new URL(`${landing.redirect}${search}`, req.url), 308)
   }
   if (landing && 'notFound' in landing) {
     // No route matches this path, so Next renders the 404 page with a 404 status.
-    return NextResponse.rewrite(new URL(`/orgs/${resolved.slug}/_missing${pathname}`, req.url))
+    return NextResponse.rewrite(new URL(`/orgs/${slug}/_missing${pathname}`, req.url))
   }
-  const requestHeaders = tenantRequestHeaders(req, resolved, instance)
   // `${search}` is load-bearing: a rewrite destination built from an absolute
   // path drops the base URL's query, and Next treats the destination's search
   // as the request's. Every other branch above appends it; this one did not, so
   // org-scoped pages lost their query string (?page, ?q, ?tab, …).
-  const response = NextResponse.rewrite(
-    new URL(`/orgs/${resolved.slug}${pathname}${search}`, req.url),
-    { request: { headers: requestHeaders } },
-  )
-  setOrgCookies(req, response, resolved, instance)
+  const response = NextResponse.rewrite(new URL(`/orgs/${slug}${pathname}${search}`, req.url))
+  setOrgCookie(req, response, instance)
   setInstanceCookies(req, response, instance)
   return response
 }

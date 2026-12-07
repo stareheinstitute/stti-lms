@@ -1,5 +1,5 @@
 'use client'
-import { getPlatformHomeUri } from '@services/config/config'
+import { getUriWithoutOrg } from '@services/config/config'
 import { Diamond, Home, PersonStanding } from '@/lib/icons'
 import Link from 'next/link'
 import React from 'react'
@@ -28,7 +28,7 @@ function InfoUI(params: { message?: string, submessage?: string, cta?: string, h
                     href="/home"
                     // Resolved on click: it reads the tenancy cookie, and on an org
                     // host /home is that org's own page, which may be what failed.
-                    onClick={(e) => { e.preventDefault(); window.location.assign(getPlatformHomeUri()) }}
+                    onClick={(e) => { e.preventDefault(); window.location.assign(getUriWithoutOrg('/')) }}
                     className="flex space-x-2 items-center rounded-full px-4 py-1 text-gray-200 bg-gray-700 hover:bg-gray-800 transition-all ease-linear shadow-lg "
                 >
                     <Home className="text-gray-200" size={17} />

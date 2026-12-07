@@ -113,10 +113,6 @@
           "title": "Enterprise funkcia",
           "description": "Jednotné prihlásenie (SSO) je prémiová funkcia dostupná len pre organizácie na pláne Enterprise. Navýšte si plán a získajte bezpečnú autentifikáciu cez poskytovateľa identity vašej organizácie."
         },
-        "custom_domains": {
-          "title": "Štandardná funkcia",
-          "description": "Vlastné domény sú prémiová funkcia dostupná len pre organizácie na pláne Standard alebo vyššom. Navýšte si plán, aby ste mohli používať vlastnú doménu."
-        },
         "analytics": {
           "title": "Štandardná funkcia",
           "description": "Analytika je prémiová funkcia dostupná len pre organizácie na pláne Standard alebo vyššom. Navýšte si plán, čím získate prehľady o vašich študentoch a obsahu."
@@ -268,12 +264,6 @@
           "b1": "Dajte skupine prístup ku kurzom, ktoré sú pre ňu určené",
           "b2": "Kohorty, tímy alebo triedy s vlastným priestorom",
           "b3": "Sledujte pokrok skupinu po skupine"
-        },
-        "custom_domains": {
-          "title": "Učte na vlastnej doméne",
-          "b1": "learn.yourschool.com namiesto adresy STTI Hub",
-          "b2": "SSL certifikát je v cene a obnovuje sa za vás",
-          "b3": "Študenti zostávajú prihlásení na vašej doméne"
         },
         "api_access": {
           "title": "Prepojte akadémiu so svojimi nástrojmi",
@@ -7331,7 +7321,6 @@
           "landing": "Vstupná stránka",
           "branding": "Branding",
           "ai": "AI",
-          "domains": "Domény",
           "api": "Prístup k API",
           "sso": "SSO",
           "features": "Funkcie",
@@ -7371,10 +7360,6 @@
           "api": {
             "title": "Prístup k API",
             "subtitle": "Spravujte API tokeny a programový prístup"
-          },
-          "domains": {
-            "title": "Vlastné domény",
-            "subtitle": "Nakonfigurujte vlastné domény pre vašu organizáciu"
           },
           "features": {
             "title": "Funkcie",
@@ -7938,7 +7923,6 @@
       "scripts": {
         "title": "Skripty",
         "subtitle": "Pridajte vlastné JavaScript skripty do vašej organizácie",
-        "custom_domain_only": "Skripty sa spustia, len keď je vaša organizácia navštívená na svojej vlastnej doméne.",
         "warning": "Pre bezpečnosť vašej organizácie sa uistite, že dôverujete a rozumiete akýmkoľvek skriptom pred ich pridaním. Skripty môžu interagovať so stránkami vašej organizácie.",
         "add_script": "Pridať skript",
         "no_scripts": "Zatiaľ žiadne skripty",
@@ -8305,75 +8289,6 @@
         "saved": "Nastavenia SEO boli úspešne uložené",
         "change_image": "Zmeniť obrázok",
         "upload_image": "Nahrať obrázok"
-      },
-      "domains": {
-        "title": "Vlastné domény",
-        "subtitle": "Nakonfigurujte vlastné domény, aby ste získali prístup k vašej organizácii",
-        "empty_description": "Pridajte vlastnú doménu pre značkový zážitok pre vašich študentov.",
-        "add_domain": "Pridať doménu",
-        "domain_name": "Názov domény",
-        "enter_domain": "Zadajte vašu doménu",
-        "verify": "Overiť",
-        "verify_domain": "Overiť doménu",
-        "verifying": "Overuje sa...",
-        "verify_dns": "Overiť DNS",
-        "remove": "Odstrániť",
-        "pending": "Čakajúce",
-        "active": "Aktívne",
-        "failed": "Zlyhalo",
-        "ssl_active": "SSL aktívne",
-        "failed_add": "Nepodarilo sa pridať doménu",
-        "failed_delete": "Nepodarilo sa odstrániť doménu",
-        "failed_verify": "Nepodarilo sa overiť doménu",
-        "verifying_domain": "Overuje sa doména...",
-        "domain_verified": "Doména úspešne overená",
-        "domain_added": "Doména pridaná",
-        "domain_removed": "Doména odstránená",
-        "no_domains_yet": "Zatiaľ žiadne vlastné domény",
-        "add_first_domain": "Pridajte svoju prvú doménu, aby ste mohli začať",
-        "add_custom_domain": "Pridať vlastnú doménu",
-        "add_custom_domain_desc": "Zadajte doménu, ktorú chcete použiť pre vašu organizáciu.",
-        "domain_label": "Doména",
-        "domain_hint": "Zadajte doménu alebo subdoménu (napr. learn.mojafirma.sk alebo akademia.example.org)",
-        "domain_required": "Doména je povinná",
-        "domain_added_success": "Doména bola úspešne pridaná",
-        "domain_deleted_success": "Doména bola úspešne odstránená",
-        "copied_to_clipboard": "Skopírované do schránky",
-        "table_domain": "Doména",
-        "table_status": "Stav",
-        "table_ssl": "SSL",
-        "table_added": "Pridané",
-        "table_verified": "Overené",
-        "table_actions": "Akcie",
-        "adding_domain": "Pridáva sa doména...",
-        "deleting_domain": "Odstraňuje sa doména...",
-        "dns_config_required": "Vyžaduje sa konfigurácia DNS",
-        "dns_config_description": "Pridajte tieto záznamy u svojho registrátora domén (napr. Cloudflare, GoDaddy, Namecheap). Zmeny DNS môžu trvať až 48 hodín.",
-        "txt_record": "TXT záznam",
-        "for_verification": "Na overenie",
-        "cname_record": "CNAME záznam",
-        "for_routing": "Na smerovanie",
-        "host_name": "Hostiteľ / Názov",
-        "value": "Hodnota",
-        "value_target": "Hodnota / Cieľ",
-        "ssl_certificate": "SSL certifikát",
-        "https_status": "Stav HTTPS",
-        "check": "Skontrolovať",
-        "checking_ssl": "Kontroluje sa stav SSL...",
-        "delete_domain_title": "Odstrániť vlastnú doménu",
-        "delete_domain_confirm": "Naozaj chcete odstrániť túto doménu? Túto akciu nie je možné vrátiť späť.",
-        "delete_domain": "Odstrániť doménu",
-        "verify_domain_desc": "Pridajte nasledujúce DNS záznamy u svojho poskytovateľa domén na overenie vlastníctva.",
-        "issuer": "Vydavateľ",
-        "expires": "Platnosť do",
-        "ssl_check_failed": "Stav SSL sa nepodarilo skontrolovať.",
-        "not_available": "N/A",
-        "checking": "Kontroluje sa...",
-        "provisioning": "Pripravuje sa",
-        "invalid": "Neplatné",
-        "verified": "Overené",
-        "never": "Nikdy",
-        "domain_placeholder": "learn.mycompany.com"
       },
       "automations": {
         "webhooks_title": "Webhooky",
@@ -11727,10 +11642,6 @@
           "description": "AI funkcie a konfigurácia",
           "keywords": "ai, llm, gpt, generovanie"
         },
-        "org_domains": {
-          "description": "Vlastné domény",
-          "keywords": "doména, dns, vlastná, subdoména"
-        },
         "org_automations": {
           "description": "Webhooky a externé integrácie",
           "keywords": "webhooky, automatizácie, integrácie"
@@ -11827,10 +11738,6 @@
         "response_body": "Telo odpovede"
       },
       "docs_button": "Dokumentácia",
-      "domains": {
-        "dns_records": "Záznamy DNS",
-        "type": "Typ"
-      },
       "home": {
         "api_base_url": "Základná adresa URL API",
         "api_reference": "Referenčná príručka API",
@@ -11862,7 +11769,6 @@
           "api_auth": "Overenie a tokeny API",
           "api_overview": "Prehľad API",
           "api_reference": "Referenčná príručka API",
-          "domains": "Vlastné domény",
           "lti": "LTI 1.3",
           "mcp": "Pripojiť AI aplikácie (MCP)",
           "sso": "Jednotné prihlásenie",
@@ -11873,11 +11779,6 @@
         "step_open": "Otvoriť",
         "step_start": "Začať",
         "steps": {
-          "domain": {
-            "description": "Sprístupnite svoju organizáciu na vlastnej doméne.",
-            "pending": "Čaká sa na DNS",
-            "title": "Pridať vlastnú doménu"
-          },
           "mcp": {
             "description": "Používajte STTI Hub z Claude, ChatGPT, Cursor a ďalších klientov MCP.",
             "title": "Pripojiť AI aplikáciu cez MCP"
@@ -20632,7 +20533,6 @@
       "inactive_desc": "Kontrola licencie EE zlyhala (<code>{{reason}}</code>). Každý koncový bod <code>/ee/*</code> vracia 503, preto táto stránka nemôže načítať svoje údaje.",
       "what_to_check": "Čo skontrolovať",
       "check_diagnostics": "Otvorte <code>{{path}}</code>. Odpovedá aj vtedy, keď je licencia neaktívna, a jeho pole <code>hint</code> pomenúva riešenie.",
-      "check_saas": "Pri nasadeniach SaaS: skontrolujte, či je v prostredí API nastavené <code>STTIHUB_SAAS=true</code>. SaaS preskakuje kontrolu licencie.",
       "check_self_hosted": "Pri vlastne hostovanom EE: skontrolujte, či je nastavený <code>STTIHUB_LICENSE_KEY</code> a licenčný server (alebo odkladná lehota) je dostupný.",
       "check_logs": "Ak máte prístup k shellu, logy API obsahujú rovnaký dôvod s úplnými podrobnosťami: <code>[EE] license inactive …</code>",
       "failed_to_load": "Načítanie zlyhalo"

@@ -113,10 +113,6 @@
           "title": "Funkcja Enterprise",
           "description": "Single Sign-On (SSO) to funkcja premium dostępna dla planów Enterprise."
         },
-        "custom_domains": {
-          "title": "Funkcja Standard",
-          "description": "Domeny niestandardowe to funkcja premium dostępna dla planów Standard i wyższych."
-        },
         "analytics": {
           "title": "Funkcja Standard",
           "description": "Analityka to funkcja premium dostępna dla planów Standard i wyższych. Uaktualnij, aby odblokować dane o uczniach i treściach."
@@ -268,12 +264,6 @@
           "b1": "Daj grupie dostęp do przeznaczonych dla niej kursów",
           "b2": "Kohorty, zespoły lub klasy z własną przestrzenią",
           "b3": "Śledź postępy grupa po grupie"
-        },
-        "custom_domains": {
-          "title": "Ucz we własnej domenie",
-          "b1": "nauka.twojaszkola.pl zamiast adresu STTI Hub",
-          "b2": "Certyfikat SSL w cenie, odnawiany za ciebie",
-          "b3": "Uczniowie pozostają zalogowani w twojej domenie"
         },
         "api_access": {
           "title": "Połącz akademię ze swoimi narzędziami",
@@ -7331,7 +7321,6 @@
           "landing": "Strona lądowania",
           "branding": "Branding",
           "ai": "AI",
-          "domains": "Domeny",
           "api": "Dostęp do API",
           "sso": "SSO",
           "features": "Funkcje",
@@ -7371,10 +7360,6 @@
           "api": {
             "title": "Dostęp do API",
             "subtitle": "Zarządzaj tokenami API i dostępem programistycznym"
-          },
-          "domains": {
-            "title": "Domeny niestandardowe",
-            "subtitle": "Konfiguruj domeny niestandardowe"
           },
           "features": {
             "title": "Funkcje",
@@ -7938,7 +7923,6 @@
       "scripts": {
         "title": "Skrypty",
         "subtitle": "Dodaj niestandardowe skrypty JavaScript do swojej organizacji",
-        "custom_domain_only": "Skrypty działają tylko wtedy, gdy Twoja organizacja jest odwiedzana pod własną domeną.",
         "warning": "Dla bezpieczeństwa swojej organizacji upewnij się, że ufasz skryptom i rozumiesz ich działanie przed ich dodaniem. Skrypty mogą wchodzić w interakcję ze stronami Twojej organizacji.",
         "add_script": "Dodaj skrypt",
         "no_scripts": "Nie dodano jeszcze żadnych skryptów",
@@ -8305,75 +8289,6 @@
         "saved": "Ustawienia SEO zostały zapisane",
         "change_image": "Zmień obraz",
         "upload_image": "Prześlij obraz"
-      },
-      "domains": {
-        "title": "Wlasne domeny",
-        "subtitle": "Skonfiguruj wlasne domeny",
-        "empty_description": "Dodaj wlasna domene dla markowego doswiadczenia.",
-        "add_domain": "Dodaj domene",
-        "domain_name": "Nazwa domeny",
-        "enter_domain": "Wpisz domene",
-        "verify": "Zweryfikuj",
-        "verify_domain": "Zweryfikuj domene",
-        "verifying": "Weryfikacja...",
-        "verify_dns": "Zweryfikuj DNS",
-        "remove": "Usun",
-        "pending": "Oczekujace",
-        "active": "Aktywna",
-        "failed": "Nieudane",
-        "ssl_active": "SSL aktywny",
-        "failed_add": "Nie udalo sie dodac domeny",
-        "failed_delete": "Nie udalo sie usunac domeny",
-        "failed_verify": "Nie udalo sie zweryfikowac domeny",
-        "verifying_domain": "Weryfikacja domeny...",
-        "domain_verified": "Domena zweryfikowana",
-        "domain_added": "Domena dodana",
-        "domain_removed": "Domena usunieta",
-        "no_domains_yet": "Brak wlasnych domen",
-        "add_first_domain": "Dodaj pierwsza domene",
-        "add_custom_domain": "Dodaj wlasna domene",
-        "add_custom_domain_desc": "Wpisz domene, ktorej chcesz uzywac.",
-        "domain_label": "Domena",
-        "domain_hint": "Wpisz domene lub subdomene (np. learn.firma.pl)",
-        "domain_required": "Domena jest wymagana",
-        "domain_added_success": "Domena dodana pomyślnie",
-        "domain_deleted_success": "Domena usunięta pomyślnie",
-        "copied_to_clipboard": "Skopiowano do schowka",
-        "table_domain": "Domena",
-        "table_status": "Status",
-        "table_ssl": "SSL",
-        "table_added": "Dodano",
-        "table_verified": "Zweryfikowano",
-        "table_actions": "Akcje",
-        "adding_domain": "Dodawanie domeny...",
-        "deleting_domain": "Usuwanie domeny...",
-        "dns_config_required": "Wymagana konfiguracja DNS",
-        "dns_config_description": "Dodaj te rekordy u swojego rejestratora domen (np. Cloudflare, GoDaddy, Namecheap). Zmiany DNS mogą potrwać do 48 godzin.",
-        "txt_record": "Rekord TXT",
-        "for_verification": "Do weryfikacji",
-        "cname_record": "Rekord CNAME",
-        "for_routing": "Do routingu",
-        "host_name": "Host / Nazwa",
-        "value": "Wartość",
-        "value_target": "Wartość / Cel",
-        "ssl_certificate": "Certyfikat SSL",
-        "https_status": "Status HTTPS",
-        "check": "Sprawdź",
-        "checking_ssl": "Sprawdzanie statusu SSL...",
-        "delete_domain_title": "Usuń domenę niestandardową",
-        "delete_domain_confirm": "Czy na pewno chcesz usunąć tę domenę? Tej akcji nie można cofnąć.",
-        "delete_domain": "Usuń domenę",
-        "verify_domain_desc": "Dodaj następujące rekordy DNS u swojego dostawcy domeny, aby zweryfikować własność.",
-        "issuer": "Wystawca",
-        "expires": "Wygasa",
-        "ssl_check_failed": "Nie udało się sprawdzić statusu SSL.",
-        "not_available": "Brak danych",
-        "checking": "Sprawdzanie...",
-        "provisioning": "Konfigurowanie",
-        "invalid": "Nieprawidłowa",
-        "verified": "Zweryfikowana",
-        "never": "Nigdy",
-        "domain_placeholder": "learn.mojafirma.pl"
       },
       "automations": {
         "webhooks_title": "Webhooki",
@@ -11727,10 +11642,6 @@
           "description": "Funkcje i konfiguracja AI",
           "keywords": "ai, llm, gpt, openai, generowanie"
         },
-        "org_domains": {
-          "description": "Niestandardowe domeny",
-          "keywords": "domena, dns, niestandardowa, subdomena, cname"
-        },
         "org_automations": {
           "description": "Webhooki i integracje zewnętrzne",
           "keywords": "webhooki, automatyzacje, zapier, integracje, wyzwalacze"
@@ -11827,10 +11738,6 @@
         "response_body": "Treść odpowiedzi"
       },
       "docs_button": "Dokumentacja",
-      "domains": {
-        "dns_records": "Rekordy DNS",
-        "type": "Typ"
-      },
       "home": {
         "api_base_url": "Bazowy URL API",
         "api_reference": "Dokumentacja API",
@@ -11862,7 +11769,6 @@
           "api_auth": "Uwierzytelnianie i tokeny API",
           "api_overview": "Przegląd API",
           "api_reference": "Dokumentacja API",
-          "domains": "Własne domeny",
           "lti": "LTI 1.3",
           "mcp": "Połącz aplikacje AI (MCP)",
           "sso": "Jednokrotne logowanie (SSO)",
@@ -11873,11 +11779,6 @@
         "step_open": "Otwórz",
         "step_start": "Start",
         "steps": {
-          "domain": {
-            "description": "Udostępniaj swoją organizację pod własną domeną.",
-            "pending": "Oczekiwanie na DNS",
-            "title": "Dodaj własną domenę"
-          },
           "mcp": {
             "description": "Korzystaj z STTI Hub w Claude, ChatGPT, Cursor i innych klientach MCP.",
             "title": "Połącz aplikację AI przez MCP"
@@ -20632,7 +20533,6 @@
       "inactive_desc": "Sprawdzenie licencji EE nie powiodło się (<code>{{reason}}</code>). Każdy endpoint <code>/ee/*</code> zwraca 503, więc ta strona nie może wczytać swoich danych.",
       "what_to_check": "Co sprawdzić",
       "check_diagnostics": "Otwórz <code>{{path}}</code>. Odpowiada nawet przy nieaktywnej licencji, a jego pole <code>hint</code> wskazuje rozwiązanie.",
-      "check_saas": "Dla wdrożeń SaaS: potwierdź, że w środowisku API ustawiono <code>STTIHUB_SAAS=true</code>. SaaS pomija sprawdzanie licencji.",
       "check_self_hosted": "Dla EE self-hosted: potwierdź, że ustawiono <code>STTIHUB_LICENSE_KEY</code> i że serwer licencji (lub okres prolongaty) jest osiągalny.",
       "check_logs": "Jeśli masz dostęp do powłoki, logi API zawierają ten sam powód ze wszystkimi szczegółami: <code>[EE] license inactive …</code>",
       "failed_to_load": "Nie udało się wczytać"

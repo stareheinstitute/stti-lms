@@ -18,7 +18,6 @@ const TAB_DOCS: Record<string, string> = {
   api: DOCS.apiOverview,
   mcp: DOCS.mcp,
   automations: DOCS.webhooks,
-  domains: DOCS.domains,
   sso: DOCS.sso,
   lti: DOCS.lti,
 }
@@ -34,10 +33,6 @@ const headerCopy = (t: any): Record<string, { title: string; subtitle: string }>
   automations: {
     title: t('dashboard.organization.settings.tabs.automations', { defaultValue: 'Automations' }),
     subtitle: t('dashboard.organization.automations.webhooks_subtitle', { defaultValue: 'Connect external services with webhooks' }),
-  },
-  domains: {
-    title: t('dashboard.organization.settings.pages.domains.title', { defaultValue: 'Custom Domains' }),
-    subtitle: t('dashboard.organization.settings.pages.domains.subtitle', { defaultValue: 'Configure custom domains for your organization' }),
   },
   seo: { title: 'SEO', subtitle: t('dashboard.organization.settings.pages.seo.subtitle', { defaultValue: 'Manage search engine optimization settings' }) },
   sso: {

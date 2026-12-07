@@ -1,4 +1,4 @@
-import { stripPort, isSubdomainOf, isSameHost, isLocalhost as isLocalhostCheck } from '@services/utils/ts/hostUtils'
+import { isSubdomainOf, isSameHost, isLocalhost as isLocalhostCheck } from '@services/utils/ts/hostUtils'
 import { safeInternalPath } from '@services/security/url'
 
 // Runtime configuration cache
@@ -192,7 +192,7 @@ export const getServerBackendUrl = (fallback = 'http://localhost/'): string =>
 /**
  * Build a URL on the platform domain (e.g. sttihub-app.example).
  * Use this for links that should point to the main platform site,
- * not the org subdomain (e.g. account management).
+ * not this app (e.g. account management).
  * Returns null when platform URL is not configured.
  */
 export const getPlatformUrl = (path: string): string | null => {
@@ -201,169 +201,23 @@ export const getPlatformUrl = (path: string): string | null => {
   return `${platformUrl}${path}`
 }
 
-// Tenancy mode: the authoritative client-side getter.
-//
-// Reads the `LH_tenancy` cookie set by the middleware on every request. The
-// cookie is sourced from the backend's instance/info endpoint, so it always
-// reflects the current deployment configuration. Defaults to 'single' when
-// the cookie isn't present (e.g. very first request before middleware runs).
-//
-// We deliberately do NOT consult `NEXT_PUBLIC_STTIHUB_MULTI_ORG` here;
-// stale env vars from older deploys used to override the runtime cookie and
-// produce broken URLs like `default.localhost:3000`. The env var still has
-// effect at backend boot time; that's the only place it should influence
-// behavior.
-export type TenancyMode = 'multi' | 'single'
-
-export const getTenancy = (): TenancyMode => {
-  const cookieVal = getCookieValue('LH_tenancy')
-  if (cookieVal === 'multi' || cookieVal === 'single') return cookieVal
-  return 'single'
-}
-
-// Backward-compat shim; prefer getTenancy() in new code.
-export const isMultiOrgModeEnabled = () => getTenancy() === 'multi'
-
 /**
- * Get custom domain from context (client-side only)
- * Returns the custom domain with port if we're on one, null otherwise
+ * A path within the app. The app serves one institute from one host, so the
+ * link is always relative and `orgslug` does not change it.
  */
-export const getCustomDomainFromContext = (): string | null => {
-  if (typeof window !== 'undefined') {
-    const hostname = window.location.hostname
-    const host = window.location.host // includes port if non-standard
-    const domain = getSTTIHUB_DOMAIN()
-
-    // Check if current hostname is a custom domain (not a subdomain of STTIHUB_DOMAIN)
-    const isSub = isSubdomainOf(hostname, domain) || isSameHost(hostname, domain)
-    const isLocal = isLocalhostCheck(hostname)
-
-    if (!isSub && !isLocal) {
-      // Return host (includes port) for custom domains
-      return host
-    }
-
-    // Also check cookie as fallback (for cases where hostname check might not work)
-    try {
-      const cookies = document.cookie.split(';')
-      for (const cookie of cookies) {
-        const [name, value] = cookie.trim().split('=')
-        if (name === 'LH_custom_domain' && value) {
-          // Cookie only stores hostname, so add current port if present
-          const cookieDomain = decodeURIComponent(value)
-          const port = window.location.port
-          if (port && port !== '80' && port !== '443') {
-            return `${cookieDomain}:${port}`
-          }
-          return cookieDomain
-        }
-      }
-    } catch {
-      // Ignore cookie parsing errors
-    }
-  }
-  return null
-}
-
-/**
- * Build a URL for a given org's path.
- *
- * Returns a RELATIVE path whenever navigation stays on the current origin,
- * which is always the case in single tenancy and almost always in multi
- * tenancy (the user is already on the right subdomain or custom domain).
- * Only when crossing subdomains in multi tenancy do we build an absolute
- * URL.
- *
- * This is intentional: relative paths are robust against tenancy
- * misconfiguration. A stale env var or legacy cookie can no longer cause
- * the menu to forge a non-existent subdomain like `default.localhost:3000`.
- */
-export const getUriWithOrg = (orgslug: string, path: string) => {
-  path = safeInternalPath(path)
-  // A slug is one DNS label, never a host, URL, or path from search/API data.
-  if (orgslug && !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(orgslug)) return path
-  const tenancy = getTenancy()
-
-  // Client-side
-  if (typeof window !== 'undefined') {
-    // Single tenancy → always relative. The browser keeps us on the same host.
-    // Custom domain → relative (we're already on the org's host).
-    // Missing slug → relative (caller wants a generic intra-app URL).
-    if (tenancy === 'single' || getCustomDomainFromContext() || !orgslug) {
-      return path
-    }
-
-    // Multi tenancy: relative if we're already on the correct subdomain.
-    const baseDomain = stripPort(getSTTIHUB_DOMAIN())
-    const currentHostname = window.location.hostname
-    const expectedHostname = `${orgslug}.${baseDomain}`
-    if (currentHostname === expectedHostname) {
-      return path
-    }
-
-    // Safety net: only synthesize an absolute subdomain URL when the user is
-    // on the apex base domain itself (e.g. the org-selection screen) or on
-    // some subdomain of it. On any other host (localhost, a host that
-    // doesn't end in `.{baseDomain}`) building `${slug}.${baseDomain}` would
-    // land them on a hostname that may not resolve (e.g. `default.localhost`),
-    // so we return a relative path and keep navigation on the current origin.
-    //
-    // The apex case is essential: the org-selection screen lives on the apex
-    // (`{baseDomain}`), and from there every org link must cross to its
-    // `${slug}.${baseDomain}` subdomain. `isSubdomainOf` is false for the apex
-    // (a host is not a subdomain of itself), so without the `isSameHost` check
-    // org links would collapse to the apex path and loop back to the selector.
-    if (!isSubdomainOf(currentHostname, baseDomain) && !isSameHost(currentHostname, baseDomain)) {
-      return path
-    }
-
-    // Crossing subdomains: build an absolute URL with current scheme/port.
-    const protocol = window.location.protocol + '//'
-    const port = window.location.port
-    const portSuffix = port && port !== '80' && port !== '443' ? `:${port}` : ''
-    return `${protocol}${orgslug}.${baseDomain}${portSuffix}${path}`
-  }
-
-  // Server-side
-  // Single tenancy → relative. The page will render on whatever host the
-  // request came in on; relative URLs resolve correctly at the client.
-  if (tenancy === 'single') {
-    return path
-  }
-
-  // Multi tenancy server-side: build the subdomain URL because we can't
-  // assume server components know the user's current host.
-  if (orgslug) {
-    const protocol = getSTTIHUB_HTTP_PROTOCOL()
-    const domain = getSTTIHUB_DOMAIN()
-    return `${protocol}${orgslug}.${domain}${path}`
-  }
-  const explicitDomain = getConfig('NEXT_PUBLIC_STTIHUB_DOMAIN')
-  if (explicitDomain) {
-    const protocol = getSTTIHUB_HTTP_PROTOCOL()
-    return `${protocol}${explicitDomain}${path}`
-  }
-  return path
-}
+export const getUriWithOrg = (_orgslug: string, path: string) => safeInternalPath(path)
 
 /**
  * Same as `getUriWithOrg`, but always returns an absolute URL.
  *
- * `getUriWithOrg` intentionally returns a relative path when navigation stays
- * on the current origin. That is right for in-app links, but wrong for links
+ * `getUriWithOrg` returns a relative path. That is right for in-app links, but wrong for links
  * meant to be shared outside the app (invite/signup links copied to the
  * clipboard, emails, ...) where the host must be part of the URL.
  */
 export const getAbsoluteUriWithOrg = (orgslug: string, path: string) => {
   const uri = getUriWithOrg(orgslug, path)
 
-  // Already absolute (crossing subdomains, or server-side with a known domain)
-  if (/^https?:\/\//i.test(uri)) {
-    return uri
-  }
-
-  // Client-side: the dashboard is served from the org's own host, so the
-  // current origin is the correct one for the shared link.
+  // Client-side: the current origin is the app's host.
   if (typeof window !== 'undefined') {
     return `${window.location.origin}${uri}`
   }
@@ -394,7 +248,7 @@ export const getUriWithoutOrg = (path: string) => {
 }
 
 /**
- * Build a URI on the main domain (not the org subdomain).
+ * Build a URI on the configured domain.
  * Useful for OAuth redirect URIs where only one fixed URI can be registered
  * (e.g., Stripe Connect requires exact redirect_uri matching).
  */
@@ -404,70 +258,14 @@ export const getMainDomainUri = (path: string) => {
   return `${protocol}${domain}${path}`
 }
 
-/**
- * The "go home" escape hatch for error and info screens. With several orgs it
- * is the platform hub on the main domain: on an org host /home is that org's
- * own page, which may be the very page that failed. Client-side only (reads
- * the tenancy cookie).
- */
-export const getPlatformHomeUri = () =>
-  isMultiOrgModeEnabled()
-    // The page's own protocol: the root layout may have failed before the
-    // runtime config (and its HTTPS flag) loaded.
-    ? `${window.location.protocol}//${getSTTIHUB_DOMAIN()}/home`
-    : getUriWithoutOrg('/home')
-
 export type DeploymentMode = 'saas' | 'oss' | 'ee'
 
 /**
- * Get the current deployment mode from the LH_mode cookie set by middleware.
- * Single source of truth for mode detection on the frontend.
- * Defaults to 'oss' when cookie is absent (safe fallback, blocks EE features).
+ * Always 'oss': there is one way to run this app. Known debt (phase 00): UI
+ * written for the hosted editions (view-as, the audit log, product signals, the
+ * hosted-only AI switches) still asks, and should be deleted along with this.
  */
-export const getDeploymentMode = (): DeploymentMode => {
-  if (typeof window === 'undefined') {
-    // Server render: there is no document.cookie, so use the instance mode the
-    // root layout resolved for this process (see setServerDeploymentMode).
-    // Falling back to 'oss' here made every mode/plan branch render one thing
-    // on the server and another in the browser (React #418 on sign-in pages).
-    return serverDeploymentMode() || 'oss'
-  }
-  // The same value the server rendered with, written on <html> by the root
-  // layout; the cookie is only a fallback (it can be blocked).
-  const fromHtml = asDeploymentMode(document.documentElement?.getAttribute('data-lh-mode'))
-  return fromHtml || asDeploymentMode(getCookieValue('LH_mode')) || 'oss'
-}
-
-function asDeploymentMode(v: unknown): DeploymentMode | null {
-  return v === 'saas' || v === 'ee' || v === 'oss' ? v : null
-}
-
-// The deployment mode is a property of the instance, not of the request, so a
-// process-wide value is safe to share across concurrent server renders.
-const SERVER_MODE_KEY = '__LH_SERVER_DEPLOYMENT_MODE__'
-
-function serverDeploymentMode(): DeploymentMode | null {
-  return asDeploymentMode((globalThis as any)[SERVER_MODE_KEY])
-}
-
-/** Record the instance mode for server renders. Called by the root layout. */
-export function setServerDeploymentMode(mode: DeploymentMode): void {
-  ;(globalThis as any)[SERVER_MODE_KEY] = mode
-}
-
-/**
- * OSS mode: thin wrapper over getDeploymentMode() for backward compatibility.
- */
-export const isOSSMode = (): boolean => {
-  return getDeploymentMode() === 'oss'
-}
-
-/**
- * EE (Enterprise Edition) availability: thin wrapper over getDeploymentMode() for backward compatibility.
- */
-export const isEEAvailable = (): boolean => {
-  return getDeploymentMode() === 'ee'
-}
+export const getDeploymentMode = (): DeploymentMode => 'oss'
 
 // Collaboration server WebSocket URL
 export const getCollabUrl = () => getConfig('NEXT_PUBLIC_COLLAB_URL', 'ws://localhost:4000')

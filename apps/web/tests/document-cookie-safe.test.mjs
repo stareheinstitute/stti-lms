@@ -41,8 +41,6 @@ describe("lib/cookies", () => {
 describe("shared code uses it", () => {
   const files = [
     "../components/Contexts/AuthContext.tsx",
-    "../components/Auth/TurnstileWidget.tsx",
-    "../components/Impersonation/ImpersonationBanner.tsx",
     "../lib/auth/impersonation.ts",
     "../services/auth/redirects.ts",
     "../services/auth/sessionMarker.ts",

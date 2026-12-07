@@ -86,7 +86,7 @@ describe('organization and authentication redirects', () => {
     }
   })
 
-  test('keeps custom-domain and localhost authentication working', () => {
+  test('keeps same-host and localhost authentication working', () => {
     browserAt('https://custom.example')
     expect(safeRedirectUrl('https://custom.example/dash')).toBe('https://custom.example/dash')
     browserAt('http://localhost:3000')
@@ -98,14 +98,12 @@ describe('organization and authentication redirects', () => {
     expect(safeRedirectUrl('https://attacker.example')).toBe('/')
   })
 
-  test('organization links validate the slug and the path before building a hostname', () => {
-    browserAt('https://sttihub.example', 'LH_tenancy=multi')
-    expect(getUriWithOrg('school', '/course/123')).toBe('https://school.sttihub.example/course/123')
-    for (const slug of ['attacker.example/', 'attacker.example@', '../attacker', 'school\\attacker', 'a'.repeat(64)]) {
+  test('organization links stay relative and cannot be turned into another host', () => {
+    browserAt()
+    for (const slug of ['school', 'attacker.example/', '../attacker']) {
       expect(getUriWithOrg(slug, '/course/123')).toBe('/course/123')
     }
-    expect(getUriWithOrg('school', '//attacker.example')).toBe('https://school.sttihub.example/')
-    browserAt('https://school.sttihub.example', 'LH_tenancy=single')
+    expect(getUriWithOrg('school', '//attacker.example')).toBe('/')
     expect(getUriWithOrg('school', '/\\attacker.example')).toBe('/')
   })
 

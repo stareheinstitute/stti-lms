@@ -8,7 +8,7 @@ import { toast } from 'react-hot-toast'
 import { Code, Plus, Trash, PencilSimple, Warning, FileCode } from '@/lib/icons'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
-import { getAPIUrl, getTenancy } from '@services/config/config'
+import { getAPIUrl } from '@services/config/config'
 import { useTranslation } from 'react-i18next'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import {
@@ -33,9 +33,6 @@ const OrgEditOther: React.FC = () => {
   const access_token = session?.data?.tokens?.access_token
   const org = useOrg() as any
   const queryClient = useQueryClient()
-  // Matches lib/orgScripts: on a multi-tenant deployment scripts only run on
-  // the org's custom domain.
-  const isMultiTenant = getTenancy() === 'multi'
   const [scripts, setScripts] = React.useState<Script[]>([])
   // null: editor closed; { script: null }: adding; { script }: editing that one.
   const [editing, setEditing] = React.useState<{ script: Script | null } | null>(null)
@@ -117,7 +114,6 @@ const OrgEditOther: React.FC = () => {
         <div className="flex flex-col gap-4">
           <Notice tone="amber" icon={<Warning size={16} />}>
             <p>{t('dashboard.organization.scripts.warning')}</p>
-            {isMultiTenant && <p className="mt-1 font-medium">{t('dashboard.organization.scripts.custom_domain_only')}</p>}
           </Notice>
 
           {scripts.length === 0 ? (

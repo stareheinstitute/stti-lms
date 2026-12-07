@@ -113,10 +113,6 @@
           "title": "Enterprise-Funktion",
           "description": "Single Sign-On (SSO) ist eine Premium-Funktion, die nur für Organisationen mit unserem Enterprise-Plan verfügbar ist. Upgraden Sie, um sichere Authentifizierung über den Identitätsanbieter Ihrer Organisation zu ermöglichen."
         },
-        "custom_domains": {
-          "title": "Standard-Funktion",
-          "description": "Benutzerdefinierte Domains sind eine Premium-Funktion, die nur für Organisationen mit Standard-Plan oder höher verfügbar ist. Upgrade, um Ihre eigene Domain für ein gebrandetes Erlebnis zu nutzen."
-        },
         "analytics": {
           "title": "Standard-Funktion",
           "description": "Analysen sind eine Premium-Funktion, die nur für Organisationen mit Standard-Plan oder höher verfügbar ist. Upgrade, um Einblicke über Ihre Lernenden und Inhalte freizuschalten."
@@ -266,12 +262,6 @@
           "b1": "Einer Gruppe Zugang zu den Kursen geben, die für sie gedacht sind",
           "b2": "Kohorten, Teams oder Klassen mit eigenem Bereich",
           "b3": "Fortschritt Gruppe für Gruppe verfolgen"
-        },
-        "custom_domains": {
-          "title": "Auf Ihrer eigenen Domain unterrichten",
-          "b1": "learn.ihreschule.de statt einer STTI-Hub-Adresse",
-          "b2": "SSL-Zertifikat inklusive, die Verlängerung übernehmen wir",
-          "b3": "Lernende bleiben auf Ihrer Domain angemeldet"
         },
         "api_access": {
           "title": "Verbinden Sie Ihre Akademie mit Ihren Tools",
@@ -7099,7 +7089,6 @@
           "landing": "Landingpage",
           "branding": "Branding",
           "ai": "KI",
-          "domains": "Domains",
           "api": "API-Zugriff",
           "sso": "SSO",
           "features": "Funktionen",
@@ -7139,10 +7128,6 @@
           "api": {
             "title": "API-Zugriff",
             "subtitle": "API-Tokens und programmatischen Zugriff verwalten"
-          },
-          "domains": {
-            "title": "Benutzerdefinierte Domains",
-            "subtitle": "Benutzerdefinierte Domains für Ihre Organisation konfigurieren"
           },
           "features": {
             "title": "Funktionen",
@@ -7698,7 +7683,6 @@
       "scripts": {
         "title": "Skripte",
         "subtitle": "Fügen Sie benutzerdefinierte JavaScript-Skripte zu Ihrer Organisation hinzu",
-        "custom_domain_only": "Skripte werden nur ausgeführt, wenn Ihre Organisation über ihre eigene Domain aufgerufen wird.",
         "warning": "Zur Sicherheit Ihrer Organisation stellen Sie bitte sicher, dass Sie allen Skripten vertrauen und diese verstehen, bevor Sie sie hinzufügen. Skripte können mit den Seiten Ihrer Organisation interagieren.",
         "add_script": "Skript hinzufügen",
         "no_scripts": "Noch keine Skripte hinzugefügt",
@@ -8063,75 +8047,6 @@
         "saved": "SEO-Einstellungen erfolgreich gespeichert",
         "change_image": "Bild ändern",
         "upload_image": "Bild hochladen"
-      },
-      "domains": {
-        "title": "Eigene Domains",
-        "subtitle": "Eigene Domains konfigurieren",
-        "empty_description": "Eigene Domain fuer ein markenbezogenes Erlebnis hinzufuegen.",
-        "add_domain": "Domain hinzufuegen",
-        "domain_name": "Domainname",
-        "enter_domain": "Domain eingeben",
-        "verify": "Verifizieren",
-        "verify_domain": "Domain verifizieren",
-        "verifying": "Verifizierung...",
-        "verify_dns": "DNS verifizieren",
-        "remove": "Entfernen",
-        "pending": "Ausstehend",
-        "active": "Aktiv",
-        "failed": "Fehlgeschlagen",
-        "ssl_active": "SSL aktiv",
-        "failed_add": "Domain konnte nicht hinzugefuegt werden",
-        "failed_delete": "Domain konnte nicht geloescht werden",
-        "failed_verify": "Domain konnte nicht verifiziert werden",
-        "verifying_domain": "Domain wird verifiziert...",
-        "domain_verified": "Domain erfolgreich verifiziert",
-        "domain_added": "Domain hinzugefuegt",
-        "domain_removed": "Domain entfernt",
-        "no_domains_yet": "Noch keine eigenen Domains",
-        "add_first_domain": "Erste Domain hinzufuegen",
-        "add_custom_domain": "Eigene Domain hinzufuegen",
-        "add_custom_domain_desc": "Domain eingeben, die Sie verwenden moechten.",
-        "domain_label": "Domain",
-        "domain_hint": "Domain oder Subdomain eingeben (z.B. learn.firma.de)",
-        "domain_required": "Domain ist erforderlich",
-        "domain_added_success": "Domain erfolgreich hinzugefügt",
-        "domain_deleted_success": "Domain erfolgreich gelöscht",
-        "copied_to_clipboard": "In die Zwischenablage kopiert",
-        "table_domain": "Domain",
-        "table_status": "Status",
-        "table_ssl": "SSL",
-        "table_added": "Hinzugefügt",
-        "table_verified": "Verifiziert",
-        "table_actions": "Aktionen",
-        "adding_domain": "Domain wird hinzugefügt...",
-        "deleting_domain": "Domain wird gelöscht...",
-        "dns_config_required": "DNS-Konfiguration erforderlich",
-        "dns_config_description": "Fügen Sie diese Einträge bei Ihrem Domain-Registrar hinzu (z.B. Cloudflare, GoDaddy, Namecheap). DNS-Änderungen können bis zu 48 Stunden dauern.",
-        "txt_record": "TXT-Eintrag",
-        "for_verification": "Zur Verifizierung",
-        "cname_record": "CNAME-Eintrag",
-        "for_routing": "Für das Routing",
-        "host_name": "Host / Name",
-        "value": "Wert",
-        "value_target": "Wert / Ziel",
-        "ssl_certificate": "SSL-Zertifikat",
-        "https_status": "HTTPS-Status",
-        "check": "Prüfen",
-        "checking_ssl": "SSL-Status wird geprüft...",
-        "delete_domain_title": "Benutzerdefinierte Domain löschen",
-        "delete_domain_confirm": "Sind Sie sicher, dass Sie diese Domain löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
-        "delete_domain": "Domain löschen",
-        "verify_domain_desc": "Fügen Sie die folgenden DNS-Einträge bei Ihrem Domain-Anbieter hinzu, um den Besitz zu bestätigen.",
-        "issuer": "Aussteller",
-        "expires": "Läuft ab",
-        "ssl_check_failed": "SSL-Status konnte nicht geprüft werden.",
-        "not_available": "k. A.",
-        "checking": "Wird geprüft...",
-        "provisioning": "Wird bereitgestellt",
-        "invalid": "Ungültig",
-        "verified": "Bestätigt",
-        "never": "Nie",
-        "domain_placeholder": "learn.mycompany.com"
       },
       "automations": {
         "webhooks_title": "Webhooks",
@@ -11309,10 +11224,6 @@
           "description": "KI-Funktionen und Konfiguration",
           "keywords": "ki, llm, gpt, openai, generierung"
         },
-        "org_domains": {
-          "description": "Benutzerdefinierte Domains",
-          "keywords": "domain, dns, benutzerdefiniert, subdomain, cname"
-        },
         "org_automations": {
           "description": "Webhooks und externe Integrationen",
           "keywords": "webhooks, automatisierungen, zapier, integrationen, trigger"
@@ -11407,10 +11318,6 @@
         "response_body": "Response-Body"
       },
       "docs_button": "Doku",
-      "domains": {
-        "dns_records": "DNS-Einträge",
-        "type": "Typ"
-      },
       "home": {
         "api_base_url": "API-Basis-URL",
         "api_reference": "API-Referenz",
@@ -11442,7 +11349,6 @@
           "api_auth": "Authentifizierung & API-Tokens",
           "api_overview": "API-Überblick",
           "api_reference": "API-Referenz",
-          "domains": "Eigene Domains",
           "lti": "LTI 1.3",
           "mcp": "KI-Apps verbinden (MCP)",
           "sso": "Single Sign-on",
@@ -11453,11 +11359,6 @@
         "step_open": "Öffnen",
         "step_start": "Starten",
         "steps": {
-          "domain": {
-            "description": "Betreibe deine Organisation auf deiner eigenen Domain.",
-            "pending": "Warten auf DNS",
-            "title": "Eigene Domain hinzufügen"
-          },
           "mcp": {
             "description": "Nutze STTI Hub aus Claude, ChatGPT, Cursor und anderen MCP-Clients.",
             "title": "KI-App über MCP verbinden"
@@ -19916,7 +19817,6 @@
       "inactive_desc": "Die EE-Lizenzprüfung ist fehlgeschlagen (<code>{{reason}}</code>). Jeder <code>/ee/*</code>-Endpunkt liefert 503, daher kann diese Seite ihre Daten nicht laden.",
       "what_to_check": "Was zu prüfen ist",
       "check_diagnostics": "Öffnen Sie <code>{{path}}</code>. Das antwortet auch bei inaktiver Lizenz, und sein Feld <code>hint</code> nennt die Lösung.",
-      "check_saas": "Für SaaS-Deployments: Stellen Sie sicher, dass <code>STTIHUB_SAAS=true</code> in der API-Umgebung gesetzt ist. SaaS umgeht die Lizenzprüfung.",
       "check_self_hosted": "Für selbst gehostete EE: Stellen Sie sicher, dass <code>STTIHUB_LICENSE_KEY</code> gesetzt ist und der Lizenzserver (oder das Kulanzfenster) erreichbar ist.",
       "check_logs": "Wenn Sie Shell-Zugriff haben, enthalten die API-Logs denselben Grund mit allen Details: <code>[EE] license inactive …</code>",
       "failed_to_load": "Laden fehlgeschlagen"

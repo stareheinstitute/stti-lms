@@ -10,7 +10,6 @@ import {
   BracketsCurly,
   Check,
   Code,
-  Globe,
   Key,
   Lifebuoy,
   FlowArrow,
@@ -30,14 +29,13 @@ import { apiFetch } from '@services/utils/ts/requests'
 import { queryKeys } from '@/lib/query/keys'
 import { isFeatureAvailable } from '@services/features/availability'
 import { listAPITokens, type APIToken } from '@services/api_tokens/api_tokens'
-import { listCustomDomains, type CustomDomain } from '@services/custom_domains/custom_domains'
 import { getMCPSettings, listMCPConnections, type MCPConnection } from '@services/mcp/mcp'
 import { getSSOConfig } from '@services/auth/sso'
 import type { WebhookEndpoint } from '@services/webhooks/webhooks'
 import { buildSnippets } from '@components/Dashboard/Pages/Org/Developers/snippets'
 import { CodeBlock, DOCS, MonoField, StatusCode, absoluteApiBase } from './devKit'
 
-type StepState = 'done' | 'pending' | 'todo' | 'locked' | 'loading'
+type StepState = 'done' | 'todo' | 'locked' | 'loading'
 
 interface Step {
   key: string
@@ -47,8 +45,6 @@ interface Step {
   href?: string
   onClick?: () => void
   state: StepState
-  // Extra status next to the title, e.g. "Verifying" for a pending domain.
-  note?: string
 }
 
 export default function DevelopersHome() {
@@ -65,7 +61,6 @@ export default function DevelopersHome() {
   // the API would refuse and the step shows as locked.
   const api = useResolvedFeature('api_access')
   const webhooks = useResolvedFeature('webhooks')
-  const domains = useResolvedFeature('custom_domains')
   const sso = useResolvedFeature('sso')
   const ssoAvailable = isFeatureAvailable('sso')
 
@@ -80,13 +75,6 @@ export default function DevelopersHome() {
     queryKey: orgId ? queryKeys.org.automations(orgId) : ['automations-disabled'],
     queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/webhooks`, accessToken),
     enabled: ready && !webhooks.reason && !webhooks.loading,
-    staleTime: 60_000,
-    retry: false,
-  })
-  const domainsQ = useQuery<CustomDomain[]>({
-    queryKey: orgId ? ['org', orgId, 'domains'] : ['domains-disabled'],
-    queryFn: () => listCustomDomains(orgId as number, accessToken as string),
-    enabled: ready && !domains.reason && !domains.loading,
     staleTime: 60_000,
     retry: false,
   })
@@ -112,7 +100,6 @@ export default function DevelopersHome() {
 
   const tokens = Array.isArray(tokensQ.data) ? tokensQ.data : []
   const hooks = Array.isArray(webhooksQ.data) ? webhooksQ.data : []
-  const domainList = Array.isArray(domainsQ.data) ? domainsQ.data : []
   const connections = Array.isArray(mcpConnectionsQ.data) ? mcpConnectionsQ.data : []
 
   const stateFor = (
@@ -125,9 +112,6 @@ export default function DevelopersHome() {
     if (q.isError) return 'todo'
     return done ? 'done' : 'todo'
   }
-
-  const pendingDomain = domainList.some((d) => d.status === 'pending')
-  const verifiedDomain = domainList.some((d) => d.status === 'verified')
 
   const steps: Step[] = [
     {
@@ -161,19 +145,6 @@ export default function DevelopersHome() {
       description: t('dashboard.developers.home.steps.webhook.description'),
       href: `${base}/automations`,
       state: stateFor(webhooks, webhooksQ, hooks.length > 0),
-    },
-    {
-      key: 'domain',
-      icon: <Globe size={16} />,
-      title: t('dashboard.developers.home.steps.domain.title'),
-      description: t('dashboard.developers.home.steps.domain.description'),
-      href: `${base}/domains`,
-      state: verifiedDomain
-        ? 'done'
-        : pendingDomain && !domains.reason
-          ? 'pending'
-          : stateFor(domains, domainsQ, false),
-      note: !verifiedDomain && pendingDomain ? t('dashboard.developers.home.steps.domain.pending') : undefined,
     },
     ...(ssoAvailable
       ? [
@@ -353,7 +324,6 @@ export default function DevelopersHome() {
               <ResourceLink href={DOCS.apiReference} icon={<Books size={15} />} label={t('dashboard.developers.home.res.api_reference')} />
               <ResourceLink href={DOCS.mcp} icon={<Plug size={15} />} label={t('dashboard.developers.home.res.mcp')} />
               <ResourceLink href={DOCS.webhooks} icon={<FlowArrow size={15} />} label={t('dashboard.developers.home.res.webhooks')} />
-              <ResourceLink href={DOCS.domains} icon={<Globe size={15} />} label={t('dashboard.developers.home.res.domains')} />
               {ssoAvailable && (
                 <ResourceLink href={DOCS.sso} icon={<ShieldCheck size={15} />} label={t('dashboard.developers.home.res.sso')} />
               )}
@@ -382,9 +352,7 @@ function QuickStep({ step, index }: { step: Step; index: number }) {
         className={`mt-0.5 w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold tabular-nums transition-colors ${
           done
             ? 'bg-emerald-500 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]'
-            : step.state === 'pending'
-              ? 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-500/30'
-              : 'bg-white text-neutral-400 ring-1 ring-inset ring-neutral-200'
+            : 'bg-white text-neutral-400 ring-1 ring-inset ring-neutral-200'
         }`}
         aria-hidden
       >
@@ -395,7 +363,6 @@ function QuickStep({ step, index }: { step: Step; index: number }) {
           <span className={`text-sm font-semibold ${done ? 'text-neutral-500 line-through decoration-neutral-300' : 'text-neutral-900'}`}>
             {step.title}
           </span>
-          {step.note && <Chip tone="amber">{step.note}</Chip>}
           {step.state === 'loading' && <span className="h-3 w-10 rounded bg-neutral-100 animate-pulse" />}
         </span>
         <span className="block mt-0.5 text-xs text-neutral-500">{step.description}</span>

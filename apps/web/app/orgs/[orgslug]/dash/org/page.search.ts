@@ -3,7 +3,6 @@ import {
   Palette,
   Storefront,
   Compass,
-  Globe,
   Lightning,
   Key,
   Lock,
@@ -67,15 +66,6 @@ export const searchMetas: SearchMeta[] = [
     keywordsKey: 'dashboard.search.entries.org_ai.keywords',
     icon: AIMarkIcon,
     href: '/dash/org/settings/ai',
-    group: 'settings',
-  },
-  {
-    id: 'dash.org.domains',
-    titleKey: 'dashboard.organization.settings.tabs.domains',
-    descriptionKey: 'dashboard.search.entries.org_domains.description',
-    keywordsKey: 'dashboard.search.entries.org_domains.keywords',
-    icon: Globe,
-    href: '/dash/org/settings/domains',
     group: 'settings',
   },
   {

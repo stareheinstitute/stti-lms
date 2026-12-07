@@ -2,7 +2,6 @@
 import React, { use } from 'react'
 import OrgEditAPIAccess from '@components/Dashboard/Pages/Org/OrgEditAPIAccess/OrgEditAPIAccess'
 import OrgEditAutomations from '@components/Dashboard/Pages/Org/OrgEditAutomations/OrgEditAutomations'
-import OrgEditDomains from '@components/Dashboard/Pages/Org/OrgEditDomains/OrgEditDomains'
 import OrgEditSEO from '@components/Dashboard/Pages/Org/OrgEditSEO/OrgEditSEO'
 import OrgEditSSO from '@components/Dashboard/Pages/Org/OrgEditSSO/OrgEditSSO'
 import OrgEditMCP from '@components/Dashboard/Pages/Org/OrgEditMCP/OrgEditMCP'
@@ -22,8 +21,6 @@ function DevelopersPage(props: { params: Promise<DevParams> }) {
       return <OrgEditAPIAccess />
     case 'automations':
       return <OrgEditAutomations />
-    case 'domains':
-      return <OrgEditDomains />
     case 'seo':
       return <OrgEditSEO />
     case 'sso':

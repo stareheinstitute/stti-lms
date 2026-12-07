@@ -94,3 +94,37 @@ test("no screen counts a seat, a plan limit or a gated page capability", () => {
   expect(mentions).toEqual([]);
   expect(english.notifications.categories.plan).toBeUndefined();
 });
+
+test("no screen or request path chooses an organisation or a hosting mode", () => {
+  const removed = [
+    "services/custom_domains/custom_domains.ts", "components/Dashboard/Pages/Org/OrgEditDomains/OrgEditDomains.tsx",
+    "lib/saas.ts", "lib/eeGate.ts", "lib/orgScripts.ts",
+  ];
+  const mentions = sourceFiles.filter((file) =>
+    /getTenancy|isMultiOrgModeEnabled|LH_tenancy|x-lh-tenancy|LH_custom_domain|x-sttihub-client-host|isSaaSMode|dash\/developers\/domains/.test(
+      readFileSync(join(webRoot, file), "utf8"),
+    ),
+  );
+
+  expect(removed.filter((path) => existsSync(join(webRoot, path)))).toEqual([]);
+  expect(mentions).toEqual([]);
+});
+
+test("the proxy serves the institute whatever host the request names", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(
+      JSON.stringify({ default_org_slug: "default", frontend_domain: "institute.test", top_domain: "institute.test" }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  try {
+    const { NextRequest } = await import("next/server");
+    const { default: proxy } = await import("../proxy.ts");
+    const res = await proxy(new NextRequest("https://other.institute.test/courses", { headers: { host: "other.institute.test" } }));
+
+    expect(res.headers.get("x-middleware-rewrite")).toBe("https://other.institute.test/orgs/default/courses");
+    expect(res.headers.get("set-cookie")).not.toContain("Domain=");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

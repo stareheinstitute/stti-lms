@@ -117,7 +117,6 @@ const DEVELOPER_PAGES: NavPage[] = [
   { id: 'api', href: '/dash/developers/api', labelKey: `${TABS}.api`, fallback: 'API Access', Icon: Key },
   { id: 'mcp', href: '/dash/developers/mcp', labelKey: `${TABS}.mcp`, Icon: Plug },
   { id: 'automations', href: '/dash/developers/automations', labelKey: `${TABS}.automations`, fallback: 'Automations', Icon: FlowArrow },
-  { id: 'domains', href: '/dash/developers/domains', labelKey: `${TABS}.domains`, fallback: 'Domains', Icon: Globe },
   { id: 'seo', href: '/dash/developers/seo', labelKey: `${TABS}.seo`, Icon: MagnifyingGlass },
   { id: 'sso', href: '/dash/developers/sso', labelKey: `${TABS}.sso`, fallback: 'SSO', Icon: ShieldCheck },
   { id: 'lti', href: '/dash/developers/lti', labelKey: 'lti.admin.tab', Icon: GraduationCap },

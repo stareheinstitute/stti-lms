@@ -113,10 +113,6 @@
           "title": "Enterpriseプラン機能",
           "description": "シングルサインオン（SSO）はEnterpriseプランの組織のみ利用可能なプレミアム機能です。組織のIDプロバイダーを通じたセキュアな認証を有効にするにはアップグレードしてください。"
         },
-        "custom_domains": {
-          "title": "Standardプラン機能",
-          "description": "カスタムドメインはStandardプラン以上の組織のみ利用可能なプレミアム機能です。ブランド体験のために独自ドメインを使用するにはアップグレードしてください。"
-        },
         "analytics": {
           "title": "Standardプラン機能",
           "description": "アナリティクスはStandardプラン以上の組織のみ利用可能なプレミアム機能です。学習者やコンテンツに関するインサイトを利用するにはアップグレードしてください。"
@@ -265,12 +261,6 @@
           "b1": "グループ向けのコースへのアクセスを付与",
           "b2": "コホート、チーム、クラスごとに専用のスペース",
           "b3": "グループごとに進捗を確認"
-        },
-        "custom_domains": {
-          "title": "独自ドメインで教える",
-          "b1": "STTI Hubのアドレスではなくlearn.yourschool.com",
-          "b2": "SSL証明書が付属し、自動で更新",
-          "b3": "学習者はあなたのドメインでログインしたまま"
         },
         "api_access": {
           "title": "アカデミーをお使いのツールと連携",
@@ -7079,7 +7069,6 @@
           "landing": "ランディングページ",
           "branding": "ブランディング",
           "ai": "AI",
-          "domains": "ドメイン",
           "api": "APIアクセス",
           "sso": "SSO",
           "features": "機能",
@@ -7119,10 +7108,6 @@
           "api": {
             "title": "APIアクセス",
             "subtitle": "APIトークンとプログラムによるアクセスを管理します"
-          },
-          "domains": {
-            "title": "カスタムドメイン",
-            "subtitle": "組織のカスタムドメインを設定"
           },
           "features": {
             "title": "機能",
@@ -7678,7 +7663,6 @@
       "scripts": {
         "title": "スクリプト",
         "subtitle": "組織にカスタムJavaScriptスクリプトを追加します",
-        "custom_domain_only": "スクリプトは、組織のカスタムドメインでアクセスされた場合にのみ実行されます。",
         "warning": "組織の安全のため、追加する前にスクリプトを信頼し理解していることを確認してください。スクリプトは組織のページと対話する可能性があります。",
         "add_script": "スクリプトを追加",
         "no_scripts": "スクリプトはまだ追加されていません",
@@ -8043,75 +8027,6 @@
         "change_image": "画像を変更",
         "upload_image": "画像をアップロード",
         "characters_left_one": "残り {{count}} 文字"
-      },
-      "domains": {
-        "title": "カスタムドメイン",
-        "subtitle": "組織にアクセスするためのカスタムドメインを設定します",
-        "empty_description": "独自のドメインを追加して、学習者にブランドの世界観を提供しましょう。",
-        "add_domain": "ドメインを追加",
-        "domain_name": "ドメイン名",
-        "enter_domain": "ドメインを入力",
-        "verify": "確認",
-        "verify_domain": "ドメインを確認",
-        "verifying": "確認中...",
-        "verify_dns": "DNSを確認",
-        "remove": "削除",
-        "pending": "保留中",
-        "active": "有効",
-        "failed": "失敗",
-        "ssl_active": "SSL有効",
-        "failed_add": "ドメインを追加できませんでした",
-        "failed_delete": "ドメインを削除できませんでした",
-        "failed_verify": "ドメインを確認できませんでした",
-        "verifying_domain": "ドメインを確認中...",
-        "domain_verified": "ドメインを確認しました",
-        "domain_added": "ドメインを追加しました",
-        "domain_removed": "ドメインを削除しました",
-        "no_domains_yet": "カスタムドメインはまだありません",
-        "add_first_domain": "最初のドメインを追加して始めましょう",
-        "add_custom_domain": "カスタムドメインを追加",
-        "add_custom_domain_desc": "組織に使用するドメインを入力してください。",
-        "domain_label": "ドメイン",
-        "domain_hint": "ドメインまたはサブドメインを入力してください（例：learn.mycompany.com、academy.example.org）",
-        "domain_required": "ドメインは必須です",
-        "domain_added_success": "ドメインが正常に追加されました",
-        "domain_deleted_success": "ドメインが正常に削除されました",
-        "copied_to_clipboard": "クリップボードにコピーしました",
-        "table_domain": "ドメイン",
-        "table_status": "ステータス",
-        "table_ssl": "SSL",
-        "table_added": "追加日",
-        "table_verified": "確認済み",
-        "table_actions": "操作",
-        "adding_domain": "ドメインを追加中...",
-        "deleting_domain": "ドメインを削除中...",
-        "dns_config_required": "DNS設定が必要です",
-        "dns_config_description": "ドメインレジストラ（例：Cloudflare、GoDaddy、Namecheap）でこれらのレコードを追加してください。DNS変更には最大48時間かかる場合があります。",
-        "txt_record": "TXTレコード",
-        "for_verification": "確認用",
-        "cname_record": "CNAMEレコード",
-        "for_routing": "ルーティング用",
-        "host_name": "ホスト / 名前",
-        "value": "値",
-        "value_target": "値 / ターゲット",
-        "ssl_certificate": "SSL証明書",
-        "https_status": "HTTPSステータス",
-        "check": "確認",
-        "checking_ssl": "SSLステータスを確認中...",
-        "delete_domain_title": "カスタムドメインを削除",
-        "delete_domain_confirm": "このドメインを削除してもよろしいですか？この操作は元に戻せません。",
-        "delete_domain": "ドメインを削除",
-        "verify_domain_desc": "所有権を確認するために、ドメインプロバイダーで以下のDNSレコードを追加してください。",
-        "issuer": "発行者",
-        "expires": "有効期限",
-        "ssl_check_failed": "SSLの状態を確認できませんでした。",
-        "not_available": "該当なし",
-        "checking": "確認中...",
-        "provisioning": "準備中",
-        "invalid": "無効",
-        "verified": "確認済み",
-        "never": "なし",
-        "domain_placeholder": "learn.mycompany.com"
       },
       "automations": {
         "webhooks_title": "Webhook",
@@ -11281,10 +11196,6 @@
           "description": "AI機能と設定",
           "keywords": "ai, llm, gpt, openai, 生成"
         },
-        "org_domains": {
-          "description": "カスタムドメイン",
-          "keywords": "ドメイン, dns, カスタム, サブドメイン, cname"
-        },
         "org_automations": {
           "description": "Webhookと外部連携",
           "keywords": "webhooks, 自動化, zapier, 連携, トリガー"
@@ -11379,10 +11290,6 @@
         "response_body": "レスポンスボディ"
       },
       "docs_button": "ドキュメント",
-      "domains": {
-        "dns_records": "DNS レコード",
-        "type": "種類"
-      },
       "home": {
         "api_base_url": "API ベース URL",
         "api_reference": "API リファレンス",
@@ -11414,7 +11321,6 @@
           "api_auth": "認証と API トークン",
           "api_overview": "API の概要",
           "api_reference": "API リファレンス",
-          "domains": "カスタムドメイン",
           "lti": "LTI 1.3",
           "mcp": "AI アプリを接続（MCP）",
           "sso": "シングルサインオン",
@@ -11425,11 +11331,6 @@
         "step_open": "開く",
         "step_start": "開始",
         "steps": {
-          "domain": {
-            "description": "自分のドメインで組織を公開します。",
-            "pending": "DNS を待機中",
-            "title": "カスタムドメインを追加"
-          },
           "mcp": {
             "description": "Claude、ChatGPT、Cursor などの MCP クライアントから STTI Hub を使えます。",
             "title": "MCP で AI アプリを接続"
@@ -19877,7 +19778,6 @@
       "inactive_desc": "EEライセンスのチェックに失敗しました（<code>{{reason}}</code>）。すべての <code>/ee/*</code> エンドポイントが503を返しているため、このページはデータを読み込めません。",
       "what_to_check": "確認すること",
       "check_diagnostics": "<code>{{path}}</code> を開いてください。ライセンスが無効な状態でも応答し、<code>hint</code> フィールドに対処方法が示されます。",
-      "check_saas": "SaaSデプロイの場合：APIの環境に <code>STTIHUB_SAAS=true</code> が設定されているか確認してください。SaaSではライセンスチェックが省略されます。",
       "check_self_hosted": "セルフホストのEEの場合：<code>STTIHUB_LICENSE_KEY</code> が設定されていて、ライセンスサーバー（または猶予期間）に接続できることを確認してください。",
       "check_logs": "シェルにアクセスできる場合、APIログに同じ理由が詳細付きで記録されています：<code>[EE] license inactive …</code>",
       "failed_to_load": "読み込めませんでした"

@@ -113,10 +113,6 @@
           "title": "Enterprise सुविधा",
           "description": "Single Sign-On (SSO) एक प्रीमियम सुविधा है जो केवल हमारे Enterprise प्लान के संगठनों के लिए उपलब्ध है। अपने संगठन के पहचान प्रदाता के माध्यम से सुरक्षित प्रमाणीकरण सक्षम करने हेतु अपग्रेड करें।"
         },
-        "custom_domains": {
-          "title": "Standard सुविधा",
-          "description": "Custom Domains एक प्रीमियम सुविधा है जो केवल हमारे Standard प्लान या उससे ऊपर के संगठनों के लिए उपलब्ध है। ब्रांडेड अनुभव के लिए अपने स्वयं के डोमेन का उपयोग करने हेतु अपग्रेड करें।"
-        },
         "analytics": {
           "title": "Standard सुविधा",
           "description": "Analytics एक प्रीमियम सुविधा है जो केवल हमारे Standard प्लान या उससे ऊपर के संगठनों के लिए उपलब्ध है। अपने शिक्षार्थियों और सामग्री के बारे में अंतर्दृष्टि अनलॉक करने के लिए अपग्रेड करें।"
@@ -266,12 +262,6 @@
           "b1": "किसी समूह को उसके लिए बने कोर्स तक पहुँच दें",
           "b2": "अपने स्पेस वाले बैच, टीमें या कक्षाएँ",
           "b3": "समूह-दर-समूह प्रगति देखें"
-        },
-        "custom_domains": {
-          "title": "अपने डोमेन पर पढ़ाएँ",
-          "b1": "STTI Hub पते की जगह learn.yourschool.com",
-          "b2": "SSL प्रमाणपत्र शामिल है और आपके लिए रिन्यू होता है",
-          "b3": "शिक्षार्थी आपके डोमेन पर साइन इन रहते हैं"
         },
         "api_access": {
           "title": "अपनी अकादमी को अपने टूल्स से जोड़ें",
@@ -7099,7 +7089,6 @@
           "landing": "लैंडिंग पेज",
           "branding": "ब्रांडिंग",
           "ai": "AI",
-          "domains": "डोमेन",
           "api": "API एक्सेस",
           "sso": "SSO",
           "features": "सुविधाएं",
@@ -7139,10 +7128,6 @@
           "api": {
             "title": "API एक्सेस",
             "subtitle": "API टोकन और प्रोग्रामैटिक एक्सेस प्रबंधित करें"
-          },
-          "domains": {
-            "title": "कस्टम डोमेन",
-            "subtitle": "अपने संगठन के लिए कस्टम डोमेन कॉन्फ़िगर करें"
           },
           "features": {
             "title": "सुविधाएं",
@@ -7698,7 +7683,6 @@
       "scripts": {
         "title": "स्क्रिप्ट",
         "subtitle": "अपने संगठन में कस्टम JavaScript स्क्रिप्ट जोड़ें",
-        "custom_domain_only": "स्क्रिप्ट केवल तब चलती हैं जब आपका संगठन उसके कस्टम डोमेन पर खोला जाता है।",
         "warning": "अपने संगठन की सुरक्षा के लिए, कृपया सुनिश्चित करें कि आप जोड़ने से पहले किसी भी स्क्रिप्ट पर भरोसा करते हैं और उसे समझते हैं। स्क्रिप्ट आपके संगठन के पेजों के साथ इंटरैक्ट कर सकती हैं।",
         "add_script": "स्क्रिप्ट जोड़ें",
         "no_scripts": "अभी तक कोई स्क्रिप्ट नहीं जोड़ी गई",
@@ -8063,75 +8047,6 @@
         "saved": "SEO सेटिंग्स सफलतापूर्वक सहेजी गईं",
         "change_image": "छवि बदलें",
         "upload_image": "छवि अपलोड करें"
-      },
-      "domains": {
-        "title": "कस्टम डोमेन",
-        "subtitle": "अपने संगठन तक पहुंचने के लिए कस्टम डोमेन कॉन्फ़िगर करें",
-        "empty_description": "अपने शिक्षार्थियों को ब्रांडेड अनुभव देने के लिए अपना डोमेन जोड़ें।",
-        "add_domain": "डोमेन जोड़ें",
-        "domain_name": "डोमेन नाम",
-        "enter_domain": "अपना डोमेन दर्ज करें",
-        "verify": "सत्यापित करें",
-        "verify_domain": "डोमेन सत्यापित करें",
-        "verifying": "सत्यापित हो रहा है...",
-        "verify_dns": "DNS सत्यापित करें",
-        "remove": "हटाएं",
-        "pending": "लंबित",
-        "active": "सक्रिय",
-        "failed": "विफल",
-        "ssl_active": "SSL सक्रिय",
-        "failed_add": "डोमेन जोड़ा नहीं जा सका",
-        "failed_delete": "डोमेन हटाया नहीं जा सका",
-        "failed_verify": "डोमेन सत्यापित नहीं हो सका",
-        "verifying_domain": "डोमेन सत्यापित हो रहा है...",
-        "domain_verified": "डोमेन सफलतापूर्वक सत्यापित हुआ",
-        "domain_added": "डोमेन जोड़ा गया",
-        "domain_removed": "डोमेन हटाया गया",
-        "no_domains_yet": "अभी तक कोई कस्टम डोमेन नहीं",
-        "add_first_domain": "शुरू करने के लिए अपना पहला डोमेन जोड़ें",
-        "add_custom_domain": "कस्टम डोमेन जोड़ें",
-        "add_custom_domain_desc": "वह डोमेन दर्ज करें जिसे आप अपने संगठन के लिए इस्तेमाल करना चाहते हैं।",
-        "domain_label": "डोमेन",
-        "domain_hint": "डोमेन या सबडोमेन दर्ज करें (जैसे learn.mycompany.com या academy.example.org)",
-        "domain_required": "डोमेन आवश्यक है",
-        "domain_added_success": "डोमेन सफलतापूर्वक जोड़ा गया",
-        "domain_deleted_success": "डोमेन सफलतापूर्वक हटाया गया",
-        "copied_to_clipboard": "क्लिपबोर्ड पर कॉपी किया गया",
-        "table_domain": "डोमेन",
-        "table_status": "स्थिति",
-        "table_ssl": "SSL",
-        "table_added": "जोड़ा गया",
-        "table_verified": "सत्यापित",
-        "table_actions": "कार्रवाई",
-        "adding_domain": "डोमेन जोड़ा जा रहा है...",
-        "deleting_domain": "डोमेन हटाया जा रहा है...",
-        "dns_config_required": "DNS कॉन्फ़िगरेशन आवश्यक",
-        "dns_config_description": "अपने डोमेन रजिस्ट्रार (जैसे Cloudflare, GoDaddy, Namecheap) पर ये रिकॉर्ड जोड़ें। DNS परिवर्तन में 48 घंटे तक लग सकते हैं।",
-        "txt_record": "TXT रिकॉर्ड",
-        "for_verification": "सत्यापन के लिए",
-        "cname_record": "CNAME रिकॉर्ड",
-        "for_routing": "रूटिंग के लिए",
-        "host_name": "होस्ट / नाम",
-        "value": "मान",
-        "value_target": "मान / लक्ष्य",
-        "ssl_certificate": "SSL प्रमाणपत्र",
-        "https_status": "HTTPS स्थिति",
-        "check": "जाँचें",
-        "checking_ssl": "SSL स्थिति जाँची जा रही है...",
-        "delete_domain_title": "कस्टम डोमेन हटाएँ",
-        "delete_domain_confirm": "क्या आप वाकई इस डोमेन को हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।",
-        "delete_domain": "डोमेन हटाएँ",
-        "verify_domain_desc": "स्वामित्व सत्यापित करने के लिए अपने डोमेन प्रदाता पर निम्नलिखित DNS रिकॉर्ड जोड़ें।",
-        "issuer": "जारीकर्ता",
-        "expires": "समाप्ति",
-        "ssl_check_failed": "SSL स्थिति जांची नहीं जा सकी।",
-        "not_available": "लागू नहीं",
-        "checking": "जांच हो रही है...",
-        "provisioning": "प्रोविज़न हो रहा है",
-        "invalid": "अमान्य",
-        "verified": "सत्यापित",
-        "never": "कभी नहीं",
-        "domain_placeholder": "learn.mycompany.com"
       },
       "automations": {
         "webhooks_title": "वेबहुक",
@@ -11309,10 +11224,6 @@
           "description": "एआई सुविधाएँ और कॉन्फ़िगरेशन",
           "keywords": "एआई, llm, gpt, openai, जेनरेशन"
         },
-        "org_domains": {
-          "description": "कस्टम डोमेन",
-          "keywords": "डोमेन, dns, कस्टम, सबडोमेन, cname"
-        },
         "org_automations": {
           "description": "वेबहुक और बाहरी एकीकरण",
           "keywords": "वेबहुक, स्वचालन, zapier, एकीकरण, ट्रिगर"
@@ -11407,10 +11318,6 @@
         "response_body": "प्रतिक्रिया बॉडी"
       },
       "docs_button": "डॉक्स",
-      "domains": {
-        "dns_records": "DNS रिकॉर्ड",
-        "type": "प्रकार"
-      },
       "home": {
         "api_base_url": "API बेस URL",
         "api_reference": "API रेफ़रेंस",
@@ -11442,7 +11349,6 @@
           "api_auth": "प्रमाणीकरण और API टोकन",
           "api_overview": "API का अवलोकन",
           "api_reference": "API रेफ़रेंस",
-          "domains": "कस्टम डोमेन",
           "lti": "LTI 1.3",
           "mcp": "AI ऐप्स जोड़ें (MCP)",
           "sso": "सिंगल साइन-ऑन",
@@ -11453,11 +11359,6 @@
         "step_open": "खोलें",
         "step_start": "शुरू करें",
         "steps": {
-          "domain": {
-            "description": "अपने संगठन को अपने खुद के डोमेन से चलाएँ।",
-            "pending": "DNS का इंतज़ार",
-            "title": "कस्टम डोमेन जोड़ें"
-          },
           "mcp": {
             "description": "Claude, ChatGPT, Cursor और अन्य MCP क्लाइंट से STTI Hub इस्तेमाल करें।",
             "title": "MCP के ज़रिए कोई AI ऐप जोड़ें"
@@ -19916,7 +19817,6 @@
       "inactive_desc": "EE लाइसेंस जांच विफल रही (<code>{{reason}}</code>)। हर <code>/ee/*</code> एंडपॉइंट 503 लौटा रहा है, इसलिए यह पेज अपना डेटा लोड नहीं कर सकता।",
       "what_to_check": "क्या जांचें",
       "check_diagnostics": "<code>{{path}}</code> खोलें। यह लाइसेंस निष्क्रिय होने पर भी जवाब देता है, और इसका <code>hint</code> फ़ील्ड समाधान बताता है।",
-      "check_saas": "SaaS डिप्लॉयमेंट के लिए: पुष्टि करें कि API एनवायरनमेंट में <code>STTIHUB_SAAS=true</code> सेट है। SaaS लाइसेंस जांच को छोड़ देता है।",
       "check_self_hosted": "सेल्फ-होस्टेड EE के लिए: पुष्टि करें कि <code>STTIHUB_LICENSE_KEY</code> सेट है और लाइसेंस सर्वर (या ग्रेस विंडो) तक पहुंचा जा सकता है।",
       "check_logs": "अगर आपके पास शेल एक्सेस है, तो API लॉग में यही कारण पूरे विवरण के साथ होता है: <code>[EE] license inactive …</code>",
       "failed_to_load": "लोड नहीं हो सका"

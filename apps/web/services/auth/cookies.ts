@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { isSubdomainOf, isSameHost, isLocalhost, stripPort } from '@services/utils/ts/hostUtils'
+import { stripPort } from '@services/utils/ts/hostUtils'
 import { getConfig } from '@services/config/config'
 
 export const ACCESS_TOKEN_COOKIE = 'LH_access'
@@ -32,34 +32,12 @@ export function getDomainFromRequest(request: NextRequest): { domain: string; to
   return { domain: 'localhost', topDomain: 'localhost' }
 }
 
-export function getCookieDomain(request: NextRequest): string | undefined {
-  // Tenancy is the source of truth: in single mode cookies are always
-  // host-only on whatever Host the request arrived with, regardless of
-  // whether that's localhost or a self-hosted VPS hostname. In multi mode
-  // we use the configured top domain so subdomains share the session.
-  const tenancy = request.cookies.get('LH_tenancy')?.value || 'single'
-  if (tenancy === 'single') return undefined
-
-  const host = request.headers.get('host')
-  const { domain, topDomain } = getDomainFromRequest(request)
-
-  if (isLocalhost(host)) return undefined
-  if (topDomain === 'localhost') return undefined
-  if (isSubdomainOf(host, domain) || isSameHost(host, domain)) {
-    return `.${topDomain}`
-  }
-  // Custom (per-org) domain in multi mode → host-only.
-  return undefined
-}
-
 export function getCookieOptions(request: NextRequest) {
   const isSecure = request.nextUrl.protocol === 'https:'
-  const domain = getCookieDomain(request)
   return {
     httpOnly: true,
     secure: isSecure,
     sameSite: 'lax' as const,
     path: '/',
-    ...(domain ? { domain } : {}),
   }
 }

@@ -12,47 +12,16 @@ export interface ResolvedOrg {
 
 export interface OrgResolutionResult {
   org: ResolvedOrg | null
-  source: 'subdomain' | 'cookie' | 'token' | 'none'
+  source: 'cookie' | 'token' | 'none'
   error?: string
 }
 
 /**
- * Read the active tenancy mode on the server side.
- *
- * The middleware writes `LH_tenancy` ('multi' | 'single') on every request.
- * Defaults to 'single' when not present (e.g. error boundaries with no
- * request context).
- */
-async function getServerTenancy(): Promise<'multi' | 'single'> {
-  try {
-    const cookieStore = await cookies()
-    const t = cookieStore.get('LH_tenancy')?.value
-    if (t === 'multi' || t === 'single') return t
-  } catch {
-    // cookies() may throw outside of a request context
-  }
-  return 'single'
-}
-
-/**
- * Resolves the organization context from multiple sources in priority order:
- * 1. Subdomain (multi tenancy only; delegates to the EE resolver)
- * 2. `LH_org` cookie
- * 3. Action token (for password reset, email verification links)
- *
- * In single tenancy the subdomain step is skipped; the middleware has
- * already pinned the request to the default org.
+ * Resolves the organization context, in order:
+ * 1. the `LH_org` cookie the proxy sets
+ * 2. an action token (password reset and email verification links)
  */
 export async function resolveOrg(searchParams?: { token?: string }): Promise<OrgResolutionResult> {
-  const tenancy = await getServerTenancy()
-
-  if (tenancy === 'multi') {
-    const subdomainOrg = await resolveFromSubdomainViaEE()
-    if (subdomainOrg) {
-      return { org: subdomainOrg, source: 'subdomain' }
-    }
-  }
-
   const cookieOrg = await resolveFromCookie()
   if (cookieOrg) {
     return { org: cookieOrg, source: 'cookie' }
@@ -68,68 +37,17 @@ export async function resolveOrg(searchParams?: { token?: string }): Promise<Org
   return { org: null, source: 'none' }
 }
 
-/**
- * Get just the org slug from available sources (useful for client components).
- * Priority: subdomain (multi only) > LH_org cookie.
- */
+/** The org slug from the `LH_org` cookie, or null before the proxy set it. */
 export async function getOrgSlug(): Promise<string | null> {
-  const tenancy = await getServerTenancy()
-
-  if (tenancy === 'multi') {
-    const sub = await getOrgSlugFromSubdomainViaEE()
-    if (sub) return sub
-  }
-
   const cookieStore = await cookies()
-  const orgslugCookie = cookieStore.get('LH_org')
-  if (orgslugCookie?.value) return orgslugCookie.value
-
-  return null
+  return cookieStore.get('LH_org')?.value || null
 }
 
-/**
- * Resolve the org slug for AUTH pages (login/signup/reset/forgot/verify).
- *
- * Auth org context is driven by WHERE you are, not by a (possibly stale)
- * `LH_org` cookie:
- *  - multi tenancy: the SUBDOMAIN only. `corp.learn.io` → "corp"; the bare apex
- *    `learn.io` → null, i.e. a generic, org-less login. We deliberately do NOT
- *    fall back to the cookie so the apex is never branded with a previous org.
- *  - single tenancy: the default org (from the `LH_org` cookie the middleware
- *    pinned) is the only context, so auth is branded for it.
- */
-export async function getAuthOrgSlug(): Promise<string | null> {
-  const tenancy = await getServerTenancy()
-
-  if (tenancy === 'multi') {
-    return await getOrgSlugFromSubdomainViaEE()
-  }
-
-  const cookieStore = await cookies()
-  return cookieStore.get('LH_org')?.value ?? null
-}
+/** The org the sign-in, signup and password pages are branded for. */
+export const getAuthOrgSlug = getOrgSlug
 
 // =============================================================================
-// EE delegation (multi tenancy)
-// =============================================================================
-
-async function resolveFromSubdomainViaEE(): Promise<ResolvedOrg | null> {
-  try {
-    const slug = await getOrgSlugFromSubdomainViaEE()
-    if (!slug) return null
-    return await fetchOrgBySlug(slug)
-  } catch (err) {
-    console.error('Error resolving org from subdomain (EE):', err)
-    return null
-  }
-}
-
-async function getOrgSlugFromSubdomainViaEE(): Promise<string | null> {
-  return null
-}
-
-// =============================================================================
-// Cookie + token resolution (mode-independent)
+// Cookie + token resolution
 // =============================================================================
 
 async function resolveFromCookie(): Promise<ResolvedOrg | null> {

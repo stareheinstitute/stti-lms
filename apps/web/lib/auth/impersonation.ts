@@ -215,16 +215,9 @@ export function impersonationRefusal(status: number, body: unknown, method: stri
   return null
 }
 
-/** The console URL a session returns to: the stored path on the console origin. */
-export function consoleUrl(returnUrl: string | null | undefined, frontendDomain?: string | null): string {
-  const path = returnUrl && returnUrl.startsWith('/backoffice') ? returnUrl : '/backoffice'
-  if (typeof window === 'undefined') return path
-  const { protocol, hostname, port } = window.location
-  const tenancy = readDocumentCookie().split('; ').find((c) => c.startsWith('LH_tenancy='))?.split('=')[1]
-  if (tenancy !== 'multi' || !frontendDomain || hostname.startsWith('admin.')) return path
-  // Multi-tenant: the console lives on admin.{domain}.
-  const host = frontendDomain.includes(':') || !port ? frontendDomain : `${frontendDomain}:${port}`
-  return `${protocol}//admin.${host}${path}`
+/** The console path a session returns to. */
+export function consoleUrl(returnUrl: string | null | undefined): string {
+  return returnUrl && returnUrl.startsWith('/backoffice') ? returnUrl : '/backoffice'
 }
 
 export interface ImpersonationTargets {

@@ -331,7 +331,6 @@ export const DOCS = {
   apiReference: `${DOCS_URL}/reference`,
   mcp: `${DOCS_URL}/platform/ai/connect-ai-apps`,
   webhooks: `${DOCS_URL}/platform/automations/webhooks`,
-  domains: `${DOCS_URL}/platform/organizations/custom-domains`,
   sso: `${DOCS_URL}/enterprise/sso`,
   lti: `${DOCS_URL}/enterprise/lti`,
 } as const

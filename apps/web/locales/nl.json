@@ -113,10 +113,6 @@
           "title": "Enterprise-functie",
           "description": "Single Sign-On (SSO) is een premiumfunctie alleen beschikbaar voor organisaties met een Enterprise-plan. Upgrade om veilige authenticatie via uw identiteitsprovider in te schakelen."
         },
-        "custom_domains": {
-          "title": "Standard-functie",
-          "description": "Aangepaste domeinen is een premiumfunctie alleen beschikbaar voor organisaties met een Standard-plan of hoger. Upgrade om uw eigen domein te gebruiken."
-        },
         "analytics": {
           "title": "Standard-functie",
           "description": "Analyses is een premiumfunctie alleen beschikbaar voor organisaties met een Standard-plan of hoger. Upgrade om inzichten over uw leerlingen en inhoud te ontgrendelen."
@@ -266,12 +262,6 @@
           "b1": "Geef een groep toegang tot de cursussen die ervoor bedoeld zijn",
           "b2": "Cohorten, teams of klassen met een eigen omgeving",
           "b3": "Volg de voortgang per groep"
-        },
-        "custom_domains": {
-          "title": "Geef les op je eigen domein",
-          "b1": "leren.jouwschool.nl in plaats van een STTI Hub-adres",
-          "b2": "SSL-certificaat inbegrepen en automatisch vernieuwd",
-          "b3": "Cursisten blijven ingelogd op je domein"
         },
         "api_access": {
           "title": "Koppel je academie aan je tools",
@@ -7099,7 +7089,6 @@
           "landing": "Landingspagina",
           "branding": "Huisstijl",
           "ai": "AI",
-          "domains": "Domeinen",
           "api": "API-toegang",
           "sso": "SSO",
           "features": "Functies",
@@ -7139,10 +7128,6 @@
           "api": {
             "title": "API-toegang",
             "subtitle": "Beheer API-tokens en programmatische toegang"
-          },
-          "domains": {
-            "title": "Aangepaste domeinen",
-            "subtitle": "Aangepaste domeinen configureren voor uw organisatie"
           },
           "features": {
             "title": "Functies",
@@ -7698,7 +7683,6 @@
       "scripts": {
         "title": "Scripts",
         "subtitle": "Voeg aangepaste JavaScript-scripts toe aan je organisatie",
-        "custom_domain_only": "Scripts worden alleen uitgevoerd wanneer je organisatie via het eigen domein wordt bezocht.",
         "warning": "Zorg ervoor dat je de scripts vertrouwt en begrijpt voordat je ze toevoegt, voor de veiligheid van je organisatie. Scripts kunnen interactie hebben met de pagina's van je organisatie.",
         "add_script": "Script toevoegen",
         "no_scripts": "Nog geen scripts toegevoegd",
@@ -8063,75 +8047,6 @@
         "saved": "SEO-instellingen opgeslagen",
         "change_image": "Afbeelding wijzigen",
         "upload_image": "Afbeelding uploaden"
-      },
-      "domains": {
-        "title": "Eigen domeinen",
-        "subtitle": "Eigen domeinen configureren",
-        "empty_description": "Voeg uw eigen domein toe voor een merkervaring.",
-        "add_domain": "Domein toevoegen",
-        "domain_name": "Domeinnaam",
-        "enter_domain": "Voer uw domein in",
-        "verify": "Verifieer",
-        "verify_domain": "Domein verifieren",
-        "verifying": "Verifieren...",
-        "verify_dns": "DNS verifieren",
-        "remove": "Verwijderen",
-        "pending": "In afwachting",
-        "active": "Actief",
-        "failed": "Mislukt",
-        "ssl_active": "SSL actief",
-        "failed_add": "Domein kon niet worden toegevoegd",
-        "failed_delete": "Domein kon niet worden verwijderd",
-        "failed_verify": "Domein kon niet worden geverifieerd",
-        "verifying_domain": "Domein wordt geverifieerd...",
-        "domain_verified": "Domein geverifieerd",
-        "domain_added": "Domein toegevoegd",
-        "domain_removed": "Domein verwijderd",
-        "no_domains_yet": "Nog geen eigen domeinen",
-        "add_first_domain": "Voeg uw eerste domein toe",
-        "add_custom_domain": "Eigen domein toevoegen",
-        "add_custom_domain_desc": "Voer het domein in dat u wilt gebruiken.",
-        "domain_label": "Domein",
-        "domain_hint": "Voer een domein of subdomein in (bijv. learn.bedrijf.nl)",
-        "domain_required": "Domein is verplicht",
-        "domain_added_success": "Domein succesvol toegevoegd",
-        "domain_deleted_success": "Domein succesvol verwijderd",
-        "copied_to_clipboard": "Gekopieerd naar klembord",
-        "table_domain": "Domein",
-        "table_status": "Status",
-        "table_ssl": "SSL",
-        "table_added": "Toegevoegd",
-        "table_verified": "Geverifieerd",
-        "table_actions": "Acties",
-        "adding_domain": "Domein toevoegen...",
-        "deleting_domain": "Domein verwijderen...",
-        "dns_config_required": "DNS-configuratie vereist",
-        "dns_config_description": "Voeg deze records toe bij uw domeinregistrar (bijv. Cloudflare, GoDaddy, Namecheap). DNS-wijzigingen kunnen tot 48 uur duren.",
-        "txt_record": "TXT-record",
-        "for_verification": "Voor verificatie",
-        "cname_record": "CNAME-record",
-        "for_routing": "Voor routing",
-        "host_name": "Host / Naam",
-        "value": "Waarde",
-        "value_target": "Waarde / Doel",
-        "ssl_certificate": "SSL-certificaat",
-        "https_status": "HTTPS-status",
-        "check": "Controleren",
-        "checking_ssl": "SSL-status controleren...",
-        "delete_domain_title": "Aangepast domein verwijderen",
-        "delete_domain_confirm": "Weet u zeker dat u dit domein wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.",
-        "delete_domain": "Domein verwijderen",
-        "verify_domain_desc": "Voeg de volgende DNS-records toe bij uw domeinprovider om eigendom te verifiëren.",
-        "issuer": "Uitgever",
-        "expires": "Verloopt",
-        "ssl_check_failed": "Kan de SSL-status niet controleren.",
-        "not_available": "n.v.t.",
-        "checking": "Controleren...",
-        "provisioning": "Inrichten",
-        "invalid": "Ongeldig",
-        "verified": "Geverifieerd",
-        "never": "Nooit",
-        "domain_placeholder": "learn.mijnbedrijf.nl"
       },
       "automations": {
         "webhooks_title": "Webhooks",
@@ -11309,10 +11224,6 @@
           "description": "AI-functies en configuratie",
           "keywords": "ai, llm, gpt, openai, generatie"
         },
-        "org_domains": {
-          "description": "Aangepaste domeinen",
-          "keywords": "domein, dns, aangepast, subdomein, cname"
-        },
         "org_automations": {
           "description": "Webhooks en externe integraties",
           "keywords": "webhooks, automatiseringen, zapier, integraties, triggers"
@@ -11407,10 +11318,6 @@
         "response_body": "Response-body"
       },
       "docs_button": "Documentatie",
-      "domains": {
-        "dns_records": "DNS-records",
-        "type": "Type"
-      },
       "home": {
         "api_base_url": "API-basis-URL",
         "api_reference": "API-referentie",
@@ -11442,7 +11349,6 @@
           "api_auth": "Authenticatie en API-tokens",
           "api_overview": "API-overzicht",
           "api_reference": "API-referentie",
-          "domains": "Eigen domeinen",
           "lti": "LTI 1.3",
           "mcp": "AI-apps koppelen (MCP)",
           "sso": "Single sign-on",
@@ -11453,11 +11359,6 @@
         "step_open": "Openen",
         "step_start": "Starten",
         "steps": {
-          "domain": {
-            "description": "Laat je organisatie draaien op je eigen domein.",
-            "pending": "Wachten op DNS",
-            "title": "Een eigen domein toevoegen"
-          },
           "mcp": {
             "description": "Gebruik STTI Hub vanuit Claude, ChatGPT, Cursor en andere MCP-clients.",
             "title": "Een AI-app koppelen via MCP"
@@ -19916,7 +19817,6 @@
       "inactive_desc": "De EE-licentiecontrole is mislukt (<code>{{reason}}</code>). Elk <code>/ee/*</code>-endpoint geeft 503 terug, dus deze pagina kan haar gegevens niet laden.",
       "what_to_check": "Wat je kunt controleren",
       "check_diagnostics": "Open <code>{{path}}</code>. Dit antwoordt ook als de licentie inactief is, en het veld <code>hint</code> noemt de oplossing.",
-      "check_saas": "Voor SaaS-implementaties: controleer of <code>STTIHUB_SAAS=true</code> in de API-omgeving is ingesteld. SaaS slaat de licentiecontrole over.",
       "check_self_hosted": "Voor self-hosted EE: controleer of <code>STTIHUB_LICENSE_KEY</code> is ingesteld en de licentieserver (of respijtperiode) bereikbaar is.",
       "check_logs": "Als je shelltoegang hebt, bevatten de API-logboeken dezelfde reden met alle details: <code>[EE] license inactive …</code>",
       "failed_to_load": "Laden mislukt"

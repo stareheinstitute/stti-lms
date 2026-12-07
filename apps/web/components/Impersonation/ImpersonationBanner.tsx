@@ -33,7 +33,6 @@ import {
   type ImpersonationSwitch,
   type ImpersonationTargets,
 } from '@/lib/auth/impersonation'
-import { readDocumentCookie } from '@/lib/cookies'
 
 // The badge every page shows while impersonating, and its control center:
 // "Viewing as Lea Fontaine · Admin · End". Clicking it opens a small menu to
@@ -45,10 +44,6 @@ const STATUS_POLL_MS = 30_000
 // How long the "why it ended" note stays up.
 const RETURNED_NOTE_MS = 8_000
 
-function readCookie(name: string): string | null {
-  const raw = readDocumentCookie().split('; ').find((c) => c.startsWith(`${name}=`))?.split('=')[1]
-  return raw ? decodeURIComponent(raw) : null
-}
 
 function Toggle({ on, onClick, disabled, label, icon }: { on: boolean; onClick: () => void; disabled?: boolean; label: string; icon: React.ReactNode }) {
   return (
@@ -129,7 +124,7 @@ export default function ImpersonationBanner() {
           ? returnUrl && /^\/dash(\/|\?|$)/.test(returnUrl) && !returnUrl.startsWith('//')
             ? returnUrl
             : '/dash/users/settings/users'
-          : consoleUrl(returnUrl, readCookie('LH_frontend_domain'))
+          : consoleUrl(returnUrl)
       const sep = target.includes('?') ? '&' : '?'
       // A full navigation on purpose: the console must start from its own
       // session, not this tab's in-memory impersonation state.

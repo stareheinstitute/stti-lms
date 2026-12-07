@@ -86,22 +86,6 @@ describe("login CSRF", () => {
   });
 });
 
-describe("client host forwarding", () => {
-  test("tells the backend which host the browser signed in on", async () => {
-    await login({ origin: "https://learn.custom.test", host: "learn.custom.test" });
-    expect(backendCalls[0].init.headers["x-sttihub-client-host"]).toBe("learn.custom.test");
-  });
-
-  test("prefers the ingress's forwarded host over the pod's Host", async () => {
-    await login({
-      origin: "https://learn.custom.test",
-      host: "web:3000",
-      "x-forwarded-host": "learn.custom.test",
-    });
-    expect(backendCalls[0].init.headers["x-sttihub-client-host"]).toBe("learn.custom.test");
-  });
-});
-
 describe("2FA session rotation", () => {
   test("turning 2FA on stores the rotated pair in this site's cookies", async () => {
     backendBody = { backup_codes: ["a"], tokens: { access_token: "new.acc.tok", refresh_token: "new-refresh" } };

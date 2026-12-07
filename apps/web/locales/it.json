@@ -113,10 +113,6 @@
           "title": "Funzionalità Enterprise",
           "description": "Il Single Sign-On (SSO) è una funzionalità premium disponibile solo per le organizzazioni con piano Enterprise. Aggiorna per abilitare l'autenticazione sicura tramite il provider di identità della tua organizzazione."
         },
-        "custom_domains": {
-          "title": "Funzionalità Standard",
-          "description": "I domini personalizzati sono una funzionalità premium disponibile solo per le organizzazioni con piano Standard o superiore. Aggiorna per utilizzare il tuo dominio per un'esperienza brandizzata."
-        },
         "analytics": {
           "title": "Funzionalità Standard",
           "description": "Le analisi sono una funzionalità premium disponibile solo per le organizzazioni con piano Standard o superiore. Aggiorna per sbloccare informazioni sui tuoi studenti e contenuti."
@@ -266,12 +262,6 @@
           "b1": "Dai a un gruppo accesso ai corsi pensati per lui",
           "b2": "Coorti, team o classi con il proprio spazio",
           "b3": "Segui i progressi gruppo per gruppo"
-        },
-        "custom_domains": {
-          "title": "Insegna sul tuo dominio",
-          "b1": "learn.tuascuola.it invece di un indirizzo STTI Hub",
-          "b2": "Certificato SSL incluso e rinnovato per te",
-          "b3": "Gli studenti restano connessi sul tuo dominio"
         },
         "api_access": {
           "title": "Collega la tua accademia ai tuoi strumenti",
@@ -7204,7 +7194,6 @@
           "landing": "Pagina di destinazione",
           "branding": "Branding",
           "ai": "IA",
-          "domains": "Domini",
           "api": "Accesso API",
           "sso": "SSO",
           "features": "Funzionalità",
@@ -7244,10 +7233,6 @@
           "api": {
             "title": "Accesso API",
             "subtitle": "Gestisci i token API e l'accesso programmatico"
-          },
-          "domains": {
-            "title": "Domini personalizzati",
-            "subtitle": "Configura i domini personalizzati per la tua organizzazione"
           },
           "features": {
             "title": "Funzionalità",
@@ -7806,7 +7791,6 @@
       "scripts": {
         "title": "Script",
         "subtitle": "Aggiungi script JavaScript personalizzati alla tua organizzazione",
-        "custom_domain_only": "Gli script vengono eseguiti solo quando la tua organizzazione viene visitata sul suo dominio personalizzato.",
         "warning": "Per la sicurezza della tua organizzazione, assicurati di fidarti e comprendere qualsiasi script prima di aggiungerlo. Gli script possono interagire con le pagine della tua organizzazione.",
         "add_script": "Aggiungi script",
         "no_scripts": "Ancora nessun script aggiunto",
@@ -8172,75 +8156,6 @@
         "saved": "Impostazioni SEO salvate con successo",
         "change_image": "Cambia immagine",
         "upload_image": "Carica immagine"
-      },
-      "domains": {
-        "title": "Domini personalizzati",
-        "subtitle": "Configura domini personalizzati",
-        "empty_description": "Aggiungi il tuo dominio per un'esperienza di marca.",
-        "add_domain": "Aggiungi dominio",
-        "domain_name": "Nome dominio",
-        "enter_domain": "Inserisci il tuo dominio",
-        "verify": "Verifica",
-        "verify_domain": "Verifica dominio",
-        "verifying": "Verifica in corso...",
-        "verify_dns": "Verifica DNS",
-        "remove": "Rimuovi",
-        "pending": "In attesa",
-        "active": "Attivo",
-        "failed": "Fallito",
-        "ssl_active": "SSL attivo",
-        "failed_add": "Impossibile aggiungere il dominio",
-        "failed_delete": "Impossibile eliminare il dominio",
-        "failed_verify": "Impossibile verificare il dominio",
-        "verifying_domain": "Verifica dominio...",
-        "domain_verified": "Dominio verificato",
-        "domain_added": "Dominio aggiunto",
-        "domain_removed": "Dominio rimosso",
-        "no_domains_yet": "Nessun dominio personalizzato",
-        "add_first_domain": "Aggiungi il tuo primo dominio",
-        "add_custom_domain": "Aggiungi dominio personalizzato",
-        "add_custom_domain_desc": "Inserisci il dominio che vuoi utilizzare.",
-        "domain_label": "Dominio",
-        "domain_hint": "Inserisci un dominio o sottodominio (es. learn.azienda.it)",
-        "domain_required": "Il dominio è obbligatorio",
-        "domain_added_success": "Dominio aggiunto con successo",
-        "domain_deleted_success": "Dominio eliminato con successo",
-        "copied_to_clipboard": "Copiato negli appunti",
-        "table_domain": "Dominio",
-        "table_status": "Stato",
-        "table_ssl": "SSL",
-        "table_added": "Aggiunto",
-        "table_verified": "Verificato",
-        "table_actions": "Azioni",
-        "adding_domain": "Aggiunta dominio...",
-        "deleting_domain": "Eliminazione dominio...",
-        "dns_config_required": "Configurazione DNS richiesta",
-        "dns_config_description": "Aggiungi questi record presso il tuo registrar di dominio (es. Cloudflare, GoDaddy, Namecheap). Le modifiche DNS possono richiedere fino a 48 ore.",
-        "txt_record": "Record TXT",
-        "for_verification": "Per la verifica",
-        "cname_record": "Record CNAME",
-        "for_routing": "Per il routing",
-        "host_name": "Host / Nome",
-        "value": "Valore",
-        "value_target": "Valore / Destinazione",
-        "ssl_certificate": "Certificato SSL",
-        "https_status": "Stato HTTPS",
-        "check": "Controlla",
-        "checking_ssl": "Controllo stato SSL...",
-        "delete_domain_title": "Elimina dominio personalizzato",
-        "delete_domain_confirm": "Sei sicuro di voler eliminare questo dominio? Questa azione non può essere annullata.",
-        "delete_domain": "Elimina dominio",
-        "verify_domain_desc": "Aggiungi i seguenti record DNS presso il tuo provider di dominio per verificare la proprietà.",
-        "issuer": "Emittente",
-        "expires": "Scade",
-        "ssl_check_failed": "Impossibile verificare lo stato SSL.",
-        "not_available": "N/D",
-        "checking": "Verifica in corso...",
-        "provisioning": "Provisioning",
-        "invalid": "Non valido",
-        "verified": "Verificato",
-        "never": "Mai",
-        "domain_placeholder": "learn.mycompany.com"
       },
       "automations": {
         "webhooks_title": "Webhook",
@@ -11502,10 +11417,6 @@
           "description": "Funzionalità e configurazione IA",
           "keywords": "ia, llm, gpt, openai, generazione"
         },
-        "org_domains": {
-          "description": "Domini personalizzati",
-          "keywords": "dominio, dns, personalizzato, sottodominio, cname"
-        },
         "org_automations": {
           "description": "Webhook e integrazioni esterne",
           "keywords": "webhook, automazioni, zapier, integrazioni, trigger"
@@ -11601,10 +11512,6 @@
         "response_body": "Corpo della risposta"
       },
       "docs_button": "Documentazione",
-      "domains": {
-        "dns_records": "Record DNS",
-        "type": "Tipo"
-      },
       "home": {
         "api_base_url": "URL di base dell'API",
         "api_reference": "Riferimento API",
@@ -11636,7 +11543,6 @@
           "api_auth": "Autenticazione e token API",
           "api_overview": "Panoramica dell'API",
           "api_reference": "Riferimento API",
-          "domains": "Domini personalizzati",
           "lti": "LTI 1.3",
           "mcp": "Collega app IA (MCP)",
           "sso": "Single sign-on",
@@ -11647,11 +11553,6 @@
         "step_open": "Apri",
         "step_start": "Inizia",
         "steps": {
-          "domain": {
-            "description": "Servi la tua organizzazione dal tuo dominio.",
-            "pending": "In attesa del DNS",
-            "title": "Aggiungi un dominio personalizzato"
-          },
           "mcp": {
             "description": "Usa STTI Hub da Claude, ChatGPT, Cursor e altri client MCP.",
             "title": "Collega un'app IA tramite MCP"
@@ -20253,7 +20154,6 @@
       "inactive_desc": "Il controllo della licenza EE non è riuscito (<code>{{reason}}</code>). Ogni endpoint <code>/ee/*</code> restituisce 503, quindi questa pagina non può caricare i suoi dati.",
       "what_to_check": "Cosa controllare",
       "check_diagnostics": "Apri <code>{{path}}</code>. Risponde anche mentre la licenza è inattiva e il suo campo <code>hint</code> indica come risolvere.",
-      "check_saas": "Per le installazioni SaaS: verifica che <code>STTIHUB_SAAS=true</code> sia impostato nell'ambiente dell'API. SaaS salta il controllo della licenza.",
       "check_self_hosted": "Per EE self-hosted: verifica che <code>STTIHUB_LICENSE_KEY</code> sia impostata e che il server delle licenze (o la finestra di tolleranza) sia raggiungibile.",
       "check_logs": "Se hai accesso alla shell, i log dell'API riportano lo stesso motivo con tutti i dettagli: <code>[EE] license inactive …</code>",
       "failed_to_load": "Caricamento non riuscito"

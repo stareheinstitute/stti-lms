@@ -12,7 +12,6 @@ import { getOrganizationContextInfo } from '@services/organizations/orgs'
 import { assertOrgExists, isOrgNotFound } from '@/lib/org.server'
 import { notFound } from 'next/navigation'
 import { getOrgFaviconMediaDirectory, getOrgSquareLogoMediaDirectory } from '@services/media/media'
-import { orgScriptsAllowedOnRequest } from '@/lib/orgScripts'
 
 export async function generateMetadata({
   params,
@@ -53,7 +52,7 @@ export default async function RootLayout(props: {
   const params = await props.params
   // Unknown slug → 404 (deduped with the metadata lookup). API outages are
   // swallowed so the client can still render and retry.
-  const [allowOrgScripts] = await Promise.all([orgScriptsAllowedOnRequest(), assertOrgExists(params.orgslug)])
+  await assertOrgExists(params.orgslug)
 
   return (
     <div>
@@ -70,7 +69,7 @@ export default async function RootLayout(props: {
         </Suspense>
         {props.children}
         {/* Demo instances only (EE): days left, checklist, usage tracking. */}
-        <Footer allowOrgScripts={allowOrgScripts} />
+        <Footer />
       </OrgProvider>
     </div>
   )

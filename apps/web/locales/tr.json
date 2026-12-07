@@ -113,10 +113,6 @@
           "title": "Kurumsal Özellik",
           "description": "Tek Oturum Açma (SSO), yalnızca Kurumsal plan organizasyonları için kullanılabilen premium bir özelliktir. Organizasyonunuzun kimlik sağlayıcısı ile güvenli kimlik doğrulamayı etkinleştirmek için yükseltin."
         },
-        "custom_domains": {
-          "title": "Standart Özellik",
-          "description": "Özel Alan Adları, yalnızca Standart plan ve üzeri organizasyonlar için kullanılabilen premium bir özelliktir. Markalı deneyim için kendi alan adınızı kullanmak üzere yükseltin."
-        },
         "analytics": {
           "title": "Standart Özellik",
           "description": "Analitik, yalnızca Standart plan ve üzeri organizasyonlar için kullanılabilen premium bir özelliktir. Öğrencileriniz ve içeriğiniz hakkında bilgi edinmek için yükseltin."
@@ -266,12 +262,6 @@
           "b1": "Bir gruba kendisi için hazırlanan kurslara erişim verin",
           "b2": "Kendi alanı olan kohortlar, ekipler veya sınıflar",
           "b3": "İlerlemeyi grup grup takip edin"
-        },
-        "custom_domains": {
-          "title": "Kendi alan adınızda ders verin",
-          "b1": "STTI Hub adresi yerine learn.yourschool.com",
-          "b2": "SSL sertifikası dahil ve sizin için yenilenir",
-          "b3": "Öğrenciler alan adınızda oturum açık kalır"
         },
         "api_access": {
           "title": "Akademinizi araçlarınıza bağlayın",
@@ -7099,7 +7089,6 @@
           "landing": "Açılış Sayfası",
           "branding": "Marka",
           "ai": "YZ",
-          "domains": "Alan Adları",
           "api": "API Erişimi",
           "sso": "SSO",
           "features": "Özellikler",
@@ -7139,10 +7128,6 @@
           "api": {
             "title": "API Erişimi",
             "subtitle": "API token'larını ve programatik erişimi yönetin"
-          },
-          "domains": {
-            "title": "Özel Alan Adları",
-            "subtitle": "Organizasyonunuz için özel alan adlarını yapılandırın"
           },
           "features": {
             "title": "Özellikler",
@@ -7698,7 +7683,6 @@
       "scripts": {
         "title": "Scriptler",
         "subtitle": "Organizasyonunuza özel JavaScript scriptleri ekleyin",
-        "custom_domain_only": "Betikler yalnızca organizasyonunuz özel alan adında ziyaret edildiğinde çalışır.",
         "warning": "Lütfen organizasyonunuzun güvenliğini sağlamak için eklemeden önce scriptlere güvendiğinizden ve onları anladığınızdan emin olun. Scriptler organizasyon sayfalarınızla etkileşime girebilir.",
         "add_script": "Script Ekle",
         "no_scripts": "Henüz eklenmiş script yok",
@@ -8063,75 +8047,6 @@
         "saved": "SEO ayarları başarıyla kaydedildi",
         "change_image": "Görseli Değiştir",
         "upload_image": "Görsel Yükle"
-      },
-      "domains": {
-        "title": "Özel Alan Adları",
-        "subtitle": "Organizasyonunuza erişmek için özel alan adları yapılandırın",
-        "empty_description": "Öğrencileriniz için markalı bir deneyim sunmak üzere kendi alan adınızı ekleyin.",
-        "add_domain": "Alan Adı Ekle",
-        "domain_name": "Alan Adı",
-        "enter_domain": "Alan adınızı girin",
-        "verify": "Doğrula",
-        "verify_domain": "Alan Adını Doğrula",
-        "verifying": "Doğrulanıyor...",
-        "verify_dns": "DNS'i Doğrula",
-        "remove": "Kaldır",
-        "pending": "Beklemede",
-        "active": "Aktif",
-        "failed": "Başarısız",
-        "ssl_active": "SSL Aktif",
-        "failed_add": "Alan adı eklenemedi",
-        "failed_delete": "Alan adı silinemedi",
-        "failed_verify": "Alan adı doğrulanamadı",
-        "verifying_domain": "Alan adı doğrulanıyor...",
-        "domain_verified": "Alan adı başarıyla doğrulandı",
-        "domain_added": "Alan adı eklendi",
-        "domain_removed": "Alan adı kaldırıldı",
-        "no_domains_yet": "Henüz özel alan adı yok",
-        "add_first_domain": "Başlamak için ilk alan adınızı ekleyin",
-        "add_custom_domain": "Özel Alan Adı Ekle",
-        "add_custom_domain_desc": "Organizasyonunuz için kullanmak istediğiniz alan adını girin.",
-        "domain_label": "Alan adı",
-        "domain_hint": "Bir alan adı veya alt alan adı girin (örn. learn.mycompany.com veya academy.example.org)",
-        "domain_required": "Alan adı gereklidir",
-        "domain_added_success": "Alan adı başarıyla eklendi",
-        "domain_deleted_success": "Alan adı başarıyla silindi",
-        "copied_to_clipboard": "Panoya kopyalandı",
-        "table_domain": "Alan Adı",
-        "table_status": "Durum",
-        "table_ssl": "SSL",
-        "table_added": "Eklenme",
-        "table_verified": "Doğrulandı",
-        "table_actions": "İşlemler",
-        "adding_domain": "Alan adı ekleniyor...",
-        "deleting_domain": "Alan adı siliniyor...",
-        "dns_config_required": "DNS yapılandırması gerekli",
-        "dns_config_description": "Bu kayıtları alan adı kayıt şirketinizde ekleyin (ör. Cloudflare, GoDaddy, Namecheap). DNS değişiklikleri 48 saate kadar sürebilir.",
-        "txt_record": "TXT Kaydı",
-        "for_verification": "Doğrulama için",
-        "cname_record": "CNAME Kaydı",
-        "for_routing": "Yönlendirme için",
-        "host_name": "Ana Bilgisayar / Ad",
-        "value": "Değer",
-        "value_target": "Değer / Hedef",
-        "ssl_certificate": "SSL Sertifikası",
-        "https_status": "HTTPS Durumu",
-        "check": "Kontrol Et",
-        "checking_ssl": "SSL durumu kontrol ediliyor...",
-        "delete_domain_title": "Özel alan adını sil",
-        "delete_domain_confirm": "Bu alan adını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
-        "delete_domain": "Alan Adını Sil",
-        "verify_domain_desc": "Sahipliği doğrulamak için alan adı sağlayıcınızda aşağıdaki DNS kayıtlarını ekleyin.",
-        "issuer": "Veren",
-        "expires": "Sona eriyor",
-        "ssl_check_failed": "SSL durumu kontrol edilemedi.",
-        "not_available": "Yok",
-        "checking": "Kontrol ediliyor...",
-        "provisioning": "Hazırlanıyor",
-        "invalid": "Geçersiz",
-        "verified": "Doğrulandı",
-        "never": "Hiçbir zaman",
-        "domain_placeholder": "learn.mycompany.com"
       },
       "automations": {
         "webhooks_title": "Webhooks",
@@ -11309,10 +11224,6 @@
           "description": "YZ özellikleri ve yapılandırması",
           "keywords": "yz, llm, gpt, openai, üretim"
         },
-        "org_domains": {
-          "description": "Özel etki alanları",
-          "keywords": "etki alanı, dns, özel, alt etki alanı, cname"
-        },
         "org_automations": {
           "description": "Webhooks ve dış entegrasyonlar",
           "keywords": "webhooks, otomasyonlar, zapier, entegrasyonlar, tetikleyiciler"
@@ -11407,10 +11318,6 @@
         "response_body": "Yanıt gövdesi"
       },
       "docs_button": "Belgeler",
-      "domains": {
-        "dns_records": "DNS kayıtları",
-        "type": "Tür"
-      },
       "home": {
         "api_base_url": "API temel URL'si",
         "api_reference": "API başvurusu",
@@ -11442,7 +11349,6 @@
           "api_auth": "Kimlik doğrulama ve API belirteçleri",
           "api_overview": "API genel bakış",
           "api_reference": "API başvurusu",
-          "domains": "Özel alan adları",
           "lti": "LTI 1.3",
           "mcp": "Yapay zeka uygulamalarını bağla (MCP)",
           "sso": "Çoklu oturum açma (SSO)",
@@ -11453,11 +11359,6 @@
         "step_open": "Aç",
         "step_start": "Başla",
         "steps": {
-          "domain": {
-            "description": "Kuruluşunuzu kendi alan adınızdan yayınlayın.",
-            "pending": "DNS bekleniyor",
-            "title": "Özel alan adı ekle"
-          },
           "mcp": {
             "description": "STTI Hub'u Claude, ChatGPT, Cursor ve diğer MCP istemcilerinden kullanın.",
             "title": "Bir yapay zeka uygulamasını MCP ile bağla"
@@ -19916,7 +19817,6 @@
       "inactive_desc": "EE lisans kontrolü başarısız oldu (<code>{{reason}}</code>). Her <code>/ee/*</code> uç noktası 503 döndürüyor, bu yüzden bu sayfa verilerini yükleyemiyor.",
       "what_to_check": "Nelere bakmalı",
       "check_diagnostics": "<code>{{path}}</code> adresini açın. Lisans etkin değilken bile yanıt verir ve <code>hint</code> alanı çözümü belirtir.",
-      "check_saas": "SaaS dağıtımları için: API ortamında <code>STTIHUB_SAAS=true</code> ayarlandığını doğrulayın. SaaS, lisans kontrolünü atlar.",
       "check_self_hosted": "Kendi sunucusunda barındırılan EE için: <code>STTIHUB_LICENSE_KEY</code> ayarlandığını ve lisans sunucusuna (veya ek süre penceresine) ulaşılabildiğini doğrulayın.",
       "check_logs": "Kabuk erişiminiz varsa API günlükleri aynı nedeni tüm ayrıntılarıyla içerir: <code>[EE] license inactive …</code>",
       "failed_to_load": "Yüklenemedi"

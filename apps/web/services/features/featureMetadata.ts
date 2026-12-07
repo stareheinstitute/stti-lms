@@ -50,7 +50,6 @@ export type FeatureKey =
   | 'analytics'
   | 'course_analytics'
   | 'usergroups'
-  | 'custom_domains'
   | 'roles'
   | 'api_access'
   | 'webhooks'
@@ -118,11 +117,6 @@ export const FEATURE_METADATA: Record<FeatureKey, FeatureMeta> = {
     titleKey: 'common.plans.feature_restricted.usergroups.title',
     descriptionKey: 'common.plans.feature_restricted.usergroups.description',
     Icon: UsersThree,
-  },
-  custom_domains: {
-    titleKey: 'common.plans.feature_restricted.custom_domains.title',
-    descriptionKey: 'common.plans.feature_restricted.custom_domains.description',
-    Icon: Globe,
   },
   roles: {
     titleKey: 'common.plans.feature_restricted.roles.title',

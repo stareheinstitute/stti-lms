@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerAPIUrl } from '@services/config/config'
-import { isSaaSMode, getCustomDomainOrgId } from '@lib/saas'
 import { verifyTurnstile, clientIpFromHeaders } from '@lib/turnstile'
-import { validateSignupEmail } from '@services/emails/disposableEmail'
 
-// Signup gateway. Runs the anti-abuse add-ons (Turnstile, disposable-email)
-// server-side BEFORE creating the account. Secrets never touch the client, and every add-on degrades gracefully
-// when its key is unset (and only runs in SaaS mode).
+// Signup gateway. Verifies the Turnstile challenge server-side BEFORE creating
+// the account; the secret never touches the client, and with no secret set the
+// challenge is off.
 //
 // Account creation targets one of three backend endpoints, mirroring how the
 // platform worked:
@@ -60,41 +58,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ detail: 'Missing required fields' }, { status: 400 })
   }
 
-  // The anti-abuse add-ons run ONLY on the SaaS deployment. On OSS/self-hosted
-  // this route is a thin proxy to the backend user-create endpoint.
-  const saas = await isSaaSMode()
-
-  if (saas) {
-    // 1. Turnstile: allowed through automatically when no secret is set. Skipped
-    // on org custom domains: the hostname-locked widget can't render there, so the
-    // client sends no token and the challenge is disabled end-to-end (matches the
-    // client widget + the /api/turnstile/verify route).
-    //
-    // The skip only covers signups INTO the org that owns the domain. Without
-    // that, any registered custom domain was an open door: point a script at it
-    // and create org-less or other-org accounts with no challenge at all.
-    const customDomainOrgId = await getCustomDomainOrgId()
-    const turnstileExempt =
-      customDomainOrgId !== null && String(customDomainOrgId) === String(org_id ?? '')
-    if (!turnstileExempt) {
-      const turnstile = await verifyTurnstile(turnstileToken, clientIpFromHeaders(request.headers))
-      if (!turnstile.ok) {
-        const detail =
-          turnstile.reason === 'missing_token'
-            ? 'Please complete the verification challenge.'
-            : 'Verification failed. Please try again.'
-        return NextResponse.json({ detail }, { status: 403 })
-      }
-    }
-
-    // 2. Disposable-email gate: offline check + optional AbstractAPI.
-    const emailCheck = await validateSignupEmail(email)
-    if (!emailCheck.ok) {
-      return NextResponse.json(
-        { detail: 'Please use a permanent email address; temporary/disposable addresses are not allowed.' },
-        { status: 400 },
-      )
-    }
+  const turnstile = await verifyTurnstile(turnstileToken, clientIpFromHeaders(request.headers))
+  if (!turnstile.ok) {
+    const detail =
+      turnstile.reason === 'missing_token'
+        ? 'Please complete the verification challenge.'
+        : 'Verification failed. Please try again.'
+    return NextResponse.json({ detail }, { status: 403 })
   }
 
   const base = getServerAPIUrl()
