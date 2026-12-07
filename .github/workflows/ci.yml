@@ -29,6 +29,11 @@ jobs:
       # server's packages; without them they are skipped.
       - run: bun install --frozen-lockfile
         working-directory: apps/collab
+      # next-env.d.ts is not committed; without it the type check cannot
+      # resolve image imports.
+      - name: Generate Next.js types
+        run: ./node_modules/.bin/next typegen
+        working-directory: apps/web
       - name: Type check
         run: ./node_modules/.bin/tsc --noEmit --incremental false -p tsconfig.json
         working-directory: apps/web
@@ -75,6 +80,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+      # The production images ship ffmpeg; without it the media tests fail or skip.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: uv sync --frozen
         working-directory: apps/api
       - name: Tests

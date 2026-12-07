@@ -11,6 +11,15 @@ def test_ci_needs_no_secret():
     assert re.findall(r"\$\{\{\s*secrets\.", WORKFLOW) == []
 
 
+def test_ci_generates_next_types_before_the_type_check():
+    assert 0 <= WORKFLOW.find("next typegen") < WORKFLOW.find("tsc --noEmit")
+
+
+def test_ci_installs_ffmpeg_before_the_backend_tests():
+    install = WORKFLOW.find("apt-get install -y --no-install-recommends ffmpeg")
+    assert 0 <= install < WORKFLOW.find("uv run pytest")
+
+
 def test_lockfiles_are_current():
     """The check itself runs bun and uv against the network, so it is a CI job;
     this keeps that job there, covering every lockfile the repository has."""
