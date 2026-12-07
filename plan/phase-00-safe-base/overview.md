@@ -10,7 +10,7 @@ Fill this in after the Definition of Done is met. Every section is mandatory; wr
 | 00.02 Remove website references to missing modules | Done | 2026-12-02 | No website file refers to `@ee/`; the placeholder folder is gone. Type check clean; no web test fails that did not already fail on the untouched copy; smoke test 14/14; screenshots show no page errors. |
 | 00.03 Remove backend references to the missing package | Done | 2026-12-02 | `ee_hooks` and every `ee` import are gone; the app imports cleanly. Full backend suite: 132 failed, 12496 passed, 45 skipped (13 min with 4 workers); the 129 baseline failures are unchanged and the 4 new ones were fixed afterwards. Guard tests in `src/tests/core/test_enterprise_package_removal.py`. |
 | 00.04 Remove sales and multi-organisation features | Done | 2026-12-07 | Seven removal commits, listed in the inventory below; the drop migration refuses non-empty tables. |
-| 00.05 Green test baseline and CI | In progress | 2026-12-07 | Waiting for a green CI run. |
+| 00.05 Green test baseline and CI | Done | 2026-12-07 | All four CI jobs green on `abca7c2`: website 2052 passed, 0 failed, 0 skipped; backend 11,400 passed, 40 skipped with a stated reason, in 415 s with 4 workers; PostgreSQL step 21 passed, 1 skipped (`psycopg only`). |
 
 ## What was built
 
@@ -69,6 +69,7 @@ The 129 baseline failures and one error were rerun and sorted by cause.
 - The website's disposable-email check was removed. The API has its own, off by default.
 - CI has no Redis service (see design decisions).
 - The first CI run, on the commit that added CI, was not green. 00.05 asked for green on that commit.
+- `smoke_test.py` does not pass in full (13/14), because it still checks a page the owner removed. The phase's definition of done asks for a pass.
 - The test file named `test_no_missing_package.py` in 00.03 is `src/tests/core/test_enterprise_package_removal.py`.
 - Some required tests carry descriptive names instead of the plan's identifiers (`apps/web/tests/repository.test.mjs`, `removed-features.test.mjs`).
 - The 00.01 and 00.02 tests for the old-system decision, the removed-activity notice, inlined placeholder constants and imports of missing files were only written on 2026-12-07, when the phase was closed.
