@@ -36,6 +36,7 @@ from src.security.session_context import (
     SessionProvenance,
     set_session_provenance,
 )
+from src.core.background import finish_with_request
 
 
 def _publish_session_provenance(amr, org_id, legacy_grace_expires=None) -> None:
@@ -627,11 +628,11 @@ def _record_activity_from_request(request: Request, user_id: Optional[int]) -> N
             return
         from src.services.security.activity import record_user_activity
 
-        asyncio.create_task(
+        finish_with_request(asyncio.create_task(
             record_user_activity(
                 user_id, org_id=org_id, org_slug=org_slug, org_uuid=org_uuid
             )
-        )
+        ))
     except Exception:
         _activity_logger.debug("activity scheduling failed (non-fatal)", exc_info=True)
 

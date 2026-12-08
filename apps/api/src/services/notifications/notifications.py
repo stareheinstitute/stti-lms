@@ -47,6 +47,7 @@ from src.db.notifications import (
     audience_of_category,
     meta_for,
 )
+from src.core.background import finish_with_request
 
 logger = logging.getLogger(__name__)
 
@@ -202,6 +203,7 @@ def _spawn(coro) -> None:
         return
     _tasks.add(task)
     task.add_done_callback(_tasks.discard)
+    finish_with_request(task)
 
 
 async def _notify_batches(db: AsyncSession, items: list[NotificationInput]) -> int:

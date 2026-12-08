@@ -26,6 +26,8 @@ from src.services.utils.ssrf_guard import (
 )
 from src.services.webhooks.crypto import decrypt_secret, compute_signature
 from src.services.webhooks.events import validate_event_data
+from src.core.serverless import is_serverless
+from src.services.jobs import queue
 
 logger = logging.getLogger(__name__)
 
@@ -182,6 +184,12 @@ async def dispatch_webhooks(
 
         notify_indexnow(event_name, org_id, data)
     if not webhook_ids and _active_cache_get(org_id) is False:
+        return
+    if is_serverless():
+        # Delivery retries for far longer than a request may stay open.
+        queue.enqueue_soon("webhook_delivery", {
+            "event_name": event_name, "org_id": org_id, "data": data, "webhook_ids": webhook_ids,
+        })
         return
     task = asyncio.create_task(
         _deliver_webhooks(event_name, org_id, data, webhook_ids)

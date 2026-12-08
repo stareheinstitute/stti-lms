@@ -56,6 +56,8 @@ from src.services.ai.grading import material as mat
 from src.services.ai.grading.grader import grade_with_model, normalize
 from src.services.ai.llm import AINotConfiguredError, resolve_model_for_org
 from src.services.security.rate_limiting import enforce_ai_rate_limit
+from src.core.serverless import is_serverless
+from src.services.jobs import queue
 
 logger = logging.getLogger(__name__)
 
@@ -609,6 +611,9 @@ async def bulk_ai_grade(
 
 def schedule_auto_ai_grading(assignment_id: int, user_id: int) -> None:
     """Grade a fresh hand-in in the background (AUTO mode)."""
+    if is_serverless():
+        queue.enqueue_soon("ai_grading", {"assignment_id": assignment_id, "user_id": user_id})
+        return
     task = asyncio.create_task(run_auto_ai_grading(assignment_id, user_id))
     _background_tasks.add(task)
     task.add_done_callback(_background_tasks.discard)

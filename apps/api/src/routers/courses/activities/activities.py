@@ -56,6 +56,8 @@ from src.services.courses.lock_usergroups import (
     get_activity_usergroups,
     remove_usergroup_from_activity,
 )
+from src.core.serverless import is_serverless
+from src.services.jobs import queue
 
 router = APIRouter()
 
@@ -674,7 +676,10 @@ async def api_generate_video_chapters(
     from src.services.utils.chapter_jobs import generate_activity_chapters
 
     chapters = await request_chapters_generation(request, activity_uuid, current_user, db_session)
-    background_tasks.add_task(generate_activity_chapters, activity_uuid, force=True)
+    if is_serverless():
+        queue.enqueue_soon("video_chapters", {"activity_uuid": activity_uuid})
+    else:
+        background_tasks.add_task(generate_activity_chapters, activity_uuid, force=True)
     return chapters
 
 

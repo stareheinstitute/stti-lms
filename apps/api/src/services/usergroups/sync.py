@@ -42,6 +42,7 @@ from src.services.usergroups.membership import (
     sources_of,
 )
 from src.services.usergroups import rules as rules_mod
+from src.core.serverless import is_serverless
 
 logger = logging.getLogger(__name__)
 
@@ -332,7 +333,8 @@ def queue_org_sync(org_id: Optional[int]) -> None:
     the window coalesce. Never raises. Off under tests (they call sync_org)."""
     import os
 
-    if not org_id or os.environ.get("TESTING") == "true":
+    # In serverless mode the scheduled sync picks the change up instead.
+    if not org_id or os.environ.get("TESTING") == "true" or is_serverless():
         return
     try:
         if org_id in _pending:
@@ -370,7 +372,7 @@ def on_course_progress(course_id: Optional[int]) -> None:
     course): orgs with smart groups re-sync, debounced. Never raises."""
     import os
 
-    if not course_id or os.environ.get("TESTING") == "true":
+    if not course_id or os.environ.get("TESTING") == "true" or is_serverless():
         return
     try:
         asyncio.get_running_loop().create_task(_org_of_course_then_sync(course_id))

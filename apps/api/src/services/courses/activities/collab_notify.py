@@ -20,6 +20,7 @@ import httpx
 
 from src.db.courses.activities import Activity
 from src.db.users import User
+from src.core.background import finish_with_request
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +72,7 @@ def _schedule(coro) -> None:
     task = loop.create_task(coro)
     _pending.add(task)
     task.add_done_callback(_pending.discard)
+    finish_with_request(task)
 
 
 def kick_collab_rooms(activity_uuids: list[str]) -> None:

@@ -43,6 +43,7 @@ from src.services.messaging.messaging import (
     serialize_conversation,
     serialize_message,
 )
+from src.core.background import finish_with_request
 
 logger = logging.getLogger(__name__)
 
@@ -633,6 +634,9 @@ async def _launch_reply(conv, agent, trigger, user, db, scope, meter, tz) -> dic
     ))
     _running.add(task)
     task.add_done_callback(_running.discard)
+    # Slower than the rule for awaiting, but queued it would answer up to a
+    # minute late, which is no use in a chat.
+    finish_with_request(task)
     return payload
 
 

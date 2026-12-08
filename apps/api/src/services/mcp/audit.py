@@ -15,6 +15,7 @@ from typing import Any
 
 from src.security.mcp_auth import MCPPrincipal
 from src.services.ai.tools.base import ToolSpec
+from src.core.background import finish_with_request
 
 logger = logging.getLogger("sttihub.mcp.audit")
 
@@ -70,6 +71,7 @@ def record(
         return
     _tasks.add(task)
     task.add_done_callback(_tasks.discard)
+    finish_with_request(task)
 
 
 async def _to_org_log(

@@ -21,6 +21,7 @@ from typing import Iterable, Optional
 from urllib.parse import quote, urlparse
 
 import httpx
+from src.core.background import finish_with_request
 
 logger = logging.getLogger(__name__)
 
@@ -226,3 +227,4 @@ def notify_event(event_name: str, org_id: int, data: dict) -> None:
         return
     _background_tasks.add(task)
     task.add_done_callback(_background_tasks.discard)
+    finish_with_request(task)

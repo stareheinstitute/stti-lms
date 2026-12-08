@@ -8,6 +8,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.core.background import FinishBackgroundWork, finish_with_request
 from src.core.events import events
 from src.core.events.database import get_db_session
 from src.db.scheduled_jobs import Job, JobSchedule
@@ -147,3 +148,23 @@ async def test_serverless_startup_creates_no_background_task(monkeypatch):
     await events.startup_app(FastAPI())()
 
     assert asyncio.all_tasks() == before
+
+
+async def test_serverless_response_waits_for_work_started_beside_it():
+    order = []
+
+    async def quick_work():
+        await asyncio.sleep(0.05)
+        order.append("work done")
+
+    async def app(scope, receive, send):
+        finish_with_request(asyncio.create_task(quick_work()))
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    async def send(message):
+        order.append(message["type"])
+
+    await FinishBackgroundWork(app)({"type": "http"}, None, send)
+
+    assert order == ["http.response.start", "work done", "http.response.body"]

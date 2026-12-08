@@ -172,6 +172,8 @@ app.add_middleware(AICreditsHeaderMiddleware)
 # Platform support sessions (impersonation): refuses what an impersonated
 # request may never do before any route runs, inside CORS so the 403 is readable.
 from src.security.impersonation import ImpersonationGateMiddleware, install_orm_scope  # noqa: E402
+from src.core.background import FinishBackgroundWork
+from src.core.serverless import is_serverless
 
 app.add_middleware(ImpersonationGateMiddleware)
 install_orm_scope()
@@ -183,6 +185,8 @@ if bearer_cors_enabled():
 # compresslevel 9 costs several times the CPU of 6 for a couple of percent on
 # JSON; 6 is gzip's own default.
 app.add_middleware(SelectiveGZipMiddleware, minimum_size=1000, compresslevel=6)
+if is_serverless():
+    app.add_middleware(FinishBackgroundWork)
 
 # MCP server for external AI apps, plus the OAuth server MCP clients sign in
 # through. Mounted on the root app so v1 router dependencies don't interfere.

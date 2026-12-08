@@ -35,6 +35,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.notifications import Notification, NotificationPreference, PushDevice
 from src.services.notifications.notifications import now_iso, wants_push
+from src.core.background import finish_with_request
 
 logger = logging.getLogger(__name__)
 
@@ -147,6 +148,7 @@ def schedule_push(notification_ids: list[int]) -> None:
         task = asyncio.create_task(_push_task(list(notification_ids)))
         _tasks.add(task)
         task.add_done_callback(_tasks.discard)
+        finish_with_request(task)
     except Exception:  # pragma: no cover - no running loop
         logger.warning("Push not scheduled", exc_info=True)
 
