@@ -256,41 +256,40 @@ class TestUploadContentService:
         assert exc.value.status_code == 404
 
     @pytest.mark.asyncio
-    async def test_upload_content_s3_cleanup_oserror_is_swallowed(self, tmp_path):
+    async def test_no_write_outside_tmp(self, tmp_path, monkeypatch):
+        import os
+        import tempfile
+
         fake_config = SimpleNamespace(
             hosting_config=SimpleNamespace(
                 content_delivery=SimpleNamespace(
                     type="s3api",
-                    s3api=SimpleNamespace(
-                        endpoint_url="http://s3.test",
-                        bucket_name="bucket",
-                    ),
+                    s3api=SimpleNamespace(endpoint_url="http://s3.test", bucket_name="bucket"),
                 )
             )
         )
+        staged = []
         s3_client = Mock()
+        s3_client.upload_file.side_effect = lambda local, bucket, key: staged.append((local, key))
+        monkeypatch.chdir(tmp_path)
 
-        import os
-        old_cwd = os.getcwd()
-        os.chdir(tmp_path)
-        try:
-            with patch(
-                "src.services.utils.upload_content.get_sttihub_config",
-                return_value=fake_config,
-            ), patch(
-                "src.services.utils.upload_content.boto3.client",
-                return_value=s3_client,
-            ), patch(
-                "src.services.utils.upload_content.os.remove",
-                side_effect=OSError("cleanup failed"),
-            ):
-                await upload_content(
-                    directory="logos",
-                    type_of_dir="orgs",
-                    uuid="org_uuid",
-                    file_binary=b"ok",
-                    file_and_format="logo.png",
-                )
-            s3_client.upload_file.assert_called_once()
-        finally:
-            os.chdir(old_cwd)
+        with patch(
+            "src.services.utils.upload_content.get_sttihub_config",
+            return_value=fake_config,
+        ), patch(
+            "src.services.utils.upload_content.boto3.client",
+            return_value=s3_client,
+        ):
+            await upload_content(
+                directory="logos",
+                type_of_dir="orgs",
+                uuid="org_uuid",
+                file_binary=b"ok",
+                file_and_format="logo.png",
+            )
+
+        local, key = staged[0]
+        assert key == "content/orgs/org_uuid/logos/logo.png"
+        assert os.path.realpath(local).startswith(os.path.realpath(tempfile.gettempdir()))
+        assert not os.path.exists(local)
+        assert os.listdir(tmp_path) == []

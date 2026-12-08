@@ -7,7 +7,7 @@ Fill this in after the Definition of Done is met. Every section is mandatory; wr
 | Step | State | Date | Notes |
 |---|---|---|---|
 | 01.01 Serverless mode and scheduled work | Done | 2026-12-08 | `STTIHUB_SERVERLESS`, `POST /api/v1/internal/tick` with `STTIHUB_CRON_SECRET`, tables `job` and `job_schedule`. Run once against the local database: 8 jobs ran; the two search-index jobs failed there (no Redis running, no `vector`). Not yet run on Vercel. |
-| 01.02 Database, Redis and file storage on free services | In progress | 2026-12-03 | Steps 2 and 4 done early, with the owner's approval: `scripts/db/create-app-role.sql` applied to `stti-hub-test`; role `sttihub_app` lands in schema `sttihub` through the transaction pooler (role-level `search_path` is honoured); `vector` installed in schema `extensions`; old copy unchanged (`public` 21 tables / 7747 rows, `auth` 27 / 213, before and after) and unreadable to the app role. Connection string kept only in the untracked `.env.deploy.local`. `pg_cron` 1.6.4 and `pg_net` 0.20.4 are available, not installed. Upstash Redis answers a ping over TLS. R2 chosen; private bucket `sttihub-media` (Western Europe) created in the institute's Cloudflare account, where the owner added payment details; the owner created a key limited to that bucket. Checked 2026-12-03: upload, size read, ranged read, listing, signed link and delete work; a read without a key and listing all buckets are refused. The owner turned the Data API off (step 3); checked 2026-12-04 with the project's anon key: the old `profiles` table returns no rows (503, no schema cache) and the REST root answers 401. |
+| 01.02 Database, Redis and file storage on free services | Done | 2026-12-08 | Steps 2 and 4 done early, with the owner's approval: `scripts/db/create-app-role.sql` applied to `stti-hub-test`; role `sttihub_app` lands in schema `sttihub` through the transaction pooler (role-level `search_path` is honoured); `vector` installed in schema `extensions`; old copy unchanged (`public` 21 tables / 7747 rows, `auth` 27 / 213, before and after) and unreadable to the app role. Connection string kept only in the untracked `.env.deploy.local`. `pg_cron` 1.6.4 and `pg_net` 0.20.4 are available, not installed. Upstash Redis answers a ping over TLS. R2 chosen; private bucket `sttihub-media` (Western Europe) created in the institute's Cloudflare account, where the owner added payment details; the owner created a key limited to that bucket. Checked 2026-12-03: upload, size read, ranged read, listing, signed link and delete work; a read without a key and listing all buckets are refused. The owner turned the Data API off (step 3); checked 2026-12-04 with the project's anon key: the old `profiles` table returns no rows (503, no schema cache) and the REST root answers 401. On 2026-12-08: `scripts/migrate-production.sh` migrated the empty `sttihub` schema to `j0b5t1c2k3q4` over the session port; the async driver works through the transaction pooler; the app's own code stored, read and deleted an object in R2 and pinged Upstash. |
 | 01.03 Direct uploads to storage | Not started |  |  |
 | 01.04 Turn off what cannot run there | Not started |  |  |
 | 01.05 Deploy, schedule and measure | Not started |  |  |
@@ -33,6 +33,8 @@ _Path, purpose, anything non-obvious._
 - Recurring jobs are listed in one place, `services/jobs/schedules.py`; the old loops remain for local use and call the same `run_once`.
 - Work is claimed with a row lock and a 330-second lease, so a function that dies leaves it to be retried.
 - In serverless mode startup only checks that the database answers; migrations are run at deploy time.
+- `vector` is installed in schema `extensions`. R2 asked for a payment method; the owner added one.
+- Database dumps made before a migration go to `.backups/`, which git ignores.
 
 - Usage probe numbers and monthly projection: ____
 - Client address header: ____
@@ -43,6 +45,9 @@ _Path, purpose, anything non-obvious._
 - Not every former scheduler got a new test of `run_once`; their existing tests run the same code. The owner asked on 2026-12-08 for testing only where needed.
 - The AI agent reply is awaited rather than queued (see the table above).
 - The embedded MCP server is not started in serverless mode.
+- The migration script runs the app's own schema step, not `alembic upgrade head`: an empty schema is created from the models and stamped.
+- No row counts of the old copy were taken on 2026-12-08: the app role has no privileges on `public` or `auth`, so it cannot have changed them (tested). The counts of 2026-12-03 stand.
+- Course import and migration still write under `content/`; they also keep files between requests, so 01.04 must switch them off.
 
 ## Issues and fixes
 

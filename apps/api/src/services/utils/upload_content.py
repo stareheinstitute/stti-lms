@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import shutil
+import tempfile
 import time
 from typing import BinaryIO, Literal, Optional, Union
 import boto3
@@ -123,11 +124,11 @@ async def upload_content(
     # Canonicalize + containment-check the destination so a crafted filename or
     # directory can't escape the content root (prevents path traversal).
     safe_dir = _safe_content_path(type_of_dir, uuid, directory)
-    ensure_directory_exists(safe_dir)
     safe_path = _safe_content_path(type_of_dir, uuid, directory, file_and_format)
 
     if content_delivery == "filesystem":
         # upload file to server
+        ensure_directory_exists(safe_dir)
         with open(safe_path, "wb") as f:
             _write_body(f, file_binary)
         # Move the MP4 index atom to the front so long videos stream/seek
@@ -143,33 +144,27 @@ async def upload_content(
         )
 
         bucket_name = sttihub_config.hosting_config.content_delivery.s3api.bucket_name or "sttihub-media"
-        local_path = safe_path
         # The S3 key stays a clean relative content path.
         s3_key = f"content/{type_of_dir}/{uuid}/{directory}/{file_and_format}"
 
-        # Write to local temp file for S3 upload
-        with open(local_path, "wb") as f:
-            _write_body(f, file_binary)
+        # Staged in the system temp folder, the one place a function may write.
+        with tempfile.TemporaryDirectory(prefix="sttihub-upload-", ignore_cleanup_errors=True) as staging:
+            local_path = os.path.join(staging, os.path.basename(safe_path))
+            with open(local_path, "wb") as f:
+                _write_body(f, file_binary)
 
-        # Move the MP4 index atom to the front before uploading so long videos
-        # stream/seek smoothly from R2 (no-op for non-MP4 and when ffmpeg is
-        # absent). Done on the temp file so the uploaded object is faststart.
-        # Threaded; the ffmpeg subprocess must not block the event loop.
-        await asyncio.to_thread(ensure_faststart, local_path)
+            # Move the MP4 index atom to the front before uploading so long
+            # videos stream/seek smoothly from R2 (no-op for non-MP4 and when
+            # ffmpeg is absent). Threaded; ffmpeg must not block the event loop.
+            await asyncio.to_thread(ensure_faststart, local_path)
 
-        try:
-            await asyncio.to_thread(s3.upload_file, local_path, bucket_name, s3_key)
-            await asyncio.to_thread(s3.head_object, Bucket=bucket_name, Key=s3_key)
-            logger.debug("S3 upload successful: %s", s3_key)
-        except (ClientError, BotoCoreError) as e:
-            logger.error("S3 upload failed: %s", e)
-            raise HTTPException(status_code=500, detail="File upload to storage failed")
-        finally:
-            # Clean up local temp file after S3 upload
             try:
-                os.remove(local_path)
-            except OSError as cleanup_err:
-                logger.error("Failed to clean up temp file %s: %s", local_path, cleanup_err)
+                await asyncio.to_thread(s3.upload_file, local_path, bucket_name, s3_key)
+                await asyncio.to_thread(s3.head_object, Bucket=bucket_name, Key=s3_key)
+                logger.debug("S3 upload successful: %s", s3_key)
+            except (ClientError, BotoCoreError) as e:
+                logger.error("S3 upload failed: %s", e)
+                raise HTTPException(status_code=500, detail="File upload to storage failed")
 
 
 async def read_content(
