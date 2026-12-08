@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Awaitable, Callable
 
+from sqlalchemy import inspect
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 
@@ -47,16 +48,25 @@ async def _notifications(db: AsyncSession, now: datetime):
     return await run_once(db, now)
 
 
+async def _has_vector_table(db: AsyncSession) -> bool:
+    """False where the database has no pgvector, so AI search has no table.
+    The search jobs then do nothing rather than fail every minute."""
+    connection = await db.connection()
+    return await connection.run_sync(lambda sync: inspect(sync).has_table("course_embedding"))
+
+
 async def _search_index_queue(db: AsyncSession, now: datetime):
     from src.services.ai.rag.queue import drain_due
 
-    return await drain_due()
+    if await _has_vector_table(db):
+        return await drain_due()
 
 
 async def _search_index_backfill(db: AsyncSession, now: datetime):
     from src.services.ai.rag.scheduler import run_once
 
-    return await run_once(db, now)
+    if await _has_vector_table(db):
+        return await run_once(db, now)
 
 
 async def _content_backfill(db: AsyncSession, now: datetime):

@@ -73,3 +73,32 @@ def test_visitor_roles_have_no_access_to_the_app_schema():
         ).fetchone()
 
     assert allowed == (False, False)
+
+
+@needs_hosted_database
+async def test_queries_work_through_transaction_pooler():
+    import asyncio
+
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from src.core.db_driver import async_connect_args, async_database_url
+
+    engine = create_async_engine(
+        async_database_url(_hosted_connection_string(), "asyncpg"),
+        connect_args=async_connect_args("asyncpg"),
+        pool_size=2,
+    )
+
+    async def ask(number):
+        # The same statement again and again, on whichever backend the pooler gives.
+        async with engine.connect() as connection:
+            return (await connection.execute(text("select cast(:n as int)"), {"n": number})).scalar()
+
+    try:
+        answers = await asyncio.gather(*(ask(n) for n in range(12)))
+    finally:
+        await engine.dispose()
+
+    assert answers == list(range(12))
+

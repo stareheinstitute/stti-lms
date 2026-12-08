@@ -83,6 +83,10 @@ else:
     # transactions to different backends, where a named statement is either
     # missing or already taken by another client.
     _connect_args = async_connect_args(_driver)
+    # A function has a person waiting while it starts: give up on an
+    # unreachable database in seconds, not the driver's default minute.
+    if is_serverless() and _driver != PSYCOPG:
+        _connect_args["timeout"] = 10
 
     # Detect connection poolers (Supavisor, PgBouncer) to use a smaller
     # client-side pool so we don't overwhelm the pooler's upstream limit.
@@ -437,7 +441,7 @@ async def connect_to_db(app: FastAPI):
     # Functions start often and run side by side, so they only check that the
     # database answers; the schema is migrated deliberately at deploy time.
     bootstrap = _check_connection if is_serverless() else _bootstrap_schema
-    attempts = max(1, _STARTUP_CONNECT_ATTEMPTS)
+    attempts = 2 if is_serverless() else max(1, _STARTUP_CONNECT_ATTEMPTS)
     for attempt in range(1, attempts + 1):
         try:
             await bootstrap()
@@ -448,6 +452,7 @@ async def connect_to_db(app: FastAPI):
             # A failed migration is not a blip: retrying only delays the
             # crash that keeps this release from serving on the old schema.
             if attempt >= attempts or isinstance(e, SchemaMigrationError) or not _is_transient_connect_error(e):
+                logging.error("STTI Hub cannot start: the database did not answer or refused (%s)", e)
                 raise
             delay = _STARTUP_CONNECT_BACKOFF_SECONDS * attempt
             logging.warning(

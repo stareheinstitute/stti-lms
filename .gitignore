@@ -80,3 +80,6 @@ dist/
 
 # Deployment settings filled in by the owner
 .env.*.local
+
+# Database dumps made by scripts/migrate-production.sh
+.backups/
