@@ -1,0 +1,15 @@
+# Never upload secrets or local files.
+.env*
+!.env.example
+.backups
+.remember
+**/.venv
+**/node_modules
+**/.next
+**/__pycache__
+apps/api/content
+apps/api/logs
+apps/api/src/tests
+apps/web/tests
+apps/web/.impeccable
+plan

@@ -2,7 +2,7 @@
 description = "STTI Hub Backend"
 name = "sttihub-api"
 version = "1.4.5"
-requires-python = ">=3.14.7,<3.14.8"
+requires-python = ">=3.14,<3.15"
 dependencies = [
     "boto3==1.44.6",
     "faker==40.54.0",
