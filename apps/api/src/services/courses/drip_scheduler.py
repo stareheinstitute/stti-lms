@@ -37,18 +37,24 @@ async def _claim_hour(now: datetime) -> bool:
         return True
 
 
+async def run_once(db_session, now: datetime) -> None:
+    """Send the chapter-unlock emails due at ``now``."""
+    from src.services.courses.drip_notify import run_drip_notifications
+
+    stats = await run_drip_notifications(db_session, now)
+    if stats.emails or stats.failed:
+        logger.info("Drip emails: sent=%s failed=%s", stats.emails, stats.failed)
+
+
 async def _tick() -> None:
     try:
         now = datetime.now(timezone.utc)
         if not await _claim_hour(now):
             return
         from src.core.events.database import _async_session_factory
-        from src.services.courses.drip_notify import run_drip_notifications
 
         async with _async_session_factory() as db_session:
-            stats = await run_drip_notifications(db_session, now)
-        if stats.emails or stats.failed:
-            logger.info("Drip emails: sent=%s failed=%s", stats.emails, stats.failed)
+            await run_once(db_session, now)
     except asyncio.CancelledError:
         raise
     except Exception as exc:

@@ -4,6 +4,7 @@ import os
 import importlib
 import time
 from config.config import get_sttihub_config
+from src.core.serverless import is_serverless
 from fastapi import FastAPI
 from sqlmodel import SQLModel, Session
 from sqlalchemy import event, exc as sa_exc
@@ -425,11 +426,21 @@ async def _bootstrap_schema():
             await conn.run_sync(SQLModel.metadata.create_all)
 
 
+async def _check_connection():
+    from sqlalchemy import text
+
+    async with engine.connect() as conn:
+        await conn.execute(text("SELECT 1"))
+
+
 async def connect_to_db(app: FastAPI):
+    # Functions start often and run side by side, so they only check that the
+    # database answers; the schema is migrated deliberately at deploy time.
+    bootstrap = _check_connection if is_serverless() else _bootstrap_schema
     attempts = max(1, _STARTUP_CONNECT_ATTEMPTS)
     for attempt in range(1, attempts + 1):
         try:
-            await _bootstrap_schema()
+            await bootstrap()
             break
         except Exception as e:
             from src.core.migrations import SchemaMigrationError

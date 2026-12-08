@@ -7,6 +7,7 @@ from src.core.events.autoinstall import auto_install
 from src.core.events.content import check_content_directory
 from src.core.events.database import close_database, connect_to_db
 from src.core.events.logs import create_logs_dir, init_logging
+from src.core.serverless import is_serverless
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +40,11 @@ def startup_app(app: FastAPI) -> Callable:
 
         # Connect to database (and bring its schema to this version)
         await connect_to_db(app)
+
+        # A function lives for a request: nothing else may start with it.
+        # Scheduled work arrives through the tick endpoint instead.
+        if is_serverless():
+            return
 
         # Create logs directory
         await create_logs_dir()

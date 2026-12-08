@@ -39,18 +39,24 @@ async def _claim(key: str, ttl: int) -> bool:
         return True
 
 
+async def run_once(db, now: datetime) -> None:
+    """Apply rules, nesting, scheduled starts and expiries as of ``now``."""
+    from src.services.usergroups.sync import sync_all
+
+    stats = await sync_all(db, now)
+    if stats.added or stats.removed or stats.expired or stats.scheduled_started:
+        logger.info("User group sync: %s", stats.as_dict())
+
+
 async def tick(now: Optional[datetime] = None) -> None:
     try:
         now = now or datetime.now(timezone.utc)
         if not await _claim(_slot(now), _LOCK_TTL_SECONDS):
             return
         from src.core.events.database import _async_session_factory
-        from src.services.usergroups.sync import sync_all
 
         async with _async_session_factory() as db:
-            stats = await sync_all(db, now)
-            if stats.added or stats.removed or stats.expired or stats.scheduled_started:
-                logger.info("User group sync: %s", stats.as_dict())
+            await run_once(db, now)
     except asyncio.CancelledError:  # pragma: no cover
         raise
     except Exception as exc:

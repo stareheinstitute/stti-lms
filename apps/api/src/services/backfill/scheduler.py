@@ -73,7 +73,8 @@ async def _claim(window: int, interval_seconds: int) -> bool:
         return False
 
 
-async def run_once() -> dict[str, dict]:
+async def run_once(db=None, now: Optional[datetime] = None) -> dict[str, dict]:
+    """Run every backfill. Each opens its own sessions, so ``db`` is unused."""
     results = await jobs.run_all()
     logger.info("Backfill run: %s", results)
     return results

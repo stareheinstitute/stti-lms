@@ -42,18 +42,24 @@ async def _claim(now: datetime) -> bool:
         return True
 
 
+async def run_once(db_session, now: datetime) -> None:
+    """Email people about messages that have stayed unread."""
+    from src.services.messaging.notify import run_unread_emails
+
+    stats = await run_unread_emails(db_session, now)
+    if stats.emails or stats.failed:
+        logger.info("Unread message emails: sent=%s failed=%s", stats.emails, stats.failed)
+
+
 async def _tick() -> None:
     try:
         now = datetime.now(timezone.utc)
         if not await _claim(now):
             return
         from src.core.events.database import _async_session_factory
-        from src.services.messaging.notify import run_unread_emails
 
         async with _async_session_factory() as db_session:
-            stats = await run_unread_emails(db_session, now)
-        if stats.emails or stats.failed:
-            logger.info("Unread message emails: sent=%s failed=%s", stats.emails, stats.failed)
+            await run_once(db_session, now)
     except asyncio.CancelledError:
         raise
     except Exception as exc:

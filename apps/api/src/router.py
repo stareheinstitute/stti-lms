@@ -13,6 +13,7 @@ from src.routers import dev, trail, users, auth, orgs, roles, search
 from src.routers import mfa as mfa_router_module
 from src.routers import monitoring
 from src.routers import email_delivery
+from src.routers import internal_jobs
 from src.routers import stream
 from src.routers import seo as seo_router_module
 from src.routers import landing as landing_router_module
@@ -160,6 +161,8 @@ v1_router.include_router(
     prefix="/integrations/zapier",
     tags=["integrations", "zapier"],
 )
+# The minute tick that runs scheduled work (protected by a shared secret).
+v1_router.include_router(internal_jobs.router, prefix="/internal", tags=["internal"])
 # Email delivery feedback from the provider (protected by a shared secret).
 # Bounces and complaints have to reach us or a dead address is mailed forever.
 v1_router.include_router(

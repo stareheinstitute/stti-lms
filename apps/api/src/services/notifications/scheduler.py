@@ -38,28 +38,33 @@ async def _claim(now: datetime) -> bool:
         return True
 
 
-async def tick(now: Optional[datetime] = None) -> None:
+async def run_once(db, now: datetime) -> None:
+    """Due reminders and digests as of ``now``, and the day's prune."""
     global _last_prune
+    from src.services.notifications.digest import run_digests
+    from src.services.notifications.events import run_assignment_due_reminders
+    from src.services.notifications.notifications import prune
+
+    written = await run_assignment_due_reminders(db, now)
+    if written:
+        logger.info("Assignment due reminders: %s", written)
+    digests = await run_digests(db, now)
+    if digests:
+        logger.info("Notification digests sent: %s", digests)
+    day = now.date().isoformat()
+    if _last_prune != day:
+        _last_prune = day
+        await prune(db, now)
+
+
+async def tick(now: Optional[datetime] = None) -> None:
     now = now or datetime.now(timezone.utc)
     if not await _claim(now):
         return
     from src.core.events.database import _async_session_factory
-    from src.services.notifications.events import run_assignment_due_reminders
-    from src.services.notifications.notifications import prune
 
     async with _async_session_factory() as db:
-        written = await run_assignment_due_reminders(db, now)
-        if written:
-            logger.info("Assignment due reminders: %s", written)
-        from src.services.notifications.digest import run_digests
-
-        digests = await run_digests(db, now)
-        if digests:
-            logger.info("Notification digests sent: %s", digests)
-        day = now.date().isoformat()
-        if _last_prune != day:
-            _last_prune = day
-            await prune(db, now)
+        await run_once(db, now)
 
 
 async def _loop() -> None:

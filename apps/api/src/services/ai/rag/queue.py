@@ -179,6 +179,28 @@ def _claim_due(client) -> Optional[tuple[str, bool]]:
     return None
 
 
+async def drain_due() -> int:
+    """Index every ref that is due, one at a time, then return how many. For
+    callers with no consumer loop; does nothing without Redis."""
+    client = get_redis_client()
+    if client is None:
+        return 0
+    done = 0
+    while claimed := await asyncio.to_thread(_claim_due, client):
+        key, transcribe = claimed
+        ref = ContentRef.parse(key)
+        if ref is None:
+            continue
+        try:
+            await _run(ref, transcribe=transcribe)
+        except asyncio.CancelledError:
+            # Out of time: put it back for the next caller.
+            _dispatch(ref, 0, transcribe)
+            raise
+        done += 1
+    return done
+
+
 async def _consumer_loop() -> None:
     client = get_redis_client()
     if client is None:

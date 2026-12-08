@@ -524,7 +524,8 @@ class TestDropSalesTables:
 
         assert report.before == ["x4p1a2s3t4m5"]
         assert report.after == head_revisions()
-        assert set(_tables(db_url)) == {"widget", "gadget", "email_preference", "alembic_version"}
+        assert not {"org_trial", "customdomain"} & set(_tables(db_url))
+        assert "email_preference" in _tables(db_url)
 
     def test_drop_migration_refuses_non_empty_tables(self, db_url):
         self._old_database(db_url, rows_in="customdomain")

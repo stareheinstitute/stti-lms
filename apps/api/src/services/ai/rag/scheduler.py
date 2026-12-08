@@ -206,11 +206,15 @@ async def _claim(now: datetime, interval_seconds: int) -> bool:
         return True
 
 
-async def run_once() -> SweepResult:
+async def run_once(db: Optional[AsyncSession] = None, now: Optional[datetime] = None) -> SweepResult:
+    """One sweep, on ``db`` or on a session of its own."""
     from src.core.events.database import _async_session_factory
 
     started = time.monotonic()
-    async with _async_session_factory() as db:
+    if db is None:
+        async with _async_session_factory() as own:
+            result = await sweep(own)
+    else:
         result = await sweep(db)
     elapsed = time.monotonic() - started
     if result.queued:

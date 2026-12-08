@@ -1,0 +1,103 @@
+"""The recurring jobs of the app: what each is called, how often it runs and
+what it does. The same work the in-process loops do on a long-running server.
+"""
+
+import os
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Awaitable, Callable
+
+from sqlmodel.ext.asyncio.session import AsyncSession
+
+
+@dataclass(frozen=True)
+class Schedule:
+    name: str
+    every_seconds: int
+    run: Callable[[AsyncSession, datetime], Awaitable[object]]
+
+
+async def _drip_emails(db: AsyncSession, now: datetime):
+    from src.services.courses.drip_scheduler import run_once
+
+    return await run_once(db, now)
+
+
+async def _usergroup_sync(db: AsyncSession, now: datetime):
+    from src.services.usergroups.scheduler import run_once
+
+    return await run_once(db, now)
+
+
+async def _unread_message_emails(db: AsyncSession, now: datetime):
+    from src.services.messaging.scheduler import run_once
+
+    return await run_once(db, now)
+
+
+async def _message_reminders(db: AsyncSession, now: datetime):
+    from src.services.messaging.reminders import deliver_due
+
+    return await deliver_due(db, now)
+
+
+async def _notifications(db: AsyncSession, now: datetime):
+    from src.services.notifications.scheduler import run_once
+
+    return await run_once(db, now)
+
+
+async def _search_index_queue(db: AsyncSession, now: datetime):
+    from src.services.ai.rag.queue import drain_due
+
+    return await drain_due()
+
+
+async def _search_index_backfill(db: AsyncSession, now: datetime):
+    from src.services.ai.rag.scheduler import run_once
+
+    return await run_once(db, now)
+
+
+async def _content_backfill(db: AsyncSession, now: datetime):
+    from src.services.backfill.scheduler import run_once
+
+    return await run_once(db, now)
+
+
+async def _landing_migration(db: AsyncSession, now: datetime):
+    from src.services.landing.migrate_legacy import run
+
+    return await run()
+
+
+async def _temp_cleanup(db: AsyncSession, now: datetime):
+    from src.services.courses.migration.migration_service import cleanup_old_temp_migrations
+
+    cleanup_old_temp_migrations()
+
+
+def active_schedules() -> list[Schedule]:
+    """The jobs to run on this installation. The environment variables that
+    switch a loop off, or change its interval, do the same here."""
+    from src.services.ai.rag.scheduler import interval_hours as rag_hours
+    from src.services.backfill.scheduler import interval_hours as backfill_hours
+
+    schedules = [
+        # (variable that switches it off, job)
+        ("STTIHUB_DRIP_EMAILS_DISABLED", Schedule("drip_emails", 3600, _drip_emails)),
+        ("STTIHUB_USERGROUP_SYNC_DISABLED", Schedule("usergroup_sync", 900, _usergroup_sync)),
+        ("STTIHUB_MESSAGING_EMAILS_DISABLED", Schedule("unread_message_emails", 300, _unread_message_emails)),
+        ("STTIHUB_MESSAGING_EMAILS_DISABLED", Schedule("message_reminders", 60, _message_reminders)),
+        ("STTIHUB_NOTIFICATIONS_SCHEDULER_DISABLED", Schedule("notifications", 900, _notifications)),
+        (None, Schedule("search_index_queue", 60, _search_index_queue)),
+        (None, Schedule("search_index_backfill", int(rag_hours() * 3600), _search_index_backfill)),
+        (None, Schedule("content_backfill", int(backfill_hours() * 3600), _content_backfill)),
+        ("STTIHUB_LANDING_MIGRATION_DISABLED", Schedule("landing_migration", 86400, _landing_migration)),
+        (None, Schedule("temp_cleanup", 600, _temp_cleanup)),
+    ]
+    return [
+        schedule
+        for off_switch, schedule in schedules
+        if schedule.every_seconds > 0 and not (off_switch and os.getenv(off_switch))
+    ]
