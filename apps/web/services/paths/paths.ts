@@ -203,7 +203,7 @@ export async function updatePathThumbnail(pathUuid: string, file: File, accessTo
   formData.append('thumbnail', file)
   const res = await fetch(
     `${getAPIUrl()}paths/${pathUuid}/thumbnail`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, accessToken)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, accessToken)
   )
   return errorHandling(res)
 }

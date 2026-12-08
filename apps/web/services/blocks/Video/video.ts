@@ -17,7 +17,7 @@ export async function uploadNewVideoFile(
 
   const result = await fetch(
     `${getAPIUrl()}blocks/video`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
   )
 
   const data = await result.json()

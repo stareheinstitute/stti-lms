@@ -198,7 +198,7 @@ export async function updateCommunityThumbnail(
 ) {
   const result: any = await fetch(
     `${getAPIUrl()}communities/${community_uuid}/thumbnail`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await getResponseMetadata(result)
   return res

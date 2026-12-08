@@ -87,7 +87,7 @@ export async function getMediaById(
 export async function createMedia(formData: FormData, access_token: any) {
   const result: any = await fetch(
     `${getAPIUrl()}media/`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
   )
   const res = await errorHandling(result)
   return res

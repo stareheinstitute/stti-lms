@@ -18,7 +18,7 @@ export async function uploadSqliteDb(
 
   const result = await fetch(
     `${getAPIUrl()}code/upload-sqlite`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
   )
 
   const data = await result.json()

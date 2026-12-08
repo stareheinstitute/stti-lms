@@ -12,6 +12,7 @@
 
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
+import { sendLargeFilesDirectly } from '@services/utils/ts/directUpload'
 
 export type HunkKind = 'replace' | 'insert' | 'delete' | 'image'
 export type HunkDecision = 'pending' | 'applied' | 'rejected' | 'reverted' | 'stale'
@@ -317,12 +318,15 @@ export async function* decideAIEditorPending(params: {
 }
 
 /** Upload a source file (checked and text-extracted like Atlas attachments). */
-export function uploadAIEditorFile(params: {
+export async function uploadAIEditorFile(params: {
   orgId: number
   file: File
   token: string
   onProgress?: (_fraction: number) => void
 }): Promise<AIEditorFile> {
+  const form = new FormData()
+  form.append('file', params.file, params.file.name)
+  const body = await sendLargeFilesDirectly(form, params.token)
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', `${BASE()}/files?org_id=${params.orgId}`)
@@ -343,9 +347,7 @@ export function uploadAIEditorFile(params: {
       reject(new AIEditorError(xhr.status, detail?.message || (typeof detail === 'string' ? detail : 'Upload failed'), detail?.code))
     }
     xhr.onerror = () => reject(new AIEditorError(0, 'Upload failed'))
-    const form = new FormData()
-    form.append('file', params.file, params.file.name)
-    xhr.send(form)
+    xhr.send(body)
   })
 }
 

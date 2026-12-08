@@ -2,6 +2,7 @@
 what it does. The same work the in-process loops do on a long-running server.
 """
 
+import asyncio
 import os
 from dataclasses import dataclass
 from datetime import datetime
@@ -87,6 +88,12 @@ async def _temp_cleanup(db: AsyncSession, now: datetime):
     cleanup_old_temp_migrations()
 
 
+async def _upload_cleanup(db: AsyncSession, now: datetime):
+    from src.services.utils.direct_upload import remove_orphan_uploads
+
+    return await asyncio.to_thread(remove_orphan_uploads, now)
+
+
 def active_schedules() -> list[Schedule]:
     """The jobs to run on this installation. The environment variables that
     switch a loop off, or change its interval, do the same here."""
@@ -105,6 +112,7 @@ def active_schedules() -> list[Schedule]:
         (None, Schedule("content_backfill", int(backfill_hours() * 3600), _content_backfill)),
         ("STTIHUB_LANDING_MIGRATION_DISABLED", Schedule("landing_migration", 86400, _landing_migration)),
         (None, Schedule("temp_cleanup", 600, _temp_cleanup)),
+        (None, Schedule("upload_cleanup", 86400, _upload_cleanup)),
     ]
     return [
         schedule

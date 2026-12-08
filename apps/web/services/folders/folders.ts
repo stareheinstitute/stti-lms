@@ -94,7 +94,7 @@ export async function updateFolderThumbnail(
   formData.append('thumbnail', file)
   const result: any = await fetch(
     `${getAPIUrl()}folders/${folder_uuid}/thumbnail`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await errorHandling(result)
   return res

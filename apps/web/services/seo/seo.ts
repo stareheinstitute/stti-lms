@@ -56,7 +56,7 @@ export async function suggestSlug(orgId: number, type: SeoResourceType, title: s
 export async function uploadSeoImage(type: SeoResourceType, uuid: string, file: File, token?: string): Promise<string> {
   const form = new FormData()
   form.append('image', file)
-  const res = await fetch(`${getAPIUrl()}seo/${type}/${encodeURIComponent(uuid)}/image`, RequestBodyFormWithAuthHeader('POST', form, null, token || ''))
+  const res = await fetch(`${getAPIUrl()}seo/${type}/${encodeURIComponent(uuid)}/image`, await RequestBodyFormWithAuthHeader('POST', form, null, token || ''))
   return (await errorHandling(res)).filename
 }
 

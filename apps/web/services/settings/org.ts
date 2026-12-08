@@ -33,7 +33,7 @@ export async function uploadOrganizationLogo(
   formData.append('logo_file', logo_file)
   const result: any = await fetch(
     `${getAPIUrl()}orgs/` + org_id + '/logo',
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await errorHandling(result)
   return res
@@ -48,7 +48,7 @@ export async function uploadOrganizationSquareLogo(
   formData.append('square_logo_file', square_logo_file)
   const result: any = await fetch(
     `${getAPIUrl()}orgs/` + org_id + '/square_logo',
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await errorHandling(result)
   return res
@@ -64,7 +64,7 @@ export async function uploadOrganizationThumbnail(
   formData.append('thumbnail_file', thumbnail_file)
   const result: any = await fetch(
     `${getAPIUrl()}orgs/` + org_id + '/thumbnail',
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await errorHandling(result)
   return res
@@ -76,7 +76,7 @@ export const uploadOrganizationPreview = async (orgId: string, file: File, acces
 
   const result: any = await fetch(
     `${getAPIUrl()}orgs/` + orgId + '/preview',
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await errorHandling(result)
   return res
@@ -384,7 +384,7 @@ export async function uploadOrganizationOgImage(
   formData.append('og_image_file', og_image_file)
   const result: any = await fetch(
     `${getAPIUrl()}orgs/${org_id}/og_image`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await errorHandling(result)
   return res
@@ -399,7 +399,7 @@ export async function uploadOrgAuthBackground(
   formData.append('background_file', background_file)
   const result: any = await fetch(
     `${getAPIUrl()}orgs/${org_id}/auth_background`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await errorHandling(result)
   return res
@@ -414,7 +414,7 @@ export async function uploadOrganizationFavicon(
   formData.append('favicon_file', favicon_file)
   const result: any = await fetch(
     `${getAPIUrl()}orgs/${org_id}/favicon`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await errorHandling(result)
   return res

@@ -4,6 +4,7 @@ import {
   RequestBodyFormWithAuthHeader,
   RequestBodyWithAuthHeader,
   getResponseMetadata,
+  uploadFormWithProgress,
 } from '@services/utils/ts/requests'
 
 export async function createActivity(
@@ -51,37 +52,12 @@ export function createVideoActivityWithProgress(
       })
     )
   }
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open('POST', `${getAPIUrl()}activities/video`)
-    xhr.withCredentials = true
-    xhr.setRequestHeader('Authorization', `Bearer ${access_token}`)
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) onProgress((e.loaded / e.total) * 100)
-    }
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          resolve(JSON.parse(xhr.responseText))
-        } catch {
-          resolve({})
-        }
-      } else if (xhr.status === 413) {
-        reject(new Error('The file is too large to upload.'))
-      } else {
-        let detail: string | undefined
-        try {
-          detail = JSON.parse(xhr.responseText)?.detail
-        } catch {
-          /* non-JSON error body */
-        }
-        reject(new Error(detail || `Upload failed (HTTP ${xhr.status})`))
-      }
-    }
-    xhr.onerror = () => reject(new Error('Network error during upload'))
-    xhr.onabort = () => reject(new Error('Upload cancelled'))
-    xhr.send(formData)
-  })
+  return uploadFormWithProgress(
+    `${getAPIUrl()}activities/video`,
+    formData,
+    access_token,
+    onProgress
+  )
 }
 
 export async function createFileActivity(
@@ -120,7 +96,7 @@ export async function createFileActivity(
 
   const result: any = await fetch(
     endpoint,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
   )
   if (!result.ok) {
     // A too-large body is rejected by the reverse proxy (nginx) with a 413
@@ -297,7 +273,7 @@ export async function updateHostedVideoActivity(
   if (videoFile) formData.append('video_file', videoFile)
   const result = await fetch(
     `${getAPIUrl()}activities/video/${activityUuid}`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   return getResponseMetadata(result)
 }
@@ -450,7 +426,7 @@ export async function updateDocumentActivity(
   if (pdfFile) formData.append('pdf_file', pdfFile)
   const result = await fetch(
     `${getAPIUrl()}activities/documentpdf/${activityUuid}`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   return getResponseMetadata(result)
 }

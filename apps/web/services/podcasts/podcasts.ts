@@ -162,7 +162,7 @@ export async function createPodcast(
 
   const result = await fetch(
     `${getAPIUrl()}podcasts/?org_id=${org_id}`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
   )
   const res = await getResponseMetadata(result)
   return res
@@ -188,7 +188,7 @@ export async function updatePodcastThumbnail(
 ) {
   const result: any = await fetch(
     `${getAPIUrl()}podcasts/${podcast_uuid}/thumbnail`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await getResponseMetadata(result)
   return res

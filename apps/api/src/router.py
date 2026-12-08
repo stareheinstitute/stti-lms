@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Depends
+from src.routers import uploads
+from src.services.utils.direct_upload import attach_direct_uploads
 from src.routers import admin as admin_router_module
 from src.routers import code_execution
 from src.routers import code_submissions
@@ -54,7 +56,8 @@ from src.security.api_token_utils import (
 )
 
 
-v1_router = APIRouter(prefix="/api/v1")
+# Any multipart endpoint below also accepts a direct-upload ticket in place of a file.
+v1_router = APIRouter(prefix="/api/v1", dependencies=[Depends(attach_direct_uploads)])
 
 # Helper dependency to reject API token access (still admits AnonymousUser;
 # use on routers that contain at least one deliberately-public endpoint).
@@ -71,6 +74,12 @@ async def get_non_api_token_user(user = Depends(get_current_user)):
 require_authenticated_user = get_authenticated_non_api_token_user
 
 # API Routes
+v1_router.include_router(
+    uploads.router,
+    prefix="/uploads",
+    tags=["uploads"],
+    dependencies=[Depends(require_authenticated_user)],
+)
 v1_router.include_router(
     users.router,
     prefix="/users",

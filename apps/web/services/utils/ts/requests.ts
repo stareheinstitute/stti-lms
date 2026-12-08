@@ -1,6 +1,7 @@
 import { getUriWithOrg, getAPIUrl } from '@services/config/config'
 import { dispatchAuthExpired } from '@/lib/auth/events'
 import { hasSessionMarker } from '@services/auth/sessionMarker'
+import { sendLargeFilesDirectly } from './directUpload'
 
 /**
  * Validates that a URL is a safe API URL by checking it starts with the configured API base URL.
@@ -80,12 +81,14 @@ export const RequestBodyForm = (method: string, data: any, next: any) => {
   return options
 }
 
-export const RequestBodyFormWithAuthHeader = (
+export const RequestBodyFormWithAuthHeader = async (
   method: string,
   data: any,
   next: any,
   access_token: string
 ) => {
+  const body =
+    data instanceof FormData ? await sendLargeFilesDirectly(data, access_token) : data
   let HeadersConfig = new Headers({
     Authorization: `Bearer ${access_token}`,
   })
@@ -94,7 +97,7 @@ export const RequestBodyFormWithAuthHeader = (
     headers: HeadersConfig,
     redirect: 'follow',
     credentials: 'include',
-    body: data,
+    body,
     // Next.js
     next: next,
   }
@@ -112,7 +115,7 @@ const UPLOAD_TIMEOUT_MS = 30 * 60 * 1000
  * message (or an HTTP-status message when the body isn't JSON, which is what
  * an nginx 413 or a gateway 502 returns).
  */
-export function uploadFormWithProgress<T = any>(
+export async function uploadFormWithProgress<T = any>(
   url: string,
   formData: FormData,
   access_token: string,
@@ -120,6 +123,7 @@ export function uploadFormWithProgress<T = any>(
   options: { signal?: AbortSignal; timeoutMs?: number } = {}
 ): Promise<T> {
   validateApiUrl(url)
+  const body = await sendLargeFilesDirectly(formData, access_token, onProgress, options.signal)
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', url)
@@ -134,8 +138,9 @@ export function uploadFormWithProgress<T = any>(
       options.signal.addEventListener('abort', () => xhr.abort(), { once: true })
     }
 
+    // When a file already went to storage, the progress was reported there.
     xhr.upload.onprogress = (e) => {
-      if (onProgress && e.lengthComputable) {
+      if (onProgress && body === formData && e.lengthComputable) {
         onProgress(Math.round((e.loaded / e.total) * 100))
       }
     }
@@ -178,7 +183,7 @@ export function uploadFormWithProgress<T = any>(
       reject(new Error('Upload timed out. Please try again on a faster connection.'))
     xhr.onabort = () => reject(new Error('Upload cancelled.'))
 
-    xhr.send(formData)
+    xhr.send(body)
   })
 }
 

@@ -153,7 +153,7 @@ export async function uploadLandingContent(
   
   const result = await fetch(
     `${getAPIUrl()}orgs/${org_uuid}/landing/content`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
   )
   const res = await getResponseMetadata(result)
   return res

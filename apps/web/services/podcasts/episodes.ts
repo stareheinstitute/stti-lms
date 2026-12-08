@@ -81,7 +81,7 @@ export async function createEpisode(
 
   const result = await fetch(
     url,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
   )
 
   const res = await getResponseMetadata(result)
@@ -120,7 +120,7 @@ export async function uploadEpisodeAudio(
 ) {
   const result: any = await fetch(
     `${getAPIUrl()}podcasts/episodes/${episode_uuid}/audio`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await getResponseMetadata(result)
   return res
@@ -133,7 +133,7 @@ export async function uploadEpisodeThumbnail(
 ) {
   const result: any = await fetch(
     `${getAPIUrl()}podcasts/episodes/${episode_uuid}/thumbnail`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await getResponseMetadata(result)
   return res

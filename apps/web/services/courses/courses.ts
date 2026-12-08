@@ -131,7 +131,7 @@ export async function getCourseById(course_id: string, next: any, access_token:a
 export async function updateCourseThumbnail(course_uuid: any, formData: FormData, access_token:any) {
   const result: any = await fetch(
     `${getAPIUrl()}courses/${course_uuid}/thumbnail`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await getResponseMetadata(result)
   return res
@@ -158,7 +158,7 @@ export async function createNewCourse(
 
   const result = await fetch(
     `${getAPIUrl()}courses/?org_id=${org_id}`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
   )
   const res = await getResponseMetadata(result)
   return res

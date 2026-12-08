@@ -43,7 +43,7 @@ export async function updateAssignmentSolutionFile(
   }
   const result: any = await fetch(
     `${getAPIUrl()}assignments/${assignmentUUID}/solution_file`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
   )
   const res = await getResponseMetadata(result)
   return res
@@ -220,7 +220,7 @@ export async function updateReferenceFile(
   }
   const result: any = await fetch(
     `${getAPIUrl()}assignments/${assignmentUUID}/tasks/${assignmentTaskUUID}/ref_file`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
   )
   const res = await getResponseMetadata(result)
   return res
@@ -240,7 +240,7 @@ export async function updateSubFile(
   }
   const result: any = await fetch(
     `${getAPIUrl()}assignments/${assignmentUUID}/tasks/${assignmentTaskUUID}/sub_file`,
-    RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('POST', formData, null, access_token)
   )
   const res = await getResponseMetadata(result)
   return res

@@ -59,7 +59,7 @@ export async function updateUserAvatar(
   formData.append('avatar_file', avatar_file)
   const result: any = await fetch(
     `${getAPIUrl()}users/update_avatar/${user_uuid}`,
-    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+    await RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
   )
   const res = await getResponseMetadata(result)
   return res
