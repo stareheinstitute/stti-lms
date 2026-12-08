@@ -126,6 +126,8 @@ async function streamLoop(signal: AbortSignal) {
     try {
       await openNotificationStream(orgId, usedToken, onLeaderEvent, signal)
     } catch (err: any) {
+      // 204: this server has no stream. Counts keep polling.
+      if (err?.status === 204) return
       // Retrying can't fix an auth failure: stop (as the messaging stream
       // does) instead of hammering the API. Counts keep polling.
       if (!signal.aborted && (err?.status === 401 || err?.status === 403)) {

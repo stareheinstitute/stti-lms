@@ -32,7 +32,7 @@ import {
   updateOrgFooterTextConfig,
 } from '@services/settings/org'
 import { AVAILABLE_LANGUAGES } from '@/lib/languages'
-import { getAPIUrl, getUriWithOrg } from '@services/config/config'
+import { getAPIUrl, getUriWithOrg, isServerless } from '@services/config/config'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { OPTIONAL_FEATURES, getOptionalFeatureState, type OptionalFeature } from '@services/features/optionalFeatures'
@@ -524,29 +524,31 @@ const OrgEditGeneral: React.FC = () => {
                   </ul>
                 </div>
               ))}
-              <div>
-                <h3 className="text-xs font-semibold text-neutral-500 mb-2">{t(`${G}.groups.editor`)}</h3>
-                <div className="flex items-center gap-3 rounded-xl ring-1 ring-inset ring-neutral-200/70 px-4 py-3" data-feature-toggle="live_editing">
-                  <span className={`w-8 h-8 shrink-0 rounded-lg flex items-center justify-center ${draft.liveEditing ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-400'}`}>
-                    <Broadcast size={16} weight="fill" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <label htmlFor="org-live-editing" className="text-sm font-medium text-neutral-900 cursor-pointer">
-                      {t('editor.live_editing.title')}
-                    </label>
-                    <p className="text-xs leading-relaxed text-neutral-500">{t('editor.live_editing.org_desc')}</p>
-                    <p className="text-xs text-neutral-400">{t('editor.live_editing.org_hint')}</p>
+              {!isServerless() && (
+                <div>
+                  <h3 className="text-xs font-semibold text-neutral-500 mb-2">{t(`${G}.groups.editor`)}</h3>
+                  <div className="flex items-center gap-3 rounded-xl ring-1 ring-inset ring-neutral-200/70 px-4 py-3" data-feature-toggle="live_editing">
+                    <span className={`w-8 h-8 shrink-0 rounded-lg flex items-center justify-center ${draft.liveEditing ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-400'}`}>
+                      <Broadcast size={16} weight="fill" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <label htmlFor="org-live-editing" className="text-sm font-medium text-neutral-900 cursor-pointer">
+                        {t('editor.live_editing.title')}
+                      </label>
+                      <p className="text-xs leading-relaxed text-neutral-500">{t('editor.live_editing.org_desc')}</p>
+                      <p className="text-xs text-neutral-400">{t('editor.live_editing.org_hint')}</p>
+                    </div>
+                    <Switch
+                      id="org-live-editing"
+                      data-testid="org-live-editing"
+                      checked={draft.liveEditing}
+                      onCheckedChange={(checked) => patch({ liveEditing: checked })}
+                      disabled={!canManageOrg || saving}
+                      aria-label={t('editor.live_editing.title')}
+                    />
                   </div>
-                  <Switch
-                    id="org-live-editing"
-                    data-testid="org-live-editing"
-                    checked={draft.liveEditing}
-                    onCheckedChange={(checked) => patch({ liveEditing: checked })}
-                    disabled={!canManageOrg || saving}
-                    aria-label={t('editor.live_editing.title')}
-                  />
                 </div>
-              </div>
+              )}
             </div>
           </SectionCard>
         </div>

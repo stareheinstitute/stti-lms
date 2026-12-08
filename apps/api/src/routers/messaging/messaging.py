@@ -1,6 +1,7 @@
+from src.core.serverless import is_serverless
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -35,6 +36,9 @@ async def api_stream(
     current_user: PublicUser = CurrentUser,
     db_session: AsyncSession = Depends(get_db_session),
 ):
+    if is_serverless():
+        # A held-open stream costs too much there; 204 tells the app to poll.
+        return Response(status_code=204)
     await service.require_messaging(org_id, current_user.id, db_session)
     me = await service.get_my_status(org_id, current_user, db_session, gated=True)
     hello = {

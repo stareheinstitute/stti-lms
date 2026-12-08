@@ -9,7 +9,7 @@ Fill this in after the Definition of Done is met. Every section is mandatory; wr
 | 01.01 Serverless mode and scheduled work | Done | 2026-12-08 | `STTIHUB_SERVERLESS`, `POST /api/v1/internal/tick` with `STTIHUB_CRON_SECRET`, tables `job` and `job_schedule`. Run once against the local database: 8 jobs ran; the two search-index jobs failed there (no Redis running, no `vector`). Not yet run on Vercel. |
 | 01.02 Database, Redis and file storage on free services | Done | 2026-12-08 | Steps 2 and 4 done early, with the owner's approval: `scripts/db/create-app-role.sql` applied to `stti-hub-test`; role `sttihub_app` lands in schema `sttihub` through the transaction pooler (role-level `search_path` is honoured); `vector` installed in schema `extensions`; old copy unchanged (`public` 21 tables / 7747 rows, `auth` 27 / 213, before and after) and unreadable to the app role. Connection string kept only in the untracked `.env.deploy.local`. `pg_cron` 1.6.4 and `pg_net` 0.20.4 are available, not installed. Upstash Redis answers a ping over TLS. R2 chosen; private bucket `sttihub-media` (Western Europe) created in the institute's Cloudflare account, where the owner added payment details; the owner created a key limited to that bucket. Checked 2026-12-03: upload, size read, ranged read, listing, signed link and delete work; a read without a key and listing all buckets are refused. The owner turned the Data API off (step 3); checked 2026-12-04 with the project's anon key: the old `profiles` table returns no rows (503, no schema cache) and the REST root answers 401. On 2026-12-08: `scripts/migrate-production.sh` migrated the empty `sttihub` schema to `j0b5t1c2k3q4` over the session port; the async driver works through the transaction pooler; the app's own code stored, read and deleted an object in R2 and pinged Upstash. |
 | 01.03 Direct uploads to storage | Built, not verified on a preview | 2026-12-08 | `POST /api/v1/uploads/tickets`; web files over 4 MB go straight to storage. Still to do: set the bucket CORS rule to the app origin (needs the preview address and the owner's yes), then a 50 MB upload there. |
-| 01.04 Turn off what cannot run there | Not started |  |  |
+| 01.04 Turn off what cannot run there | Built, not verified on a preview | 2026-12-08 | Off in serverless mode: live co-editing (autosave stays), video transcoding, captions, course import and migration, live message and notification streams (the app polls), code tasks unless a runner is set. The web app reads `NEXT_PUBLIC_STTIHUB_SERVERLESS` (and `NEXT_PUBLIC_STTIHUB_CODE_RUNNER`). Client address on Vercel comes from `x-vercel-forwarded-for`; confirm it on the preview. |
 | 01.05 Deploy, schedule and measure | Not started |  |  |
 
 ## What was built
@@ -38,7 +38,7 @@ _Path, purpose, anything non-obvious._
 
 - Usage probe numbers and monthly projection: ____
 - Client address header: ____
-- Messaging transport chosen: ____
+- Messaging transport chosen: polling every 30 s. A held stream alone sends 360 Redis commands per tab per hour; 40 people for 4 hours a day is about 1.7M a month, over the 200K estimate in the step.
 - pg_cron and pg_net availability: both offered on the current plan (checked 2026-12-03)
 ## Deviations from requirements
 
@@ -49,6 +49,8 @@ _Path, purpose, anything non-obvious._
 - 01.03: a direct upload is limited to 200 MB, because the function copies it to its 500 MB temporary disk. Longer videos must be linked (YouTube) rather than uploaded.
 - 01.03: the feedback form, course import and course migration still send files through the API.
 - 01.03: no web test file; the type check passed and the preview upload is the real check.
+- 01.04: without streams nobody shows as online and typing indicators do not appear.
+- 01.04: the 'changed since you opened it' warning and message stream reconnects already existed; no new tests for them or for the code-task notice.
 - 01.02: no smoke test yet (no preview), and no test named `anon_key_cannot_read_app_tables`; the Data API is off and the schema privilege test covers the role.
 - The migration script runs the app's own schema step, not `alembic upgrade head`: an empty schema is created from the models and stamped.
 - No row counts of the old copy were taken on 2026-12-08: the app role has no privileges on `public` or `auth`, so it cannot have changed them (tested). The counts of 2026-12-03 stand.
@@ -62,6 +64,7 @@ ____
 
 - `src/tests/services/test_tick.py`: overlapping and missed ticks, retries, time budget, secret, serverless startup, response waiting for background work.
 - `src/tests/services/test_direct_upload.py`: single use, owner only, size mismatch, size limit, ticket-to-file swap, orphan cleanup.
+- `src/tests/services/test_serverless_features.py`: client address on and off Vercel, features refused in serverless mode.
 
 ## How to run automated tests
 

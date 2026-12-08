@@ -1,4 +1,5 @@
 'use client'
+import { isServerless } from '@services/config/config'
 import React, { useEffect, useState } from 'react'
 import { CreditsIcon } from '@components/Objects/AI/CreditCost'
 import { useAICreditPrices } from '@components/Hooks/useAICredits'
@@ -248,7 +249,7 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
         </div>
       </div>
 
-      {!isYouTube && (
+      {!isYouTube && !isServerless() && (
         <div className="space-y-2">
           <CaptionsSettings value={captions} onChange={setCaptions} status={capStatus} />
           <div className="flex items-center justify-end gap-3">

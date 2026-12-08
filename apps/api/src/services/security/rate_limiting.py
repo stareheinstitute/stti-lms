@@ -63,6 +63,16 @@ def get_client_ip(request: Request) -> str:
     # STTIHUB_SECURITY__TRUST_PROXY_HEADERS=false to disable this.
     direct_ip = request.client.host if request.client else None
 
+    # Vercel sets this header itself, replacing anything the client sent. It
+    # means nothing anywhere else, so it is read only there.
+    if os.environ.get("VERCEL"):
+        hop = request.headers.get("x-vercel-forwarded-for", "").split(",")[0].strip()
+        try:
+            ipaddress.ip_address(hop)
+            return hop
+        except ValueError:
+            pass
+
     # Only trust proxy headers if request comes from a local reverse proxy
     if direct_ip and _trust_proxy_headers() and _is_trusted_proxy(direct_ip):
         forwarded = request.headers.get("X-Forwarded-For")

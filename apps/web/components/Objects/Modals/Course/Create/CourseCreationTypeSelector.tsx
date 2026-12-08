@@ -1,4 +1,5 @@
 'use client'
+import { isServerless } from '@services/config/config'
 import React from 'react'
 import { PencilLine, Lock, UploadSimple } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
@@ -69,20 +70,22 @@ function CourseCreationTypeSelector({ onSelectType }: CourseCreationTypeSelector
         </button>
 
         {/* Start from existing content option */}
-        <button
-          onClick={() => onSelectType('migrate')}
-          className="group flex flex-col items-center p-6 max-sm:p-4 rounded-xl border-2 border-gray-200 bg-white hover:border-black hover:shadow-lg transition-all duration-200"
-        >
-          <div className="w-14 h-14 rounded-full bg-emerald-50 flex items-center justify-center mb-4 max-sm:mb-2 max-sm:w-11 max-sm:h-11 shrink-0 group-hover:bg-emerald-100 transition-colors">
-            <UploadSimple size={28} className="text-emerald-600" />
-          </div>
-          <h3 className="font-semibold text-gray-900 mb-1">
-            {t('courses.create.from_existing')}
-          </h3>
-          <p className="text-sm text-gray-500 text-center">
-            {t('courses.create.from_existing_description')}
-          </p>
-        </button>
+        {!isServerless() && (
+          <button
+            onClick={() => onSelectType('migrate')}
+            className="group flex flex-col items-center p-6 max-sm:p-4 rounded-xl border-2 border-gray-200 bg-white hover:border-black hover:shadow-lg transition-all duration-200"
+          >
+            <div className="w-14 h-14 rounded-full bg-emerald-50 flex items-center justify-center mb-4 max-sm:mb-2 max-sm:w-11 max-sm:h-11 shrink-0 group-hover:bg-emerald-100 transition-colors">
+              <UploadSimple size={28} className="text-emerald-600" />
+            </div>
+            <h3 className="font-semibold text-gray-900 mb-1">
+              {t('courses.create.from_existing')}
+            </h3>
+            <p className="text-sm text-gray-500 text-center">
+              {t('courses.create.from_existing_description')}
+            </p>
+          </button>
+        )}
       </div>
     </div>
   )

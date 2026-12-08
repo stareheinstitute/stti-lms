@@ -1,3 +1,4 @@
+from src.core.serverless import require_long_running_server
 from typing import Literal, Optional
 import json
 import logging
@@ -389,6 +390,9 @@ async def configure_captions(
     additions; any well-formed BCP-47-ish code is accepted (the model can
     translate to it). Returns the stored `captions` metadata block.
     """
+    if config.enabled:
+        # Nothing would ever pick the job up there.
+        require_long_running_server()
     activity = (
         await db_session.execute(select(Activity).where(Activity.activity_uuid == activity_uuid))
     ).scalars().first()

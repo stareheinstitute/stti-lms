@@ -1,3 +1,4 @@
+import { canRunCode } from '@services/config/config'
 import { useAssignmentsTaskDispatch } from '@components/Contexts/Assignments/AssignmentsTaskContext';
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import { createAssignmentTask } from '@services/courses/assignments'
@@ -131,7 +132,7 @@ function NewTaskModal({ closeModal, assignment_uuid }: any) {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 py-1">
-      {TASK_TYPES.map((type) => {
+      {TASK_TYPES.filter((type) => type.value !== 'CODE' || canRunCode()).map((type) => {
         const IconComponent = type.Icon
         return (
           <button

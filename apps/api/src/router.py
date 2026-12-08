@@ -1,3 +1,4 @@
+from src.core.serverless import require_long_running_server
 from fastapi import APIRouter, Depends
 from src.routers import uploads
 from src.services.utils.direct_upload import attach_direct_uploads
@@ -199,7 +200,7 @@ v1_router.include_router(
     migration_router_module.router,
     prefix="/courses",
     tags=["migration"],
-    dependencies=[Depends(require_authenticated_user)]
+    dependencies=[Depends(require_authenticated_user), Depends(require_long_running_server)]
 )
 v1_router.include_router(search.router, prefix="/search", tags=["search"])
 v1_router.include_router(seo_router_module.router, prefix="/seo", tags=["seo"])

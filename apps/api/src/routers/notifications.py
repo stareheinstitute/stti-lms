@@ -1,6 +1,7 @@
+from src.core.serverless import is_serverless
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -143,6 +144,9 @@ async def api_stream(
     current_user: PublicUser = CurrentUser,
     db_session: AsyncSession = Depends(get_db_session),
 ):
+    if is_serverless():
+        # A held-open stream costs too much there; 204 tells the app to poll.
+        return Response(status_code=204)
     from src.security.session_context import held_org_id
 
     # A session held to one org streams only that org's events.

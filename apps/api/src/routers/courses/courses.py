@@ -8,6 +8,7 @@ from pydantic import BaseModel, field_validator
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.events.database import get_db_session
+from src.core.serverless import require_long_running_server
 from src.db.courses.course_updates import (
     CourseUpdateCreate,
     CourseUpdateRead,
@@ -191,6 +192,7 @@ async def api_export_courses_batch(
 
 @router.post(
     "/import/analyze",
+    dependencies=[Depends(require_long_running_server)],
     response_model=ImportAnalysisResponse,
     summary="Analyze a course import package",
     description=(
@@ -243,6 +245,7 @@ async def api_list_lms_import_sources() -> LmsImportSources:
 
 @router.post(
     "/import/lms/analyze",
+    dependencies=[Depends(require_long_running_server)],
     response_model=LmsImportStatus,
     summary="Upload a course exported from another LMS",
     description=(
@@ -294,6 +297,7 @@ async def api_start_lms_import(
 
 @router.get(
     "/import/lms/analyze/{temp_id}",
+    dependencies=[Depends(require_long_running_server)],
     response_model=LmsImportStatus,
     summary="Status of an LMS export conversion",
     responses={
@@ -313,6 +317,7 @@ async def api_get_lms_import_status(
 
 @router.post(
     "/import",
+    dependencies=[Depends(require_long_running_server)],
     response_model=ImportResult,
     summary="Import courses from an analyzed package",
     description=(

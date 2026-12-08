@@ -24,7 +24,7 @@ const LmsCourseImport = dynamic(() => import('@components/Objects/Modals/Course/
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import { BTN_GHOST } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { getUriWithOrg } from '@services/config/config'
+import { getUriWithOrg, isServerless } from '@services/config/config'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 
 type CreationStep = 'select' | 'scratch'
@@ -132,25 +132,27 @@ export default function CourseCreationModals({
 
   return (
     <>
-      <Modal
-        isDialogOpen={importOpen}
-        onOpenChange={(value) => {
-          setImportOpen(value)
-          if (!value) setImportStep('select')
-        }}
-        minHeight="no-min"
-        icon={importStep !== 'select' ? <DownloadSimple size={16} /> : undefined}
-        onBack={importStep !== 'select' ? () => setImportStep('select') : undefined}
-        dialogTitle={importTitles[importStep]}
-        dialogDescription={importDescriptions[importStep]}
-        dialogContent={importContent()}
-        dialogTrigger={
-          <button type="button" className={BTN_GHOST}>
-            <DownloadSimple size={16} />
-            {t('dashboard.courses.home.import')}
-          </button>
-        }
-      />
+      {!isServerless() && (
+        <Modal
+          isDialogOpen={importOpen}
+          onOpenChange={(value) => {
+            setImportOpen(value)
+            if (!value) setImportStep('select')
+          }}
+          minHeight="no-min"
+          icon={importStep !== 'select' ? <DownloadSimple size={16} /> : undefined}
+          onBack={importStep !== 'select' ? () => setImportStep('select') : undefined}
+          dialogTitle={importTitles[importStep]}
+          dialogDescription={importDescriptions[importStep]}
+          dialogContent={importContent()}
+          dialogTrigger={
+            <button type="button" className={BTN_GHOST}>
+              <DownloadSimple size={16} />
+              {t('dashboard.courses.home.import')}
+            </button>
+          }
+        />
+      )}
 
       <Modal
         isDialogOpen={open}

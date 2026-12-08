@@ -15,6 +15,7 @@ Everything is gated by `STTIHUB_HLS_ENABLED` (default off). Until a video is
 `ready`, callers keep using the optimized MP4 fallback.
 """
 
+from src.core.serverless import is_serverless
 import asyncio
 import contextlib
 import json
@@ -174,7 +175,7 @@ def _flag(name: str) -> bool:
 
 
 def hls_enabled() -> bool:
-    return _flag("STTIHUB_HLS_ENABLED")
+    return _flag("STTIHUB_HLS_ENABLED") and not is_serverless()
 
 
 def hls_concurrency() -> int:

@@ -29,6 +29,8 @@ import {
 } from '@services/messaging/messaging'
 import { openInDock } from '@components/Messaging/Dock/dockBus'
 
+const POLL_WITHOUT_STREAM_MS = 30_000
+
 export const messagingKeys = {
   all: (orgId: number) => ['messaging', orgId] as const,
   conversations: (orgId: number) => ['messaging', orgId, 'conversations'] as const,
@@ -427,6 +429,13 @@ export function MessagingProvider({ children, orgslug }: { children: React.React
     const controller = new AbortController()
     let attempt = 0
     let stopped = false
+    let poll: ReturnType<typeof setInterval> | undefined
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return
+      qc.invalidateQueries({ queryKey: messagingKeys.all(orgId!) })
+      qc.invalidateQueries({ queryKey: ['messaging', 'messages'] })
+      qc.invalidateQueries({ queryKey: ['messaging', 'conversation'] })
+    }
     const run = async () => {
       while (!stopped) {
         try {
@@ -436,6 +445,11 @@ export function MessagingProvider({ children, orgslug }: { children: React.React
           }, controller.signal)
         } catch (err: any) {
           if (stopped || err?.name === 'AbortError') return
+          // 204: this server has no stream, so look for news now and then.
+          if (err?.status === 204) {
+            poll = setInterval(refresh, POLL_WITHOUT_STREAM_MS)
+            return
+          }
           if (err?.status === 401 || err?.status === 403) {
             setConnected(false)
             return
@@ -450,10 +464,11 @@ export function MessagingProvider({ children, orgslug }: { children: React.React
     run()
     return () => {
       stopped = true
+      clearInterval(poll)
       controller.abort()
       setConnected(false)
     }
-  }, [live, orgId, token, handle])
+  }, [live, orgId, token, handle, qc])
 
   // Expire typing indicators whose sender went quiet.
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { isServerless } from '@services/config/config'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CaretDown, Link as LinkIcon, UploadSimple } from '@/lib/icons'
@@ -192,7 +193,7 @@ function VideoModal({
         )}
       </div>
 
-      {source === 'file' && <CaptionsSettings value={captions} onChange={setCaptions} />}
+      {source === 'file' && !isServerless() && <CaptionsSettings value={captions} onChange={setCaptions} />}
 
       <ModalFormActions submitting={isSubmitting} canSubmit={canSubmit} label={t('activities.modal.create_activity')} />
     </form>

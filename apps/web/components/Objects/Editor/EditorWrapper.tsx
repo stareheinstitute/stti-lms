@@ -14,7 +14,7 @@ import { useActivityCollab } from './Collab/useActivityCollab'
 import CollabNotice from './Collab/CollabNotice'
 import { useCollabSnapshot } from './Collab/CollabContext'
 import { type LiveEditingMode, activityLiveEditingMode, orgLiveEditing, resolveLiveEditing } from './Collab/liveEditing'
-import { getAPIUrl } from '@services/config/config'
+import { getAPIUrl, isServerless } from '@services/config/config'
 import { getActivityTranslation, updateActivityTranslation } from '@services/courses/translations'
 import { useEditorLocale } from './Translation/EditorLocaleContext'
 import { withLocaleQuery } from './Translation/translationEditorModel'
@@ -102,7 +102,7 @@ function EditorWrapper(props: EditorWrapperProps): JSX.Element {
   const collab = useActivityCollab({
     activityUuid: props.activity.activity_uuid,
     locale,
-    enabled: props.activity.activity_sub_type === 'SUBTYPE_DYNAMIC_PAGE' && liveEditing,
+    enabled: props.activity.activity_sub_type === 'SUBTYPE_DYNAMIC_PAGE' && liveEditing && !isServerless(),
     getToken: getAccessToken,
   })
   // Live editing gave up (refused by the room, or unreachable after every
@@ -397,7 +397,7 @@ function EditorWrapper(props: EditorWrapperProps): JSX.Element {
             key={liveSession ? 'live' : manualSave ? 'manual' : 'autosave'}
             collab={liveSession}
             saveMode={manualSave ? 'manual' : 'auto'}
-            liveEditing={{ mode: liveMode, orgDefault, onChange: setActivityLiveMode }}
+            liveEditing={isServerless() ? undefined : { mode: liveMode, orgDefault, onChange: setActivityLiveMode }}
             readOnly={forbidden || (!manualSave && !liveSession && joining && !graceOver)}
             connecting={!forbidden && !manualSave && !liveSession && joining}
             onLegacyHandle={onLegacyHandle}

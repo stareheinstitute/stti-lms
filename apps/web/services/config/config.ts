@@ -267,6 +267,16 @@ export type DeploymentMode = 'saas' | 'oss' | 'ee'
  */
 export const getDeploymentMode = (): DeploymentMode => 'oss'
 
+/**
+ * True where the API runs as short-lived functions (Vercel): features that need
+ * a long-running server are not offered there.
+ */
+export const isServerless = () => getConfig('NEXT_PUBLIC_STTIHUB_SERVERLESS') === 'true'
+
+/** Serverless installations run code only if a code runner was set up. */
+export const canRunCode = () =>
+  !isServerless() || getConfig('NEXT_PUBLIC_STTIHUB_CODE_RUNNER') === 'true'
+
 // Collaboration server WebSocket URL
 export const getCollabUrl = () => getConfig('NEXT_PUBLIC_COLLAB_URL', 'ws://localhost:4000')
 
