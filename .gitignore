@@ -83,3 +83,6 @@ dist/
 
 # Database dumps made by scripts/migrate-production.sh
 .backups/
+
+.vercel
+.env*
