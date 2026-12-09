@@ -226,8 +226,9 @@ const nextConfig = {
   },
 }
 
-// Generate runtime config for development
-if (process.env.NODE_ENV === 'development') {
+// Generate runtime config: in development, and on Vercel, which has no start
+// step to write it (the container image writes it at start instead).
+if (process.env.NODE_ENV === 'development' || process.env.VERCEL) {
   const runtimeConfig = {}
 
   Object.keys(process.env).forEach((key) => {
