@@ -647,6 +647,7 @@ async def api_get_course_by_orgslug(
     include_unpublished: bool = False,
     lang: Optional[str] = Query(None, max_length=200, description="Preferred languages, most preferred first (e.g. fr,en). Serves published translations."),
     language: Optional[str] = Query(None, max_length=20, description="Only courses available in this language (default or published translation)."),
+    category: Optional[List[int]] = Query(None, max_length=50, description="Only courses in any of these categories."),
     db_session: AsyncSession = Depends(get_db_session),
     current_user: PublicUser = Depends(get_current_user),
 ) -> List[CourseRead]:
@@ -654,7 +655,8 @@ async def api_get_course_by_orgslug(
     Get courses by page and limit
     """
     courses = await get_courses_orgslug(
-        request, current_user, org_slug, db_session, page, limit, include_unpublished, language=language
+        request, current_user, org_slug, db_session, page, limit, include_unpublished,
+        language=language, category_ids=category,
     )
     return await localize_course_list(db_session, courses, lang)
 

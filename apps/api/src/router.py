@@ -1,6 +1,6 @@
 from src.core.serverless import require_long_running_server
 from fastapi import APIRouter, Depends
-from src.routers import uploads
+from src.routers import categories, uploads
 from src.services.utils.direct_upload import attach_direct_uploads
 from src.routers import admin as admin_router_module
 from src.routers import code_execution
@@ -196,6 +196,12 @@ v1_router.include_router(
     tags=["admin"],
 )
 v1_router.include_router(courses.router, prefix="/courses", tags=["courses"])
+v1_router.include_router(
+    categories.router,
+    prefix="/categories",
+    tags=["categories"],
+    dependencies=[Depends(get_non_api_token_user)],
+)
 v1_router.include_router(
     migration_router_module.router,
     prefix="/courses",
