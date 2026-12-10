@@ -4416,6 +4416,17 @@
       "reopen": "Open",
       "quiz": "Quick quiz",
       "question_count": "Questions: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Lesson",
+      "code": "Code",
+      "output": "Output",
+      "expand": "Widen this panel",
+      "shrink": "Show all panels",
+      "done": "Done",
+      "reload": "Reload preview",
+      "preview": "Preview",
+      "exercise": "Coding exercise"
     }
   },
   "embed": {

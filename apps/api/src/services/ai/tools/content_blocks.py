@@ -395,7 +395,7 @@ CATALOG: dict[str, dict[str, Any]] = {
     "blockCode": {
         "use": "Runnable coding exercise (learners write and run code).",
         "add": "Markdown: ```exercise fence, or insert {node}.",
-        "attrs": {"languageId": "Judge0 id: 71 Python 3, 63 JavaScript, 62 Java, 54 C++, 50 C, 60 Go, 73 Rust", "languageName": "matches languageId", "starterCode": "code shown first", "description": "the task", "testCases": "[] or [{id, label, stdin, expectedStdout}]", "hints": "list of strings", "solutionCode": "optional", "difficulty": "easy | medium | hard"},
+        "attrs": {"languageId": "Judge0 id: 71 Python 3, 63 JavaScript, 62 Java, 54 C++, 50 C, 60 Go, 73 Rust, 1000 HTML web page (live preview, no tests; additionalFiles such as styles.css apply when the page links them)", "languageName": "matches languageId", "starterCode": "code shown first", "description": "the task", "testCases": "[] or [{id, label, stdin, expectedStdout}]", "hints": "list of strings", "solutionCode": "optional", "difficulty": "easy | medium | hard"},
         "example": {"type": "blockCode", "attrs": {"languageId": 71, "languageName": "Python 3", "starterCode": "print('hello')\n", "description": "Print hello.", "difficulty": "easy", "testCases": []}},
         "notes": "Use insert {node} only for a SQLite database (sqliteDbPath), which the fence lacks.",
     },
@@ -576,6 +576,8 @@ FENCES = {
 FENCE_RULES = {
     "exercise": (
         "Settings first (language: one of " + ", ".join(a[0] for _i, _n, a in LANGUAGES)
+        + ". html is a web page learners see rendered as they run it: it takes no --- test sections, and "
+        "a --- file styles.css or --- file app.js applies when the page links to it"
         + "; difficulty: easy|medium|hard; attempts: tries before the solution shows; timed: 10m; "
         "time limit: 5s per run; time complexity: / space complexity: expected), then the task, then "
         "--- starter, --- solution, --- test <label> (input: and output: lines, each followed by its "

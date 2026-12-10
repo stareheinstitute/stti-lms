@@ -4418,6 +4418,17 @@
       "reopen": "Openen",
       "quiz": "Korte quiz",
       "question_count": "Vragen: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Les",
+      "code": "Code",
+      "output": "Uitvoer",
+      "expand": "Dit paneel verbreden",
+      "shrink": "Alle panelen tonen",
+      "done": "Klaar",
+      "reload": "Voorbeeld herladen",
+      "preview": "Voorbeeld",
+      "exercise": "Programmeeroefening"
     }
   },
   "embed": {

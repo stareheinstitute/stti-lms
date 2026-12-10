@@ -5,7 +5,17 @@ export interface PlaygroundLanguage {
   defaultCode: string
 }
 
+/** Not a Judge0 id: web pages run in the learner's own browser (workspace/webDocument.ts). */
+export const WEB_LANGUAGE_ID = 1000
+
 export const PLAYGROUND_LANGUAGES: PlaygroundLanguage[] = [
+  {
+    id: WEB_LANGUAGE_ID,
+    name: 'HTML (web page)',
+    codemirrorLang: 'xml',
+    defaultCode:
+      '<!DOCTYPE html>\n<html>\n  <head>\n    <title>My page</title>\n  </head>\n  <body>\n    <h1>Hello!</h1>\n  </body>\n</html>\n',
+  },
   {
     id: 71,
     name: 'Python 3',
@@ -200,4 +210,22 @@ export const PLAYGROUND_LANGUAGES: PlaygroundLanguage[] = [
 
 export function getLanguageById(id: number): PlaygroundLanguage | undefined {
   return PLAYGROUND_LANGUAGES.find((l) => l.id === id)
+}
+
+const MAIN_FILE_NAMES: Record<number, string> = {
+  [WEB_LANGUAGE_ID]: 'index.html',
+  71: 'main.py',
+  63: 'main.js',
+  74: 'main.ts',
+  62: 'Main.java',
+  54: 'main.cpp',
+  50: 'main.c',
+  60: 'main.go',
+  73: 'main.rs',
+  82: 'query.sql',
+}
+
+/** The tab name over the learner's own code. */
+export function mainFileName(languageId: number): string {
+  return MAIN_FILE_NAMES[languageId] ?? 'main'
 }

@@ -4418,6 +4418,17 @@
       "reopen": "Aç",
       "quiz": "Kısa sınav",
       "question_count": "Soru sayısı: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Ders",
+      "code": "Kod",
+      "output": "Çıktı",
+      "expand": "Bu paneli genişlet",
+      "shrink": "Tüm panelleri göster",
+      "done": "Bitti",
+      "reload": "Önizlemeyi yenile",
+      "preview": "Önizleme",
+      "exercise": "Kodlama alıştırması"
     }
   },
   "embed": {

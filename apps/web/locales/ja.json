@@ -4400,6 +4400,17 @@
       "reopen": "開く",
       "quiz": "ミニクイズ",
       "question_count": "問題数: {{count}}"
+    },
+    "workspace": {
+      "lesson": "レッスン",
+      "code": "コード",
+      "output": "出力",
+      "expand": "このパネルを広げる",
+      "shrink": "すべてのパネルを表示",
+      "done": "完了",
+      "reload": "プレビューを再読み込み",
+      "preview": "プレビュー",
+      "exercise": "コーディング演習"
     }
   },
   "embed": {

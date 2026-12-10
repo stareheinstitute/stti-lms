@@ -4398,6 +4398,17 @@
       "reopen": "Buka",
       "quiz": "Kuis singkat",
       "question_count": "Pertanyaan: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Pelajaran",
+      "code": "Kode",
+      "output": "Hasil",
+      "expand": "Lebarkan panel ini",
+      "shrink": "Tampilkan semua panel",
+      "done": "Selesai",
+      "reload": "Muat ulang pratinjau",
+      "preview": "Pratinjau",
+      "exercise": "Latihan koding"
     }
   },
   "embed": {

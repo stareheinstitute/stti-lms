@@ -4480,6 +4480,17 @@
       "reopen": "Ouvrir",
       "quiz": "Quiz rapide",
       "question_count": "Questions : {{count}}"
+    },
+    "workspace": {
+      "lesson": "Leçon",
+      "code": "Code",
+      "output": "Résultat",
+      "expand": "Élargir ce panneau",
+      "shrink": "Afficher tous les panneaux",
+      "done": "Terminé",
+      "reload": "Recharger l’aperçu",
+      "preview": "Aperçu",
+      "exercise": "Exercice de code"
     }
   },
   "embed": {

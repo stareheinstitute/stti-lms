@@ -65,8 +65,8 @@ function Label({ children, className }: { children: React.ReactNode; className?:
 // ─── Markdown (learner instructions) ─────────────────────────────────────────
 
 const md = {
-  h1: ({ children }: any) => <div className="mb-2 mt-3 text-[15px] font-semibold text-neutral-900 first:mt-0">{children}</div>,
-  h2: ({ children }: any) => <div className="mb-1.5 mt-3 text-[14px] font-semibold text-neutral-900 first:mt-0">{children}</div>,
+  h1: ({ children }: any) => <div data-md-heading="" className="mb-2 mt-3 text-[15px] font-semibold text-neutral-900 first:mt-0">{children}</div>,
+  h2: ({ children }: any) => <div data-md-heading="" className="mb-1.5 mt-3 text-[14px] font-semibold text-neutral-900 first:mt-0">{children}</div>,
   h3: ({ children }: any) => <div className="mb-1 mt-2 text-[13px] font-semibold text-neutral-900 first:mt-0">{children}</div>,
   p: ({ children }: any) => <p className="mb-2 text-[13px] leading-relaxed text-neutral-600 last:mb-0">{children}</p>,
   strong: ({ children }: any) => <strong className="font-semibold text-neutral-800">{children}</strong>,

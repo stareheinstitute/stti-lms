@@ -470,7 +470,7 @@ class TestB(_B):
 
 class ExerciseB(_B):
     type: Literal["exercise"]
-    language: str = Field("python", max_length=40, description="python, js, ts, java, cpp, c, rust, go, sql, ...")
+    language: str = Field("python", max_length=40, description="python, js, ts, java, cpp, c, rust, go, sql, ...; html for a web page with a live preview (no tests).")
     task: str = Field(..., min_length=1, max_length=20_000, description="What to do (Markdown).")
     starter: str = Field("", max_length=50_000)
     solution: str = Field("", max_length=50_000)
@@ -929,6 +929,8 @@ class _Builder:
             return [{"type": node_type, "attrs": {"blockId": str(uuid.uuid4()), **build(b)}}]
         if t == "exercise":
             lid, lname = fences.language(b.language)
+            if lid == fences.WEB_LANGUAGE_ID and b.tests:
+                raise BlockError(fences.WEB_HAS_NO_TESTS)
             attrs: dict[str, Any] = {
                 "languageId": lid, "languageName": lname, "description": b.task,
                 "starterCode": b.starter, "solutionCode": b.solution, "hints": list(b.hints),

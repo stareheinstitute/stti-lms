@@ -4560,6 +4560,17 @@
       "reopen": "Otvoriť",
       "quiz": "Rýchly kvíz",
       "question_count": "Otázky: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Lekcia",
+      "code": "Kód",
+      "output": "Výstup",
+      "expand": "Rozšíriť tento panel",
+      "shrink": "Zobraziť všetky panely",
+      "done": "Hotovo",
+      "reload": "Obnoviť náhľad",
+      "preview": "Náhľad",
+      "exercise": "Programátorské cvičenie"
     }
   },
   "embed": {

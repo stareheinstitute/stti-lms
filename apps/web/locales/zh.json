@@ -4400,6 +4400,17 @@
       "reopen": "打开",
       "quiz": "小测验",
       "question_count": "题目数：{{count}}"
+    },
+    "workspace": {
+      "lesson": "课程",
+      "code": "代码",
+      "output": "输出",
+      "expand": "加宽此面板",
+      "shrink": "显示所有面板",
+      "done": "完成",
+      "reload": "重新加载预览",
+      "preview": "预览",
+      "exercise": "编程练习"
     }
   },
   "embed": {

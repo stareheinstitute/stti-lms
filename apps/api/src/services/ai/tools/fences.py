@@ -131,8 +131,14 @@ WIDGET_HEIGHT = 400
 SCENARIO_TITLE = "Interactive Scenario"
 WIDGET_TITLE = "Interactive Element"
 
-# Judge0 languages the code exercise runs: (id, name shown, fence names).
+# Not a Judge0 id: a web page is previewed in the learner's browser, so such an
+# exercise has no tests (apps/web CodePlayground/languages.ts).
+WEB_LANGUAGE_ID = 1000
+WEB_HAS_NO_TESTS = "an html exercise has no tests: the learner checks the page in the live preview"
+
+# Languages of the code exercise, Judge0's but for the web page: (id, name shown, fence names).
 LANGUAGES: tuple[tuple[int, str, tuple[str, ...]], ...] = (
+    (WEB_LANGUAGE_ID, "HTML (web page)", ("html", "web")),
     (71, "Python 3", ("python", "python3", "py")),
     (63, "JavaScript (Node)", ("javascript", "js", "node")),
     (74, "TypeScript", ("typescript", "ts")),
@@ -725,6 +731,8 @@ def _exercise(body: str) -> dict:
         attrs["additionalFiles"] = files
     if len(attrs["testCases"]) > MAX_TESTS:
         raise FenceError(f"an exercise holds at most {MAX_TESTS} tests")
+    if lid == WEB_LANGUAGE_ID and attrs["testCases"]:
+        raise FenceError(WEB_HAS_NO_TESTS)
     if len(attrs["hints"]) > MAX_HINTS:
         raise FenceError(f"an exercise holds at most {MAX_HINTS} hints")
     return {"type": "blockCode", "attrs": attrs}

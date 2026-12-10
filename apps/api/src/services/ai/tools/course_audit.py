@@ -33,6 +33,7 @@ from src.services.ai.tools import doc_ops as d
 from src.services.ai.tools import refs
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec
 from src.services.ai.tools.chapters import activity_ref, course_ref, current_order
+from src.services.ai.tools.fences import WEB_LANGUAGE_ID
 from src.services.ai.tools.link_check import check_links as check_links_of
 from src.services.ai.tools.results import clip
 from src.services.courses.thumbnails import thumbnail_status
@@ -168,7 +169,7 @@ def _check_page(doc: dict, where: dict, issues: _Issues, stats: Counter, links: 
                     issues.add("medium", "quiz_few_options", f"Quiz question {n} has fewer than two options.", where, path=spot)
                 elif not any(x.get("correct") for x in answers):
                     issues.add("high", "quiz_no_correct", f"Quiz question {n} has no right answer marked.", where, path=spot)
-        elif t == "blockCode" and not a.get("testCases"):
+        elif t == "blockCode" and not a.get("testCases") and a.get("languageId") != WEB_LANGUAGE_ID:
             issues.add("low", "exercise_no_tests", "Coding exercise has no tests, so answers are not checked.", where, path=spot)
         elif t in d.MEDIA_TYPES:
             obj = a.get("blockObject") if isinstance(a.get("blockObject"), dict) else {}

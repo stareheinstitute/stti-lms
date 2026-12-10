@@ -4418,6 +4418,17 @@
       "reopen": "Öffnen",
       "quiz": "Kurzes Quiz",
       "question_count": "Fragen: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Lektion",
+      "code": "Code",
+      "output": "Ausgabe",
+      "expand": "Diesen Bereich verbreitern",
+      "shrink": "Alle Bereiche anzeigen",
+      "done": "Fertig",
+      "reload": "Vorschau neu laden",
+      "preview": "Vorschau",
+      "exercise": "Programmierübung"
     }
   },
   "embed": {

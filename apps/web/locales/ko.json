@@ -4398,6 +4398,17 @@
       "reopen": "열기",
       "quiz": "간단 퀴즈",
       "question_count": "문항 수: {{count}}"
+    },
+    "workspace": {
+      "lesson": "강의",
+      "code": "코드",
+      "output": "출력",
+      "expand": "이 패널 넓히기",
+      "shrink": "모든 패널 보기",
+      "done": "완료",
+      "reload": "미리보기 새로고침",
+      "preview": "미리보기",
+      "exercise": "코딩 실습"
     }
   },
   "embed": {

@@ -818,7 +818,16 @@ function ActivityClient(props: ActivityClientProps) {
                           <div className={`relative isolate mx-auto w-full min-w-0 flex-1 ${stageClass(activity.activity_type)}`} style={{ zIndex: 'var(--z-base)' }}>
                             {/* lang/dir of the language the content is in (dir only for RTL). */}
                             <div className="contents" {...activityContentAttrs}>
-                              <PracticePopupProvider>{activityContent}</PracticePopupProvider>
+                              <PracticePopupProvider
+                                steps={currentIndex >= 0 ? {
+                                  position: currentIndex + 1,
+                                  total: allActivities.length,
+                                  back: prevActivity ? () => navigateToActivity(prevActivity) : undefined,
+                                  next: nextActivity || isLastActivity ? () => navigateToActivity(nextActivity) : undefined,
+                                } : undefined}
+                              >
+                                {activityContent}
+                              </PracticePopupProvider>
                             </div>
                           </div>
                           <Suspense fallback={null}>

@@ -19,11 +19,29 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { X } from '@/lib/icons'
 
-const PracticePopupContext = React.createContext(false)
-
-export function PracticePopupProvider({ children }: { children: React.ReactNode }) {
-  return <PracticePopupContext.Provider value>{children}</PracticePopupContext.Provider>
+/** Where the learner is in the course, for pop-ups that fill the screen. */
+export interface LessonSteps {
+  /** 1-based position of this lesson among `total`. */
+  position: number
+  total: number
+  /** Absent on the first lesson. */
+  back?: () => void
+  /** Absent when there is nothing after this lesson. */
+  next?: () => void
 }
+
+const PracticePopupContext = React.createContext<{ steps?: LessonSteps } | null>(null)
+const PracticeCloseContext = React.createContext<() => void>(() => {})
+
+export function PracticePopupProvider({ steps, children }: { steps?: LessonSteps; children: React.ReactNode }) {
+  return <PracticePopupContext.Provider value={{ steps }}>{children}</PracticePopupContext.Provider>
+}
+
+/** True on the lesson page, where interactives open as pop-ups. */
+export const useInLessonPopups = () => React.useContext(PracticePopupContext) !== null
+export const useLessonSteps = () => React.useContext(PracticePopupContext)?.steps
+/** Closes the pop-up around the caller. */
+export const usePracticeClose = () => React.useContext(PracticeCloseContext)
 
 /** Where to portal a floating element so it shows above an open pop-up. */
 export function overlayRoot(): HTMLElement {
@@ -35,15 +53,17 @@ interface PracticePopupProps {
   /** One line under the title on the lesson page. */
   detail?: string
   icon: React.ReactNode
+  /** Fill the screen and let the children draw their own header and close button. */
+  workspace?: boolean
   children: React.ReactNode
 }
 
 export function PracticePopup(props: PracticePopupProps) {
-  if (!React.useContext(PracticePopupContext)) return <>{props.children}</>
+  if (!useInLessonPopups()) return <>{props.children}</>
   return <PracticeLauncher {...props} />
 }
 
-function PracticeLauncher({ title, detail, icon, children }: PracticePopupProps) {
+function PracticeLauncher({ title, detail, icon, workspace, children }: PracticePopupProps) {
   const { t } = useTranslation()
   const dialog = React.useRef<HTMLDialogElement>(null)
   const [started, setStarted] = React.useState(false)
@@ -85,12 +105,14 @@ function PracticeLauncher({ title, detail, icon, children }: PracticePopupProps)
         role="dialog"
         aria-label={name}
         tabIndex={-1}
-        className="lh-practice-dialog bg-white text-neutral-900 outline-none"
+        className={`lh-practice-dialog bg-white text-neutral-900 outline-none ${workspace ? 'lh-workspace' : ''}`}
         // The editor around us claims Escape before the dialog can.
         onKeyDown={(e) => {
           if (e.key !== 'Escape') return
           e.preventDefault()
           e.stopPropagation()
+          // In a code editor Escape dismisses suggestions, not the whole window.
+          if ((e.target as Element).closest?.('.cm-editor')) return
           close()
         }}
         // A click on the dimmed backdrop lands on the dialog element itself.
@@ -98,18 +120,24 @@ function PracticeLauncher({ title, detail, icon, children }: PracticePopupProps)
           if (e.target === e.currentTarget) close()
         }}
       >
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-100 py-2 pe-2 ps-5">
-          <span className="truncate text-[13px] font-semibold text-neutral-500">{t('activities.reader.practice', 'Practice')}</span>
-          <button
-            type="button"
-            onClick={close}
-            aria-label={t('common.close', 'Close')}
-            className="lh-press grid size-11 shrink-0 place-items-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--stti-cobalt)]"
-          >
-            <X size={18} weight="bold" />
-          </button>
-        </div>
-        <div className="lh-practice-body">{children}</div>
+        {workspace ? (
+          <PracticeCloseContext.Provider value={close}>{children}</PracticeCloseContext.Provider>
+        ) : (
+          <>
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-100 py-2 pe-2 ps-5">
+              <span className="truncate text-[13px] font-semibold text-neutral-500">{t('activities.reader.practice', 'Practice')}</span>
+              <button
+                type="button"
+                onClick={close}
+                aria-label={t('common.close', 'Close')}
+                className="lh-press grid size-11 shrink-0 place-items-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--stti-cobalt)]"
+              >
+                <X size={18} weight="bold" />
+              </button>
+            </div>
+            <div className="lh-practice-body">{children}</div>
+          </>
+        )}
       </dialog>
     </div>
   )

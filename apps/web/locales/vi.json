@@ -4398,6 +4398,17 @@
       "reopen": "Mở",
       "quiz": "Câu đố nhanh",
       "question_count": "Số câu hỏi: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Bài học",
+      "code": "Mã",
+      "output": "Kết quả",
+      "expand": "Mở rộng khung này",
+      "shrink": "Hiện tất cả khung",
+      "done": "Xong",
+      "reload": "Tải lại bản xem trước",
+      "preview": "Xem trước",
+      "exercise": "Bài tập lập trình"
     }
   },
   "embed": {

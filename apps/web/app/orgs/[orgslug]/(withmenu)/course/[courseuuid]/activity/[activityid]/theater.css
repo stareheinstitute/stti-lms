@@ -213,6 +213,34 @@ html:has(.lh-practice-dialog[open]) {
     padding-top: var(--lh-safe-top);
   }
 }
+/* A pop-up that is a whole screen of its own (the coding workspace). */
+.lh-practice-dialog.lh-workspace {
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  border-radius: 0;
+  padding-top: var(--lh-safe-top);
+}
+
+/* Instructions are read, not skimmed: larger than in the inline editor. */
+.lh-workspace-lesson p,
+.lh-workspace-lesson li {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.lh-workspace-lesson [data-md-heading] {
+  font-family: var(--font-stti-heading), var(--font-default), sans-serif;
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+/* No strip left over where the page's scrollbar was. */
+html:has(.lh-workspace[open]) {
+  scrollbar-gutter: auto;
+}
+
 @keyframes lh-practice-in {
   from {
     opacity: 0;
