@@ -44,7 +44,7 @@ _Path, purpose, anything non-obvious._
 
 - Not every former scheduler got a new test of `run_once`; their existing tests run the same code. The owner asked on 2026-12-08 for testing only where needed.
 - The AI agent reply is awaited rather than queued (see the table above).
-- The embedded MCP server is not started in serverless mode.
+- The embedded MCP server is not started at boot in serverless mode; each `/mcp` request runs its own stateless session manager.
 - 01.03: there is no `finish_upload` endpoint. The usual form is sent with the ticket in place of the file and `attach_direct_uploads` hands the endpoint the file, so each endpoint keeps its own permission, type and content checks. The code is in `services/utils/direct_upload.py`, tickets are in Redis rather than a table.
 - 01.03: a direct upload is limited to 200 MB, because the function copies it to its 500 MB temporary disk. Longer videos must be linked (YouTube) rather than uploaded.
 - 01.03: the feedback form, course import and course migration still send files through the API.

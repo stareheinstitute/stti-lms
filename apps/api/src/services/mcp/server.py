@@ -51,6 +51,7 @@ from src.services.ai.tools.registry import (
     _token_bucket_allows,
     tool_available,
 )
+from src.core.serverless import is_serverless
 from src.services.mcp.access import mcp_enabled_in_config
 from src.services.mcp.discovery import DEFAULT_TOOLSETS, output_schema
 from src.services.mcp.prompts import PROMPTS, render_prompt
@@ -305,6 +306,13 @@ class MCPASGIApp:
 
     async def __call__(self, scope, receive, send) -> None:
         if scope["type"] != "http":
+            return
+        if is_serverless():
+            # Startup runs no manager there, and a manager can be run only
+            # once. The transport is stateless, so each request gets its own.
+            manager = build_mcp_session_manager()
+            async with manager.run():
+                await manager.handle_request(scope, receive, send)
             return
         await self.manager.handle_request(scope, receive, send)
 
