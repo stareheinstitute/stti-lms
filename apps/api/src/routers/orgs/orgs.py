@@ -495,7 +495,7 @@ async def api_leave_org(
 async def api_get_org_signup_mechanism(
     request: Request,
     org_id: int,
-    signup_mechanism: Literal["open", "inviteOnly"],
+    signup_mechanism: Literal["open", "inviteOnly", "approval"],
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):

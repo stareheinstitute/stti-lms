@@ -517,6 +517,9 @@ async def delete_path(
 ) -> dict:
     path = await _get_path(db_session, path_uuid)
     await _require_manage(current_user, path.org_id, db_session, "action_delete")
+    from src.services.classes.classes import refuse_if_has_classes
+
+    await refuse_if_has_classes(db_session, path_id=path.id)
 
     # Deleting would cascade every awarded path certificate away and break the
     # verification links their holders shared. Same rule as course

@@ -22,6 +22,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.services.audit.org_log import record_event
+from src.db.classes import CLASS_GROUP_KIND
 from src.db.courses.courses import Course
 from src.db.org_invitations import InvitationStatus, OrgInvitation, OrgInviteCode
 from src.db.organizations import Organization
@@ -164,7 +165,10 @@ async def _grant_groups(
     if not ids:
         return []
     groups = list((await db_session.execute(
-        select(UserGroup).where(UserGroup.id.in_(ids), UserGroup.org_id == org_id)  # type: ignore[attr-defined]
+        select(UserGroup).where(
+            UserGroup.id.in_(ids), UserGroup.org_id == org_id,  # type: ignore[attr-defined]
+            UserGroup.kind != CLASS_GROUP_KIND,  # joining a class goes through the class
+        )
     )).scalars().all())
     existing = set((await db_session.execute(
         select(UserGroupUser.usergroup_id).where(

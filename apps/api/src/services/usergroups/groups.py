@@ -20,6 +20,7 @@ from src.db.usergroups import USERGROUP_KINDS, UserGroup, UserGroupCreate
 from src.db.users import User
 from src.services.security.rate_limiting import enforce_batch_size_limit
 from src.services.usergroups.common import (
+    require_not_class_group,
     DEFAULT_SETTINGS,
     actor_id,
     aware,
@@ -246,6 +247,7 @@ async def detail(request: Request, db: AsyncSession, user: Any, group_id: int) -
 async def update_settings(request: Request, db: AsyncSession, user: Any, group_id: int, body: GroupSettingsBody) -> dict:
     group = await load_group(db, group_id)
     await require_org_admin(request, db, user, group.org_id)
+    require_not_class_group(group)
     clean_rules = rules_mod.validate_rules(body.rules) if body.rules is not None else None
     settings = _clean_settings(body.settings, group_settings(group)) if body.settings is not None else None
     before = {"name": group.name, "description": group.description, "kind": group.kind,
@@ -381,6 +383,7 @@ async def add_members(request: Request, db: AsyncSession, user: Any, group_id: i
     results; people outside the org are skipped."""
     group = await load_group(db, group_id)
     await require_group_access(request, db, user, group, "members")
+    require_not_class_group(group)
     if group.kind == "smart" and source == "manual":
         raise HTTPException(status_code=409, detail="Members of this group come from its rules. Switch it to 'Rules and manual' to add people by hand.")
     ids = list(dict.fromkeys(int(i) for i in body.user_ids))
@@ -424,6 +427,7 @@ async def add_members(request: Request, db: AsyncSession, user: Any, group_id: i
 async def remove_members(request: Request, db: AsyncSession, user: Any, group_id: int, user_ids: list[int], *, via: str = "") -> dict:
     group = await load_group(db, group_id)
     await require_group_access(request, db, user, group, "members")
+    require_not_class_group(group)
     ids = list(dict.fromkeys(int(i) for i in user_ids))
     enforce_batch_size_limit(len(ids), "users", 500)
     rows = await rows_for(db, group.id)
@@ -457,6 +461,7 @@ class MemberPatchBody(BaseModel):
 async def update_member(request: Request, db: AsyncSession, user: Any, group_id: int, user_id: int, body: MemberPatchBody) -> dict:
     group = await load_group(db, group_id)
     await require_group_access(request, db, user, group, "members")
+    require_not_class_group(group)
     row = (await rows_for(db, group.id)).get(user_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Not a member of this group")

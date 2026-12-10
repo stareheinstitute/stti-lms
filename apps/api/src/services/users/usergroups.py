@@ -5,6 +5,7 @@ from uuid import uuid4
 from fastapi import HTTPException, Request
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
+from src.services.usergroups.common import require_not_class_group
 from src.services.audit.org_log import record_event
 from src.security.features_utils.usage import check_feature_enabled
 from src.security.rbac.rbac import (
@@ -446,6 +447,7 @@ async def update_usergroup_by_id(
         db_session=db_session,
         org_id=usergroup.org_id,
     )
+    require_not_class_group(usergroup)
 
     group_before = {"name": usergroup.name, "description": usergroup.description}
     if usergroup_update.name is not None:
@@ -492,6 +494,7 @@ async def delete_usergroup_by_id(
         db_session=db_session,
         org_id=usergroup.org_id,
     )
+    require_not_class_group(usergroup)
 
     # Feature usage: deleting a usergroup must DECREASE the counter, not increase it.
 
@@ -553,6 +556,7 @@ async def add_users_to_usergroup(
         db_session=db_session,
         org_id=usergroup.org_id,
     )
+    require_not_class_group(usergroup)
 
     try:
         user_ids_array = [int(uid) for uid in user_ids.split(",") if uid.strip() != ""]
@@ -655,6 +659,7 @@ async def remove_users_from_usergroup(
         db_session=db_session,
         org_id=usergroup.org_id,
     )
+    require_not_class_group(usergroup)
 
     try:
         user_ids_array = [int(uid) for uid in user_ids.split(",") if uid.strip() != ""]
@@ -714,6 +719,7 @@ async def add_resources_to_usergroup(
         db_session=db_session,
         org_id=usergroup.org_id,
     )
+    require_not_class_group(usergroup)
 
     resources_uuids_array = [r for r in resources_uuids.split(",") if r.strip() != ""]
 
@@ -788,6 +794,7 @@ async def remove_resources_from_usergroup(
         db_session=db_session,
         org_id=usergroup.org_id,
     )
+    require_not_class_group(usergroup)
 
     resources_uuids_array = [r for r in resources_uuids.split(",") if r.strip() != ""]
 

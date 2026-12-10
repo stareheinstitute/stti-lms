@@ -23,6 +23,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.usergroup_extras import UserGroupSchedule
 from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
+from src.services.usergroups.common import require_not_class_group
 from src.services.usergroups.common import (
     MAX_DEPTH,
     aware,
@@ -92,6 +93,7 @@ async def set_parent(db: AsyncSession, group: UserGroup, parent: Optional[UserGr
         return
     if parent.org_id != group.org_id:
         raise HTTPException(status_code=404, detail="Parent group not found")
+    require_not_class_group(parent)
     if parent.id == group.id:
         raise HTTPException(status_code=409, detail="A group can't be its own parent")
     groups = await org_groups(db, group.org_id)

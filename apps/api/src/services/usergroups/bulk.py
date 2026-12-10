@@ -19,11 +19,13 @@ from pydantic import BaseModel, Field
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.db.classes import CLASS_GROUP_KIND
 from src.db.users import User
 from src.db.usergroup_extras import UserGroupSchedule
 from src.db.usergroups import UserGroup
 from src.services.security.rate_limiting import enforce_batch_size_limit
 from src.services.usergroups.common import (
+    require_not_class_group,
     actor_id,
     org_groups,
     parse_when,
@@ -51,7 +53,7 @@ class ImportBody(BaseModel):
     usergroup_uuid: Optional[str] = None
 
 
-def _parse(text: str) -> list[dict[str, str]]:
+def parse_member_csv(text: str) -> list[dict[str, str]]:
     reader = csv.DictReader(io.StringIO(text.lstrip("﻿")))
     if not reader.fieldnames or "email" not in {(f or "").strip().lower() for f in reader.fieldnames}:
         raise HTTPException(status_code=422, detail="The CSV needs a header row with an 'email' column")
@@ -64,7 +66,7 @@ def _parse(text: str) -> list[dict[str, str]]:
 
 
 async def _plan(db: AsyncSession, org_id: int, body: ImportBody) -> list[dict]:
-    rows = _parse(body.csv)
+    rows = parse_member_csv(body.csv)
     groups = await org_groups(db, org_id)
     by_uuid = {g.usergroup_uuid: g for g in groups}
     by_name: dict[str, list[UserGroup]] = {}
@@ -101,6 +103,9 @@ async def _plan(db: AsyncSession, org_id: int, body: ImportBody) -> list[dict]:
             continue
         out["usergroup_uuid"] = group.usergroup_uuid
         out["group"] = group.name
+        if group.kind == CLASS_GROUP_KIND:
+            plan.append({**out, "status": "error", "error": "class_group"})
+            continue
         if group.kind == "smart":
             plan.append({**out, "status": "error", "error": "smart_group"})
             continue
@@ -209,6 +214,7 @@ async def bulk(request: Request, db: AsyncSession, user: Any, org_id: int, body:
     summary: dict[str, Any] = {"skipped_not_in_org": [i for i in ids if i not in members], "groups": {}}
 
     async def add_to(g: UserGroup) -> list[int]:
+        require_not_class_group(g)
         if g.kind == "smart":
             raise HTTPException(status_code=409, detail=f"'{g.name}' takes its members from rules")
         rows = await rows_for(db, g.id)
@@ -219,6 +225,7 @@ async def bulk(request: Request, db: AsyncSession, user: Any, org_id: int, body:
         return done
 
     async def remove_from(g: UserGroup) -> list[int]:
+        require_not_class_group(g)
         rows = await rows_for(db, g.id)
         done = []
         for uid in valid:

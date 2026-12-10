@@ -22,6 +22,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.services.audit.org_log import record_event
 from src.db.usergroup_extras import UserGroupEvent, UserGroupManager
+from src.db.classes import CLASS_GROUP_KIND
 from src.db.usergroups import UserGroup
 from src.db.users import AnonymousUser, APITokenUser, InternalUser, BackofficeAPITokenUser
 
@@ -249,6 +250,13 @@ async def capabilities_for(request: Optional[Request], db: AsyncSession, user: A
         return {"role": "admin", "members": True, "progress": True, "post": True, "admin": True}
     caps = {c: await manager_can(db, user, group, c) for c in ("members", "progress", "post")}  # type: ignore[arg-type]
     return {"role": "manager" if any(caps.values()) else "none", **caps, "admin": False}
+
+
+def require_not_class_group(group: UserGroup) -> None:
+    """A class's group is changed only through the class, which keeps the
+    enrollment records in step with it."""
+    if group.kind == CLASS_GROUP_KIND:
+        raise HTTPException(status_code=409, detail="This group belongs to a class. Change it from the class.")
 
 
 # ── history ─────────────────────────────────────────────────────────────

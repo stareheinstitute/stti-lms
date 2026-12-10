@@ -762,6 +762,7 @@ async def third_party_login(
     _google_verified_email: Optional[str] = None
     # Whether the invite code's use was already counted before sign-in.
     _code_claimed = False
+    _awaiting_approval = False
     # Filled by signWithGoogle: whether this sign-in made the account a member.
     _google_outcome: dict = {}
     # The verified Google profile, fetched once when an invite needs it.
@@ -829,7 +830,9 @@ async def third_party_login(
 
         # Open orgs: anyone may join, exactly as POST /users/{org_id} allows.
         # inviteOnly orgs: the caller must prove an invite.
-        if join_mechanism == "inviteOnly":
+        # approval orgs: an invite lets them straight in; anyone else gets an
+        # account and a request to join.
+        if join_mechanism in ("inviteOnly", "approval"):
             # SECURITY: resolve the identity from the Google-verified email, NOT
             # from the attacker-controlled body.email. signWithGoogle keys the
             # account on the Google-returned email but honors org_id to grant
@@ -918,7 +921,9 @@ async def third_party_login(
                         except Exception:
                             pass
 
-            if not _authorized:
+            if not _authorized and join_mechanism == "approval":
+                _awaiting_approval = True
+            elif not _authorized:
                 _logger.warning(
                     "OAuth org_id=%s supplied but no valid invite was found for the account",
                     org_id,
@@ -952,7 +957,7 @@ async def third_party_login(
     # Signing in from an invitation link with a second factor still to
     # complete: nothing joins yet. Once fully signed in, the person accepts the
     # invitation from the link (invite_accepted: false).
-    _join_org_id = org_id
+    _join_org_id = None if _awaiting_approval else org_id
     if _token_invite is not None and await _second_factor_pending(db_session, _google_verified_email):
         _join_org_id = None
 
@@ -975,6 +980,11 @@ async def third_party_login(
             detail="Incorrect Email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    if _awaiting_approval and user.id is not None:
+        from src.services.orgs.join_requests import request_to_join
+
+        await request_to_join(db_session, org_id, user.id)
 
     # Finish the invite the same way the form signup does: apply the
     # invitation addressed to this (Google-verified) address, or the invite

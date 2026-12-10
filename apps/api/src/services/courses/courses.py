@@ -1321,6 +1321,9 @@ async def delete_course(
     # RBAC check
     await check_resource_access(request, db_session, current_user, course.course_uuid, AccessAction.DELETE)
     await _refuse_contributor_course_delete(request, db_session, current_user, course.course_uuid)
+    from src.services.classes.classes import refuse_if_has_classes
+
+    await refuse_if_has_classes(db_session, course_id=course.id)
 
     # Clean up content files from storage
     org_statement = select(Organization).where(Organization.id == course.org_id)

@@ -21,6 +21,7 @@ from src.db.usergroup_resources import UserGroupResource
 from src.services.security.rate_limiting import enforce_batch_size_limit
 from src.services.usergroups.windows import ugr_granting
 from src.services.usergroups.common import (
+    require_not_class_group,
     iso,
     load_group,
     parse_when,
@@ -152,6 +153,7 @@ async def add_access(request: Request, db: AsyncSession, user: Any, group_id: in
 
     group = await load_group(db, group_id)
     await require_org_admin(request, db, user, group.org_id)
+    require_not_class_group(group)
     enforce_batch_size_limit(len(body.resource_uuids), "resources")
     starts = parse_when(body.starts_at, "starts_at")
     ends = parse_when(body.expires_at, "expires_at")
@@ -192,6 +194,7 @@ async def add_access(request: Request, db: AsyncSession, user: Any, group_id: in
 async def remove_access(request: Request, db: AsyncSession, user: Any, group_id: int, resource_uuids: list[str]) -> dict:
     group = await load_group(db, group_id)
     await require_org_admin(request, db, user, group.org_id)
+    require_not_class_group(group)
     enforce_batch_size_limit(len(resource_uuids), "resources")
     removed = []
     for link in (await db.execute(select(UserGroupResource).where(

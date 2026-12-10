@@ -1076,7 +1076,7 @@ def _is_v2_config(config: dict) -> bool:
 
 async def update_org_signup_mechanism(
     request: Request,
-    signup_mechanism: Literal["open", "inviteOnly"],
+    signup_mechanism: Literal["open", "inviteOnly", "approval"],
     org_id: int,
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,

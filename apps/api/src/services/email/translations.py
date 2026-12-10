@@ -42,6 +42,12 @@ EMAIL_TRANSLATIONS: dict[str, dict[str, str]] = {
         "org_created.cta": "Open your dashboard",
         "org_created.footer": "You created this organization on STTI Hub.",
 
+        "join_declined.subject": "Your request to join {org_name}",
+        "join_declined.heading": "Your request was not approved",
+        "join_declined.body": "{org_name} did not approve your request to join.",
+        "join_declined.reason_label": "Their reason",
+        "join_declined.footer": "You asked to join {org_name}.",
+
         "org_deleted.subject": "Your organization {org_name} was deleted",
         "org_deleted.heading": "{org_name} was deleted",
         "org_deleted.body": "The organization and all of its content were permanently removed. If you didn't do this, contact support now.",

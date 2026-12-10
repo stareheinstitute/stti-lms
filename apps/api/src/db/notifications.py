@@ -113,6 +113,7 @@ NOTIFICATION_TYPE_META: dict[str, TypeMeta] = {
     "suggestion_submitted": TypeMeta("teaching", "admin", default_roles=("course_authors",)),
     "feedback_submitted": TypeMeta("teaching", "admin", default_roles=("course_authors",)),
     "member_joined": TypeMeta("people", "admin", default_roles=("admins",)),
+    "join_request": TypeMeta("people", "admin", default_roles=("admins",)),
     # To whoever sent the invitation, not routable.
     "invitation_accepted": TypeMeta("people", "admin"),
     "signup_pending": TypeMeta("people", "admin", "important", default_roles=("admins",)),
@@ -176,6 +177,7 @@ NOTIFICATION_LINKS: dict[str, str] = {
     "suggestion_submitted": "/dash/courses/course/{course}/contributions?suggestion={suggestion}",
     "feedback_submitted": "/dash/courses/course/{course}/contributions?tab=feedback&feedback={thread}",
     "member_joined": "/dash/users/settings/users",
+    "join_request": "/dash/users/requests",
     "invitation_accepted": "/dash/users/settings/users",
     "signup_pending": "/dash/users/settings/users",
     "join_request": "/dash/users/settings/users",
