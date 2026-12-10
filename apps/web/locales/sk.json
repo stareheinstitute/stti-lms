@@ -4551,7 +4551,16 @@
     "video_open_original": "Otvoriť video",
     "video_transcript": "Prepis",
     "video_transcript_language": "Jazyk prepisu",
-    "video_transcript_failed": "Prepis sa nepodarilo načítať."
+    "video_transcript_failed": "Prepis sa nepodarilo načítať.",
+    "reader": {
+      "full_screen": "Celá obrazovka",
+      "exit_full_screen": "Ukončiť celú obrazovku",
+      "practice": "Cvičenie",
+      "start": "Začať",
+      "reopen": "Otvoriť",
+      "quiz": "Rýchly kvíz",
+      "question_count": "Otázky: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "Táto aktivita nie je podporovaná",

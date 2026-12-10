@@ -4389,7 +4389,16 @@
     "video_open_original": "동영상 열기",
     "video_transcript": "스크립트",
     "video_transcript_language": "스크립트 언어",
-    "video_transcript_failed": "스크립트를 불러오지 못했습니다."
+    "video_transcript_failed": "스크립트를 불러오지 못했습니다.",
+    "reader": {
+      "full_screen": "전체 화면",
+      "exit_full_screen": "전체 화면 종료",
+      "practice": "연습",
+      "start": "시작",
+      "reopen": "열기",
+      "quiz": "간단 퀴즈",
+      "question_count": "문항 수: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "이 활동은 지원되지 않습니다",

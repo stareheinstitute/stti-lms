@@ -4409,7 +4409,16 @@
     "video_open_original": "ভিডিও খুলুন",
     "video_transcript": "ট্রান্সক্রিপ্ট",
     "video_transcript_language": "ট্রান্সক্রিপ্টের ভাষা",
-    "video_transcript_failed": "ট্রান্সক্রিপ্ট লোড করা যায়নি।"
+    "video_transcript_failed": "ট্রান্সক্রিপ্ট লোড করা যায়নি।",
+    "reader": {
+      "full_screen": "পূর্ণ পর্দা",
+      "exit_full_screen": "পূর্ণ পর্দা থেকে বের হন",
+      "practice": "অনুশীলন",
+      "start": "শুরু করুন",
+      "reopen": "খুলুন",
+      "quiz": "ছোট কুইজ",
+      "question_count": "প্রশ্ন: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "এই কার্যক্রম সমর্থিত নয়",

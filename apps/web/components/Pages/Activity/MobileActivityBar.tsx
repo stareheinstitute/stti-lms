@@ -47,7 +47,6 @@ export default function MobileActivityBar(props: MobileActivityBarProps) {
   const next = model.next?.activity ?? null
   const isLast = model.isLast
   const index = model.currentIndex
-  const progress = model.percent
 
   const dark = props.dark
   const circle = `lh-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
@@ -65,13 +64,6 @@ export default function MobileActivityBar(props: MobileActivityBarProps) {
         }`}
         style={{ zIndex: 'var(--z-nav)', paddingBottom: 'var(--lh-safe-bottom)' }}
       >
-        {/* Course progress, edge to edge along the top of the bar. */}
-        <div className={`absolute inset-x-0 top-0 h-[2px] ${dark ? 'bg-white/10' : 'bg-black/[0.04]'}`}>
-          <div
-            className="lh-t-progress h-full bg-teal-500 transition-[width] duration-500 ease-out"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
         <div className="flex items-center gap-2 px-3" style={{ height: 'var(--lh-activitybar-h)' }}>
           <button
             type="button"
@@ -135,7 +127,7 @@ function CourseOutlineSheet({
           <DialogTitle className="text-lg font-bold text-neutral-900 pe-8 line-clamp-2">{course?.name}</DialogTitle>
           <div className="mt-2 flex items-center gap-3">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-100">
-              <div className="lh-t-progress h-full rounded-full bg-teal-500" style={{ width: `${model.percent}%` }} />
+              <div className="lh-t-progress h-full rounded-full bg-[var(--stti-cobalt)]" style={{ width: `${model.percent}%` }} />
             </div>
             <span className="text-xs font-semibold tabular-nums text-neutral-500">
               {t('activities.progress.overall', { defaultValue: '{{done}} of {{total}} done', done: model.completedCount, total: model.total })}

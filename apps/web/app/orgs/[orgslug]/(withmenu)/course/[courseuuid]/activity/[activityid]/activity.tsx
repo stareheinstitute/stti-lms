@@ -2,11 +2,7 @@
 import Link from 'next/link'
 import { getUriWithOrg } from '@services/config/config'
 import {
-  Circle,
   Lock,
-  BookCopy,
-  ChevronLeft as BackIcon,
-  ArrowsOut,
   CheckCircle as PhCheckCircle,
   CircleNotch,
   PencilSimple,
@@ -23,7 +19,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useShortcut } from '@/lib/shortcuts/ShortcutsContext'
 import { Keys } from '@components/Objects/Shortcuts/Kbd'
 import React, { useEffect, useRef, useMemo, Suspense } from 'react'
-import { flushSync, preconnect } from 'react-dom'
+import { preconnect } from 'react-dom'
 import { getAssignmentFromActivityUUID } from '@services/courses/assignments'
 import { AssignmentProvider } from '@components/Contexts/Assignments/AssignmentContext'
 import { AssignmentsTaskProvider } from '@components/Contexts/Assignments/AssignmentsTaskContext'
@@ -44,18 +40,15 @@ import { useMediaQuery } from 'usehooks-ts'
 import { useContributorStatus } from '../../../../../../../../hooks/useContributorStatus'
 import ActivityChapterDropdown from '@components/Pages/Activity/ActivityChapterDropdown'
 import ActivityShareDropdown from '@components/Pages/Activity/ActivityShareDropdown'
-import FixedActivitySecondaryBar from '@components/Pages/Activity/FixedActivitySecondaryBar'
 import { ActivityNavBar, NavDivider, NavProgressHint, NavStepButton, navControlClass } from '@components/Pages/Activity/ActivityNavBar'
 import AssignmentTools from '@components/Objects/Activities/Assignment/AssignmentTools'
 import MobileActivityBar from '@components/Pages/Activity/MobileActivityBar'
 import CourseEndView from '@components/Pages/Activity/CourseEndView'
-import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
-import { readFocusPref, useFocusPref, writeFocusPref } from '@components/Pages/Activity/focusModePref'
-import { FocusTopBar, useChromeIdle, useFocusSwipe } from './FocusChrome'
+import { useFullscreen } from '@components/Pages/Activity/useFullscreen'
+import { PracticePopupProvider } from '@components/Objects/Activities/Practice/PracticePopup'
+import { ReaderTopBar, useChromeIdle, useLessonSwipe } from './ReaderChrome'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
-import ActivityIndicators from '@components/Pages/Courses/ActivityIndicators'
-import CourseAuthorsLine from '@components/Objects/Courses/CourseAuthorsLine'
 import { useTranslation } from 'react-i18next'
 import { useDirection } from '@hooks/useDirection'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
@@ -135,28 +128,23 @@ const LoadingFallback = () => (
 );
 
 /**
- * The activity's box in focus mode: a theater-sized stage for video, a calm
- * centred card at a reading width for lessons, wider for documents and SCORM.
+ * The activity's box: a theater-sized stage for video, the bare page for
+ * lessons (the text sets its own reading width), a card for documents.
  * Phones run cards edge to edge.
  */
-function focusStageClass(type?: string): string {
+function stageClass(type?: string): string {
   const card = 'bg-white rounded-2xl nice-shadow max-sm:-mx-4 max-sm:w-auto max-sm:rounded-none max-sm:shadow-none max-sm:border-y max-sm:border-black/[0.05]'
   switch (type) {
     case 'TYPE_VIDEO':
-      return 'lh-focus-stage-video max-sm:-mx-4 max-sm:w-auto'
+      return 'lh-reader-stage-video max-sm:-mx-4 max-sm:w-auto'
     case 'TYPE_DOCUMENT':
       return `max-w-6xl px-3 py-4 sm:p-6 ${card}`
     case 'TYPE_SCORM':
       return `max-w-7xl overflow-hidden ${card}`
-    case 'TYPE_ASSIGNMENT':
-      return 'max-w-4xl'
     case 'TYPE_LIVE_SESSION':
       return 'max-w-5xl'
-    case 'TYPE_PLAY':
-      // The play draws its own card.
-      return 'max-w-4xl'
     default:
-      return `max-w-6xl px-4 py-6 sm:px-10 sm:py-10 ${card}`
+      return 'max-w-4xl'
   }
 }
 
@@ -178,12 +166,10 @@ function ActivityContentSkeleton({ activityType }: { activityType?: string }) {
   const isDocument = activityType === 'TYPE_DOCUMENT'
 
   if (activityType === 'TYPE_VIDEO') {
-    // Same box as the loaded page: the dark theater band around a 16:9 player.
+    // Same box as the loaded page: a 16:9 player on the dark stage.
     return (
-      <div className="lh-theater-band py-8 sm:py-12">
-        <div className="max-sm:-mx-4">
-          <VideoPlayerSkeleton />
-        </div>
+      <div className="lh-reader-stage-video mx-auto w-full max-sm:-mx-4 max-sm:w-auto">
+        <VideoPlayerSkeleton />
       </div>
     )
   }
@@ -215,20 +201,8 @@ function ActivityContentSkeleton({ activityType }: { activityType?: string }) {
   }
 
   return (
-    <div className="bg-white nice-shadow rounded-lg p-3 sm:p-7 animate-pulse space-y-4" style={{ minHeight: '420px' }}>
-      <div className="h-7 bg-gray-100 rounded w-2/5 mb-2" />
-      <div className="h-4 bg-gray-100 rounded w-full" />
-      <div className="h-4 bg-gray-100 rounded w-[92%]" />
-      <div className="h-4 bg-gray-100 rounded w-full" />
-      <div className="h-4 bg-gray-100 rounded w-[86%]" />
-      <div className="h-5 bg-gray-100 rounded w-1/3 mt-6" />
-      <div className="h-4 bg-gray-100 rounded w-full" />
-      <div className="h-4 bg-gray-100 rounded w-[96%]" />
-      <div className="h-4 bg-gray-100 rounded w-[78%]" />
-      <div className="h-5 bg-gray-100 rounded w-2/5 mt-4" />
-      <div className="h-4 bg-gray-100 rounded w-full" />
-      <div className="h-4 bg-gray-100 rounded w-[88%]" />
-      <div className="h-4 bg-gray-100 rounded w-[72%]" />
+    <div className="mx-auto w-full max-w-[44rem]">
+      <LoadingFallback />
     </div>
   )
 }
@@ -240,48 +214,24 @@ function ActivityContentSkeleton({ activityType }: { activityType?: string }) {
  */
 function ActivityPageSkeleton() {
   return (
-    <GeneralWrapperStyled>
-      <div className="animate-pulse pt-6 space-y-5">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 pb-1">
-          <div className="h-3 bg-gray-200 rounded w-14" />
-          <div className="h-3 bg-gray-200 rounded w-2" />
-          <div className="h-3 bg-gray-200 rounded w-24" />
-          <div className="h-3 bg-gray-200 rounded w-2" />
-          <div className="h-3 bg-gray-200 rounded w-28" />
-        </div>
-        {/* Course header: thumbnail + name */}
-        <div className="flex items-center gap-4">
-          <div className="w-[60px] h-[34px] sm:w-[100px] sm:h-[57px] bg-gray-200 rounded-md shrink-0" />
-          <div className="space-y-2">
-            <div className="h-3 bg-gray-200 rounded w-10" />
-            <div className="h-7 bg-gray-200 rounded w-52" />
-          </div>
-        </div>
-        {/* Progress bar */}
-        <div className="h-2 bg-gray-200 rounded-full w-full" />
-        {/* Activity title row */}
-        <div className="space-y-2">
-          <div className="h-3 bg-gray-200 rounded w-28" />
-          <div className="h-8 bg-gray-200 rounded w-2/3" />
-          <div className="flex items-center gap-2 pt-0.5">
-            <div className="w-6 h-6 bg-gray-200 rounded-full shrink-0" />
-            <div className="h-3 bg-gray-200 rounded w-24" />
-          </div>
-        </div>
-        {/* Content box placeholder */}
-        <div className="bg-white nice-shadow rounded-lg p-3 sm:p-7 animate-pulse space-y-4" style={{ minHeight: '420px' }}>
-          <div className="h-7 bg-gray-100 rounded w-2/5 mb-2" />
-          <div className="h-4 bg-gray-100 rounded w-full" />
-          <div className="h-4 bg-gray-100 rounded w-[92%]" />
-          <div className="h-4 bg-gray-100 rounded w-full" />
-          <div className="h-4 bg-gray-100 rounded w-[86%]" />
-          <div className="h-5 bg-gray-100 rounded w-1/3 mt-6" />
-          <div className="h-4 bg-gray-100 rounded w-full" />
-          <div className="h-4 bg-gray-100 rounded w-[96%]" />
-        </div>
+    <div className="min-h-dvh bg-white">
+      <div className="h-14 border-b border-neutral-100" />
+      <div className="mx-auto w-full max-w-[44rem] px-4 pt-8">
+        <LoadingFallback />
       </div>
-    </GeneralWrapperStyled>
+    </div>
+  )
+}
+
+/** The lesson's name at the top of the reading column, with its chapter. */
+function LessonHeading({ name, chapterName, lang }: { name: string; chapterName?: string; lang?: string }) {
+  return (
+    <header className="mx-auto mb-6 w-full max-w-[44rem] sm:mb-8">
+      <h1 className="text-balance text-start text-[28px] font-bold leading-[1.15] tracking-tight text-neutral-950 sm:text-[36px]">
+        <span lang={lang} dir="auto">{name}</span>
+      </h1>
+      {chapterName && <p className="mt-2 text-sm text-neutral-500" dir="auto">{chapterName}</p>}
+    </header>
   )
 }
 
@@ -299,7 +249,6 @@ interface ActivityActionsProps {
   course: any
   orgslug: string
   assignment: any
-  showNavigation?: boolean
   trailData?: any
   /** Dark styling, for the video theater band. */
   dark?: boolean
@@ -334,7 +283,7 @@ function useActivityPosition(course: any, activityId: string) {
   }, [course, activityId]);
 }
 
-function ActivityActions({ activity, activityid, course, orgslug, assignment, showNavigation = true, trailData, dark = false, compact = false }: ActivityActionsProps) {
+function ActivityActions({ activity, activityid, course, orgslug, assignment, trailData, dark = false, compact = false }: ActivityActionsProps) {
 
   const { t: _t } = useTranslation();
   const _org = useOrg() as any;
@@ -374,9 +323,6 @@ function ActivityActions({ activity, activityid, course, orgslug, assignment, sh
               </AssignmentSubmissionProvider>
             </>
           )}
-          {showNavigation && (
-            <NextActivityButton course={course} currentActivityId={activity.id} orgslug={orgslug} dark={dark} />
-          )}
         </AuthenticatedClientElement>
       )}
     </div>
@@ -413,26 +359,11 @@ function ActivityClient(props: ActivityClientProps) {
   const session = useLHSession() as any;
   const pathname = usePathname()
   const access_token = session?.data?.tokens?.access_token;
-  const [bgColor, setBgColor] = React.useState('bg-white nice-shadow')
   const [assignment, setAssignment] = React.useState(null) as any;
-  const [_markStatusButtonActive, setMarkStatusButtonActive] = React.useState(false);
-  // Focus mode: one tree for both layouts, so toggling it restyles the page
-  // around the activity instead of remounting it (a playing video keeps
-  // playing). Phones keep their own preference (focusModePref.ts). The
-  // course-end screen has no lesson to focus on.
+  // The course-end screen is not a lesson: no reader chrome there.
+  const isLesson = activityid !== 'end'
   const isPhone = useMediaQuery('(max-width: 767px)');
-  const focusPref = useFocusPref(isPhone);
-  const isFocusMode = focusPref && activityid !== 'end';
-  const setIsFocusMode = React.useCallback((next: boolean | ((_v: boolean) => boolean)) => {
-    const value = typeof next === 'function' ? next(readFocusPref(isPhone)) : next
-    const apply = () => writeFocusPref(isPhone, value)
-    // A cross-fade between the two layouts where the browser can do it, and
-    // an instant switch for reduced motion.
-    const doc = document as Document & { startViewTransition?: (_cb: () => void) => unknown }
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (doc.startViewTransition && !reduce) doc.startViewTransition(() => flushSync(apply))
-    else apply()
-  }, [isPhone]);
+  const fullscreen = useFullscreen()
   const { contributorStatus } = useContributorStatus(courseuuid);
   const router = useRouter();
 
@@ -592,8 +523,7 @@ function ActivityClient(props: ActivityClientProps) {
 
   // Keyboard: j / k (or the arrow pointing forward / back in the reading
   // direction) step through lessons, ] / [ jump a whole chapter, f toggles
-  // focus mode and Esc leaves it, Space drives a video, c goes back to the
-  // course. Registered only once the course is known, and never on the
+  // full screen, Space drives a video, c goes back to the course. Registered only once the course is known, and never on the
   // course-end screen, where there is no lesson to step from.
   const shortcutsReady = !!course && activityid !== 'end'
   const forwardArrow = isRTL ? 'arrowleft' : 'arrowright'
@@ -642,14 +572,9 @@ function ActivityClient(props: ActivityClientProps) {
   )
 
   useShortcut(
-    { id: 'activity.focus', keys: 'f', label: t('shortcuts.toggle_focus'), group: 'page',
-      run: () => setIsFocusMode((v) => !v) },
-    shortcutsReady,
-  )
-  useShortcut(
-    { id: 'activity.exitFocus', keys: 'escape', label: t('shortcuts.exit_focus'), group: 'page',
-      hideFromPalette: true, run: () => setIsFocusMode(false) },
-    shortcutsReady && isFocusMode,
+    { id: 'activity.fullscreen', keys: 'f', label: t('activities.reader.full_screen', 'Full screen'), group: 'page',
+      run: fullscreen.toggle },
+    shortcutsReady && fullscreen.supported,
   )
   useShortcut(
     { id: 'activity.playPause', keys: 'space', label: t('shortcuts.play_pause'), group: 'page',
@@ -667,45 +592,19 @@ function ActivityClient(props: ActivityClientProps) {
     !!course,
   )
 
-  // Focus mode owns the screen: the page behind it stops scrolling, and
-  // leaving puts the page back where it was.
-  const scrollBeforeFocus = useRef(0)
+  // Page-wide reader styles (theater.css): the chat dock and live banner
+  // step aside while a lesson is open.
   useEffect(() => {
-    if (!isFocusMode) return
-    scrollBeforeFocus.current = window.scrollY
-    document.documentElement.classList.add('lh-focus-open')
-    return () => {
-      document.documentElement.classList.remove('lh-focus-open')
-      const y = scrollBeforeFocus.current
-      requestAnimationFrame(() => window.scrollTo({ top: y }))
-    }
-  }, [isFocusMode])
-
-  // Each lesson opens at the top of the focus view.
-  const focusShellRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (isFocusMode) focusShellRef.current?.scrollTo({ top: 0 })
-  }, [activityid, isFocusMode])
-
-  // Esc leaves focus mode even while the player has keyboard focus (the
-  // player keeps its other keys to itself), unless it's in fullscreen.
-  useEffect(() => {
-    if (!isFocusMode) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || document.fullscreenElement) return
-      const target = e.target instanceof Element ? e.target : null
-      if (!target?.closest('.sttihub-player') || target.closest('[role="dialog"], [role="menu"]')) return
-      setIsFocusMode(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [isFocusMode, setIsFocusMode])
+    if (!isLesson) return
+    document.documentElement.classList.add('lh-reader-open')
+    return () => document.documentElement.classList.remove('lh-reader-open')
+  }, [isLesson])
 
   const upcomingType: string | undefined = allActivities[currentIndex]?.activity_type
-  const focusDark = isFocusMode && (activity?.activity_type ?? upcomingType) === 'TYPE_VIDEO'
-  const chromeIdle = useChromeIdle(focusDark)
-  const swipeHandlers = useFocusSwipe({
-    enabled: isFocusMode,
+  const darkStage = isLesson && (activity?.activity_type ?? upcomingType) === 'TYPE_VIDEO'
+  const chromeIdle = useChromeIdle(darkStage)
+  const swipeHandlers = useLessonSwipe({
+    enabled: isLesson && isPhone,
     isRTL,
     onNext: () => navigateToActivity(nextActivity),
     onPrev: () => { if (prevActivity) navigateToActivity(prevActivity) },
@@ -763,25 +662,9 @@ function ActivityClient(props: ActivityClientProps) {
   }
 
   useEffect(() => {
-    if (!activity) return;
-    if (activity.activity_type == 'TYPE_DYNAMIC' || activity.activity_type == 'TYPE_SCORM') {
-      setBgColor(isFocusMode ? 'bg-white' : 'bg-white nice-shadow');
-    }
-    else if (activity.activity_type == 'TYPE_ASSIGNMENT') {
-      setMarkStatusButtonActive(false);
-      // The assignment lays out its own cards (overview, one per task, hand-in).
-      setBgColor('');
-      getAssignmentUI();
-    }
-    else if (activity.activity_type == 'TYPE_VIDEO' || activity.activity_type == 'TYPE_LIVE_SESSION' || activity.activity_type == 'TYPE_PLAY') {
-      // The player (or the session card) is the whole surface; no dark card around it.
-      setBgColor('');
-    }
-    else {
-      setBgColor(isFocusMode ? 'bg-zinc-950' : 'bg-zinc-950 nice-shadow');
-    }
+    if (activity?.activity_type == 'TYPE_ASSIGNMENT') getAssignmentUI();
   }
-    , [activity, pathname, isFocusMode])
+    , [activity, pathname])
 
   // Without this a failed course fetch (e.g. a signed-out visitor on a
   // members-only course) left the skeleton below spinning forever.
@@ -845,6 +728,35 @@ function ActivityClient(props: ActivityClientProps) {
     )
   }
 
+  const canShowActivity = !!activity && activity.published == true && activity.content.paid_access != false
+  const isVideo = activity?.activity_type === 'TYPE_VIDEO'
+  const cleanActivityId = (activity?.activity_uuid ?? activityid).replace('activity_', '')
+
+  const lessonTools = (
+    <>
+      <ContentLanguageSwitcher course={course} onChange={contentLang.setLanguage} size="sm" className="shrink-0" />
+      {canShowActivity && (
+        <AuthenticatedClientElement checkMethod="authentication">
+          {isPhone ? (
+            <NotesButton activityUuid={activity.activity_uuid} variant="icon" dark={darkStage} />
+          ) : (
+            <div className="flex items-center gap-2">
+              <div className={darkStage ? 'lh-reader-dark-dropdown' : ''}>
+                <ActivityChapterDropdown course={course} currentActivityId={cleanActivityId} orgslug={orgslug} trailData={trailData} />
+              </div>
+              {activity.activity_type != 'TYPE_ASSIGNMENT' && (
+                <Suspense fallback={null}>
+                  <AIActivityAsk activity={activity} />
+                </Suspense>
+              )}
+              <NotesButton activityUuid={activity.activity_uuid} dark={darkStage} />
+            </div>
+          )}
+        </AuthenticatedClientElement>
+      )}
+    </>
+  )
+
   return (
     <>
       <CourseProvider courseuuid={course?.course_uuid} initialCourseStructure={course} lang={contentLang.lang || undefined}>
@@ -856,58 +768,10 @@ function ActivityClient(props: ActivityClientProps) {
           {/* The AI panel wrapper's code is preloaded with the page; if it is
               still on its way, the lesson skeleton stays (never a blank page). */}
           <Suspense fallback={<ActivityPageSkeleton />}>
-              <AISidePanelContentWrapper>
-            {/* One tree for both layouts. In focus mode this wrapper becomes a
-                fixed full-screen layer with its own scroll; everything inside
-                keeps its place, so the activity (a playing video included)
-                is restyled rather than remounted. */}
-            <div
-              ref={focusShellRef}
-              data-focus={isFocusMode ? (focusDark ? 'dark' : 'light') : undefined}
-              className={isFocusMode
-                ? `lh-focus fixed inset-0 overflow-y-auto overflow-x-hidden overscroll-contain ${focusDark ? 'bg-[#0b0b0c] text-white [color-scheme:dark]' : 'bg-[#f7f7f6]'}`
-                : 'max-w-(--breakpoint-2xl) mx-auto px-4 sm:px-6 lg:px-8 py-5 tracking-tight relative'}
-              style={{ zIndex: isFocusMode ? 'var(--z-overlay)' : 'var(--z-content)' }}
-              {...swipeHandlers}
-            >
-                {isFocusMode && (
-                  <FocusTopBar
-                    course={course}
-                    orgUuid={org?.org_uuid}
-                    orgslug={orgslug}
-                    courseuuid={courseuuid}
-                    activityName={displayName}
-                    activityId={activityid}
-                    trailData={trailData}
-                    dark={focusDark}
-                    idle={chromeIdle}
-                    onExit={() => setIsFocusMode(false)}
-                    actions={!isPhone && activity && activity.published == true && activity.content.paid_access != false ? (
-                      <div className="hidden md:flex items-center gap-2">
-                        {activity.activity_type != 'TYPE_ASSIGNMENT' && (
-                          <AuthenticatedClientElement checkMethod="authentication">
-                            <Suspense fallback={null}>
-                              <AIActivityAsk activity={activity} />
-                            </Suspense>
-                          </AuthenticatedClientElement>
-                        )}
-                        <AuthenticatedClientElement checkMethod="authentication">
-                          <NotesButton activityUuid={activity.activity_uuid} dark={focusDark} />
-                        </AuthenticatedClientElement>
-                        <div className={focusDark ? 'lh-focus-dark-dropdown' : ''}>
-                          <ActivityChapterDropdown
-                            course={course}
-                            currentActivityId={activity.activity_uuid ? activity.activity_uuid.replace('activity_', '') : activityid.replace('activity_', '')}
-                            orgslug={orgslug}
-                            trailData={trailData}
-                          />
-                        </div>
-                      </div>
-                    ) : null}
-                  />
-                )}
-                {activityid === 'end' ? (
-                  <CourseEndView 
+            <AISidePanelContentWrapper>
+              {!isLesson ? (
+                <div className="max-w-(--breakpoint-2xl) mx-auto px-4 sm:px-6 lg:px-8 py-5 tracking-tight relative">
+                  <CourseEndView
                     courseName={course.name}
                     orgslug={orgslug}
                     courseUuid={course.course_uuid}
@@ -915,303 +779,134 @@ function ActivityClient(props: ActivityClientProps) {
                     course={course}
                     trailData={trailData}
                   />
-                ) : (
-                  <div className={isFocusMode
-                    ? `lh-focus-body relative mx-auto w-full max-w-(--breakpoint-2xl) px-4 sm:px-8 ${focusDark ? 'pt-4 sm:pt-6' : 'pt-5 sm:pt-8'}`
-                    : 'space-y-4 pt-0 relative'}>
-                    {!isFocusMode && (<>
-                    {/* Phones: one back row to the course instead of the
-                        breadcrumb trail and the course header below, with
-                        the way into focus mode at its end. */}
-                    <div className="sm:hidden flex items-center gap-1 min-w-0">
-                    <Link
-                      href={getUriWithOrg(orgslug, coursePath({ slug: course?.slug, course_uuid: courseuuid }))}
-                      className="lh-press -ms-1 flex flex-1 items-center gap-2 min-h-[44px] pe-2 min-w-0"
-                    >
-                      <BackIcon size={20} className="shrink-0 text-gray-500 rtl:rotate-180" />
-                      <img
-                        className="w-[44px] h-[25px] shrink-0 rounded object-cover ring-1 ring-black/5"
-                        src={(course.thumbnail_image && hasMediaIds(org?.org_uuid) &&
-                          getCourseThumbnailMediaDirectory(org?.org_uuid, course.course_uuid, course.thumbnail_image)) ||
-                          '/empty_thumbnail.png'}
-                        onError={(e) => {
-                          if (!e.currentTarget.src.endsWith('/empty_thumbnail.png')) e.currentTarget.src = '/empty_thumbnail.png'
-                        }}
-                        alt=""
+                </div>
+              ) : (
+                <div
+                  data-reader={darkStage ? 'dark' : 'light'}
+                  className={`lh-reader relative min-h-dvh ${darkStage ? 'bg-[#0b0b0c] text-white [color-scheme:dark]' : 'bg-white'}`}
+                  {...swipeHandlers}
+                >
+                  <ReaderTopBar
+                    course={course}
+                    orgslug={orgslug}
+                    courseuuid={courseuuid}
+                    activityName={displayName}
+                    activityId={activityid}
+                    trailData={trailData}
+                    dark={darkStage}
+                    idle={chromeIdle}
+                    actions={lessonTools}
+                  />
+                  <div className="lh-reader-body relative mx-auto w-full max-w-(--breakpoint-2xl) px-4 pt-6 sm:px-8 sm:pt-10">
+                    {!darkStage && (
+                      <LessonHeading
+                        name={displayName}
+                        chapterName={allActivities[currentIndex]?.chapterName}
+                        lang={activity?.locale || courseContentLang}
                       />
-                      <span className="truncate text-sm font-semibold text-gray-700" lang={courseContentLang} dir="auto">{course.name}</span>
-                    </Link>
-                    <ContentLanguageSwitcher course={course} onChange={contentLang.setLanguage} size="sm" className="shrink-0" />
-                    {activity && activity.published == true && activity.content.paid_access != false && (
-                      <AuthenticatedClientElement checkMethod="authentication">
-                        <NotesButton activityUuid={activity.activity_uuid} variant="icon" />
-                      </AuthenticatedClientElement>
                     )}
-                    {activity && activity.published == true && activity.content.paid_access != false && (
-                      <button
-                        type="button"
-                        onClick={() => setIsFocusMode(true)}
-                        className="lh-press ms-auto grid size-11 shrink-0 place-items-center rounded-full text-gray-500 active:bg-black/5"
-                        title={t('activities.focus_mode')}
-                        aria-label={t('activities.focus_mode')}
-                      >
-                        <ArrowsOut size={19} weight="bold" />
-                      </button>
-                    )}
-                    </div>
-                    <div className="hidden sm:flex items-center gap-3 pt-2 pb-6 min-w-0">
-                      <Breadcrumbs items={[
-                        { label: t('courses.courses'), href: getUriWithOrg(orgslug, '/courses'), icon: <BookCopy size={14} /> },
-                        { label: course.name, href: getUriWithOrg(orgslug, coursePath({ slug: course?.slug, course_uuid: courseuuid })) },
-                        { label: displayName }
-                      ]} />
-                    </div>
-                    <div className="space-y-3 sm:space-y-4 activity-info-section relative" style={{ zIndex: 'var(--z-content)' }}>
-                        <div className="hidden sm:flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
-                          <div className="flex space-x-4 sm:space-x-6 items-center">
-                            <div className="flex shrink-0">
-                              <Link
-                                href={getUriWithOrg(orgslug, coursePath({ slug: course?.slug, course_uuid: courseuuid }))}
-                              >
-                                <img
-                                  className="w-[60px] h-[34px] sm:w-[100px] sm:h-[57px] shrink-0 rounded-md drop-shadow-md object-cover"
-                                  src={(course.thumbnail_image && hasMediaIds(org?.org_uuid) &&
-                                    getCourseThumbnailMediaDirectory(
-                                      org?.org_uuid,
-                                      course.course_uuid,
-                                      course.thumbnail_image
-                                    )) ||
-                                    '/empty_thumbnail.png'
-                                  }
-                                  onError={(e) => {
-                                    if (!e.currentTarget.src.endsWith('/empty_thumbnail.png')) e.currentTarget.src = '/empty_thumbnail.png'
-                                  }}
-                                  alt=""
-                                />
-                              </Link>
-                            </div>
-                            <div className="flex flex-col -space-y-1">
-                              <p className="font-bold text-gray-700 text-xs sm:text-md">{t('search.course')} </p>
-                              {/* The heading keeps the page's direction (so it aligns with the
-                                  page); only the inner text is bidi-isolated, so a right-to-left
-                                  title no longer drifts to the middle. Arabic glyphs sit taller:
-                                  pt-1 keeps them clear of the label above. */}
-                              <h1 className="font-bold text-gray-950 text-lg sm:text-3xl text-start has-[span:dir(rtl)]:pt-1">
-                                <span lang={courseContentLang} dir="auto">{course.name}</span>
-                              </h1>
+                    {activityLoading || !activity ? (
+                      <ActivityContentSkeleton activityType={displayActivityType} />
+                    ) : activity.published == false ? (
+                      <p className="mx-auto max-w-[44rem] rounded-xl bg-neutral-100 p-6 font-semibold text-neutral-700">
+                        {t('activities.not_published_yet')}
+                      </p>
+                    ) : activity.published == true ? (
+                      <>
+                        {fallbackNotice && <TranslationFallbackNotice locale={servedLocale(course)} className="mb-3" />}
+                        <div className="lh-reader-stage relative flex gap-6">
+                          <div className={`relative isolate mx-auto w-full min-w-0 flex-1 ${stageClass(activity.activity_type)}`} style={{ zIndex: 'var(--z-base)' }}>
+                            {/* lang/dir of the language the content is in (dir only for RTL). */}
+                            <div className="contents" {...activityContentAttrs}>
+                              <PracticePopupProvider>{activityContent}</PracticePopupProvider>
                             </div>
                           </div>
-                          {activity && (
-                            <div className="hidden sm:flex items-center gap-2">
-                              <ContentLanguageSwitcher course={course} onChange={contentLang.setLanguage} />
-                              <ActivityShareDropdown
-                                activityName={activity.name}
-                                activityUrl={typeof window !== 'undefined' ? window.location.href : ''}
-                                orgslug={orgslug}
-                                courseUuid={course.course_uuid}
-                                activityId={activity.activity_uuid ? activity.activity_uuid.replace('activity_', '') : activityid.replace('activity_', '')}
-                                activityType={activity.activity_type}
-                              />
-                            </div>
-                          )}
+                          <Suspense fallback={null}>
+                            <AISidePanelInline activity={activity} />
+                          </Suspense>
+                          <AuthenticatedClientElement checkMethod="authentication">
+                            <NotesHost activity={activity} shortcutsReady={shortcutsReady} />
+                          </AuthenticatedClientElement>
                         </div>
+                      </>
+                    ) : null}
 
-                        <ActivityIndicators
-                          course_uuid={courseuuid}
-                          current_activity={activityid}
+                    {canShowActivity && (
+                      <div className="mx-auto mt-12 flex max-w-[44rem] flex-wrap items-center justify-center gap-2">
+                        <ActivityShareDropdown
+                          activityName={activity.name}
+                          activityUrl={typeof window !== 'undefined' ? window.location.href : ''}
                           orgslug={orgslug}
-                          course={course}
-                          enableNavigation={true}
-                          trailData={trailData}
+                          courseUuid={course.course_uuid}
+                          activityId={cleanActivityId}
+                          activityType={activity.activity_type}
                         />
-
-                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center w-full gap-3">
-                          <div className="flex flex-1 items-center space-x-3 min-w-0">
-                            <div className="flex flex-col -space-y-1 min-w-0">
-                              {/* The chapter is named in the progress strip above. */}
-                              <h1 className="font-bold text-gray-950 text-base sm:text-2xl max-sm:text-[22px] max-sm:leading-tight max-sm:pt-1 text-start">
-                                <span lang={activity?.locale || courseContentLang} dir="auto">{displayName}</span>
-                              </h1>
-                              <CourseAuthorsLine
-                                authors={course.authors}
-                                createdAt={course.creation_date}
-                                updatedAt={course.update_date}
-                                className="mt-2"
-                              />
-                            </div>
-                          </div>
-                          <div className="hidden sm:flex space-x-2 items-center relative shrink-0" style={{ zIndex: 'var(--z-interactive)' }}>
-                            {activity && activity.published == true && activity.content.paid_access != false && (
-                              <AuthenticatedClientElement checkMethod="authentication">
-                                {activity.activity_type != 'TYPE_ASSIGNMENT' && (
-                                  <>
-                                    {/* The chapter outline lives in the progress strip above. */}
-                                    <Suspense fallback={null}>
-                                      <AIActivityAsk activity={activity} />
-                                    </Suspense>
-                                    {/* Private notes on this lesson (n). */}
-                                    <NotesButton activityUuid={activity.activity_uuid} />
-                                    {contributorStatus === 'ACTIVE' && activity.activity_type == 'TYPE_DYNAMIC' && (
-                                      <Link
-                                        href={getUriWithOrg(orgslug, '') + `/course/${courseuuid}/activity/${activityid}/edit`}
-                                        className={buttonClass('secondary', 'md')}
-                                      >
-                                        <PencilSimple size={14} />
-                                        {t('courses.contribute')}
-                                      </Link>
-                                    )}
-                                  </>
-                                )}
-                              </AuthenticatedClientElement>
-                            )}
-                          </div>
-                        </div>
+                        {contributorStatus === 'ACTIVE' && activity.activity_type == 'TYPE_DYNAMIC' && (
+                          <Link
+                            href={getUriWithOrg(orgslug, '') + `/course/${courseuuid}/activity/${activityid}/edit`}
+                            className={buttonClass('secondary', 'md')}
+                          >
+                            <PencilSimple size={14} />
+                            {t('courses.contribute')}
+                          </Link>
+                        )}
                       </div>
-                    </>)}
+                    )}
 
-                      {activityLoading || !activity ? (
-                        <ActivityContentSkeleton activityType={displayActivityType} />
-                      ) : activity.published == false ? (
-                        <div className="p-7 rounded-lg bg-gray-800">
-                          <div className="text-white">
-                            <h1 className="font-bold text-2xl">
-                              {t('activities.not_published_yet')}
-                            </h1>
-                          </div>
-                        </div>
-                      ) : activity.published == true ? (
-                        <>
-                          {fallbackNotice && <TranslationFallbackNotice locale={servedLocale(course)} className="mb-3" />}
-                          {(
-                            // Video activities sit on a dark theater band (theater.css).
-                            <div className={activity.activity_type === 'TYPE_VIDEO' ? (isFocusMode ? 'lh-focus-stage relative' : 'lh-theater-band py-8 sm:py-12') : (isFocusMode ? 'lh-focus-stage relative' : '')}>
-                            {activity.activity_type === 'TYPE_VIDEO' && !isFocusMode && (
-                              <button
-                                type="button"
-                                onClick={() => setIsFocusMode(true)}
-                                className={`absolute top-0 end-0 -translate-y-1/2 max-sm:hidden ${buttonClass('secondary', 'icon')}`}
-                                style={{ zIndex: 'var(--z-interactive)' }}
-                                title={t('activities.focus_mode')}
-                                aria-label={t('activities.focus_mode')}
-                              >
-                                <ArrowsOut size={14} />
-                              </button>
-                            )}
-                            <div className="flex gap-6">
-                              <div className={isFocusMode ? `lh-vt-stage flex-1 min-w-0 relative isolate mx-auto w-full ${focusStageClass(activity.activity_type)}` : `lh-vt-stage flex-1 min-w-0 ${activity.activity_type === 'TYPE_SCORM' ? 'rounded-xl overflow-hidden' : activity.activity_type === 'TYPE_VIDEO' ? 'max-sm:-mx-4' : activity.activity_type === 'TYPE_LIVE_SESSION' || activity.activity_type === 'TYPE_PLAY' ? '' : activity.activity_type === 'TYPE_ASSIGNMENT' ? 'pt-2 sm:pt-0' : activity.activity_type === 'TYPE_DYNAMIC' ? '-mx-4 sm:mx-0 px-4 py-5 sm:p-7 rounded-none sm:rounded-lg max-sm:shadow-none max-sm:outline-none max-sm:border-y max-sm:border-black/[0.05]' : activity.activity_type === 'TYPE_DOCUMENT' ? '-mx-4 sm:mx-0 px-3 py-4 sm:p-7 rounded-none sm:rounded-lg max-sm:bg-neutral-100! max-sm:shadow-none max-sm:outline-none' : 'p-3 sm:p-7 rounded-lg'} ${bgColor} relative isolate`} style={{ zIndex: 'var(--z-base)' }}>
-                                {activity.activity_type !== 'TYPE_VIDEO' && !isFocusMode && (
-                                <button
-                                  type="button"
-                                  onClick={() => setIsFocusMode(true)}
-                                  className={`absolute ${activity.activity_type === 'TYPE_SCORM' ? 'top-2 end-2' : activity.activity_type === 'TYPE_ASSIGNMENT' || activity.activity_type === 'TYPE_PLAY' ? '-top-4 -end-2' : 'top-3 end-3'} max-sm:hidden pointer-events-auto ${buttonClass('secondary', 'icon')}`}
-                                  style={{ zIndex: 'var(--z-interactive)' }}
-                                  title={t('activities.focus_mode')}
-                                  aria-label={t('activities.focus_mode')}
-                                >
-                                  <ArrowsOut size={14} />
-                                </button>
-                                )}
-                                {/* lang/dir of the language the content is in (dir only for RTL). */}
-                                <div className="contents" {...activityContentAttrs}>
-                                  {activityContent}
-                                </div>
-                              </div>
-                              <Suspense fallback={null}>
-                                <AISidePanelInline activity={activity} />
-                              </Suspense>
-                              <AuthenticatedClientElement checkMethod="authentication">
-                                <NotesHost activity={activity} shortcutsReady={shortcutsReady} />
-                              </AuthenticatedClientElement>
-                            </div>
-                            </div>
-                          )}
-                        </>
-                      ) : null}
-
-                      {/* Activity Actions below the content box. Phones get the
-                          bottom bar instead; only one is mounted so the actions
-                          (and an assignment's submit / grade dialogs) exist once. */}
-                      {!isPhone && activity && activity.published == true && activity.content.paid_access != false && (
-                        <div className={isFocusMode
-                          ? `lh-focus-dock fixed inset-x-0 bottom-0 flex justify-center px-4 pointer-events-none transition-opacity duration-500 motion-reduce:transition-none ${chromeIdle ? 'opacity-0' : 'opacity-100'}`
-                          : 'flex justify-center mt-6 w-full'}
-                          style={isFocusMode ? { zIndex: 'var(--z-modal-content)', paddingBottom: 'max(16px, var(--lh-safe-bottom))' } : undefined}
-                        >
-                          {/* One slim bar: previous · the activity's control · next. */}
-                          <ActivityNavBar dark={activity.activity_type === 'TYPE_VIDEO'} className="pointer-events-auto">
-                            <PreviousActivityButton
-                              course={course}
-                              currentActivityId={activity.id}
-                              orgslug={orgslug}
-                              dark={activity.activity_type === 'TYPE_VIDEO'}
-                            />
-                            <ActivityActions
-                              activity={activity}
-                              activityid={activityid}
-                              course={course}
-                              orgslug={orgslug}
-                              assignment={assignment}
-                              showNavigation={false}
-                              trailData={trailData}
-                              dark={activity.activity_type === 'TYPE_VIDEO'}
-                            />
-                            {allActivities.length >= 4 && currentIndex >= 0 && (
-                              <NavProgressHint
-                                current={currentIndex + 1}
-                                total={allActivities.length}
-                                dark={activity.activity_type === 'TYPE_VIDEO'}
-                              />
-                            )}
-                            <NavDivider dark={activity.activity_type === 'TYPE_VIDEO'} />
-                            <NextActivityButton
-                              course={course}
-                              currentActivityId={activity.id}
-                              orgslug={orgslug}
-                              dark={activity.activity_type === 'TYPE_VIDEO'}
-                            />
-                          </ActivityNavBar>
-                        </div>
-                      )}
-
-                      {/* Fixed Activity Secondary Bar */}
-                      {!isFocusMode && activity && activity.published == true && activity.content.paid_access != false && (
-                        <FixedActivitySecondaryBar
-                          course={course}
-                          currentActivityId={activityid}
-                          orgslug={orgslug}
-                          activity={activity}
-                          dark={activity.activity_type === 'TYPE_VIDEO'}
-                        />
-                      )}
-
-                      {/* Phones: prev / outline / action / next within thumb reach. */}
-                      {isPhone && activity && activity.published == true && activity.content.paid_access != false && (
-                        <MobileActivityBar
-                          course={course}
-                          currentActivityId={activityid}
-                          orgslug={orgslug}
-                          trailData={trailData}
-                          dark={activity.activity_type === 'TYPE_VIDEO'}
-                        >
+                    {/* Previous · the lesson's own control · next. Phones get the
+                        bottom bar instead; only one is mounted so the actions
+                        (and an assignment's submit / grade dialogs) exist once. */}
+                    {!isPhone && canShowActivity && (
+                      <div
+                        className={`lh-reader-dock pointer-events-none fixed inset-x-0 bottom-0 flex justify-center px-4 transition-opacity duration-500 motion-reduce:transition-none ${chromeIdle ? 'opacity-0' : 'opacity-100'}`}
+                        style={{ zIndex: 'var(--z-nav)', paddingBottom: 'max(16px, var(--lh-safe-bottom))' }}
+                      >
+                        <ActivityNavBar dark={isVideo} className="pointer-events-auto">
+                          <PreviousActivityButton course={course} currentActivityId={activity.id} orgslug={orgslug} dark={isVideo} />
                           <ActivityActions
                             activity={activity}
                             activityid={activityid}
                             course={course}
                             orgslug={orgslug}
                             assignment={assignment}
-                            showNavigation={false}
                             trailData={trailData}
-                            dark={activity.activity_type === 'TYPE_VIDEO'}
-                            compact
+                            dark={isVideo}
                           />
-                        </MobileActivityBar>
-                      )}
+                          {allActivities.length >= 4 && currentIndex >= 0 && (
+                            <NavProgressHint current={currentIndex + 1} total={allActivities.length} dark={isVideo} />
+                          )}
+                          <NavDivider dark={isVideo} />
+                          <NextActivityButton course={course} currentActivityId={activity.id} orgslug={orgslug} dark={isVideo} />
+                        </ActivityNavBar>
+                      </div>
+                    )}
 
-                      <div className={isFocusMode ? 'h-28 max-md:h-24' : 'h-6 sm:h-[100px]'}></div>
-                    </div>
-                )}
-            </div>
-              </AISidePanelContentWrapper>
+                    {isPhone && canShowActivity && (
+                      <MobileActivityBar
+                        course={course}
+                        currentActivityId={activityid}
+                        orgslug={orgslug}
+                        trailData={trailData}
+                        dark={isVideo}
+                      >
+                        <ActivityActions
+                          activity={activity}
+                          activityid={activityid}
+                          course={course}
+                          orgslug={orgslug}
+                          assignment={assignment}
+                          trailData={trailData}
+                          dark={isVideo}
+                          compact
+                        />
+                      </MobileActivityBar>
+                    )}
+
+                    <div className="h-24 md:h-28" />
+                  </div>
+                </div>
+              )}
+            </AISidePanelContentWrapper>
           </Suspense>
         </AIChatBotProvider>
         </AssignmentDirtyTasksProvider>

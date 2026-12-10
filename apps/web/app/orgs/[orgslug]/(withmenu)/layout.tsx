@@ -25,6 +25,7 @@ import ChatDockGate from '@components/Messaging/Dock/ChatDockGate'
 import { PageViewTracker } from '@components/Analytics/PageViewTracker'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { themeFontsHref, themeRootProps } from '@/lib/theme/orgTheme'
+import { isLessonPath } from '@/lib/courses/isLessonPath'
 import { useOrgTheme } from '@/lib/theme/useOrgTheme'
 
 function OrgFooter() {
@@ -91,9 +92,9 @@ function LayoutContent({ children, orgslug }: { children: ReactNode; orgslug: st
 
   const pathParts = pathname?.split('/').filter(Boolean) || []
 
-  // Pages that use a full-bleed layout (no footer)
+  // Pages that use a full-bleed layout (no footer); lessons also have none.
   const noFooterPaths = ['messages']
-  const isFullBleedPage = noFooterPaths.some((p) => pathParts.includes(p))
+  const isFullBleedPage = noFooterPaths.some((p) => pathParts.includes(p)) || isLessonPath(pathname)
 
   return (
     <div

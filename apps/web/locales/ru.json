@@ -4551,7 +4551,16 @@
     "video_open_original": "Открыть видео",
     "video_transcript": "Расшифровка",
     "video_transcript_language": "Язык расшифровки",
-    "video_transcript_failed": "Не удалось загрузить расшифровку."
+    "video_transcript_failed": "Не удалось загрузить расшифровку.",
+    "reader": {
+      "full_screen": "На весь экран",
+      "exit_full_screen": "Выйти из полноэкранного режима",
+      "practice": "Практика",
+      "start": "Начать",
+      "reopen": "Открыть",
+      "quiz": "Мини-тест",
+      "question_count": "Вопросов: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "Эта активность не поддерживается",

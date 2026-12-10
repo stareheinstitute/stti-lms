@@ -4389,7 +4389,16 @@
     "video_open_original": "Buka video",
     "video_transcript": "Transkrip",
     "video_transcript_language": "Bahasa transkrip",
-    "video_transcript_failed": "Transkrip tidak dapat dimuat."
+    "video_transcript_failed": "Transkrip tidak dapat dimuat.",
+    "reader": {
+      "full_screen": "Layar penuh",
+      "exit_full_screen": "Keluar dari layar penuh",
+      "practice": "Latihan",
+      "start": "Mulai",
+      "reopen": "Buka",
+      "quiz": "Kuis singkat",
+      "question_count": "Pertanyaan: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "Aktivitas ini tidak didukung",

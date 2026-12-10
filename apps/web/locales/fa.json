@@ -4409,7 +4409,16 @@
     "video_open_original": "باز کردن ویدیو",
     "video_transcript": "متن گفتار",
     "video_transcript_language": "زبان متن گفتار",
-    "video_transcript_failed": "متن گفتار بارگیری نشد."
+    "video_transcript_failed": "متن گفتار بارگیری نشد.",
+    "reader": {
+      "full_screen": "تمام‌صفحه",
+      "exit_full_screen": "خروج از تمام‌صفحه",
+      "practice": "تمرین",
+      "start": "شروع",
+      "reopen": "باز کردن",
+      "quiz": "آزمون کوتاه",
+      "question_count": "پرسش‌ها: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "این فعالیت پشتیبانی نمی‌شود",

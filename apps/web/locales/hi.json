@@ -4409,7 +4409,16 @@
     "video_open_original": "वीडियो खोलें",
     "video_transcript": "ट्रांसक्रिप्ट",
     "video_transcript_language": "ट्रांसक्रिप्ट की भाषा",
-    "video_transcript_failed": "ट्रांसक्रिप्ट लोड नहीं हो सका।"
+    "video_transcript_failed": "ट्रांसक्रिप्ट लोड नहीं हो सका।",
+    "reader": {
+      "full_screen": "पूर्ण स्क्रीन",
+      "exit_full_screen": "पूर्ण स्क्रीन से बाहर निकलें",
+      "practice": "अभ्यास",
+      "start": "शुरू करें",
+      "reopen": "खोलें",
+      "quiz": "छोटी क्विज़",
+      "question_count": "प्रश्न: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "यह गतिविधि समर्थित नहीं है",

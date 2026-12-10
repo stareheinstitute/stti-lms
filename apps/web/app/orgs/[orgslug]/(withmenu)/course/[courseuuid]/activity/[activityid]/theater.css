@@ -1,56 +1,21 @@
-/* Dark theater band behind video activities. It runs full width and down to
-   the end of the page without widening the layout: the colour is a
-   box-shadow, which is ink overflow and never adds a scrollbar. The clip-path
-   keeps it below the band's top edge. No stacking context on the band, so
-   the pseudo paints behind the content that follows it. */
-.lh-theater-band {
-  position: relative;
-}
-
-.lh-theater-band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -10;
-  background: #141414;
-  box-shadow: 0 0 0 100vmax #141414;
-  clip-path: inset(0 -100vmax -100vmax -100vmax);
-}
-
-/* Soft shade under the top edge, so the band reads as recessed. */
-.lh-theater-band::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 3rem;
-  z-index: -10;
-  pointer-events: none;
-  border-image: linear-gradient(rgb(0 0 0 / 0.45), transparent) fill 0 / 0 / 0 100vmax;
-}
-
 /*
-  Focus mode (activity.tsx). The page's own wrapper turns into a fixed layer
-  (.lh-focus) with its own scroll; data-focus="dark" is the video theater,
-  "light" the reading mode. The page behind stops scrolling.
+  The lesson reader (activity.tsx). .lh-reader is the page;
+  data-reader="dark" is the video theater, "light" the reading page.
 */
-html.lh-focus-open {
-  overflow: hidden;
-}
 
 /* Theater stage: the video as large as the viewport allows at 16:9, with
    room for the top bar and the bottom dock. */
-.lh-focus-stage-video {
+.lh-reader-stage-video {
   max-width: min(100%, calc((100dvh - 12.5rem) * 16 / 9));
 }
 
 /* Phones: the bottom activity bar replaces the dock, and the video sits in
    the middle of the screen between the two bars, theater style. */
 @media (max-width: 767px) {
-  .lh-focus-stage-video {
+  .lh-reader-stage-video {
     max-width: none;
   }
-  .lh-focus[data-focus='dark'] .lh-focus-body {
+  .lh-reader[data-reader='dark'] .lh-reader-body {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -59,27 +24,27 @@ html.lh-focus-open {
 }
 
 /* Chapter strip and its heading read on the dark stage. */
-.lh-focus[data-focus='dark'] .lh-focus-stage section h2 {
+.lh-reader[data-reader='dark'] .lh-reader-stage section h2 {
   color: rgb(255 255 255 / 0.4);
 }
 
 /* The chapter outline trigger is a light pill; on the theater it goes dark. */
-.lh-focus-dark-dropdown > div > button {
+.lh-reader-dark-dropdown > div > button {
   background: rgb(255 255 255 / 0.07);
   color: rgb(255 255 255 / 0.85);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
-.lh-focus-dark-dropdown > div > button:hover {
+.lh-reader-dark-dropdown > div > button:hover {
   background: rgb(255 255 255 / 0.12);
 }
-.lh-focus-dark-dropdown > div > button * {
+.lh-reader-dark-dropdown > div > button * {
   color: inherit !important;
 }
 
 /* Phone held sideways: the video fills the screen edge to edge; the top bar
    floats over it on a soft shade and fades with the controls. */
 @media (orientation: landscape) and (max-height: 520px) {
-  .lh-focus[data-focus='dark'] .lh-focus-topbar {
+  .lh-reader[data-reader='dark'] .lh-reader-topbar {
     position: fixed;
     inset-inline: 0;
     top: 0;
@@ -87,55 +52,41 @@ html.lh-focus-open {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-  .lh-focus[data-focus='dark'] .lh-focus-topbar > div:last-child {
+  .lh-reader[data-reader='dark'] .lh-reader-topbar > div:last-child {
     display: none;
   }
-  .lh-focus[data-focus='dark'] .lh-focus-dock {
+  .lh-reader[data-reader='dark'] .lh-reader-dock {
     display: none;
   }
-  .lh-focus[data-focus='dark'] .lh-focus-body {
+  .lh-reader[data-reader='dark'] .lh-reader-body {
     padding: 0;
     max-width: none;
   }
-  .lh-focus[data-focus='dark'] .lh-focus-stage-video {
+  .lh-reader[data-reader='dark'] .lh-reader-stage-video {
     max-width: none;
     margin: 0;
   }
-  .lh-focus[data-focus='dark'] .lh-video-frame {
+  .lh-reader[data-reader='dark'] .lh-video-frame {
     aspect-ratio: auto;
     height: 100dvh;
   }
   /* The bar above names the lesson already. */
-  .lh-focus[data-focus='dark'] .lh-video-frame .media-title {
+  .lh-reader[data-reader='dark'] .lh-video-frame .media-title {
     display: none;
   }
-  .lh-focus[data-focus='dark'] .lh-video-frame .sttihub-player,
-  .lh-focus[data-focus='dark'] .lh-video-frame .sttihub-player .media-skin,
-  .lh-focus[data-focus='dark'] .lh-video-frame .sttihub-player .media-container {
+  .lh-reader[data-reader='dark'] .lh-video-frame .sttihub-player,
+  .lh-reader[data-reader='dark'] .lh-video-frame .sttihub-player .media-skin,
+  .lh-reader[data-reader='dark'] .lh-video-frame .sttihub-player .media-container {
     --media-video-border-radius: 0px;
     --media-border-radius: 0px;
     border-radius: 0;
   }
 }
 
-/* Entering and leaving focus cross-fade (view transitions); the activity
-   box morphs between its two places. Skipped for reduced motion in JS. */
-.lh-vt-stage {
-  view-transition-name: lh-activity-stage;
-}
-::view-transition-group(lh-activity-stage) {
-  animation-duration: 320ms;
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 220ms;
-}
-
-/* Focus mode is distraction-free: the floating live-session card and the chat
-   heads step aside until it's turned off (they'd sit on the bottom dock). */
-html.lh-focus-open [data-live-now-banner],
-html.lh-focus-open [data-chat-dock] {
+/* A lesson is distraction-free: the floating live-session card and the chat
+   heads step aside (they'd sit on the bottom dock). */
+html.lh-reader-open [data-live-now-banner],
+html.lh-reader-open [data-chat-dock] {
   display: none !important;
 }
 
@@ -143,4 +94,133 @@ html.lh-focus-open [data-chat-dock] {
    not a member), the two hairlines would sit side by side; keep one. */
 .lh-activity-nav .lh-nav-center:empty + .lh-nav-div {
   display: none;
+}
+
+/* ── Reading typography ─────────────────────────────────────────────────
+   One column of about 70 characters, larger text and open line spacing. */
+.lh-reader .canva-content-wrapper .ProseMirror {
+  max-width: 44rem;
+  margin-inline: auto;
+  /* The text lines up with the lesson title above it. */
+  padding-inline: 0;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+@media (min-width: 640px) {
+  .lh-reader .canva-content-wrapper .ProseMirror {
+    font-size: 1.125rem;
+  }
+}
+.lh-reader .canva-content-wrapper .ProseMirror > :is(h1, h2, h3) {
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.lh-reader .canva-content-wrapper .ProseMirror > h1 {
+  font-size: 1.625rem;
+  margin-top: 2.5rem;
+}
+.lh-reader .canva-content-wrapper .ProseMirror > h2 {
+  font-size: 1.375rem;
+  margin-top: 2.5rem;
+}
+.lh-reader .canva-content-wrapper .ProseMirror > h3 {
+  font-size: 1.1875rem;
+  margin-top: 2rem;
+}
+.lh-reader .canva-content-wrapper .ProseMirror > p {
+  text-wrap: pretty;
+}
+.lh-reader .canva-content-wrapper .ProseMirror pre {
+  font-size: 0.875rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+/* "On this page" is a button above the text: never a side column, and it
+   scrolls away instead of floating over what is being read. */
+.lh-reader .canva-content-wrapper {
+  flex-wrap: wrap;
+}
+.lh-reader .lh-toc {
+  position: static;
+  flex-basis: 100%;
+  width: 100%;
+  max-width: 44rem;
+  margin-inline: auto;
+  pointer-events: none;
+}
+.lh-reader .canva-content-wrapper > .lh-toc ~ div:last-child {
+  flex-basis: 100%;
+}
+.lh-reader .lh-toc-col {
+  display: none;
+}
+.lh-reader .lh-toc-compact {
+  display: flex;
+  pointer-events: auto;
+  width: max-content;
+  max-width: 100%;
+}
+
+/* ── Interactive pop-ups (Practice/PracticePopup) ───────────────────── */
+.lh-practice-dialog {
+  width: min(46rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: min(90dvh, 56rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.5;
+  box-shadow: 0 24px 64px -16px rgb(15 23 42 / 0.35);
+}
+.lh-practice-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: lh-practice-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lh-practice-dialog::backdrop {
+  background: rgb(15 23 42 / 0.55);
+}
+.lh-practice-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0.25rem calc(0.5rem + var(--lh-safe-bottom));
+}
+/* The pop-up is the card; the activity inside needs no second one. */
+.lh-practice-body .lh-exp-frame {
+  margin: 0;
+  /* Over the block theme's own surface, in light and dark. */
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* The page behind stays put. */
+html:has(.lh-practice-dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 639px) {
+  .lh-practice-dialog {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    padding-top: var(--lh-safe-top);
+  }
+}
+@keyframes lh-practice-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-practice-dialog[open] {
+    animation: none;
+  }
 }

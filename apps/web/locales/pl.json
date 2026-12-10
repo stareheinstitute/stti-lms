@@ -4551,7 +4551,16 @@
     "video_open_original": "Otwórz film",
     "video_transcript": "Transkrypcja",
     "video_transcript_language": "Język transkrypcji",
-    "video_transcript_failed": "Nie udało się wczytać transkrypcji."
+    "video_transcript_failed": "Nie udało się wczytać transkrypcji.",
+    "reader": {
+      "full_screen": "Pełny ekran",
+      "exit_full_screen": "Zamknij pełny ekran",
+      "practice": "Ćwiczenie",
+      "start": "Rozpocznij",
+      "reopen": "Otwórz",
+      "quiz": "Szybki quiz",
+      "question_count": "Pytania: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "Ta aktywność nie jest obsługiwana",

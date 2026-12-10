@@ -698,7 +698,6 @@ function AISidePanelInline(props: AISidePanelProps) {
   const accumulatedContentRef = useRef('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const messagesContainerRef = useRef<HTMLDivElement>(null)
-  const [isSecondaryBarVisible, setIsSecondaryBarVisible] = React.useState(false)
   const isPhone = useIsPhone()
 
   const isInputDisabled = aiChatBotState?.isWaitingForResponse || aiChatBotState?.isStreaming
@@ -712,30 +711,6 @@ function AISidePanelInline(props: AISidePanelProps) {
       isInitialRender.current = false
     }, 100)
     return () => clearTimeout(timer)
-  }, [])
-
-  // Track when the secondary bar becomes visible (when activity-info-section scrolls out of view)
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsSecondaryBarVisible(!entry.isIntersecting)
-      },
-      {
-        threshold: [0, 0.1, 1],
-        rootMargin: '-80px 0px 0px 0px'
-      }
-    )
-
-    const mainActivityInfo = document.querySelector('.activity-info-section')
-    if (mainActivityInfo) {
-      observer.observe(mainActivityInfo)
-    }
-
-    return () => {
-      if (mainActivityInfo) {
-        observer.unobserve(mainActivityInfo)
-      }
-    }
   }, [])
 
   const scrollToBottom = () => {
@@ -870,8 +845,8 @@ function AISidePanelInline(props: AISidePanelProps) {
   }
 
   // Adjust top position based on secondary bar visibility
-  const topPosition = isSecondaryBarVisible ? '144px' : '80px'
-  const panelHeight = isSecondaryBarVisible ? 'calc(100vh - 220px)' : 'calc(100vh - 160px)'
+  const topPosition = '72px'
+  const panelHeight = 'calc(100vh - 168px)'
 
   return (
     <motion.div

@@ -42,7 +42,7 @@ function writeCollapsed(key: string, value: boolean) {
 
 /** Distance from the top of the viewport under which a heading counts as read. */
 function stickyOffset(): number {
-  return document.documentElement.classList.contains('lh-focus-open') ? 96 : 150
+  return document.documentElement.classList.contains('lh-reader-open') ? 96 : 150
 }
 
 function prefersReducedMotion(): boolean {
@@ -56,7 +56,7 @@ function prefersReducedMotion(): boolean {
  * reader is. It collapses to a slim rail (remembered per learner), hides
  * itself on lessons with fewer than two headings and becomes an "On this
  * page" button that opens a sheet where the column doesn't fit (CSS
- * container query on .canva-content-wrapper, so it also follows focus mode
+ * container query on .canva-content-wrapper, so it also follows the reader
  * and an open AI panel).
  */
 const TableOfContents = ({ editor }: TableOfContentsProps) => {
@@ -144,7 +144,7 @@ const TableOfContents = ({ editor }: TableOfContentsProps) => {
   }, [enabled, items, headingEl, pickActive])
 
   // Reading progress through the lesson body. Captures scrolls of any element,
-  // so it follows the focus-mode layer as well as the window.
+  // so it follows the reader as well as the window.
   useEffect(() => {
     if (!enabled || !editor) return
     let frame = 0

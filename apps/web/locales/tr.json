@@ -4409,7 +4409,16 @@
     "video_open_original": "Videoyu aç",
     "video_transcript": "Döküm",
     "video_transcript_language": "Döküm dili",
-    "video_transcript_failed": "Döküm yüklenemedi."
+    "video_transcript_failed": "Döküm yüklenemedi.",
+    "reader": {
+      "full_screen": "Tam ekran",
+      "exit_full_screen": "Tam ekrandan çık",
+      "practice": "Alıştırma",
+      "start": "Başla",
+      "reopen": "Aç",
+      "quiz": "Kısa sınav",
+      "question_count": "Soru sayısı: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "Bu etkinlik desteklenmiyor",

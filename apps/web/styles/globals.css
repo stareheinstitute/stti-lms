@@ -1607,8 +1607,8 @@
 
 /* ─── Table of Contents ("On this page", DynamicCanva/TableOfContents.tsx) ─── */
 /* A column beside the lesson where the content card is wide enough, a button
-   and a sheet where it isn't. Measured on the card (container query), so focus
-   mode and an open AI panel get the right one too. */
+   and a sheet where it isn't. Measured on the card (container query), so the reader
+   and an open AI panel get the right one too. */
 .lh-toc {
   flex-shrink: 0;
   align-self: flex-start;
@@ -1616,7 +1616,7 @@
   top: 140px;
   z-index: var(--z-sticky);
 }
-.lh-focus .lh-toc {
+.lh-reader .lh-toc {
   top: 84px;
 }
 .lh-toc-col {
@@ -1642,7 +1642,7 @@
     padding: 0 1rem;
     pointer-events: none;
   }
-  .lh-focus .lh-toc {
+  .lh-reader .lh-toc {
     top: 64px;
   }
   .canva-content-wrapper > .lh-toc ~ div:last-child {
@@ -1671,7 +1671,7 @@
 .canva-content-wrapper .ProseMirror :is(h1, h2, h3, h4, h5, h6)[id] {
   scroll-margin-top: 150px;
 }
-.lh-focus .canva-content-wrapper .ProseMirror :is(h1, h2, h3, h4, h5, h6)[id] {
+.lh-reader .canva-content-wrapper .ProseMirror :is(h1, h2, h3, h4, h5, h6)[id] {
   scroll-margin-top: 96px;
 }
 @media print {
@@ -1685,7 +1685,7 @@
   top: 144px;
   height: calc(100vh - 168px);
 }
-.lh-focus .lh-notes-side {
+.lh-reader .lh-notes-side {
   top: 80px;
   height: calc(100vh - 104px);
 }

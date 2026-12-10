@@ -4409,7 +4409,16 @@
     "video_open_original": "Video öffnen",
     "video_transcript": "Transkript",
     "video_transcript_language": "Sprache des Transkripts",
-    "video_transcript_failed": "Das Transkript konnte nicht geladen werden."
+    "video_transcript_failed": "Das Transkript konnte nicht geladen werden.",
+    "reader": {
+      "full_screen": "Vollbild",
+      "exit_full_screen": "Vollbild beenden",
+      "practice": "Übung",
+      "start": "Starten",
+      "reopen": "Öffnen",
+      "quiz": "Kurzes Quiz",
+      "question_count": "Fragen: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "Diese Aktivität wird nicht unterstützt",

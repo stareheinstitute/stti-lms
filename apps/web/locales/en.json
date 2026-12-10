@@ -4407,7 +4407,16 @@
     "video_open_original": "Open the video",
     "video_transcript": "Transcript",
     "video_transcript_language": "Transcript language",
-    "video_transcript_failed": "The transcript couldn’t be loaded."
+    "video_transcript_failed": "The transcript couldn’t be loaded.",
+    "reader": {
+      "full_screen": "Full screen",
+      "exit_full_screen": "Exit full screen",
+      "practice": "Practice",
+      "start": "Start",
+      "reopen": "Open",
+      "quiz": "Quick quiz",
+      "question_count": "Questions: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "This activity is not supported",

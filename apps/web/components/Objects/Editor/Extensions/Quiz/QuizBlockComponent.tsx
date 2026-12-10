@@ -1,6 +1,9 @@
 import { NodeViewWrapper } from '@tiptap/react'
 import React from 'react'
 import dynamic from 'next/dynamic'
+import { useTranslation } from 'react-i18next'
+import { Question } from '@/lib/icons'
+import { PracticePopup } from '@components/Objects/Activities/Practice/PracticePopup'
 import EditorBlockFrame from '../../Blocks/ui/EditorBlockFrame'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { compactSettings, normalizeQuestions, normalizeSettings, type QuizQuestion, type QuizSettings } from './quizModel'
@@ -40,6 +43,7 @@ function useAiOpen(key: string) {
 }
 
 function QuizBlockComponent(props: any) {
+  const { t } = useTranslation()
   const editorState = useEditorProvider() as any
   const isEditable = !!editorState?.isEditable
   const activityUuid = props.extension?.options?.activity?.activity_uuid
@@ -100,7 +104,13 @@ function QuizBlockComponent(props: any) {
             onGenerate={() => setAiOpen(aiKey, true)}
           />
         ) : (
-          <QuizPlayer questions={questions} settings={settings} />
+          <PracticePopup
+            title={t('activities.reader.quiz', 'Quick quiz')}
+            detail={t('activities.reader.question_count', { defaultValue: 'Questions: {{count}}', count: questions.length })}
+            icon={<Question />}
+          >
+            <QuizPlayer questions={questions} settings={settings} />
+          </PracticePopup>
         )}
         {isEditable && showAI && (
           <AIQuizGeneratorModal

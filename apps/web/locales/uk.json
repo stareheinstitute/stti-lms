@@ -4551,7 +4551,16 @@
     "video_open_original": "Відкрити відео",
     "video_transcript": "Транскрипт",
     "video_transcript_language": "Мова транскрипту",
-    "video_transcript_failed": "Не вдалося завантажити транскрипт."
+    "video_transcript_failed": "Не вдалося завантажити транскрипт.",
+    "reader": {
+      "full_screen": "На весь екран",
+      "exit_full_screen": "Вийти з повноекранного режиму",
+      "practice": "Практика",
+      "start": "Почати",
+      "reopen": "Відкрити",
+      "quiz": "Короткий тест",
+      "question_count": "Запитань: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "Ця активність не підтримується",

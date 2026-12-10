@@ -4391,7 +4391,16 @@
     "video_open_original": "打开视频",
     "video_transcript": "文字稿",
     "video_transcript_language": "文字稿语言",
-    "video_transcript_failed": "无法加载文字稿。"
+    "video_transcript_failed": "无法加载文字稿。",
+    "reader": {
+      "full_screen": "全屏",
+      "exit_full_screen": "退出全屏",
+      "practice": "练习",
+      "start": "开始",
+      "reopen": "打开",
+      "quiz": "小测验",
+      "question_count": "题目数：{{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "不支持此活动",

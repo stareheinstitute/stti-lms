@@ -4391,7 +4391,16 @@
     "video_open_original": "動画を開く",
     "video_transcript": "文字起こし",
     "video_transcript_language": "文字起こしの言語",
-    "video_transcript_failed": "文字起こしを読み込めませんでした。"
+    "video_transcript_failed": "文字起こしを読み込めませんでした。",
+    "reader": {
+      "full_screen": "全画面表示",
+      "exit_full_screen": "全画面表示を終了",
+      "practice": "練習",
+      "start": "始める",
+      "reopen": "開く",
+      "quiz": "ミニクイズ",
+      "question_count": "問題数: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "このアクティビティはサポートされていません",

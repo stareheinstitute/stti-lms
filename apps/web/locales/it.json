@@ -4471,7 +4471,16 @@
     "video_open_original": "Apri il video",
     "video_transcript": "Trascrizione",
     "video_transcript_language": "Lingua della trascrizione",
-    "video_transcript_failed": "Impossibile caricare la trascrizione."
+    "video_transcript_failed": "Impossibile caricare la trascrizione.",
+    "reader": {
+      "full_screen": "Schermo intero",
+      "exit_full_screen": "Esci da schermo intero",
+      "practice": "Esercizio",
+      "start": "Inizia",
+      "reopen": "Apri",
+      "quiz": "Quiz veloce",
+      "question_count": "Domande: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "Questa attività non è supportata",

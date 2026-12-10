@@ -4409,7 +4409,16 @@
     "video_open_original": "Video openen",
     "video_transcript": "Transcript",
     "video_transcript_language": "Taal van het transcript",
-    "video_transcript_failed": "Het transcript kon niet worden geladen."
+    "video_transcript_failed": "Het transcript kon niet worden geladen.",
+    "reader": {
+      "full_screen": "Volledig scherm",
+      "exit_full_screen": "Volledig scherm sluiten",
+      "practice": "Oefening",
+      "start": "Starten",
+      "reopen": "Openen",
+      "quiz": "Korte quiz",
+      "question_count": "Vragen: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "Deze activiteit wordt niet ondersteund",

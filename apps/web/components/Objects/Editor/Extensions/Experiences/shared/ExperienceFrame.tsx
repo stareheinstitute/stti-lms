@@ -12,6 +12,8 @@
  While authoring (`editable`) the card sits inside EditorBlockFrame (selection
  ring, hover label, Duplicate/Delete toolbar) when `nodeView` is passed.
  The block's own NodeViewWrapper stays in the block view.
+
+ On the lesson page the learner's card opens in a pop-up (PracticePopup).
 */
 import React from 'react'
 import type { NodeViewProps } from '@tiptap/react'
@@ -23,6 +25,7 @@ import DraftText from '../../../Blocks/ui/DraftText'
 import { cn } from '@/lib/utils'
 import { Celebrate } from './Celebrate'
 import { InlineText } from './InlineText'
+import { PracticePopup } from '@components/Objects/Activities/Practice/PracticePopup'
 
 export interface ExperienceFrameProps {
   tone: BlockTone
@@ -209,7 +212,12 @@ export function ExperienceFrame({
       </EditorBlockFrame>
     )
   }
-  return card
+  if (editable) return card
+  return (
+    <PracticePopup title={title} detail={instructions} icon={icon}>
+      {card}
+    </PracticePopup>
+  )
 }
 
 export default ExperienceFrame

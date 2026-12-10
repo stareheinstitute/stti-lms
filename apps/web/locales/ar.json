@@ -4695,7 +4695,16 @@
     "video_open_original": "فتح الفيديو",
     "video_transcript": "النص المكتوب",
     "video_transcript_language": "لغة النص المكتوب",
-    "video_transcript_failed": "تعذّر تحميل النص المكتوب."
+    "video_transcript_failed": "تعذّر تحميل النص المكتوب.",
+    "reader": {
+      "full_screen": "ملء الشاشة",
+      "exit_full_screen": "الخروج من ملء الشاشة",
+      "practice": "تمرين",
+      "start": "ابدأ",
+      "reopen": "فتح",
+      "quiz": "اختبار قصير",
+      "question_count": "الأسئلة: {{count}}"
+    }
   },
   "embed": {
     "not_supported_title": "هذا النشاط غير مدعوم",
