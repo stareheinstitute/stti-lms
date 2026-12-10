@@ -6580,7 +6580,8 @@
           "visibility": "दृश्यता",
           "authors": "लेखक",
           "updated": "अपडेट किया गया"
-        }
+        },
+        "drafts_group": "पूरे करने के लिए ड्राफ़्ट"
       },
       "editor": {
         "header": {
@@ -24118,6 +24119,11 @@
       "offer_count_one": "{{count}} विकल्प उपलब्ध",
       "offer_count_other": "{{count}} विकल्प उपलब्ध",
       "updated": "{{when}} अपडेट किया गया"
+    },
+    "catalog": {
+      "continue_learning": "सीखना जारी रखें",
+      "continue": "जारी रखें",
+      "next_lesson": "अगला: {{name}}"
     }
   },
   "messaging": {

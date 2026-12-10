@@ -6672,7 +6672,8 @@
           "visibility": "Visibilidad",
           "authors": "Autores",
           "updated": "Actualizado"
-        }
+        },
+        "drafts_group": "Borradores por terminar"
       },
       "editor": {
         "header": {
@@ -24561,6 +24562,11 @@
       "offer_count_other": "{{count}} opciones disponibles",
       "updated": "Actualizado {{when}}",
       "offer_count_many": "{{count}} opciones disponibles"
+    },
+    "catalog": {
+      "continue_learning": "Seguir aprendiendo",
+      "continue": "Continuar",
+      "next_lesson": "Siguiente: {{name}}"
     }
   },
   "messaging": {

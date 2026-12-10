@@ -13,7 +13,6 @@ import {
   Eye,
   EyeSlash,
   Tray,
-  Lock,
   Plus,
   Trash,
   Users,
@@ -31,7 +30,6 @@ import {
   EmptyState,
   SearchInput,
   SegmentedControl,
-  StatCard,
   ToolbarSelect,
   ViewToggle,
   useStoredState,
@@ -54,6 +52,7 @@ import {
   CourseCardSkeleton,
   CourseRow,
   CourseRowSkeleton,
+  SelectBox,
 } from './_components/courseItems'
 import CourseCreationModals, { type CreationType } from './_components/CourseCreationModals'
 import CourseCreationTypeSelector from '@components/Objects/Modals/Course/Create/CourseCreationTypeSelector'
@@ -141,17 +140,9 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
   const [status, setStatus] = useState<StatusFilter>('all')
   const [visibility, setVisibility] = useState<VisibilityFilter>('all')
   const [sort, setSort] = useStoredState<SortKey>('lh_dash_courses_sort', 'updated', SORT_KEYS)
-  const [view, setView] = useStoredState<'grid' | 'list'>('lh_dash_courses_view', 'grid', VIEW_MODES)
+  const [view, setView] = useStoredState<'grid' | 'list'>('lh_dash_courses_view', 'list', VIEW_MODES)
 
-  const stats = useMemo(
-    () => ({
-      total: allCourses.length,
-      published: allCourses.filter((c) => c.published).length,
-      drafts: allCourses.filter((c) => !c.published).length,
-      private: allCourses.filter((c) => !c.public).length,
-    }),
-    [allCourses]
-  )
+  const draftCount = useMemo(() => allCourses.filter((c) => !c.published).length, [allCourses])
 
   const filtered = useMemo(() => {
     let list = allCourses
@@ -163,7 +154,9 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
     if (deferredSearch.trim()) {
       list = list.filter((c) => searchMatchesAny([c.name, c.description, c.tags], deferredSearch))
     }
-    return sortCourses(list, sort, i18n.language)
+    const sorted = sortCourses(list, sort, i18n.language)
+    // Unfinished work first; the chosen sort holds within each group.
+    return [...sorted.filter((c) => !c.published), ...sorted.filter((c) => c.published)]
   }, [allCourses, activeUsergroupId, usergroupResources, status, visibility, deferredSearch, sort, i18n.language])
 
   const hasActiveFilters = !!search || status !== 'all' || visibility !== 'all' || !!activeUsergroupId
@@ -315,6 +308,27 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
 
   const loading = isLoading || (!coursesData && !!accessToken && isCoursesEnabled)
 
+  const groups = [
+    { key: 'drafts', label: t('dashboard.courses.home.drafts_group', 'Drafts to finish'), published: false },
+    { key: 'published', label: t('dashboard.courses.home.filters.published'), published: true },
+  ]
+    .map((group) => ({
+      ...group,
+      total: filtered.filter((c) => !!c.published === group.published).length,
+      courses: paginatedItems.filter((c) => !!c.published === group.published),
+    }))
+    .filter((group) => group.courses.length > 0)
+
+  const itemProps = (course: DashCourse) => ({
+    course,
+    orgslug,
+    orgUuid: org?.org_uuid,
+    selected: visibleSelected.has(course.course_uuid),
+    selectable: isAdmin,
+    onToggleSelect: toggleSelect,
+    onChanged: refresh,
+  })
+
   return (
     <FeatureGate feature="courses" orgslug={orgslug} context="dashboard">
       <div className="flex w-full">
@@ -338,42 +352,6 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
             }
           />
 
-          {/* Stats double as quick filters */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <StatCard
-              icon={<Books size={16} />}
-              iconClass="bg-neutral-100 text-neutral-600"
-              label={t('dashboard.courses.home.stats.total')}
-              value={loading ? null : stats.total}
-              active={!hasActiveFilters}
-              onClick={clearFilters}
-            />
-            <StatCard
-              icon={<CheckCircle size={16} />}
-              iconClass="bg-emerald-50 text-emerald-600"
-              label={t('dashboard.courses.home.stats.published')}
-              value={loading ? null : stats.published}
-              active={status === 'published'}
-              onClick={() => setStatus(status === 'published' ? 'all' : 'published')}
-            />
-            <StatCard
-              icon={<EyeSlash size={16} />}
-              iconClass="bg-amber-50 text-amber-600"
-              label={t('dashboard.courses.home.stats.drafts')}
-              value={loading ? null : stats.drafts}
-              active={status === 'drafts'}
-              onClick={() => setStatus(status === 'drafts' ? 'all' : 'drafts')}
-            />
-            <StatCard
-              icon={<Lock size={16} />}
-              iconClass="bg-violet-50 text-violet-600"
-              label={t('dashboard.courses.home.stats.private')}
-              value={loading ? null : stats.private}
-              active={visibility === 'private'}
-              onClick={() => setVisibility(visibility === 'private' ? 'all' : 'private')}
-            />
-          </div>
-
           {/* Toolbar */}
           <div className="flex flex-col xl:flex-row gap-3 xl:items-center">
             <SearchInput
@@ -388,9 +366,9 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
                 onChange={setStatus}
                 ariaLabel={t('dashboard.courses.home.status_filter')}
                 options={[
-                  { key: 'all', label: t('dashboard.courses.home.filters.all') },
-                  { key: 'published', label: t('dashboard.courses.home.filters.published') },
-                  { key: 'drafts', label: t('dashboard.courses.home.filters.drafts') },
+                  { key: 'all', label: t('dashboard.courses.home.filters.all'), count: loading ? undefined : allCourses.length },
+                  { key: 'drafts', label: t('dashboard.courses.home.filters.drafts'), count: loading ? undefined : draftCount },
+                  { key: 'published', label: t('dashboard.courses.home.filters.published'), count: loading ? undefined : allCourses.length - draftCount },
                 ]}
               />
               <ToolbarSelect
@@ -432,16 +410,14 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
           </div>
 
           {/* Results line */}
-          {!loading && allCourses.length > 0 && (
+          {!loading && hasActiveFilters && (
             <div className="flex items-center justify-between gap-3 -mt-1 text-xs text-neutral-500">
               <span className="tabular-nums">
                 {t('dashboard.courses.home.showing_count', { shown: filtered.length, total: allCourses.length })}
               </span>
-              {hasActiveFilters && (
-                <button type="button" onClick={clearFilters} className="font-semibold text-neutral-700 hover:text-neutral-900">
-                  {t('dashboard.courses.home.clear_filters')}
-                </button>
-              )}
+              <button type="button" onClick={clearFilters} className="font-semibold text-neutral-700 hover:text-neutral-900">
+                {t('dashboard.courses.home.clear_filters')}
+              </button>
             </div>
           )}
 
@@ -497,58 +473,47 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
                 />
               )}
             </div>
-          ) : view === 'grid' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {paginatedItems.map((course) => (
-                <CourseCard
-                  key={course.course_uuid}
-                  course={course}
-                  orgslug={orgslug}
-                  orgUuid={org?.org_uuid}
-                  selected={visibleSelected.has(course.course_uuid)}
-                  selectable={isAdmin}
-                  onToggleSelect={toggleSelect}
-                  onChanged={refresh}
-                />
-              ))}
-            </div>
           ) : (
-            <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${COURSE_TABLE_GRID}`}>
-              <div className={`hidden ${COURSE_ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
-                <span className="flex items-center">
-                  {isAdmin ? (
-                    <input
-                      type="checkbox"
-                      checked={pageAllSelected}
-                      onChange={togglePageSelection}
-                      aria-label={t('courses.select_all')}
-                      className="w-4 h-4 rounded border-neutral-300 accent-neutral-900 cursor-pointer"
-                    />
+            <div className="flex flex-col gap-8">
+              {groups.map((group, groupIndex) => (
+                <section key={group.key} aria-labelledby={`courses-${group.key}`}>
+                  <h2 id={`courses-${group.key}`} className="mb-3 flex items-baseline gap-2 text-base font-semibold text-neutral-900">
+                    {group.label}
+                    <span className="text-sm font-medium text-neutral-400 tabular-nums">{group.total}</span>
+                  </h2>
+                  {view === 'grid' ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                      {group.courses.map((course) => (
+                        <CourseCard key={course.course_uuid} {...itemProps(course)} />
+                      ))}
+                    </div>
                   ) : (
-                    <span className="w-5" />
+                    <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${COURSE_TABLE_GRID}`}>
+                      {groupIndex === 0 && (
+                        <div className={`hidden ${COURSE_ROW_GRID} px-5 py-2.5 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
+                          <span className="flex items-center">
+                            {isAdmin ? (
+                              <SelectBox selected={pageAllSelected} onToggle={togglePageSelection} label={t('courses.select_all')} />
+                            ) : (
+                              <span className="w-5" />
+                            )}
+                          </span>
+                          <span>{t('dashboard.courses.home.columns.course')}</span>
+                          <span>{t('dashboard.courses.home.columns.visibility')}</span>
+                          <span>{t('dashboard.courses.home.columns.authors')}</span>
+                          <span>{t('dashboard.courses.home.columns.updated')}</span>
+                          <span className="sr-only">{t('courses.actions')}</span>
+                        </div>
+                      )}
+                      <ul className={`divide-y divide-neutral-100 ${COURSE_ROW_GRID}`}>
+                        {group.courses.map((course) => (
+                          <CourseRow key={course.course_uuid} {...itemProps(course)} />
+                        ))}
+                      </ul>
+                    </div>
                   )}
-                </span>
-                <span>{t('dashboard.courses.home.columns.course')}</span>
-                <span>{t('common.status')}</span>
-                <span>{t('dashboard.courses.home.columns.visibility')}</span>
-                <span>{t('dashboard.courses.home.columns.authors')}</span>
-                <span>{t('dashboard.courses.home.columns.updated')}</span>
-                <span className="sr-only">{t('courses.actions')}</span>
-              </div>
-              <ul className={`divide-y divide-neutral-100 ${COURSE_ROW_GRID}`}>
-                {paginatedItems.map((course) => (
-                  <CourseRow
-                    key={course.course_uuid}
-                    course={course}
-                    orgslug={orgslug}
-                    orgUuid={org?.org_uuid}
-                    selected={visibleSelected.has(course.course_uuid)}
-                    selectable={isAdmin}
-                    onToggleSelect={toggleSelect}
-                    onChanged={refresh}
-                  />
-                ))}
-              </ul>
+                </section>
+              ))}
             </div>
           )}
 

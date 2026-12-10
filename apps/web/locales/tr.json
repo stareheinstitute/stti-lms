@@ -6580,7 +6580,8 @@
           "visibility": "Görünürlük",
           "authors": "Yazarlar",
           "updated": "Güncellendi"
-        }
+        },
+        "drafts_group": "Tamamlanacak taslaklar"
       },
       "editor": {
         "header": {
@@ -24118,6 +24119,11 @@
       "offer_count_one": "{{count}} seçenek mevcut",
       "offer_count_other": "{{count}} seçenek mevcut",
       "updated": "{{when}} güncellendi"
+    },
+    "catalog": {
+      "continue_learning": "Öğrenmeye devam et",
+      "continue": "Devam et",
+      "next_lesson": "Sıradaki: {{name}}"
     }
   },
   "messaging": {

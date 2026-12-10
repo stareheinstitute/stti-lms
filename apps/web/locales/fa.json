@@ -6580,7 +6580,8 @@
           "visibility": "قابلیت مشاهده",
           "authors": "نویسندگان",
           "updated": "به‌روزرسانی"
-        }
+        },
+        "drafts_group": "پیش‌نویس‌های ناتمام"
       },
       "editor": {
         "header": {
@@ -24118,6 +24119,11 @@
       "offer_count_one": "{{count}} گزینه در دسترس",
       "offer_count_other": "{{count}} گزینه در دسترس",
       "updated": "به‌روزرسانی {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "ادامه یادگیری",
+      "continue": "ادامه",
+      "next_lesson": "بعدی: {{name}}"
     }
   },
   "messaging": {

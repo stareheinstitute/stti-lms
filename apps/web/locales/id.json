@@ -6558,7 +6558,8 @@
           "visibility": "Visibilitas",
           "authors": "Penulis",
           "updated": "Diperbarui"
-        }
+        },
+        "drafts_group": "Draf yang perlu diselesaikan"
       },
       "editor": {
         "header": {
@@ -24077,6 +24078,11 @@
       "offer_count_one": "{{count}} opsi tersedia",
       "offer_count_other": "{{count}} opsi tersedia",
       "updated": "Diperbarui {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Lanjutkan belajar",
+      "continue": "Lanjutkan",
+      "next_lesson": "Berikutnya: {{name}}"
     }
   },
   "messaging": {

@@ -6786,7 +6786,8 @@
           "visibility": "Viditeľnosť",
           "authors": "Autori",
           "updated": "Aktualizované"
-        }
+        },
+        "drafts_group": "Koncepty na dokončenie"
       },
       "editor": {
         "header": {
@@ -25048,6 +25049,11 @@
       "offer_count_few": "K dispozícii je {{count}} možností",
       "offer_count_many": "K dispozícii sú {{count}} možnosti",
       "updated": "Aktualizované {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Pokračovať v učení",
+      "continue": "Pokračovať",
+      "next_lesson": "Ďalej: {{name}}"
     }
   },
   "messaging": {

@@ -6672,7 +6672,8 @@
           "visibility": "Visibilité",
           "authors": "Auteurs",
           "updated": "Mis à jour"
-        }
+        },
+        "drafts_group": "Brouillons à terminer"
       },
       "editor": {
         "header": {
@@ -24561,6 +24562,11 @@
       "offer_count_other": "{{count}} options disponibles",
       "updated": "Mis à jour {{when}}",
       "offer_count_many": "{{count}} options disponibles"
+    },
+    "catalog": {
+      "continue_learning": "Reprendre l'apprentissage",
+      "continue": "Continuer",
+      "next_lesson": "Ensuite : {{name}}"
     }
   },
   "messaging": {

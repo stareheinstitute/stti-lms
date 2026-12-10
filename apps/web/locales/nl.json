@@ -6580,7 +6580,8 @@
           "visibility": "Zichtbaarheid",
           "authors": "Auteurs",
           "updated": "Bijgewerkt"
-        }
+        },
+        "drafts_group": "Concepten om af te maken"
       },
       "editor": {
         "header": {
@@ -24118,6 +24119,11 @@
       "offer_count_one": "{{count}} optie beschikbaar",
       "offer_count_other": "{{count}} opties beschikbaar",
       "updated": "Bijgewerkt {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Verder leren",
+      "continue": "Doorgaan",
+      "next_lesson": "Volgende: {{name}}"
     }
   },
   "messaging": {

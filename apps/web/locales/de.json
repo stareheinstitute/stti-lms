@@ -6580,7 +6580,8 @@
           "visibility": "Sichtbarkeit",
           "authors": "Autoren",
           "updated": "Aktualisiert"
-        }
+        },
+        "drafts_group": "Offene Entwürfe"
       },
       "editor": {
         "header": {
@@ -24118,6 +24119,11 @@
       "offer_count_one": "{{count}} Option verfügbar",
       "offer_count_other": "{{count}} Optionen verfügbar",
       "updated": "Aktualisiert {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Weiterlernen",
+      "continue": "Fortfahren",
+      "next_lesson": "Als Nächstes: {{name}}"
     }
   },
   "messaging": {

@@ -6786,7 +6786,8 @@
           "visibility": "Видимість",
           "authors": "Автори",
           "updated": "Оновлено"
-        }
+        },
+        "drafts_group": "Незавершені чернетки"
       },
       "editor": {
         "header": {
@@ -25048,6 +25049,11 @@
       "offer_count_many": "Доступно {{count}} варіантів",
       "offer_count_other": "Доступно {{count}} варіанта",
       "updated": "Оновлено {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Продовжити навчання",
+      "continue": "Продовжити",
+      "next_lesson": "Далі: {{name}}"
     }
   },
   "messaging": {

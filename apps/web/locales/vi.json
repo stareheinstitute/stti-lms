@@ -6558,7 +6558,8 @@
           "visibility": "Hiển thị",
           "authors": "Tác giả",
           "updated": "Cập nhật"
-        }
+        },
+        "drafts_group": "Bản nháp cần hoàn thành"
       },
       "editor": {
         "header": {
@@ -24077,6 +24078,11 @@
       "offer_count_one": "Có {{count}} lựa chọn",
       "offer_count_other": "Có {{count}} lựa chọn",
       "updated": "Cập nhật {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Tiếp tục học",
+      "continue": "Tiếp tục",
+      "next_lesson": "Tiếp theo: {{name}}"
     }
   },
   "messaging": {

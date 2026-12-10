@@ -6786,7 +6786,8 @@
           "visibility": "Widoczność",
           "authors": "Autorzy",
           "updated": "Zaktualizowano"
-        }
+        },
+        "drafts_group": "Szkice do dokończenia"
       },
       "editor": {
         "header": {
@@ -25048,6 +25049,11 @@
       "offer_count_many": "Dostępnych {{count}} opcji",
       "offer_count_other": "Dostępnych {{count}} opcji",
       "updated": "Zaktualizowano {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Ucz się dalej",
+      "continue": "Kontynuuj",
+      "next_lesson": "Następnie: {{name}}"
     }
   },
   "messaging": {

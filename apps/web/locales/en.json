@@ -6572,7 +6572,8 @@
           "visibility": "Visibility",
           "authors": "Authors",
           "updated": "Updated"
-        }
+        },
+        "drafts_group": "Drafts to finish"
       },
       "editor": {
         "header": {
@@ -24147,6 +24148,11 @@
       "offer_count_one": "{{count}} option available",
       "offer_count_other": "{{count}} options available",
       "about": "About this course"
+    },
+    "catalog": {
+      "continue_learning": "Continue learning",
+      "continue": "Continue",
+      "next_lesson": "Next: {{name}}"
     }
   },
   "plays": {

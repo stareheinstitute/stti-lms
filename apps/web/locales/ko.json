@@ -6558,7 +6558,8 @@
           "visibility": "공개 설정",
           "authors": "작성자",
           "updated": "수정일"
-        }
+        },
+        "drafts_group": "마무리할 초안"
       },
       "editor": {
         "header": {
@@ -24077,6 +24078,11 @@
       "offer_count_one": "이용 가능한 옵션 {{count}}개",
       "offer_count_other": "이용 가능한 옵션 {{count}}개",
       "updated": "{{when}} 업데이트"
+    },
+    "catalog": {
+      "continue_learning": "이어서 학습하기",
+      "continue": "계속",
+      "next_lesson": "다음: {{name}}"
     }
   },
   "messaging": {

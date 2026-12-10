@@ -6580,7 +6580,8 @@
           "visibility": "দৃশ্যমানতা",
           "authors": "লেখক",
           "updated": "আপডেট"
-        }
+        },
+        "drafts_group": "অসমাপ্ত খসড়া"
       },
       "editor": {
         "header": {
@@ -24118,6 +24119,11 @@
       "offer_count_one": "{{count}}টি বিকল্প পাওয়া যাচ্ছে",
       "offer_count_other": "{{count}}টি বিকল্প পাওয়া যাচ্ছে",
       "updated": "আপডেট হয়েছে {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "শেখা চালিয়ে যান",
+      "continue": "চালিয়ে যান",
+      "next_lesson": "পরবর্তী: {{name}}"
     }
   },
   "messaging": {

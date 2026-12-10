@@ -11,7 +11,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { getCourseMetadata } from '@services/courses/courses'
 import {
-  ArrowRight,
   BookOpen,
   Copy,
   DownloadSimple,
@@ -42,6 +41,7 @@ import { Chip } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { coursePath } from '@/lib/seo/paths'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { CourseLanguageBadges } from '@components/Objects/Courses/ContentLanguage/ContentLanguage'
+import ProgressBar from '@components/Objects/Courses/ProgressBar'
 
 // Admin-only; course cards are mostly seen by learners.
 const ManageAccessPopover = dynamic(() => import('@components/Dashboard/Library/ManageAccessPopover'), { ssr: false })
@@ -77,11 +77,13 @@ type PropsType = {
   isSelected?: boolean
   onToggleSelect?: (_courseUuid: string) => void
   isPriority?: boolean
+  /** The viewer's progress, for a course they have started. */
+  progress?: { done: number; total: number }
 }
 
 export const removeCoursePrefix = (course_uuid: string) => course_uuid.replace('course_', '')
 
-function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isSelected = false, onToggleSelect, isPriority = false }: PropsType) {
+function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isSelected = false, onToggleSelect, isPriority = false, progress }: PropsType) {
   const { t } = useTranslation()
   const org = useOrg() as any
   const session = useLHSession() as any
@@ -211,17 +213,7 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
           exportCourse={handleExportCourse}
         />
       }
-      footerEnd={
-        <Link
-          prefetch={false}
-          href={courseLink}
-          onClick={handleCardOpen}
-          className="lh-t-link inline-flex items-center gap-1 h-7 px-2 rounded-md text-xs font-semibold text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
-        >
-          {t('courses.start_learning')}
-          <ArrowRight size={12} weight="bold" className="rtl:rotate-180" />
-        </Link>
-      }
+      footer={progress ? <ProgressBar done={progress.done} total={progress.total} /> : undefined}
     />
   )
 }

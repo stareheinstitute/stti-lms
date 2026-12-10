@@ -6558,7 +6558,8 @@
           "visibility": "การมองเห็น",
           "authors": "ผู้เขียน",
           "updated": "อัปเดตเมื่อ"
-        }
+        },
+        "drafts_group": "ฉบับร่างที่รอทำให้เสร็จ"
       },
       "editor": {
         "header": {
@@ -24077,6 +24078,11 @@
       "offer_count_one": "มี {{count}} ตัวเลือก",
       "offer_count_other": "มี {{count}} ตัวเลือก",
       "updated": "อัปเดต {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "เรียนต่อ",
+      "continue": "ดำเนินการต่อ",
+      "next_lesson": "ถัดไป: {{name}}"
     }
   },
   "messaging": {

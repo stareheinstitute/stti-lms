@@ -6994,7 +6994,8 @@
           "visibility": "الظهور",
           "authors": "المؤلفون",
           "updated": "آخر تحديث"
-        }
+        },
+        "drafts_group": "مسودات بحاجة إلى إكمال"
       },
       "editor": {
         "header": {
@@ -25846,6 +25847,11 @@
       "offer_count_few": "{{count}} خيارات متاح",
       "offer_count_many": "{{count}} خيارًا متاح",
       "offer_count_two": "خيارَين متاح"
+    },
+    "catalog": {
+      "continue_learning": "تابع التعلّم",
+      "continue": "متابعة",
+      "next_lesson": "التالي: {{name}}"
     }
   },
   "messaging": {

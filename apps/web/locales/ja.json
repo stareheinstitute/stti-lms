@@ -6560,7 +6560,8 @@
           "visibility": "表示設定",
           "authors": "作成者",
           "updated": "更新日"
-        }
+        },
+        "drafts_group": "仕上げ待ちの下書き"
       },
       "editor": {
         "header": {
@@ -24079,6 +24080,11 @@
       "offer_count_one": "利用可能なオプション {{count}} 件",
       "offer_count_other": "利用可能なオプション {{count}} 件",
       "updated": "{{when}}に更新"
+    },
+    "catalog": {
+      "continue_learning": "学習を続ける",
+      "continue": "続ける",
+      "next_lesson": "次：{{name}}"
     }
   },
   "messaging": {

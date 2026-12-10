@@ -6,7 +6,6 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
 import {
   ArrowRight,
-  BookOpen,
   CheckCircle,
   Hourglass,
   Medal,
@@ -23,6 +22,7 @@ import { applyForContributor } from '@services/courses/courses'
 import toast from 'react-hot-toast'
 import { useContributorStatus } from '../../../../hooks/useContributorStatus'
 import CourseProgress from '../CourseProgress/CourseProgress'
+import ProgressBar from '../ProgressBar'
 import { useOrg, useOrgMembership } from '@components/Contexts/OrgContext'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
@@ -59,7 +59,6 @@ interface Course {
   open_to_contributors?: boolean
 }
 
-const CARD = 'lh-t-card bg-white rounded-2xl nice-shadow p-5'
 
 interface CourseActionsProps {
   courseuuid: string
@@ -122,15 +121,15 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
   }
   // The start / continue button leads to one lesson: warm that page and its
   // data while the learner reads the course page, so the click is instant.
-  const warmTarget: string | undefined = (() => {
-    if (!session.data?.user || !isUserPartOfTheOrg) return undefined
+  const nextActivity: any = (() => {
     const doneIds = new Set<number>(
       ((isStarted || null)?.steps ?? []).filter((step: any) => step.complete).map((step: any) => step.activity_id),
     )
     const flat: any[] = (course.chapters ?? []).flatMap((chapter: any) => chapter.activities ?? [])
-    const target = flat.find((activity: any) => !doneIds.has(activity.id)) ?? flat[0]
-    return target?.activity_uuid?.replace('activity_', '')
+    return flat.find((activity: any) => !doneIds.has(activity.id)) ?? flat[0]
   })()
+  const warmTarget: string | undefined =
+    session.data?.user && isUserPartOfTheOrg ? nextActivity?.activity_uuid?.replace('activity_', '') : undefined
   const warmToken = session.data?.tokens?.access_token
   const { lang: contentLang, ready: contentLangReady } = useContentLanguage()
   useEffect(() => {
@@ -244,7 +243,6 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
   }
 
   const totalActivities = course.chapters?.reduce((acc: number, chapter: any) => acc + (chapter.activities?.length ?? 0), 0) || 0
-  const chapterCount = course.chapters?.length ?? 0
   const run = isStarted || null
   const completedActivities = (run?.steps ?? []).filter((step: any) => step.complete).length
   const progressPercentage = totalActivities > 0 ? Math.round((completedActivities / totalActivities) * 100) : 0
@@ -296,44 +294,6 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
     )
   }
 
-  // Progress, or what the course holds before starting.
-  const renderProgress = () =>
-    isStarted ? (
-      <button
-        type="button"
-        onClick={openProgress}
-        aria-label={t('courses.view_course_progress', { completed: completedActivities, total: totalActivities })}
-        className="w-full text-start rounded-xl -m-1 p-1 hover:bg-neutral-50 transition-colors"
-      >
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-sm font-semibold text-neutral-900">{t('courses.course_progress')}</span>
-          <span className="text-sm font-semibold tabular-nums text-neutral-900">{progressPercentage}%</span>
-        </div>
-        <div className="mt-2 h-2 rounded-full bg-neutral-100 overflow-hidden">
-          <div className="lh-t-progress h-full rounded-full bg-teal-500 transition-[width] duration-500" style={{ width: `${progressPercentage}%` }} />
-        </div>
-        <p className="mt-1.5 text-xs text-neutral-500 tabular-nums">
-          {t('courses.completed_of', { completed: completedActivities, total: totalActivities })}
-        </p>
-      </button>
-    ) : (
-      <div className="flex items-start gap-3">
-        <span className="w-9 h-9 shrink-0 rounded-xl bg-neutral-100 text-neutral-500 flex items-center justify-center">
-          <BookOpen size={18} />
-        </span>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-neutral-900">{t('courses.ready_to_begin')}</p>
-          <p className="text-xs text-neutral-500">
-            {t('learner.course.contents', {
-              defaultValue: '{{chapters}} chapters · {{activities}} activities',
-              chapters: chapterCount,
-              activities: totalActivities,
-            })}
-          </p>
-        </div>
-      </div>
-    )
-
   const certificateHint = showCertificate ? (
     <div className="flex items-center gap-2 text-xs text-neutral-500">
       <Medal size={15} className={isCourseCompleted ? 'text-amber-500' : 'text-neutral-400'} />
@@ -359,7 +319,7 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
   // Show join organization prompt for authenticated users who are not part of the org
   if (session.data?.user && !isUserPartOfTheOrg) {
     return (
-      <div className={CARD}>
+      <div>
         <div className="flex items-start gap-3">
           <span className="w-9 h-9 shrink-0 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
             <UserPlus size={18} />
@@ -369,7 +329,7 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
             <p className="mt-0.5 text-xs text-neutral-500">{t('courses.join_org_required_description')}</p>
           </div>
         </div>
-        <a href={getUriWithOrg(orgslug, '/signup')} className={buttonClass('primary', 'lg', 'w-full mt-4')}>
+        <a href={getUriWithOrg(orgslug, '/signup')} className={buttonClass('primary', 'lg', 'w-full mt-4 sm:w-auto sm:px-8')}>
           <UserPlus size={15} />
           {t('courses.join_organization')}
         </a>
@@ -378,7 +338,7 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
   }
 
   return (
-    <div ref={boxRef} className={CARD}>
+    <div ref={boxRef} className="min-w-0">
       {totalActivities > 0 && (
         <div
           aria-hidden={boxVisible}
@@ -394,44 +354,49 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
             disabled={isActionLoading}
             className="lh-t-btn lh-press flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neutral-900 text-[15px] font-semibold text-white shadow-lg shadow-black/15"
           >
-            {isStarted ? t('shortcuts.continue_course') : t('courses.start_course')}
+            {isStarted ? t('learner.catalog.continue', 'Continue') : t('courses.start_course')}
             <ArrowRight size={18} className="rtl:rotate-180" />
           </button>
         </div>
       )}
 
-      {renderProgress()}
+      {isStarted && (
+        <div className="mb-5">
+          <button
+            type="button"
+            onClick={openProgress}
+            aria-label={t('courses.view_course_progress', { completed: completedActivities, total: totalActivities })}
+            className="block w-full max-w-md rounded-lg text-start"
+          >
+            <ProgressBar done={completedActivities} total={totalActivities} />
+          </button>
+          {nextActivity && !isCourseCompleted && (
+            <p className="mt-2 text-sm text-neutral-600 line-clamp-1" dir="auto">
+              {t('learner.catalog.next_lesson', { defaultValue: 'Next: {{name}}', name: nextActivity.name })}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Start, or continue where the learner left off. Leaving is secondary. */}
-      {isStarted ? (
-        <Button variant="primary" size="lg" className="w-full mt-4" onClick={resumeCourse} icon={<Play size={14} weight="fill" />}>
-          {t('shortcuts.continue_course')}
-          <Keys keys="s" tone="onDark" className="max-sm:hidden ms-1" />
-        </Button>
-      ) : (
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="primary"
           size="lg"
-          className="w-full mt-4"
-          onClick={handleCourseAction}
-          loading={isActionLoading}
-          aria-label={t('courses.start_course')}
-          icon={!isActionLoading ? <Play size={14} weight="fill" /> : undefined}
+          className="w-full sm:w-auto sm:px-8"
+          onClick={isStarted ? resumeCourse : handleCourseAction}
+          loading={!isStarted && isActionLoading}
+          aria-label={isStarted ? undefined : t('courses.start_course')}
+          icon={isStarted || !isActionLoading ? <Play size={14} weight="fill" /> : undefined}
         >
-          {t('courses.start_course')}
+          {isStarted ? t('learner.catalog.continue', 'Continue') : t('courses.start_course')}
           <Keys keys="s" tone="onDark" className="max-sm:hidden ms-1" />
         </Button>
-      )}
+        {renderContributor()}
+        {isStarted && leaveButton}
+      </div>
 
-      {(certificateHint || isStarted || course.open_to_contributors) && (
-        <div className="mt-4 pt-4 border-t border-neutral-100 space-y-3">
-          {certificateHint}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {renderContributor()}
-            {isStarted && leaveButton}
-          </div>
-        </div>
-      )}
+      {certificateHint && <div className="mt-4">{certificateHint}</div>}
 
       {/* Course Progress Modal */}
       <CourseProgress

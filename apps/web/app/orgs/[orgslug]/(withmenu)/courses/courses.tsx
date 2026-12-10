@@ -7,13 +7,15 @@ import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import React, { useState, useMemo, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
-import TypeOfContentTitle from '@components/Objects/StyledElements/Titles/TypeOfContentTitle'
 import AuthenticatedClientElement from '@components/Security/AuthenticatedClientElement'
 import CourseThumbnail from '@components/Objects/Thumbnails/CourseThumbnail'
-import NewCourseButton from '@components/Objects/StyledElements/Buttons/NewCourseButton'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { useTranslation } from 'react-i18next'
-import { BookCopy, Search, X, Users, Info, LogIn, Languages } from '@/lib/icons'
+import { BookCopy, Search, Users, LogIn, Languages, Plus } from '@/lib/icons'
+import { SearchInput, ToolbarSelect, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
+import ResumeLearning from '@components/Objects/Courses/ResumeLearning/ResumeLearning'
+import { useTrail } from '@/hooks/queries/useTrail'
+import { resumableRuns } from '@/lib/courses/resumableRuns'
 import Link from 'next/link'
 import { getUriWithOrg } from '@services/config/config'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
@@ -29,6 +31,8 @@ import { asArray } from '@services/utils/ts/requests'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { courseLocales } from '@/lib/contentLanguage'
 import { localeNativeName } from '@services/courses/translations'
+
+const CATALOG_GRID = 'lh-t-grid grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
 
 interface CourseProps {
   orgslug: string
@@ -87,7 +91,6 @@ function Courses(props: CourseProps) {
     return ''
   })
   const [usergroupResourceUuids, setUsergroupResourceUuids] = useState<Set<string> | null>(null)
-  const [showUsergroupInfo, setShowUsergroupInfo] = useState(false)
 
   // Fetch usergroups
   useEffect(() => {
@@ -126,6 +129,10 @@ function Courses(props: CourseProps) {
       localStorage.removeItem('lh_course_usergroup_filter')
     }
   }
+
+  const { data: trail } = useTrail(org?.id)
+  const runs = useMemo(() => resumableRuns(trail), [trail])
+  const progressByCourse = useMemo(() => new Map(runs.map((r) => [r.courseUuid, r])), [runs])
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('')
@@ -181,39 +188,35 @@ function Courses(props: CourseProps) {
     resetPage()
   }, [searchQuery, selectedUsergroupId, languageFilter, resetPage])
 
+  // Someone searching or filtering is looking for a course, not resuming one.
+  const isNarrowing = !!searchQuery.trim() || !!languageFilter || !!usergroupResourceUuids
+  const showResume = !isNarrowing && runs.length > 0
+
   async function closeNewCourseModal() {
     setNewCourseModal(false)
   }
 
   if (coursesLoading && !coursesData) {
     return (
-      <div className="w-full animate-pulse">
-        <GeneralWrapperStyled>
-          <div className="flex flex-col space-y-2 mb-2">
-            {/* Header row: title + button placeholder */}
-            <div className="flex items-center justify-between mb-2">
-              <div className="h-7 bg-gray-200 rounded w-28" />
-              <div className="h-9 bg-gray-200 rounded-lg w-32" />
-            </div>
-            {/* Search bar placeholder */}
-            <div className="h-10 bg-gray-200 rounded-lg w-full sm:w-80 mb-4" />
-            {/* Course card grid */}
-            <div className="lh-t-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="rounded-xl overflow-hidden">
-                  {/* Thumbnail area */}
-                  <div className="bg-gray-200 w-full h-40 rounded-xl" />
-                  {/* Card body */}
-                  <div className="pt-3 space-y-2">
-                    <div className="h-4 bg-gray-200 rounded w-3/4" />
-                    <div className="h-3 bg-gray-200 rounded w-1/2" />
-                  </div>
-                </div>
-              ))}
-            </div>
+      <GeneralWrapperStyled>
+        <div className="animate-pulse pt-2" aria-busy="true">
+          <div className="flex items-center justify-between gap-4">
+            <div className="h-8 w-40 rounded-lg bg-neutral-100" />
+            <div className="h-9 w-full max-w-72 rounded-xl bg-neutral-100" />
           </div>
-        </GeneralWrapperStyled>
-      </div>
+          <div className={`mt-8 ${CATALOG_GRID}`}>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="overflow-hidden rounded-2xl bg-white nice-shadow">
+                <div className="aspect-video bg-neutral-100" />
+                <div className="space-y-2 p-4">
+                  <div className="h-4 w-3/4 rounded bg-neutral-100" />
+                  <div className="h-3 w-1/2 rounded bg-neutral-100" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </GeneralWrapperStyled>
     )
   }
 
@@ -227,219 +230,188 @@ function Courses(props: CourseProps) {
           hasNextPage={currentPage < totalPages}
           hasPrevPage={currentPage > 1}
         />
-        <div className="flex flex-col space-y-2 mb-2">
-          <div className="flex items-center justify-between">
-            <TypeOfContentTitle title={t('courses.courses')} type="cou" />
-            <AuthenticatedClientElement
-              checkMethod="roles"
-              action="create"
-              ressourceType="courses"
-              orgId={org?.id}
-            >
-              <Modal
-                isDialogOpen={newCourseModal}
-                onOpenChange={setNewCourseModal}
-                minHeight="md"
-                minWidth="lg"
-                dialogContent={
-                  <CreateCourseModal
-                    closeModal={closeNewCourseModal}
-                    orgslug={orgslug}
-                  />
-                }
-                dialogTitle={t('courses.create_course')}
-                dialogDescription={t('courses.create_new_course')}
-                dialogTrigger={
-                  <button>
-                    <NewCourseButton />
-                  </button>
-                }
-              />
-            </AuthenticatedClientElement>
-          </div>
-
-          {/* Search and Usergroup Filter */}
-          {baseCourses.length > 0 && (
-            <div className="flex items-center gap-3 mb-4 flex-wrap">
-              <div className="relative w-full sm:w-80">
-                <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <input
-                  type="text"
+        <div className="flex flex-col gap-10 pt-2 pb-10">
+          <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+            <h1 className="text-3xl font-bold tracking-tight text-neutral-900">{t('courses.courses')}</h1>
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+              {baseCourses.length > 0 && (
+                <SearchInput
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label={t('courses.search_courses')}
+                  onChange={setSearchQuery}
                   placeholder={t('courses.search_courses')}
-                  className="w-full ps-10 pe-10 py-2.5 bg-white nice-shadow rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 border-0"
+                  className="sm:w-80 sm:flex-none"
                 />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="absolute end-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-
-              {/* Language filter: only when some course has another language. */}
-              {hasLanguageChoice && (
-                <div className="relative">
-                  <Languages className="absolute start-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none" />
-                  <select
-                    data-testid="course-language-filter"
-                    value={languageFilter}
-                    onChange={(e) => setLanguageFilter(e.target.value)}
-                    aria-label={t('courses.i18n.language_filter', 'Language')}
-                    className="ps-8 pe-8 py-2.5 bg-white nice-shadow rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 border-0 appearance-none cursor-pointer min-w-[150px]"
-                  >
-                    <option value="">{t('courses.i18n.all_languages', 'All languages')}</option>
-                    {languageOptions.map((locale) => (
-                      <option key={locale} value={locale} lang={locale}>
-                        {localeNativeName(locale)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
               )}
+              <AuthenticatedClientElement
+                checkMethod="roles"
+                action="create"
+                ressourceType="courses"
+                orgId={org?.id}
+              >
+                <Modal
+                  isDialogOpen={newCourseModal}
+                  onOpenChange={setNewCourseModal}
+                  minHeight="md"
+                  minWidth="lg"
+                  dialogContent={
+                    <CreateCourseModal
+                      closeModal={closeNewCourseModal}
+                      orgslug={orgslug}
+                    />
+                  }
+                  dialogTitle={t('courses.create_course')}
+                  dialogDescription={t('courses.create_new_course')}
+                  dialogTrigger={
+                    <button type="button" className={buttonClass('secondary', 'md', 'shrink-0')}>
+                      <Plus size={15} />
+                      {t('courses.new_course')}
+                    </button>
+                  }
+                />
+              </AuthenticatedClientElement>
+            </div>
+          </header>
 
-              {/* Usergroup Filter */}
-              {usergroupsAvailable && usergroups.length > 0 && (
-                <div className="relative flex items-center gap-1.5 max-w-full min-w-0">
-                  <div className="relative min-w-0">
-                    <Users className="absolute start-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none" />
-                    {/* Long group names would push the row past a phone screen. */}
-                    <select
-                      value={selectedUsergroupId}
-                      onChange={(e) => handleUsergroupChange(e.target.value)}
-                      className="max-w-full truncate ps-8 pe-8 py-2.5 bg-white nice-shadow rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 border-0 appearance-none cursor-pointer min-w-[160px]"
-                    >
-                      <option value="">{t('courses.usergroup_filter.all_courses')}</option>
-                      {usergroups.map((ug: any) => (
-                        <option key={ug.id} value={String(ug.id)}>
-                          {ug.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <button
-                    onClick={() => setShowUsergroupInfo(!showUsergroupInfo)}
-                    className="shrink-0 p-1.5 text-gray-400 hover:text-gray-600 transition-colors rounded-md hover:bg-gray-100"
-                  >
-                    <Info className="w-3.5 h-3.5" />
-                  </button>
-                  {showUsergroupInfo && (
-                    <div className="absolute top-full start-0 mt-2 z-50 w-72 max-w-[calc(100vw-2rem)] bg-white nice-shadow rounded-lg p-3 border border-gray-100">
-                      <p className="text-xs font-semibold text-gray-700 mb-1">{t('courses.usergroup_filter.info_title')}</p>
-                      <p className="text-xs text-gray-500 leading-relaxed">{t('courses.usergroup_filter.info_description')}</p>
+          {showResume && (
+            <ResumeLearning runs={runs} trail={trail} orgslug={orgslug} orgUuid={org?.org_uuid} catalog={baseCourses} />
+          )}
+
+          {baseCourses.length === 0 ? (
+            <EmptyCatalog
+              orgslug={orgslug}
+              orgId={org?.id}
+              isAuthenticated={isAuthenticated}
+              isAdmin={!!isUserAdmin}
+              onCreate={() => setNewCourseModal(true)}
+            />
+          ) : (
+            <section aria-labelledby="catalog-heading">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="catalog-heading" className="text-lg font-semibold text-neutral-900">
+                  {searchQuery.trim()
+                    ? t('courses.search_results', { count: filteredCourses.length, query: searchQuery })
+                    : t('courses.usergroup_filter.all_courses')}
+                </h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Language filter: only when some course has another language. */}
+                  {hasLanguageChoice && (
+                    <div data-testid="course-language-filter">
+                      <ToolbarSelect
+                        value={languageFilter}
+                        onChange={setLanguageFilter}
+                        ariaLabel={t('courses.i18n.language_filter', 'Language')}
+                        icon={<Languages size={14} />}
+                        options={[
+                          { value: '', label: t('courses.i18n.all_languages', 'All languages') },
+                          ...languageOptions.map((locale) => ({ value: locale, label: localeNativeName(locale) })),
+                        ]}
+                      />
                     </div>
                   )}
+                  {usergroupsAvailable && usergroups.length > 0 && (
+                    <ToolbarSelect
+                      value={selectedUsergroupId}
+                      onChange={handleUsergroupChange}
+                      ariaLabel={t('courses.usergroup_filter.info_title')}
+                      icon={<Users size={14} />}
+                      options={[
+                        { value: '', label: t('courses.usergroup_filter.all_courses') },
+                        ...usergroups.map((ug: any) => ({ value: String(ug.id), label: ug.name })),
+                      ]}
+                    />
+                  )}
+                </div>
+              </div>
+
+              {filteredCourses.length === 0 ? (
+                <div className="mt-4 rounded-2xl bg-white nice-shadow px-4 py-14 text-center">
+                  <Search size={28} className="mx-auto text-neutral-300" />
+                  <p className="mt-3 text-base font-semibold text-neutral-900">{t('courses.no_search_results')}</p>
+                  <p className="mt-1 text-sm text-neutral-500">{t('courses.try_different_search')}</p>
+                </div>
+              ) : (
+                <div className={`mt-4 ${CATALOG_GRID}`}>
+                  {paginatedCourses.map((course: any, index: number) => (
+                    <CourseThumbnail
+                      key={course.course_uuid}
+                      course={course}
+                      orgslug={orgslug}
+                      isPriority={currentPage === 1 && index < 3 && !showResume}
+                      progress={progressByCourse.get(course.course_uuid)}
+                    />
+                  ))}
                 </div>
               )}
-            </div>
-          )}
 
-          {/* Search Results Info */}
-          {searchQuery && (
-            <div className="mb-2 text-sm text-gray-500">
-              {t('courses.search_results', { count: filteredCourses.length, query: searchQuery })}
-            </div>
-          )}
-
-          <div className="lh-t-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {paginatedCourses.map((course: any, index: number) => (
-              <div key={course.course_uuid} className="relative">
-                <CourseThumbnail course={course} orgslug={orgslug} isPriority={currentPage === 1 && index < 3} />
-              </div>
-            ))}
-            {filteredCourses.length === 0 && (searchQuery || languageFilter) && baseCourses.length > 0 && (
-              <div className="col-span-full flex flex-col justify-center items-center py-12 px-4">
-                <Search className="w-12 h-12 text-gray-300 mb-4" />
-                <h2 className="text-xl font-semibold text-gray-600 mb-2">
-                  {t('courses.no_search_results')}
-                </h2>
-                <p className="text-gray-400">
-                  {t('courses.try_different_search')}
-                </p>
-              </div>
-            )}
-            {baseCourses.length === 0 && !searchQuery && (
-              <div className="col-span-full flex flex-col justify-center items-center py-12 px-4 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50/30">
-                <div className="p-4 bg-white rounded-full nice-shadow mb-4">
-                  {isAuthenticated ? (
-                    <BookCopy className="w-8 h-8 text-gray-300" strokeWidth={1.5} />
-                  ) : (
-                    <LogIn data-dir-flip="" className="w-8 h-8 text-gray-300" strokeWidth={1.5} />
-                  )}
-                </div>
-                <h1 className="text-xl font-bold text-gray-600 mb-2">
-                  {isAuthenticated
-                    ? t('courses.no_courses')
-                    : t('courses.sign_in_to_see_courses', 'Log in to see your courses')}
-                </h1>
-                <p className="text-md text-gray-400 mb-6 text-center max-w-xs">
-                  {!isAuthenticated ? (
-                    t(
-                      'courses.sign_in_to_see_courses_description',
-                      'Courses in this academy may only be visible once you are signed in.',
-                    )
-                  ) : isUserAdmin ? (
-                    t('courses.create_courses_placeholder')
-                  ) : (
-                    t('courses.no_courses_available')
-                  )}
-                </p>
-                {/* An anonymous visitor sees an empty list whenever the org has no
-                    PUBLIC courses: the API filters non-public ones out rather than
-                    erroring, so "no courses" and "not signed in" are indistinguishable
-                    from here. Prompt for sign-in instead of implying the academy is
-                    empty. */}
-                {!isAuthenticated && (
-                  <Link
-                    href={getUriWithOrg(orgslug, '/login')}
-                    className="lh-t-btn inline-flex items-center gap-2 justify-center px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold hover:bg-gray-800 transition-colors"
-                  >
-                    <LogIn data-dir-flip="" size={16} />
-                    {t('auth.sign_in', 'Sign in')}
-                  </Link>
-                )}
-                {isAuthenticated && isUserAdmin && (
-                  <div className="mt-4">
-                    <AuthenticatedClientElement
-                      action="create"
-                      ressourceType="courses"
-                      checkMethod="roles"
-                      orgId={org?.id}
-                    >
-                      <button onClick={() => setNewCourseModal(true)}>
-                        <NewCourseButton />
-                      </button>
-                    </AuthenticatedClientElement>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          <CatalogPagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            pageNumbers={pageNumbers}
-            onPageChange={goToPage}
-            previousLabel={t('pagination.previous')}
-            nextLabel={t('pagination.next')}
-            className="mt-8"
-          />
-
-          {/* Pagination info */}
-          {totalPages > 1 && (
-            <div className="mt-2 text-center text-sm text-gray-500">
-              {t('pagination.showing_page', { current: currentPage, total: totalPages })}
-            </div>
+              <CatalogPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                pageNumbers={pageNumbers}
+                onPageChange={goToPage}
+                previousLabel={t('pagination.previous')}
+                nextLabel={t('pagination.next')}
+                className="mt-10"
+              />
+            </section>
           )}
         </div>
       </GeneralWrapperStyled>
     </div>
     </FeatureGate>
+  )
+}
+
+/**
+ * No courses to list. An anonymous visitor sees an empty list whenever the org
+ * has no PUBLIC courses (the API filters the others out rather than erroring),
+ * so they are asked to sign in instead of being told the academy is empty.
+ */
+function EmptyCatalog({
+  orgslug,
+  orgId,
+  isAuthenticated,
+  isAdmin,
+  onCreate,
+}: {
+  orgslug: string
+  orgId: number
+  isAuthenticated: boolean
+  isAdmin: boolean
+  onCreate: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="rounded-2xl bg-white nice-shadow px-4 py-16 text-center">
+      {isAuthenticated ? (
+        <BookCopy size={32} className="mx-auto text-neutral-300" />
+      ) : (
+        <LogIn data-dir-flip="" size={32} className="mx-auto text-neutral-300" />
+      )}
+      <h2 className="mt-4 text-lg font-semibold text-neutral-900">
+        {isAuthenticated ? t('courses.no_courses') : t('courses.sign_in_to_see_courses', 'Log in to see your courses')}
+      </h2>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-neutral-500">
+        {!isAuthenticated
+          ? t('courses.sign_in_to_see_courses_description', 'Courses in this academy may only be visible once you are signed in.')
+          : isAdmin
+            ? t('courses.create_courses_placeholder')
+            : t('courses.no_courses_available')}
+      </p>
+      {!isAuthenticated && (
+        <Link href={getUriWithOrg(orgslug, '/login')} className={buttonClass('primary', 'md', 'mt-5')}>
+          <LogIn data-dir-flip="" size={15} />
+          {t('auth.sign_in', 'Sign in')}
+        </Link>
+      )}
+      {isAuthenticated && isAdmin && (
+        <AuthenticatedClientElement action="create" ressourceType="courses" checkMethod="roles" orgId={orgId}>
+          <button type="button" onClick={onCreate} className={buttonClass('primary', 'md', 'mt-5')}>
+            <Plus size={15} />
+            {t('courses.new_course')}
+          </button>
+        </AuthenticatedClientElement>
+      )}
+    </div>
   )
 }
 

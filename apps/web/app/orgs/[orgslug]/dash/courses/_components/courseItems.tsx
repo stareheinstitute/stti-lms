@@ -4,11 +4,11 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, CheckCircle, EyeSlash, PencilSimpleLine, Globe, Lock, SlidersHorizontal } from '@/lib/icons'
+import { Check, PencilSimpleLine, Globe, Lock, SlidersHorizontal } from '@/lib/icons'
 import AuthenticatedClientElement from '@components/Security/AuthenticatedClientElement'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import SharedCourseCard from '@components/Objects/Thumbnails/CourseCard'
-import { AvatarStack, Chip, buttonClass, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
+import { AvatarStack, buttonClass, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getCourseThumbnailMediaDirectory, getUserAvatarMediaDirectory } from '@services/media/media'
 import { getCourseMetadata, getCourseRights } from '@services/courses/courses'
@@ -19,7 +19,7 @@ import { CourseActionsMenu, DashCourse, cleanCourseUuid, courseEditorHref } from
 // Desktop table layout, the same subgrid trick as the assignments list: the
 // card is the grid and every row spans it, so columns line up across rows.
 export const COURSE_TABLE_GRID =
-  'lg:grid lg:grid-cols-[auto_minmax(0,2.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] lg:gap-x-4'
+  'lg:grid lg:grid-cols-[auto_minmax(0,3fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_8rem] lg:gap-x-4'
 export const COURSE_ROW_GRID = 'lg:col-span-full lg:grid lg:grid-cols-subgrid lg:items-center lg:gap-x-4'
 
 type ItemProps = {
@@ -75,32 +75,28 @@ function useWarmEditor(course: DashCourse, orgslug: string) {
   }, [accessToken, course, orgslug, queryClient, router])
 }
 
-export function StatusChip({ published }: { published?: boolean }) {
+function Visibility({ isPublic }: { isPublic?: boolean }) {
   const { t } = useTranslation()
-  return published ? (
-    <Chip tone="emerald" icon={<CheckCircle size={12} />}>{t('courses.published')}</Chip>
-  ) : (
-    <Chip tone="neutral" icon={<EyeSlash size={12} />}>{t('dashboard.courses.home.draft')}</Chip>
+  const Icon = isPublic ? Globe : Lock
+  return (
+    <span className="inline-flex items-center gap-1.5 text-neutral-600">
+      <Icon size={14} className="text-neutral-400" />
+      {t(isPublic ? 'courses.public' : 'courses.private')}
+    </span>
   )
 }
 
-export function VisibilityChip({ isPublic }: { isPublic?: boolean }) {
-  const { t } = useTranslation()
-  return isPublic ? (
-    <Chip tone="sky" icon={<Globe size={12} />}>{t('courses.public')}</Chip>
-  ) : (
-    <Chip tone="violet" icon={<Lock size={12} />}>{t('courses.private')}</Chip>
-  )
-}
-
-function SelectBox({
+export function SelectBox({
   selected,
   onToggle,
   className = '',
+  label,
 }: {
   selected: boolean
   onToggle: (shiftKey: boolean) => void
   className?: string
+  /** Defaults to selecting or deselecting one course. */
+  label?: string
 }) {
   const { t } = useTranslation()
   return (
@@ -108,7 +104,7 @@ function SelectBox({
       type="button"
       role="checkbox"
       aria-checked={selected}
-      aria-label={selected ? t('courses.deselect_course') : t('courses.select_course')}
+      aria-label={label ?? (selected ? t('courses.deselect_course') : t('courses.select_course'))}
       onClick={(e) => {
         e.preventDefault()
         e.stopPropagation()
@@ -138,17 +134,14 @@ export function CourseCard({ course, orgslug, orgUuid, selected, selectable, onT
       selected={selected}
       onWarm={warm}
       badges={
-        <>
-          <StatusChip published={course.published} />
-          {!course.public && (
-            <span
-              title={t('courses.private')}
-              className="w-6 h-6 rounded-full bg-white/90 backdrop-blur text-violet-600 flex items-center justify-center"
-            >
-              <Lock size={12} />
-            </span>
-          )}
-        </>
+        !course.public && (
+          <span
+            title={t('courses.private')}
+            className="w-6 h-6 rounded-full bg-white/90 backdrop-blur text-neutral-600 flex items-center justify-center"
+          >
+            <Lock size={12} />
+          </span>
+        )
       }
       topStart={
         selectable ? (
@@ -216,25 +209,23 @@ export function CourseRow({ course, orgslug, orgUuid, selected, selectable, onTo
             prefetch={false}
             href={href}
             dir="auto"
-            className="block text-sm font-semibold text-neutral-900 truncate hover:underline underline-offset-2"
+            className="block text-sm font-semibold leading-snug text-neutral-900 line-clamp-2 sm:line-clamp-1 hover:underline underline-offset-2"
           >
             {course.name}
           </Link>
-          <p className="text-xs text-neutral-500 truncate" dir="auto">
-            {course.description || t('dashboard.courses.home.no_description')}
-          </p>
-          <div className="lg:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
-            <StatusChip published={course.published} />
-            <VisibilityChip isPublic={course.public} />
+          {course.description && (
+            <p className="hidden sm:block text-xs text-neutral-500 truncate" dir="auto">
+              {course.description}
+            </p>
+          )}
+          <div className="lg:hidden mt-1 text-xs">
+            <Visibility isPublic={course.public} />
           </div>
         </div>
       </div>
 
-      <div className="hidden lg:block">
-        <StatusChip published={course.published} />
-      </div>
-      <div className="hidden lg:block">
-        <VisibilityChip isPublic={course.public} />
+      <div className="hidden lg:block text-sm">
+        <Visibility isPublic={course.public} />
       </div>
       <div className="hidden lg:block">
         {authors.length ? <AvatarStack people={authors} size={24} /> : <span className="text-sm text-neutral-300">—</span>}
@@ -244,14 +235,12 @@ export function CourseRow({ course, orgslug, orgUuid, selected, selectable, onTo
       </div>
 
       <div className="flex items-center gap-1 justify-end shrink-0">
-        <Link
-          prefetch={false}
-          href={courseEditorHref(orgslug, course, 'content')}
-          className={buttonClass('secondary', 'sm', 'hidden sm:inline-flex')}
-        >
-          <PencilSimpleLine size={14} />
-          {t('dashboard.courses.home.edit')}
-        </Link>
+        <span className="hidden sm:contents">
+          <Link prefetch={false} href={courseEditorHref(orgslug, course, 'content')} className={buttonClass('secondary', 'sm')}>
+            <PencilSimpleLine size={14} />
+            {t('dashboard.courses.home.edit')}
+          </Link>
+        </span>
         <AuthenticatedClientElement action="update" ressourceType="courses" checkMethod="roles" orgId={course.org_id}>
           <CourseActionsMenu course={course} orgslug={orgslug} onChanged={onChanged} />
         </AuthenticatedClientElement>

@@ -6786,7 +6786,8 @@
           "visibility": "Видимость",
           "authors": "Авторы",
           "updated": "Обновлён"
-        }
+        },
+        "drafts_group": "Незаконченные черновики"
       },
       "editor": {
         "header": {
@@ -25048,6 +25049,11 @@
       "offer_count_many": "Доступно {{count}} вариантов",
       "offer_count_other": "Доступно {{count}} варианта",
       "updated": "Обновлено {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Продолжить обучение",
+      "continue": "Продолжить",
+      "next_lesson": "Далее: {{name}}"
     }
   },
   "messaging": {

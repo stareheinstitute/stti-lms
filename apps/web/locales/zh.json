@@ -6560,7 +6560,8 @@
           "visibility": "可见性",
           "authors": "作者",
           "updated": "更新时间"
-        }
+        },
+        "drafts_group": "待完成的草稿"
       },
       "editor": {
         "header": {
@@ -24079,6 +24080,11 @@
       "offer_count_one": "{{count}} 个可选方案",
       "offer_count_other": "{{count}} 个可选方案",
       "updated": "更新于 {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "继续学习",
+      "continue": "继续",
+      "next_lesson": "下一节：{{name}}"
     }
   },
   "messaging": {
