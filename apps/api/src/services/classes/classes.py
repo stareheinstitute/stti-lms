@@ -213,6 +213,13 @@ async def add_staff(db: AsyncSession, user_id: int, class_uuid: str, staff_id: i
         await db.commit()
 
 
+async def add_staff_by_email(db: AsyncSession, user_id: int, class_uuid: str, email: str) -> None:
+    query = select(User.id).where(func.lower(col(User.email)) == email.strip().lower())
+    staff_id = (await db.execute(query)).scalars().first()
+    # An unknown address and a non-member get the same answer from add_staff.
+    await add_staff(db, user_id, class_uuid, staff_id or 0)
+
+
 async def remove_staff(db: AsyncSession, user_id: int, class_uuid: str, staff_id: int) -> None:
     klass = await access.require_class_staff(db, user_id, class_uuid)
     await db.execute(delete(ClassStaff).where(ClassStaff.class_id == klass.id, ClassStaff.user_id == staff_id))

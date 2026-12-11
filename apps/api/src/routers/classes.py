@@ -56,6 +56,10 @@ class EnrollmentChange(BaseModel):
     status: EnrollmentStatus
 
 
+class Email(BaseModel):
+    email: str = Field(max_length=320)
+
+
 class Emails(BaseModel):
     emails: list[str] = Field(max_length=members.MAX_ADDRESSES)
 
@@ -155,11 +159,11 @@ async def api_set_student_status(
     return {"status": record.status}
 
 
-@router.put("/{class_uuid}/staff/{staff_id}", summary="Make a member staff of this class")
+@router.post("/{class_uuid}/staff", summary="Make a member staff of this class")
 async def api_add_staff(
-    class_uuid: str, staff_id: int, user=Depends(get_authenticated_user), db: AsyncSession = Depends(get_db_session)
+    class_uuid: str, body: Email, user=Depends(get_authenticated_user), db: AsyncSession = Depends(get_db_session)
 ):
-    await classes.add_staff(db, user.id, class_uuid, staff_id)
+    await classes.add_staff_by_email(db, user.id, class_uuid, body.email)
     return {"detail": "Added"}
 
 

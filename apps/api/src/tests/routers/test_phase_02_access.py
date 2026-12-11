@@ -31,7 +31,7 @@ ENDPOINTS = [
     ("POST", "/classes/{cls}/students", {"emails": ["admin@test.com"]}),
     ("POST", "/classes/{cls}/students/import", {"csv": "email\nadmin@test.com\n"}),
     ("PUT", "/classes/{cls}/students/1", {"status": "withdrawn"}),
-    ("PUT", "/classes/{cls}/staff/1", None),
+    ("POST", "/classes/{cls}/staff", {"email": "admin@test.com"}),
     ("DELETE", "/classes/{cls}/staff/1", None),
     ("PUT", "/classes/{cls}/reps/1", None),
     ("DELETE", "/classes/{cls}/reps/1", None),
