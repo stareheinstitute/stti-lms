@@ -96,12 +96,12 @@ async def join_org(
     # the two) and whether the org is open or invite-only.
     # An older Redis invitation only carries a plain membership and a group,
     # so a code (its role, groups, courses) still applies on top of it.
-    if join_method in ("open", "inviteOnly") and await _join_with_invitation(
+    if join_method in ("open", "inviteOnly", "approval") and await _join_with_invitation(
         request, db_session, user, org, legacy=not args.invite_code
     ):
         return "Great, You're part of the Organization"
 
-    if join_method == "inviteOnly" and user and org and args.invite_code:
+    if join_method in ("inviteOnly", "approval") and user and org and args.invite_code:
         if user.id is not None and org.id is not None:
 
             # Check if invite code exists
@@ -182,6 +182,11 @@ async def join_org(
                 detail="Something wrong, try later.",
             )
 
+    elif join_method == "approval":
+        from src.services.orgs.join_requests import request_to_join
+
+        await request_to_join(db_session, org.id, user.id)
+        return "Your request to join is waiting for approval"
     elif join_method == "inviteOnly":
         raise HTTPException(
             status_code=403,

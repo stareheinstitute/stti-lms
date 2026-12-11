@@ -20,6 +20,7 @@ from sqlalchemy import update
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.db.classes import CLASS_GROUP_KIND
 from src.db.user_organizations import UserOrganization
 from src.db.usergroup_extras import UserGroupJoinCode
 from src.db.usergroups import UserGroup
@@ -167,7 +168,14 @@ async def redeem(request: Request, db: AsyncSession, user: Any, code: str) -> di
     if not claimed.rowcount:
         raise HTTPException(status_code=409, detail="This code has been used as many times as it allows")
     expires = now + timedelta(days=row.membership_days) if row.membership_days else None
-    await add_source(db, group, uid, "code", expires_at=expires)
+    if group.kind == CLASS_GROUP_KIND:
+        # The class decides: it may be full or closed, and keeps its own record.
+        from src.services.classes.enrollment import enroll_with_code
+
+        expires = None
+        await enroll_with_code(db, group.id, uid)
+    else:
+        await add_source(db, group, uid, "code", expires_at=expires)
     record(db, request, group, "member_joined_with_code", user, via="code",
            details={"user_ids": [uid], "count": 1, "code_id": row.id})
     await db.commit()

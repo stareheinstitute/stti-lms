@@ -108,6 +108,27 @@ def org_joined(v: dict, lang: str, brand: Brand) -> Email:
 
 
 @email_template(
+    "org.join_declined",
+    category="team",
+    samples=({"org_name": "Northwind Academy", "reason": "Please apply with your school address."},),
+)
+def join_declined(v: dict, lang: str, brand: Brand) -> Email:
+    """A request to join an organization was turned down."""
+    name = email_org_name(v["org_name"])
+    reason = v.get("reason")
+    return Email(
+        subject=tt(lang, "join_declined.subject", org_name=name),
+        blocks=compact([
+            Heading(th(lang, "join_declined.heading")),
+            Paragraph(th(lang, "join_declined.body", org_name=name)),
+            Quote(reason, th(lang, "join_declined.reason_label")) if reason else None,
+        ]),
+        icon="identification-badge",
+        reason=th(lang, "join_declined.footer", org_name=name),
+    )
+
+
+@email_template(
     "org.role_changed",
     category="team",
     samples=(Sample({"username": "ada", "role_name": "Maintainer", "cta_url": "https://northwind.sttihub-app.example/"}, org=SAMPLE_ORG),),

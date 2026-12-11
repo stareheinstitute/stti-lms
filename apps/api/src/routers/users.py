@@ -209,6 +209,8 @@ class UserSignupRead(UserRead):
     # The account was created without the membership: an invitation to the
     # org waits for the email to be verified, then applies.
     invitation_pending: bool = False
+    # The account was created and now waits for an administrator.
+    approval_pending: bool = False
 
 
 @router.post(
@@ -244,25 +246,30 @@ async def api_create_user_with_orgid(
     await _enforce_password_signup_allowed(db_session, org_id)
 
     # TODO(fix) : This is temporary, logic should be moved to service
-    if (
-        await get_org_join_mechanism(request, org_id, current_user, db_session)
-        == "inviteOnly"
-    ):
+    join_mechanism = await get_org_join_mechanism(request, org_id, current_user, db_session)
+    if join_mechanism in ("inviteOnly", "approval"):
         from src.db.organizations import Organization
         from src.services.orgs.invitations.apply import has_pending_invite
 
         org = await db_session.get(Organization, org_id)
-        if org is None or not await has_pending_invite(db_session, user_object.email, org):
+        invited = org is not None and await has_pending_invite(db_session, user_object.email, org)
+        if invited:
+            # Invited: the account comes first, the membership once the email
+            # is verified (anyone can type an invited address).
+            user = await create_user_without_org(
+                request, db_session, current_user, user_object, next_path=next, invited_org_id=org_id
+            )
+            return UserSignupRead(**user.model_dump(), invitation_pending=True)
+        if org is None or join_mechanism == "inviteOnly":
             raise HTTPException(
                 status_code=403,
                 detail="You need an invite to join this organization",
             )
-        # Invited: the account comes first, the membership once the email is
-        # verified (anyone can type an invited address).
-        user = await create_user_without_org(
-            request, db_session, current_user, user_object, next_path=next, invited_org_id=org_id
-        )
-        return UserSignupRead(**user.model_dump(), invitation_pending=True)
+        from src.services.orgs.join_requests import request_to_join
+
+        user = await create_user_without_org(request, db_session, current_user, user_object, next_path=next)
+        await request_to_join(db_session, org_id, user.id)
+        return UserSignupRead(**user.model_dump(), approval_pending=True)
     user = await create_user(request, db_session, current_user, user_object, org_id, next_path=next)
     return UserSignupRead(**user.model_dump())
 

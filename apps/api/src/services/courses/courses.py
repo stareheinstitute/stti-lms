@@ -347,6 +347,7 @@ async def get_courses_orgslug(
     limit: int = 10,
     include_unpublished: bool = False,
     language: Optional[str] = None,
+    category_ids: Optional[List[int]] = None,
 ) -> List[CourseRead]:
     # Cap limit to prevent excessive DB reads; never let a caller produce a
     # negative OFFSET or LIMIT (Postgres rejects both).
@@ -362,7 +363,9 @@ async def get_courses_orgslug(
 
     # For anonymous users viewing public courses, try Redis cache first
     is_anon = isinstance(current_user, AnonymousUser)
-    if is_anon and not include_unpublished and not language:
+    # The cache holds only the unfiltered list.
+    cacheable = is_anon and not include_unpublished and not language and not category_ids
+    if cacheable:
         from src.services.courses.cache import get_cached_courses_list
         cached = get_cached_courses_list(org_slug, page, limit)
         if cached is not None:
@@ -470,6 +473,11 @@ async def get_courses_orgslug(
 
         query = query.where(available_in_language(language))
 
+    if category_ids:
+        from src.services.categories.categories import courses_in_any
+
+        query = query.where(courses_in_any(category_ids))
+
     # Apply ordering and pagination; only use DISTINCT when outerjoins may produce duplicates
     query = query.order_by(Course.creation_date.desc()).offset(offset).limit(limit)
     if needs_distinct:
@@ -521,7 +529,7 @@ async def get_courses_orgslug(
         course_reads.append(course_read)
 
     # Cache the result for anonymous public views
-    if is_anon and not include_unpublished and not language and course_reads:
+    if cacheable and course_reads:
         from src.services.courses.cache import set_cached_courses_list
         set_cached_courses_list(
             org_slug, page, limit,
@@ -1313,6 +1321,9 @@ async def delete_course(
     # RBAC check
     await check_resource_access(request, db_session, current_user, course.course_uuid, AccessAction.DELETE)
     await _refuse_contributor_course_delete(request, db_session, current_user, course.course_uuid)
+    from src.services.classes.classes import refuse_if_has_classes
+
+    await refuse_if_has_classes(db_session, course_id=course.id)
 
     # Clean up content files from storage
     org_statement = select(Organization).where(Organization.id == course.org_id)

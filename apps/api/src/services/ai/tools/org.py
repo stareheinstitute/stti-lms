@@ -152,7 +152,7 @@ def _signup_mode(cfg: dict) -> str:
         mode = _obj(_obj(cfg.get("admin_toggles")).get("members")).get("signup_mode", "open")
     else:
         mode = _obj(_obj(cfg.get("features")).get("members")).get("signup_mode", "open")
-    return "invite_only" if mode == "inviteOnly" else "open"
+    return {"inviteOnly": "invite_only", "approval": "approval"}.get(mode, "open")
 
 
 async def _config(ctx: ToolContext) -> dict:

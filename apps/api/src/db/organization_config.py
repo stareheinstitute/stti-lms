@@ -16,7 +16,7 @@ class CourseOrgConfig(BaseModel):
 
 class MemberOrgConfig(BaseModel):
     enabled: bool = True
-    signup_mode: Literal["open", "inviteOnly"] = "open"
+    signup_mode: Literal["open", "inviteOnly", "approval"] = "open"
     admin_limit: int = 1
     limit: int = 10
 
@@ -159,7 +159,7 @@ class AIAdminToggle(BaseModel):
 
 class MembersAdminToggle(BaseModel):
     disabled: bool = False
-    signup_mode: Literal["open", "inviteOnly"] = "open"
+    signup_mode: Literal["open", "inviteOnly", "approval"] = "open"
 
 
 class FeatureAdminToggle(BaseModel):
