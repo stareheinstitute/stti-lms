@@ -31,6 +31,7 @@ import { asArray } from '@services/utils/ts/requests'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { courseLocales } from '@/lib/contentLanguage'
 import { localeNativeName } from '@services/courses/translations'
+import CategoryFilter from '@components/Objects/Courses/CategoryFilter'
 
 const CATALOG_GRID = 'lh-t-grid grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
 
@@ -134,6 +135,8 @@ function Courses(props: CourseProps) {
   const runs = useMemo(() => resumableRuns(trail), [trail])
   const progressByCourse = useMemo(() => new Map(runs.map((r) => [r.courseUuid, r])), [runs])
 
+  const [categoryCourses, setCategoryCourses] = useState<Set<string> | null>(null)
+
   // Search state
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -146,6 +149,10 @@ function Courses(props: CourseProps) {
       courses = courses.filter((course: any) => usergroupResourceUuids.has(course.course_uuid))
     }
 
+    if (categoryCourses) {
+      courses = courses.filter((course: any) => categoryCourses.has(course.course_uuid))
+    }
+
     // Search filter
     if (searchQuery.trim()) {
       courses = courses.filter((course: any) =>
@@ -154,7 +161,7 @@ function Courses(props: CourseProps) {
     }
 
     return courses
-  }, [allCourses, searchQuery, usergroupResourceUuids])
+  }, [allCourses, searchQuery, usergroupResourceUuids, categoryCourses])
 
   // Track non-empty searches (debounced so we don't fire on every keystroke)
   useEffect(() => {
@@ -186,10 +193,10 @@ function Courses(props: CourseProps) {
   // Reset to page 1 when search or filter changes
   React.useEffect(() => {
     resetPage()
-  }, [searchQuery, selectedUsergroupId, languageFilter, resetPage])
+  }, [searchQuery, selectedUsergroupId, languageFilter, categoryCourses, resetPage])
 
   // Someone searching or filtering is looking for a course, not resuming one.
-  const isNarrowing = !!searchQuery.trim() || !!languageFilter || !!usergroupResourceUuids
+  const isNarrowing = !!searchQuery.trim() || !!languageFilter || !!usergroupResourceUuids || !!categoryCourses
   const showResume = !isNarrowing && runs.length > 0
 
   async function closeNewCourseModal() {
@@ -321,6 +328,10 @@ function Courses(props: CourseProps) {
                     />
                   )}
                 </div>
+              </div>
+
+              <div className="mt-3 empty:hidden">
+                <CategoryFilter orgId={org?.id} orgslug={orgslug} onChange={setCategoryCourses} />
               </div>
 
               {filteredCourses.length === 0 ? (

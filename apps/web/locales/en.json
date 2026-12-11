@@ -32718,5 +32718,210 @@
       "voided": "Voided",
       "load_more": "Load more"
     }
+  },
+  "classes_area": {
+    "error": "That did not work. Please try again.",
+    "add": "Add",
+    "save": "Save",
+    "saved": "Saved",
+    "rename": "Rename",
+    "remove": "Remove",
+    "restore": "Restore",
+    "archive": "Archive",
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "choose": "Choose…",
+    "yes": "Yes",
+    "no": "No",
+    "status": {
+      "draft": "Draft",
+      "open": "Open",
+      "running": "Running",
+      "completed": "Completed",
+      "archived": "Archived"
+    },
+    "move_to": {
+      "draft": "Back to draft",
+      "open": "Open the class",
+      "running": "Start the class",
+      "completed": "Mark completed",
+      "archived": "Archive"
+    },
+    "enrollment": {
+      "active": "Active",
+      "completed": "Completed",
+      "withdrawn": "Withdrawn",
+      "alumni": "Alumni"
+    },
+    "tabs": {
+      "students": "Students",
+      "people": "Staff and codes",
+      "rules": "Rules"
+    },
+    "categories": {
+      "title": "Categories",
+      "subtitle": "The subjects your courses and paths are filed under.",
+      "new_placeholder": "New category name",
+      "empty": "No categories yet",
+      "add_starters": "Add these",
+      "starters": {
+        "mathematics": "Mathematics",
+        "accounting": "Accounting",
+        "technology": "Technology",
+        "ai": "Artificial intelligence",
+        "sciences": "Sciences",
+        "languages": "Languages",
+        "business": "Business"
+      },
+      "picker_hint": "Choose the subjects this belongs to.",
+      "create_first": "Create your first category",
+      "all": "All subjects"
+    },
+    "classes": {
+      "title": "Classes",
+      "subtitle": "Groups of students taking a course or path together.",
+      "new": "New class",
+      "empty": "No classes yet",
+      "empty_hint": "Create a class to enrol students into a course or path.",
+      "name": "Class name",
+      "teaches": "Course or path",
+      "intake": "Intake",
+      "starts": "Starts",
+      "ends": "Ends",
+      "create": "Create class",
+      "not_found": "This class could not be opened.",
+      "staff_only": "Only the staff of this class can manage it.",
+      "students_one": "{{count}} student",
+      "students_other": "{{count}} students"
+    },
+    "intakes": {
+      "title": "Intakes",
+      "hint": "Name the periods you admit students in, to group classes.",
+      "placeholder": "For example: January 2027"
+    },
+    "students": {
+      "add": "Add students",
+      "add_hint": "Paste email addresses of people who are already members.",
+      "csv": "Or upload a CSV file:",
+      "empty": "No students yet.",
+      "rep": "Class rep",
+      "make_rep": "Make class rep",
+      "remove_rep": "Remove as rep",
+      "status_of": "Status of {{name}}",
+      "results": {
+        "added": "Added",
+        "already_in_class": "Already in the class",
+        "not_a_member": "Not a member yet. Invite them first.",
+        "refused": "Could not be added"
+      }
+    },
+    "people": {
+      "staff": "Teaching staff",
+      "staff_email": "Staff member's email",
+      "codes": "Join codes",
+      "codes_hint": "A member who enters a code joins this class.",
+      "copy": "Copy",
+      "copied": "Code copied",
+      "new_code": "New code"
+    },
+    "requests": {
+      "title": "Join requests",
+      "subtitle": "People waiting to be let into your institute.",
+      "admins_only": "Only administrators can see join requests.",
+      "empty": "No one is waiting",
+      "unverified": "Email not verified",
+      "into_class": "Class to join",
+      "no_class": "No class for now",
+      "approve": "Approve",
+      "reason": "Reason (sent to them)",
+      "reject": "Decline"
+    },
+    "waiting": {
+      "after_signup": "An administrator needs to approve your request before you can join.",
+      "none": {
+        "title": "No request found",
+        "body": "You have no request to join waiting here."
+      },
+      "pending": {
+        "title": "Waiting for approval",
+        "body": "An administrator will review your request. We will let you know by email."
+      },
+      "approved": {
+        "title": "You are in",
+        "body": "Your request was approved."
+      },
+      "rejected": {
+        "title": "Your request was declined",
+        "body": "Contact the institute if you think this is a mistake."
+      }
+    },
+    "signup": {
+      "approval": "Approval needed",
+      "approval_description": "Anyone can sign up, but an administrator approves each person.",
+      "approval_confirm": "Approve each new member?"
+    },
+    "rules": {
+      "title": "Teaching rules",
+      "subtitle": "Set defaults for the institute, then change what differs for a course or path.",
+      "for": "Rules for",
+      "institute": "The whole institute",
+      "class_hint": "Changes apply to students who join from now on. Current students keep the rules they joined with.",
+      "apply": "Apply to current students",
+      "apply_confirm": "Every current student of this class will move to the rules shown now.",
+      "none": "None",
+      "inherited": "Inherited: {{value}}",
+      "inherit_all": "Use inherited values",
+      "options": {
+        "excluded": "Not counted",
+        "attended": "Counts as attended",
+        "absent": "Counts as absent",
+        "percentage": "Percentage",
+        "letter": "Letter grade",
+        "pass_fail": "Pass or fail",
+        "off": "Off",
+        "suggest": "Suggest a grade",
+        "automatic": "Grade automatically"
+      },
+      "groups": {
+        "delivery": "Delivery",
+        "attendance": "Attendance",
+        "assessment": "Assessment",
+        "late_work": "Late work",
+        "graduation": "Graduation",
+        "groups": "Study groups",
+        "enrollment": "Enrolment",
+        "certificate": "Certificate"
+      },
+      "fields": {
+        "live_classes": "Has live classes",
+        "timezone": "Time zone",
+        "excused": "Excused absences",
+        "auto_mark": "Mark attendance automatically",
+        "rep_can_mark": "Class reps can mark attendance",
+        "pass_mark": "Pass mark (%)",
+        "grade_scale": "Grade scale",
+        "ai_grading_mode": "AI grading",
+        "allow_late": "Accept late work",
+        "grace_minutes": "Grace period (minutes)",
+        "penalty_percent_per_day": "Penalty per day (%)",
+        "max_penalty_percent": "Largest penalty (%)",
+        "min_attendance_percent": "Minimum attendance (%)",
+        "require_all_lessons": "All lessons required",
+        "require_checkpoints": "Checkpoints required",
+        "require_quizzes": "Quizzes required",
+        "require_assignments": "Assignments required",
+        "require_final": "Final assessment required",
+        "min_overall_percent": "Minimum overall score (%)",
+        "allow_early": "Allow early graduation",
+        "min_size": "Smallest group",
+        "max_size": "Largest group",
+        "self_enroll": "Students can join by themselves",
+        "capacity": "Places",
+        "opens_at": "Enrolment opens",
+        "closes_at": "Enrolment closes",
+        "enabled": "Award a certificate",
+        "signer_name": "Name of the signer"
+      }
+    }
   }
 }

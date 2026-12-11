@@ -76,7 +76,7 @@ function OpenSignUpComponent({ org: propOrg, inviteCode }: OpenSignUpComponentPr
   const [error, setError] = React.useState('')
   // `invitation_pending`: an invite-only org let the address in because it was
   // invited; the account waits for the email to be verified.
-  const [message, setMessage] = React.useState<{ email_verified: boolean; invitation_pending?: boolean } | null>(null)
+  const [message, setMessage] = React.useState<{ email_verified: boolean; invitation_pending?: boolean; approval_pending?: boolean } | null>(null)
   const [resendState, setResendState] = React.useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const turnstileRef = React.useRef<TurnstileWidgetHandle>(null)
   const turnstileRequired = useTurnstileRequired()
@@ -198,6 +198,9 @@ function OpenSignUpComponent({ org: propOrg, inviteCode }: OpenSignUpComponentPr
             defaultValue: 'We sent a confirmation link to {{email}}. Open it to start using your account.',
           })}
         />
+        {message.approval_pending && (
+          <AuthNotice tone="info" className="mt-4">{t('classes_area.waiting.after_signup')}</AuthNotice>
+        )}
         {!verified && (
           <div className="mt-4 text-[13px] text-neutral-500">
             {resendState === 'sent' ? (

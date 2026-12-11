@@ -7,6 +7,7 @@ import ThumbnailUpdate from './ThumbnailUpdate';
 import { useCourseFieldSync } from '@components/Contexts/CourseContext';
 import FormTagInput from '@components/Objects/StyledElements/Form/TagInput';
 import LearningItemsList from './LearningItemsList';
+import CategoryPicker from '@components/Dashboard/Classes/CategoryPicker';
 import { useTranslation } from 'react-i18next';
 import { Image as ImageIcon, ListChecks, TextAa } from '@/lib/icons';
 import { INPUT, TEXTAREA, SectionCard, SegmentedControl } from '@components/Dashboard/Shared/DashKit/DashKit';
@@ -270,6 +271,9 @@ function EditCourseGeneral(props: EditCourseStructureProps) {
                 </Form.Control>
               </FormRow>
             </SectionCard>
+            <div className="mt-5">
+              <CategoryPicker resourceUuid={courseStructure.course_uuid} />
+            </div>
           </SubTabPanel>
 
           <SubTabPanel tab="learnings">

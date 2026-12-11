@@ -31,6 +31,7 @@ import { getPathThumbnailMediaDirectory } from '@services/media/media'
 import { Path, PathLevel, updatePath, updatePathThumbnail } from '@services/paths/paths'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { usePathCache } from './usePathSave'
+import CategoryPicker from '@components/Dashboard/Classes/CategoryPicker'
 
 const LEVELS: { value: PathLevel; Icon: typeof Stack; tone: string }[] = [
   { value: '', Icon: Stack, tone: 'bg-neutral-100 text-neutral-700' },
@@ -332,6 +333,8 @@ function EditPathGeneral({ path }: { path: Path }) {
               />
             </div>
           </SectionCard>
+
+          <CategoryPicker resourceUuid={path.path_uuid} />
         </div>
       </form>
 
