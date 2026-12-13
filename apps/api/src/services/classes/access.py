@@ -6,7 +6,7 @@ from fastapi import HTTPException
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.db.classes import ClassStaff, TeachingClass
+from src.db.classes import ClassEnrollment, ClassStaff, TeachingClass
 from src.db.courses.courses import Course
 from src.db.paths import Path
 from src.security.org_auth import is_org_admin, is_org_member, require_org_membership
@@ -52,6 +52,26 @@ async def is_class_staff(db: AsyncSession, user_id: int, klass: TeachingClass) -
     if await db.get(ClassStaff, (klass.id, user_id)) is None:
         return False
     return await is_org_member(user_id, klass.org_id, db)
+
+
+async def is_enrolled(db: AsyncSession, user_id: int, klass: TeachingClass) -> bool:
+    """Whether the person is an active student of the class."""
+    found = (await db.execute(
+        select(ClassEnrollment.id).where(
+            ClassEnrollment.class_id == klass.id, ClassEnrollment.user_id == user_id, ClassEnrollment.status == "active"
+        )
+    )).scalars().first()
+    return found is not None
+
+
+async def require_class_member(db: AsyncSession, user_id: int, class_uuid: str) -> tuple[TeachingClass, bool]:
+    """(class, is staff) for staff and active students; 403 for anyone else."""
+    klass = await load_class(db, class_uuid)
+    if await is_class_staff(db, user_id, klass):
+        return klass, True
+    if await is_enrolled(db, user_id, klass):
+        return klass, False
+    raise HTTPException(status_code=403, detail="Only people in this class can see that")
 
 
 async def require_class_staff(db: AsyncSession, user_id: int, class_uuid: str) -> TeachingClass:

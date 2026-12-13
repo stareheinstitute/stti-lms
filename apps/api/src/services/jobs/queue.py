@@ -43,11 +43,25 @@ async def _video_chapters(db: AsyncSession, payload: dict):
     await generate_activity_chapters(payload["activity_uuid"], force=True)
 
 
+async def _meeting_sync(db: AsyncSession, payload: dict):
+    from src.services.meetings.service import run_meeting_sync
+
+    await run_meeting_sync(db, payload)
+
+
+async def _meeting_cancel(db: AsyncSession, payload: dict):
+    from src.services.meetings.service import run_meeting_cancel
+
+    await run_meeting_cancel(db, payload)
+
+
 #: Job kind -> what runs it.
 HANDLERS: dict[str, Handler] = {
     "webhook_delivery": _webhook_delivery,
     "ai_grading": _ai_grading,
     "video_chapters": _video_chapters,
+    "meeting_sync": _meeting_sync,
+    "meeting_cancel": _meeting_cancel,
 }
 
 

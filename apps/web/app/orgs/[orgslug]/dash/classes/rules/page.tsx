@@ -2,6 +2,7 @@
 import React, { use, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DashPageHeader, FieldLabel, INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
+import MeetingServices from '@components/Dashboard/Classes/MeetingServices'
 import RulesEditor from '@components/Dashboard/Rules/RulesEditor'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -29,6 +30,7 @@ export default function DefaultRulesPage(props: { params: Promise<{ orgslug: str
         title={t('classes_area.rules.title')}
         subtitle={t('classes_area.rules.subtitle')}
       />
+      {isAdmin && org?.id && <MeetingServices orgId={org.id} />}
       <label className="max-w-md">
         <FieldLabel>{t('classes_area.rules.for')}</FieldLabel>
         <select className={INPUT} value={target} onChange={(e) => setChoice(e.target.value)}>

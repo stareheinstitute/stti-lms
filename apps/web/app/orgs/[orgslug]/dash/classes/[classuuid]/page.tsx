@@ -15,11 +15,12 @@ import {
 import { useClassApi } from '@components/Dashboard/Classes/useClassApi'
 import { STATUS_TONES } from '@components/Dashboard/Classes/statusTones'
 import ClassStudents from '@components/Dashboard/Classes/ClassStudents'
+import ClassTimetable from '@components/Dashboard/Classes/ClassTimetable'
 import ClassPeople from '@components/Dashboard/Classes/ClassPeople'
 import RulesEditor from '@components/Dashboard/Rules/RulesEditor'
 import { NEXT_STATUSES, applyRulesToCurrent, deleteClass, getClass, setClassStatus } from '@services/classes/classes'
 
-type Tab = 'students' | 'people' | 'rules'
+type Tab = 'students' | 'people' | 'timetable' | 'rules'
 
 export default function ClassPage(props: { params: Promise<{ classuuid: string }> }) {
   const { classuuid } = use(props.params)
@@ -79,11 +80,13 @@ export default function ClassPage(props: { params: Promise<{ classuuid: string }
         options={[
           { key: 'students', label: t('classes_area.tabs.students') },
           { key: 'people', label: t('classes_area.tabs.people') },
+          { key: 'timetable', label: t('classes_area.tabs.timetable') },
           { key: 'rules', label: t('classes_area.tabs.rules') },
         ]}
       />
       {tab === 'students' && <ClassStudents klass={klass} />}
       {tab === 'people' && <ClassPeople klass={klass} />}
+      {tab === 'timetable' && <ClassTimetable klass={klass} />}
       {tab === 'rules' && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">

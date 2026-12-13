@@ -86,6 +86,7 @@ function viewerTimezone() {
 const TYPE_STYLE: Record<string, { dot: string; icon: string; Icon: typeof Video }> = {
   assignment: { dot: 'bg-sky-500', icon: 'text-sky-600', Icon: ClipboardList },
   live_session: { dot: 'bg-red-500', icon: 'text-red-600', Icon: Video },
+  class_session: { dot: 'bg-violet-500', icon: 'text-violet-600', Icon: Video },
   chapter_release: { dot: 'bg-emerald-500', icon: 'text-emerald-600', Icon: LockOpen },
   chapter_close: { dot: 'bg-amber-500', icon: 'text-amber-600', Icon: Hourglass },
   course_start: { dot: 'bg-neutral-900', icon: 'text-neutral-800', Icon: Flag },

@@ -34,4 +34,4 @@ def registered_sources() -> dict[str, CalendarSource]:
 
 
 # Register the built-in sources.
-from src.services.calendar.sources import assignments, courses, podcasts  # noqa: E402,F401
+from src.services.calendar.sources import assignments, sessions as _class_sessions, courses, podcasts  # noqa: E402,F401
