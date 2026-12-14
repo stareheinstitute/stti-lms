@@ -44,6 +44,7 @@ Add the assessment features of the old system: GitHub submissions graded by AI, 
 4. [05.04 Group submissions](./05.04-group-submissions.md) (L): Let one submission belong to a project group and give every member the result.
 5. [05.05 Deadlines, late work and extensions](./05.05-deadlines-late-work-and-extensions.md) (M): Replace free-text due dates with real times, add late penalties and per-student extensions.
 6. [05.06 Checkpoints and capstones](./05.06-checkpoints-and-capstones.md) (M): Mark activities as checkpoints, quizzes or the final project so graduation rules can require them.
+7. [05.07 Required exercises and mini projects](./05.07-required-exercises-and-mini-projects.md) (L): Required quizzes and mini projects must be handed in before later material opens; only mini projects count toward the course result.
 
 ## Edge cases
 
@@ -139,6 +140,6 @@ Add the assessment features of the old system: GitHub submissions graded by AI, 
 
 ## Definition of done
 
-- [ ] Repository, group, deadline and checkpoint features work
+- [ ] Repository, group, deadline, checkpoint and required-exercise features work
 - [ ] AI grading proven on free models with limits
 - [ ] All tests green

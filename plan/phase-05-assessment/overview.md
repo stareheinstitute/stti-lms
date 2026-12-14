@@ -12,6 +12,7 @@ Fill this in after the Definition of Done is met. Every section is mandatory; wr
 | 05.04 Group submissions | Not started |  |  |
 | 05.05 Deadlines, late work and extensions | Not started |  |  |
 | 05.06 Checkpoints and capstones | Not started |  |  |
+| 05.07 Required exercises and mini projects | Not started |  |  |
 
 ## What was built
 
