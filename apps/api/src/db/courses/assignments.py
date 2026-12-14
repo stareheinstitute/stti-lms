@@ -269,6 +269,8 @@ class AssignmentTaskTypeEnum(str, Enum):
     CODE = "CODE"
     SHORT_ANSWER = "SHORT_ANSWER"
     NUMBER_ANSWER = "NUMBER_ANSWER"
+    # A GitHub repository link; the server reads the repository and AI grades it.
+    REPOSITORY = "REPOSITORY"
     # Headless/custom task: the `contents` JSON (the task definition) and the
     # `task_submission` JSON (the learner answer) are an arbitrary, caller-owned
     # data object. The server never interprets or auto-grades it; it is graded
