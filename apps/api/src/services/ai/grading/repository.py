@@ -260,3 +260,25 @@ async def _history(github: _Github, base: str, sha: str) -> tuple[list[str], lis
     messages = [c["commit"]["message"].splitlines()[0][:120] for c in commits.json()] if commits.status_code == 200 else []
     logins = [p["login"] for p in people.json()] if people.status_code == 200 and isinstance(people.json(), list) else []
     return messages, logins
+
+
+# -- Stored snapshot ---------------------------------------------------------
+# The reader runs once, in the grading job. What it read is kept inside the
+# task submission so a retry grades the same files and the grader never needs
+# the network. The key is written only by the server; student writes strip it.
+
+SNAPSHOT_KEY = "repository_snapshot"
+
+
+def snapshot_of(material: RepositoryMaterial) -> dict:
+    """The JSON form of what was read, for storage in the task submission."""
+    return {
+        "owner": material.owner,
+        "repo": material.repo,
+        "commit_sha": material.commit_sha,
+        "default_branch": material.default_branch,
+        "files": [{"path": f.path, "content": f.content} for f in material.files],
+        "notes": list(material.notes),
+        "recent_commit_messages": list(material.recent_commit_messages),
+        "contributors": list(material.contributors),
+    }

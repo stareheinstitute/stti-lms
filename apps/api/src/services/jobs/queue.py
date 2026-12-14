@@ -37,6 +37,12 @@ async def _ai_grading(db: AsyncSession, payload: dict):
     await run_auto_ai_grading(payload["assignment_id"], payload["user_id"], db)
 
 
+async def _repository_grading(db: AsyncSession, payload: dict):
+    from src.services.ai.grading.queue import run_repository_grading
+
+    await run_repository_grading(db, payload)
+
+
 async def _video_chapters(db: AsyncSession, payload: dict):
     from src.services.utils.chapter_jobs import generate_activity_chapters
 
@@ -59,6 +65,7 @@ async def _meeting_cancel(db: AsyncSession, payload: dict):
 HANDLERS: dict[str, Handler] = {
     "webhook_delivery": _webhook_delivery,
     "ai_grading": _ai_grading,
+    "repository_grading": _repository_grading,
     "video_chapters": _video_chapters,
     "meeting_sync": _meeting_sync,
     "meeting_cancel": _meeting_cancel,

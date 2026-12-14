@@ -129,13 +129,17 @@ def _build_raw_model(model_name: str) -> Model:
         from pydantic_ai.models.openai import OpenAIChatModel
         from pydantic_ai.providers.openrouter import OpenRouterProvider
 
-        return OpenAIChatModel(
-            model_name,
-            provider=OpenRouterProvider(
-                api_key=api_key,
-                app_title=getattr(lh_config, "site_name", None) or "STTI Hub",
-            ),
+        from pydantic_ai.models.fallback import FallbackModel
+
+        from src.services.ai.llm.fallback import model_chain
+
+        openrouter = OpenRouterProvider(
+            api_key=api_key,
+            app_title=getattr(lh_config, "site_name", None) or "STTI Hub",
         )
+        # STTIHUB_AI_FALLBACK_MODELS: when the first model fails, the next one answers.
+        models = [OpenAIChatModel(name, provider=openrouter) for name in model_chain(model_name)]
+        return models[0] if len(models) == 1 else FallbackModel(*models)
 
     if provider_id in _OPENAI_ALIASES:
         from pydantic_ai.models.openai import OpenAIChatModel

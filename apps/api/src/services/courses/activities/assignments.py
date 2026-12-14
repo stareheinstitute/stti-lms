@@ -2290,6 +2290,34 @@ _ASSIGNMENT_TASK_SUBMISSION_MUTABLE_FIELDS = {
 }
 
 
+async def _has_repository_task(db_session: AsyncSession, assignment_id: int) -> bool:
+    found = await db_session.execute(
+        select(AssignmentTask.id).where(
+            AssignmentTask.assignment_id == assignment_id,
+            AssignmentTask.assignment_type == AssignmentTaskTypeEnum.REPOSITORY,
+        ).limit(1)
+    )
+    return found.first() is not None
+
+
+def _accept_repository_answer(submission_object) -> None:
+    """A learner's repository answer is a link and nothing else.
+
+    The snapshot, the pinned commit and the problem note are written by the
+    grading job; a learner who sent them could grade code that is not theirs,
+    so they are dropped. A link that cannot be graded is refused now, while the
+    learner can still fix it.
+    """
+    from src.services.ai.grading.repository import RepositoryProblem, parse_github_link
+
+    answer = submission_object.task_submission
+    link = answer.get("repository_url") if isinstance(answer, dict) else None
+    parsed = parse_github_link(link) if isinstance(link, str) else RepositoryProblem("bad_link", "Add the link to your repository.")
+    if isinstance(parsed, RepositoryProblem):
+        raise HTTPException(status_code=422, detail=parsed.message)
+    submission_object.task_submission = {"repository_url": link.strip()}
+
+
 async def handle_assignment_task_submission(
     request: Request,
     assignment_task_uuid: str,
@@ -2422,6 +2450,9 @@ async def handle_assignment_task_submission(
         # a new answer invalidates the teacher's earlier manual grade and the
         # task re-enters the server-verified pool on the next grading pass.
         assignment_task_submission_object.manually_graded = False
+
+        if assignment_task.assignment_type == AssignmentTaskTypeEnum.REPOSITORY:
+            _accept_repository_answer(assignment_task_submission_object)
 
         if not is_token_submit:
             # Session students need READ on the course and on the activity
@@ -3309,6 +3340,16 @@ async def create_assignment_submission(
     # for a teacher when it cannot run. Skipped when the deterministic
     # auto-grader above already finalized it.
     if (
+        not assignment.ungraded
+        and assignment.ai_grading_mode != AIGradingModeEnum.OFF
+        and assignment_user_submission.submission_status != AssignmentUserSubmissionStatus.GRADED
+        and await _has_repository_task(db_session, int(assignment.id))
+    ):
+        # A repository must be read from GitHub first; the queue does that, then grades.
+        from src.services.jobs.queue import enqueue_soon
+
+        enqueue_soon("repository_grading", {"assignment_id": int(assignment.id), "user_id": int(submitter.id)})
+    elif (
         not assignment.ungraded
         and assignment.ai_grading_mode == AIGradingModeEnum.AUTO
         and assignment_user_submission.submission_status != AssignmentUserSubmissionStatus.GRADED

@@ -402,6 +402,32 @@ async def sample_frames(path: str, duration: float, out_dir: str) -> list[tuple[
     return frames
 
 
+def _read_repository_snapshot(tm: "TaskMaterial", data: dict) -> None:
+    """Turn the stored repository snapshot into text files for the grader.
+    Without a snapshot the link alone is shown; the job fetches before grading."""
+    from src.services.ai.grading.repository import SNAPSHOT_KEY
+
+    snapshot = data.get(SNAPSHOT_KEY)
+    link = esc(data.get("repository_url"))
+    if not isinstance(snapshot, dict):
+        tm.answer_text = f"Repository: {link} (not read yet)"
+        return
+    lines = [f"Repository: {link}", f"Graded at commit {esc(snapshot.get('commit_sha'))}."]
+    messages = snapshot.get("recent_commit_messages") or []
+    if messages:
+        lines.append("Recent commit messages: " + "; ".join(esc(m) for m in messages[:20]))
+    contributors = snapshot.get("contributors") or []
+    if contributors:
+        lines.append("Contributors: " + ", ".join(esc(c) for c in contributors[:20]))
+    lines.extend(f"Note: {esc(n)}" for n in snapshot.get("notes") or [])
+    tm.answer_text = "\n".join(lines)
+    for f in snapshot.get("files") or []:
+        if isinstance(f, dict) and isinstance(f.get("content"), str):
+            tm.files.append(
+                FileItem(name=str(f.get("path")), kind="text", mime="text/plain", size=len(f["content"]), text=f["content"])
+            )
+
+
 async def load_material(
     *,
     tasks: list,
@@ -432,6 +458,8 @@ async def load_material(
                     tm.files.append(await _load_file(key, name, work_dir, light=light, native_pdf=native_pdf))
                 note = {k: v for k, v in data.items() if k not in _FILE_KEYS and k != "assignment_task_submission_uuid"}
                 tm.answer_text = esc(json.dumps(note, ensure_ascii=False, default=str)) if note else ""
+            elif task.assignment_type == AssignmentTaskTypeEnum.REPOSITORY:
+                _read_repository_snapshot(tm, data)
             else:
                 tm.answer_text = _clip(_render_answer(task, data))
             if not light:

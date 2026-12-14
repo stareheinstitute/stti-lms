@@ -583,3 +583,25 @@ async def test_reject_drops_the_ai_row(
 def _ai_credit_store(ai_credit_spy):
     """Fake credit store + usage ledger for metered AI charges (conftest)."""
     yield ai_credit_spy
+
+
+async def test_manual_grade_is_not_overwritten_when_a_teacher_grades_while_the_model_runs(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai
+):
+    await _set_mode(db, assignment, AIGradingModeEnum.AUTO)
+
+    async def teacher_grades_first(*args, **kwargs):
+        user_submission.submission_status = AssignmentUserSubmissionStatus.GRADED
+        task_submission.grade = 55
+        task_submission.manually_graded = True
+        db.add_all([user_submission, task_submission])
+        await db.commit()
+        return _output(score=80)
+
+    ai.grade.side_effect = teacher_grades_first
+
+    read = await _run(db, mock_request, admin_user, regular_user.id)
+
+    assert read.status == "DRAFT"
+    await db.refresh(task_submission)
+    assert task_submission.grade == 55
