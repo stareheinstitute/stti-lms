@@ -1,7 +1,8 @@
 import json
+from datetime import datetime
 from typing import Optional, Dict
 from pydantic import field_validator
-from sqlalchemy import JSON, Column, ForeignKey, Index, Integer, UniqueConstraint
+from sqlalchemy import JSON, Column, DateTime, ForeignKey, Index, Integer, UniqueConstraint
 from sqlmodel import Field, SQLModel
 from enum import Enum
 
@@ -242,6 +243,8 @@ class Assignment(AssignmentBase, table=True):
         Index("ix_assignment_org_id", "org_id"),
     )
 
+    # The deadline as a real moment (UTC). Written from due_date whenever that is saved.
+    due_at: Optional[datetime] = Field(default=None, sa_column=Column(DateTime(timezone=True), nullable=True))
     id: Optional[int] = Field(default=None, primary_key=True)
     creation_date: Optional[str] = None
     update_date: Optional[str] = None
@@ -586,6 +589,9 @@ class AssignmentUserSubmission(AssignmentUserSubmissionBase, table=True):
     attempt_number: int = 1
     # Set on a learner's row when it belongs to a group hand-in (group_submission.id).
     group_submission_id: Optional[int] = Field(default=None, sa_column=Column("group_submission_id", Integer, nullable=True, index=True))
+    # How late the hand-in was and the percentage taken off its score (set at hand-in).
+    late_minutes: Optional[int] = Field(default=None, sa_column=Column("late_minutes", Integer, nullable=True))
+    late_penalty_percent: Optional[int] = Field(default=None, sa_column=Column("late_penalty_percent", Integer, nullable=True))
     user_id: int = Field(
         sa_column=Column("user_id", ForeignKey("user.id", ondelete="CASCADE"))
     )

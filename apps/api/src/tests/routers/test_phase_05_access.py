@@ -10,7 +10,7 @@ from src.core.events.database import get_db_session
 from src.db.rubric_templates import RubricTemplate
 from src.db.user_organizations import UserOrganization
 from src.db.users import PublicUser, User
-from src.routers import grading_queue, project_groups, rubric_templates
+from src.routers import assignment_extensions, grading_queue, project_groups, rubric_templates
 from src.services.classes import classes
 from src.security.auth import get_authenticated_user
 
@@ -28,6 +28,7 @@ ENDPOINTS = [
     ("POST", "/project_groups/class/{cls}/allocate", None),
     ("PUT", "/project_groups/group_unknown/members", {"user_ids": []}),
     ("GET", "/project_groups/work/assignment_test", None),
+    ("PUT", "/assignment_extensions/assignment_test/1", {"until": "2031-01-01T00:00:00Z", "reason": "Ill"}),
 ]
 
 
@@ -36,6 +37,7 @@ def _app(db) -> FastAPI:
     app.include_router(rubric_templates.router, prefix="/rubric_templates")
     app.include_router(grading_queue.router, prefix="/grading")
     app.include_router(project_groups.router, prefix="/project_groups")
+    app.include_router(assignment_extensions.router, prefix="/assignment_extensions")
     app.dependency_overrides[get_db_session] = lambda: db
     return app
 

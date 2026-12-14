@@ -51,6 +51,7 @@ from src.db.trail_runs import TrailRun
 from src.db.trail_steps import TrailStep
 from src.db.users import AnonymousUser, PublicUser, User, APITokenUser
 from src.security.submission_file_access import submission_files_belong_to
+from src.services.courses.activities.deadlines import enforce_deadline, sync_due_at
 from src.security.rbac import (
     authorization_verify_based_on_roles,
     authorization_verify_api_token_permissions,
@@ -196,31 +197,12 @@ async def _is_assignment_instructor(
 
 
 def _is_assignment_past_due(assignment: Assignment) -> bool:
-    """Return True if the assignment has a due_date set and it is in the past.
+    """Whether the assignment's deadline has passed, for readers that need only
+    yes or no. Learner writes go through ``deadlines.enforce_deadline`` instead,
+    which also applies late-work rules and extensions."""
+    from src.services.courses.activities.lateness import is_past_due
 
-    due_date is stored as a free-form string. We parse it defensively: if it
-    is empty or unparseable, we treat the deadline as NOT set (return False)
-    so a malformed value never locks students out. Comparison is done with a
-    naive ``datetime.now()`` to match the rest of this module (all timestamps
-    here are naive local-time strings produced by ``datetime.now()``).
-    """
-    raw = getattr(assignment, "due_date", None)
-    if not raw or not str(raw).strip():
-        return False
-    raw_str = str(raw).strip()
-    try:
-        parsed = datetime.fromisoformat(raw_str)
-    except (ValueError, TypeError):
-        return False
-    if parsed.tzinfo is not None:
-        parsed = parsed.replace(tzinfo=None)
-    # A date-only deadline (e.g. "2026-06-12", produced by an HTML
-    # <input type="date">) parses to midnight. The whole due day should still
-    # count as on time, so treat a value with no time component as end-of-day
-    # by shifting the cutoff to the following midnight.
-    if "T" not in raw_str and ":" not in raw_str:
-        parsed = parsed + timedelta(days=1)
-    return parsed < datetime.now()
+    return is_past_due(assignment)
 
 
 def _strip_answer_key(contents, keep_answer_keys: bool = False):
@@ -1165,6 +1147,7 @@ async def create_assignment(
 
     # Create Assignment
     assignment = Assignment(**assignment_object.model_dump())
+    sync_due_at(assignment)
 
     # Formative mode and auto-grading are contradictory: one says "never produce
     # a grade", the other says "produce one on submit". Normalize here (rather
@@ -1349,6 +1332,8 @@ async def update_assignment(
             setattr(assignment, var, value)
         elif var in CLEARABLE_FIELDS and var in provided:
             setattr(assignment, var, None)
+    if "due_date" in provided:
+        sync_due_at(assignment)
     # Turning on formative mode turns auto-grading off; see create_assignment.
     if assignment.ungraded:
         assignment.auto_grading = False
@@ -1930,11 +1915,8 @@ async def put_assignment_task_submission_file(
     is_instructor = await authorization_verify_based_on_roles(
         request, current_user.id, "update", course.course_uuid, db_session
     )
-    if not is_instructor and _is_assignment_past_due(assignment):
-        raise HTTPException(
-            status_code=403,
-            detail="Assignment deadline has passed",
-        )
+    if not is_instructor:
+        await enforce_deadline(db_session, assignment, int(current_user.id))
 
     # Upload submission file
     if sub_file and sub_file.filename and activity and org:
@@ -2396,11 +2378,7 @@ async def handle_assignment_task_submission(
                     detail="You must be enrolled in this course to submit assignments"
                 )
 
-            if _is_assignment_past_due(assignment):
-                raise HTTPException(
-                    status_code=403,
-                    detail="Assignment deadline has passed",
-                )
+            await enforce_deadline(db_session, assignment, int(current_user.id))
 
             # SECURITY: answers are frozen once the attempt has been handed in.
             # Without this, a learner could keep PUTting task answers after
@@ -3065,11 +3043,9 @@ async def create_assignment_submission(
 
     # Session students are bound by the deadline; a token writing on behalf of a
     # learner is an authorized external writer (the custom frontend owns it).
-    if not is_instructor and not is_token_submit and _is_assignment_past_due(assignment):
-        raise HTTPException(
-            status_code=403,
-            detail="Assignment deadline has passed",
-        )
+    hand_in_lateness = None
+    if not is_instructor and not is_token_submit:
+        hand_in_lateness = await enforce_deadline(db_session, assignment, int(submitter.id))
 
     # Check if the submission has already been made. A row in PENDING /
     # NOT_SUBMITTED state means the learner previously hit "Try again":
@@ -3124,6 +3100,9 @@ async def create_assignment_submission(
     # Insert Assignment User Submission in DB. If a concurrent submit won the
     # race and already created the row (unique (user_id, assignment_id)), recover
     # by adopting the existing row instead of erroring/duplicating.
+    if hand_in_lateness is not None:
+        assignment_user_submission.late_minutes = hand_in_lateness.late_minutes or None
+        assignment_user_submission.late_penalty_percent = hand_in_lateness.penalty_percent or None
     if not is_instructor and not is_token_submit:
         from src.services.classes.project_groups import claim_group_hand_in
 
@@ -3898,13 +3877,8 @@ async def retry_assignment_submission(
     # (every write path 403s), so allowing it here destroyed graded work with no
     # way back. Every other learner write is deadline-gated (file upload, task
     # submission, submit-for-grading); this one was the sole gap.
-    if _is_assignment_past_due(assignment) and not await _is_assignment_instructor(
-        request, current_user, course.course_uuid, db_session
-    ):
-        raise HTTPException(
-            status_code=403,
-            detail="Assignment deadline has passed",
-        )
+    if not await _is_assignment_instructor(request, current_user, course.course_uuid, db_session):
+        await enforce_deadline(db_session, assignment, int(current_user.id))
 
     # Enforce the attempt cap. max_retries=0 means unlimited; otherwise the
     # current attempt_number must be strictly less than max_retries so the
@@ -4140,6 +4114,12 @@ async def _apply_grade_and_finalize(
     raw_grade = 0
     for ts in task_submissions_by_task_id.values():
         raw_grade += int(ts.grade or 0)
+    # A late hand-in loses the percentage its late-work rules set; never below zero.
+    late_penalty_percent = int(assignment_user_submission.late_penalty_percent or 0)
+    if late_penalty_percent:
+        from src.services.courses.activities.lateness import apply_penalty
+
+        raw_grade = apply_penalty(raw_grade, late_penalty_percent)
 
     # Only overwrite stored feedback when the caller explicitly provided one.
     # Passing None means "leave the existing note alone".
@@ -4154,6 +4134,8 @@ async def _apply_grade_and_finalize(
         pass_threshold_percentage=assignment.pass_threshold_percentage,
     )
 
+    computed["late_minutes"] = assignment_user_submission.late_minutes
+    computed["late_penalty_percent"] = late_penalty_percent or None
     computed["tasks"] = _build_tasks_breakdown(
         assignment_tasks,
         task_submissions_by_task_id,
