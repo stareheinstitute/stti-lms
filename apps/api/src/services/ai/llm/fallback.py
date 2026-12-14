@@ -1,0 +1,28 @@
+"""An ordered list of models to try, so one model's failure never stops grading.
+
+``STTIHUB_AI_FALLBACK_MODELS`` is a comma-separated list. ``model_chain`` puts
+the standard model first, then the fallbacks, dropping blanks and repeats.
+``usable_models`` removes names the provider no longer lists, keeping the order,
+and reports what it dropped so an administrator can be warned.
+"""
+
+import os
+from typing import Iterable, Optional
+
+
+def model_chain(primary: str, fallbacks_csv: Optional[str] = None) -> list[str]:
+    raw = fallbacks_csv if fallbacks_csv is not None else os.environ.get("STTIHUB_AI_FALLBACK_MODELS", "")
+    chain: list[str] = []
+    for name in [primary, *raw.split(",")]:
+        name = name.strip()
+        if name and name not in chain:
+            chain.append(name)
+    return chain
+
+
+def usable_models(chain: Iterable[str], available: set[str]) -> tuple[list[str], list[str]]:
+    """(models still listed by the provider, in order; models dropped)."""
+    kept, dropped = [], []
+    for name in chain:
+        (kept if name in available else dropped).append(name)
+    return kept, dropped
