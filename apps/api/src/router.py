@@ -1,6 +1,6 @@
 from src.core.serverless import require_long_running_server
 from fastapi import APIRouter, Depends
-from src.routers import categories, class_sessions, classes, join_requests, rules, uploads
+from src.routers import attendance, categories, class_sessions, classes, join_requests, rules, uploads
 from src.routers.integrations import google_meet as google_meet_router
 from src.services.utils.direct_upload import attach_direct_uploads
 from src.routers import admin as admin_router_module
@@ -207,6 +207,12 @@ v1_router.include_router(
     classes.router,
     prefix="/classes",
     tags=["classes"],
+    dependencies=[Depends(get_non_api_token_user)],
+)
+v1_router.include_router(
+    attendance.router,
+    prefix="/attendance",
+    tags=["attendance"],
     dependencies=[Depends(get_non_api_token_user)],
 )
 v1_router.include_router(

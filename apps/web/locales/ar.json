@@ -35372,6 +35372,35 @@
       "load_more": "تحميل المزيد"
     }
   },
+  "attendance_area": {
+    "title": "الحضور",
+    "mine_title": "حضوري",
+    "mark_title": "تسجيل الحضور",
+    "status": {
+      "present": "حاضر",
+      "late": "متأخر",
+      "absent": "غائب",
+      "excused": "معذور"
+    },
+    "marked_count": "تم تسجيل {{done}} من {{total}}",
+    "everyone_present": "الجميع حاضرون",
+    "no_students": "لم يكن هناك طلاب في هذا الصف لهذه الحصة.",
+    "cancelled": "أُلغيت هذه الحصة، لذا لا يمكن تسجيل الحضور فيها.",
+    "cannot_mark": "لا يمكنك تسجيل الحضور لهذه الحصة.",
+    "download_csv": "تنزيل CSV",
+    "print": "طباعة",
+    "legend": "P حاضر · L متأخر · A غائب · E معذور · · غير مسجّل",
+    "student": "الطالب",
+    "rate": "الحضور",
+    "not_available": "غير متاح",
+    "unmarked_count": "{{count}} غير مسجّلة",
+    "previous": "السابق",
+    "next": "التالي",
+    "no_classes": "لست في أي صف بعد.",
+    "totals": "حضر {{attended}}، غاب {{absent}}",
+    "mark_today": "سجّل حصة اليوم",
+    "not_marked": "غير مسجّل"
+  },
   "classes_area": {
     "error": "لم ينجح ذلك. يرجى المحاولة مرة أخرى.",
     "add": "إضافة",

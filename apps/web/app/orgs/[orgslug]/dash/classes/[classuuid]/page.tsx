@@ -1,5 +1,6 @@
 'use client'
 import React, { use, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -66,6 +67,9 @@ export default function ClassPage(props: { params: Promise<{ classuuid: string }
                 {t(`classes_area.move_to.${next}`)}
               </button>
             ))}
+            <Link href={`/dash/classes/${classuuid}/attendance`} className={BTN_SECONDARY}>
+              {t('attendance_area.title')}
+            </Link>
             {klass.students?.length === 0 && (
               <button type="button" disabled={busy} onClick={remove} className={BTN_SECONDARY}>
                 {t('classes_area.remove')}

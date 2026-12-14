@@ -32720,6 +32720,35 @@
       "load_more": "Load more"
     }
   },
+  "attendance_area": {
+    "title": "Attendance",
+    "mine_title": "My attendance",
+    "mark_title": "Mark attendance",
+    "status": {
+      "present": "Present",
+      "late": "Late",
+      "absent": "Absent",
+      "excused": "Excused"
+    },
+    "marked_count": "{{done}} of {{total}} marked",
+    "everyone_present": "Everyone present",
+    "no_students": "No students were in this class for this session.",
+    "cancelled": "This session was cancelled, so it cannot be marked.",
+    "cannot_mark": "You cannot mark this session.",
+    "download_csv": "Download CSV",
+    "print": "Print",
+    "legend": "P present · L late · A absent · E excused · · not marked",
+    "student": "Student",
+    "rate": "Attendance",
+    "not_available": "Not available",
+    "unmarked_count": "{{count}} not marked",
+    "previous": "Previous",
+    "next": "Next",
+    "no_classes": "You are not in a class yet.",
+    "totals": "Attended {{attended}}, absent {{absent}}",
+    "mark_today": "Mark today's session",
+    "not_marked": "Not marked"
+  },
   "classes_area": {
     "error": "That did not work. Please try again.",
     "add": "Add",

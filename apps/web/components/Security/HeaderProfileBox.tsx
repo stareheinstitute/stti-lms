@@ -12,6 +12,7 @@ import {
   Globe,
   Check,
   ShoppingBag,
+  ListChecks,
   DeviceMobile,
 } from '@/lib/icons'
 import UserAvatar from '@components/Objects/UserAvatar'
@@ -260,6 +261,12 @@ export const HeaderProfileBox = ({ primaryColor = '' }: { primaryColor?: string 
                   <Link href={getUriWithOrg(org?.slug, '/account/purchases')} className="flex items-center space-x-2">
                     <ShoppingBag size={16} weight="fill" />
                     <span>{t('account.purchases')}</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={getUriWithOrg(org?.slug, '/attendance')} className="flex items-center space-x-2">
+                    <ListChecks size={16} weight="fill" />
+                    <span>{t('attendance_area.mine_title')}</span>
                   </Link>
                 </DropdownMenuItem>
                 <GroupMenuItems />

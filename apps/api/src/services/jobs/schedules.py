@@ -49,6 +49,12 @@ async def _notifications(db: AsyncSession, now: datetime):
     return await run_once(db, now)
 
 
+async def _attendance_auto_mark(db: AsyncSession, now: datetime):
+    from src.services.attendance.automatic import run_once
+
+    return await run_once(db, now)
+
+
 async def _has_vector_table(db: AsyncSession) -> bool:
     """False where the database has no pgvector, so AI search has no table.
     The search jobs then do nothing rather than fail every minute."""
@@ -107,6 +113,7 @@ def active_schedules() -> list[Schedule]:
         ("STTIHUB_MESSAGING_EMAILS_DISABLED", Schedule("unread_message_emails", 300, _unread_message_emails)),
         ("STTIHUB_MESSAGING_EMAILS_DISABLED", Schedule("message_reminders", 60, _message_reminders)),
         ("STTIHUB_NOTIFICATIONS_SCHEDULER_DISABLED", Schedule("notifications", 900, _notifications)),
+        (None, Schedule("attendance_auto_mark", 900, _attendance_auto_mark)),
         (None, Schedule("search_index_queue", 60, _search_index_queue)),
         (None, Schedule("search_index_backfill", int(rag_hours() * 3600), _search_index_backfill)),
         (None, Schedule("content_backfill", int(backfill_hours() * 3600), _content_backfill)),
