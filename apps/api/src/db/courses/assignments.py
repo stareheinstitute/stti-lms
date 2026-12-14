@@ -1,7 +1,7 @@
 import json
 from typing import Optional, Dict
 from pydantic import field_validator
-from sqlalchemy import JSON, Column, ForeignKey, Index, UniqueConstraint
+from sqlalchemy import JSON, Column, ForeignKey, Index, Integer, UniqueConstraint
 from sqlmodel import Field, SQLModel
 from enum import Enum
 
@@ -129,6 +129,9 @@ class AssignmentBase(SQLModel):
     # ungraded assignment never blocks a certificate the way an unmarked graded
     # one does. grading_type stays on the row but is unused while this is True.
     ungraded: Optional[bool] = False
+    # Group work: one learner hands in for their whole project group (a class's
+    # ProjectGroup) and the grade is shared with every member.
+    group_mode: Optional[bool] = False
     # The model answer ("corrigé") for the whole assignment: the worked solution
     # the learner compares their own work against. Free text, plus an optional
     # uploaded document. Both are withheld from students until
@@ -214,6 +217,7 @@ class AssignmentUpdate(SQLModel):
     max_retries: Optional[int] = None
     pass_threshold_percentage: Optional[float] = None
     ungraded: Optional[bool] = None
+    group_mode: Optional[bool] = None
     solution: Optional[str] = None
     solution_reveal: Optional[SolutionRevealEnum] = None
     ai_grading_mode: Optional[AIGradingModeEnum] = None
@@ -580,6 +584,8 @@ class AssignmentUserSubmission(AssignmentUserSubmissionBase, table=True):
     grade: int
     overall_feedback: Optional[str] = None
     attempt_number: int = 1
+    # Set on a learner's row when it belongs to a group hand-in (group_submission.id).
+    group_submission_id: Optional[int] = Field(default=None, sa_column=Column("group_submission_id", Integer, nullable=True, index=True))
     user_id: int = Field(
         sa_column=Column("user_id", ForeignKey("user.id", ondelete="CASCADE"))
     )

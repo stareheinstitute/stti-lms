@@ -10,11 +10,12 @@ from src.core.events.database import get_db_session
 from src.db.rubric_templates import RubricTemplate
 from src.db.user_organizations import UserOrganization
 from src.db.users import PublicUser, User
-from src.routers import grading_queue, rubric_templates
+from src.routers import grading_queue, project_groups, rubric_templates
+from src.services.classes import classes
 from src.security.auth import get_authenticated_user
 
 CRITERIA = [{"name": "Layout", "points": 10, "description": ""}]
-# (method, path, body). {org} and {template} are filled in.
+# (method, path, body). {org}, {cls} and {template} are filled in.
 ENDPOINTS = [
     ("GET", "/rubric_templates?org_id={org}", None),
     ("POST", "/rubric_templates?org_id={org}", {"name": "HTML", "criteria": CRITERIA}),
@@ -22,6 +23,11 @@ ENDPOINTS = [
     ("DELETE", "/rubric_templates/{template}", None),
     ("GET", "/grading?org_id={org}", None),
     ("POST", "/grading/retry", {"assignment_uuid": "assignment_test", "user_id": 1}),
+    ("GET", "/project_groups/class/{cls}", None),
+    ("POST", "/project_groups/class/{cls}", {"name": "Pair", "user_ids": []}),
+    ("POST", "/project_groups/class/{cls}/allocate", None),
+    ("PUT", "/project_groups/group_unknown/members", {"user_ids": []}),
+    ("GET", "/project_groups/work/assignment_test", None),
 ]
 
 
@@ -29,17 +35,19 @@ def _app(db) -> FastAPI:
     app = FastAPI()
     app.include_router(rubric_templates.router, prefix="/rubric_templates")
     app.include_router(grading_queue.router, prefix="/grading")
+    app.include_router(project_groups.router, prefix="/project_groups")
     app.dependency_overrides[get_db_session] = lambda: db
     return app
 
 
 @pytest.fixture
-async def things(db, org, admin_user):
+async def things(db, org, admin_user, course):
     template = RubricTemplate(org_id=org.id, name="HTML", criteria=CRITERIA, created_by=admin_user.id)
     db.add(template)
     await db.commit()
     await db.refresh(template)
-    return {"org": org.id, "template": template.id}
+    klass = await classes.create_class(db, admin_user.id, org.id, "A", course_uuid=course.course_uuid)
+    return {"org": org.id, "template": template.id, "cls": klass.class_uuid}
 
 
 @pytest.mark.parametrize("method, path, body", ENDPOINTS)

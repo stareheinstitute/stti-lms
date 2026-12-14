@@ -3124,6 +3124,12 @@ async def create_assignment_submission(
     # Insert Assignment User Submission in DB. If a concurrent submit won the
     # race and already created the row (unique (user_id, assignment_id)), recover
     # by adopting the existing row instead of erroring/duplicating.
+    if not is_instructor and not is_token_submit:
+        from src.services.classes.project_groups import claim_group_hand_in
+
+        group_claim = await claim_group_hand_in(db_session, assignment, int(submitter.id))
+        if group_claim is not None:
+            assignment_user_submission.group_submission_id = group_claim.id
     db_session.add(assignment_user_submission)
     won_insert = True
     try:
@@ -4162,6 +4168,9 @@ async def _apply_grade_and_finalize(
     db_session.add(assignment_user_submission)
     await db_session.commit()
     await db_session.refresh(assignment_user_submission)
+    from src.services.classes.project_groups import share_group_grade
+
+    await share_group_grade(db_session, assignment_user_submission)
     from src.services.audit.org_log import record_event
 
     record_event(
