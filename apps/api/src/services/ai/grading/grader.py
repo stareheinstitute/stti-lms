@@ -13,7 +13,7 @@ maximum or change an objective answer's result.
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any, Iterable, Literal
 
 from pydantic import BaseModel, Field
 from pydantic_ai import BinaryContent
@@ -142,12 +142,23 @@ def build_prompt(assignment: Any, material: Material, max_images: int) -> list[A
     return parts
 
 
-async def grade_with_model(assignment: Any, material: Material, model_name: str, max_images: int) -> AIGradeOutput:
+def redact_prompt(parts: list[Any], known_names: Iterable[str]) -> list[Any]:
+    """The prompt with personal data and secrets removed from every text part.
+    Student work never reaches a model unredacted."""
+    from src.services.ai.redaction import redact
+
+    names = list(known_names)
+    return [redact(part, names) if isinstance(part, str) else part for part in parts]
+
+
+async def grade_with_model(
+    assignment: Any, material: Material, model_name: str, max_images: int, known_names: Iterable[str] = ()
+) -> AIGradeOutput:
     from src.services.ai.llm import generate
 
     return await generate(
         model_name=model_name,
-        user_prompt=build_prompt(assignment, material, max_images),
+        user_prompt=redact_prompt(build_prompt(assignment, material, max_images), known_names),
         system_prompt=SYSTEM_PROMPT,
         output_type=AIGradeOutput,
         temperature=0.2,

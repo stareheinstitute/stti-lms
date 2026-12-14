@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 
 from src.services.ai.llm.fallback import model_chain, usable_models
-from src.services.ai.quota import DailyQuota, MemoryCounterStore
+from src.services.ai.quota import DailyQuota, DatabaseCounterStore, MemoryCounterStore
 from src.services.ai.redaction import redact
 
 
@@ -41,24 +41,24 @@ def test_ordinary_code_is_not_damaged():
     assert redact(code, known_names=["Ada Lovelace"]) == code
 
 
-def test_quota_exhaustion_defers():
+async def test_quota_exhaustion_defers():
     now = datetime(2026, 12, 14, 10, 0, tzinfo=timezone.utc)
     quota = DailyQuota(MemoryCounterStore(), limit=2, clock=lambda: now)
 
-    first, second, third = quota.reserve(), quota.reserve(), quota.reserve()
+    first, second, third = await quota.reserve(), await quota.reserve(), await quota.reserve()
 
     assert (first, second, third) == (True, True, False)
     assert quota.next_reset() == datetime(2026, 12, 15, 0, 0, tzinfo=timezone.utc)
 
 
-def test_a_new_day_has_a_fresh_budget():
+async def test_a_new_day_has_a_fresh_budget():
     store = MemoryCounterStore()
     today = DailyQuota(store, limit=1, clock=lambda: datetime(2026, 12, 14, 23, 0, tzinfo=timezone.utc))
     tomorrow = DailyQuota(store, limit=1, clock=lambda: datetime(2026, 12, 15, 0, 5, tzinfo=timezone.utc))
 
-    assert today.reserve() is True
-    assert today.reserve() is False
-    assert tomorrow.reserve() is True
+    assert await today.reserve() is True
+    assert await today.reserve() is False
+    assert await tomorrow.reserve() is True
 
 
 def test_unknown_model_is_skipped():
@@ -69,3 +69,12 @@ def test_unknown_model_is_skipped():
     assert chain == ["vendor/primary:free", "vendor/second:free", "vendor/gone:free"]
     assert kept == ["vendor/primary:free", "vendor/second:free"]
     assert dropped == ["vendor/gone:free"]
+
+
+async def test_the_shared_counter_survives_across_sessions(db):
+    clock = lambda: datetime(2026, 12, 14, 10, 0, tzinfo=timezone.utc)
+
+    first = DailyQuota(DatabaseCounterStore(db), limit=2, clock=clock)
+    second_worker = DailyQuota(DatabaseCounterStore(db), limit=2, clock=clock)
+
+    assert [await first.reserve(), await second_worker.reserve(), await first.reserve()] == [True, True, False]

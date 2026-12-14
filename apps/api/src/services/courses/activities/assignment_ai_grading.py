@@ -153,6 +153,14 @@ async def _user_submission(db: AsyncSession, assignment_id: int, user_id: int) -
     return sub
 
 
+async def _learner_names(db: AsyncSession, user_id: int) -> list[str]:
+    """The learner's names, so they can be removed from what the model reads."""
+    from src.db.users import User
+
+    user = await db.get(User, user_id)
+    return [n for n in (user.first_name, user.last_name, user.username) if n] if user else []
+
+
 async def _task_submissions(db: AsyncSession, tasks: list, user_id: int) -> dict:
     ids = [t.id for t in tasks if t.id is not None]
     if not ids:
@@ -280,7 +288,9 @@ async def _grade_one(
             model_name = await resolve_model_for_org(org_id, db)
             with metering.use_meter(meter):
                 await mat.transcribe_media(material, model_name)
-                output = await grade_with_model(ctx.assignment, material, model_name, mat.MAX_IMAGES)
+                output = await grade_with_model(
+                    ctx.assignment, material, model_name, mat.MAX_IMAGES, known_names=await _learner_names(db, user_sub.user_id)
+                )
             rows = normalize(output, material)
             # Never less than the published price; more if the run cost more.
             cost = meter.credits_due()
@@ -337,6 +347,14 @@ async def _apply(
         revoke_user_certificate,
     )
 
+    if applied_by is None:
+        # An automatic grade must never replace a teacher's: look again now.
+        await db.refresh(user_sub)
+        if user_sub.submission_status == AssignmentUserSubmissionStatus.GRADED:
+            row.status = AIGradeStatusEnum.DRAFT.value
+            db.add(row)
+            await db.commit()
+            return {"skipped": "a teacher graded this submission first"}
     overrides = {o.assignment_task_uuid: o for o in (body.tasks or [])} if body else {}
     tasks_by_uuid = {t.assignment_task_uuid: t for t in ctx.tasks}
     subs = await _task_submissions(db, ctx.tasks, user_sub.user_id)
