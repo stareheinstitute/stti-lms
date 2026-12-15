@@ -6,51 +6,65 @@ Fill this in after the Definition of Done is met. Every section is mandatory; wr
 
 | Step | State | Date | Notes |
 |---|---|---|---|
-| 05.01 Free models, fallback and redaction | Not started |  |  |
-| 05.02 Repository submission task | Not started |  |  |
-| 05.03 Repository grading queue and rubric templates | Not started |  |  |
-| 05.04 Group submissions | Not started |  |  |
-| 05.05 Deadlines, late work and extensions | Not started |  |  |
-| 05.06 Checkpoints and capstones | Not started |  |  |
-| 05.07 Required exercises and mini projects | Not started |  |  |
+| 05.01 Free models, fallback and redaction | API done, web pending | 2026-12-15 | Redaction, shared daily budget (45/day, UTC), fallback model list wired for OpenRouter |
+| 05.02 Repository submission task | API done, web pending | 2026-12-15 | Safe GitHub reader, REPOSITORY task type |
+| 05.03 Repository grading queue and rubric templates | API done, web pending | 2026-12-15 | Job, retries, grading queue and rubric endpoints; web screens not built |
+| 05.04 Group submissions | API done, web pending | 2026-12-15 | Groups, one hand-in per group, shared grade; web screens not built |
+| 05.05 Deadlines, late work and extensions | API done, web pending | 2026-12-15 | due_at, penalties, extensions; web screens not built |
+| 05.06 Checkpoints and capstones | API done, web pending | 2026-12-15 | Flags, derived quiz kind, warnings; web screens not built |
+| 05.07 Required exercises and mini projects | API done, web pending | 2026-12-15 | Gate, result, overrides; authoring switch and badges not built |
 
 ## What was built
 
-_Path, purpose, anything non-obvious._
+All API work, in `apps/api/src`:
+
+- `services/ai/{redaction,quota}.py`, `services/ai/llm/fallback.py`: personal data removed from prompts; one daily model budget shared across instances (table `ai_call_counter`); `STTIHUB_AI_FALLBACK_MODELS` builds a fallback chain for OpenRouter.
+- `services/ai/grading/repository.py`, `queue.py`: reads a public GitHub repo (no execution), stores a pinned snapshot in the task submission, grades through the normal AI grader. Job kind `repository_grading`, 3 attempts 5 minutes apart, then a teacher is notified (`grading_needs_review`). Out of budget waits for the next UTC day; GitHub rate limits wait for the reset time.
+- `services/ai/grading/rubrics.py`, `review_queue.py`, routers `rubric_templates`, `grading_queue`: templates are copied as text onto assignments; the queue lists hand-ins waiting for a grade and can retry them.
+- `services/classes/project_groups.py`, router `project_groups`, tables `project_group`, `project_group_member`, `group_submission`: group work; the grade is copied to every member present at hand-in, in one commit. A teacher's change to one member is kept.
+- `services/courses/activities/{lateness,deadlines}.py`, router `assignment_extensions`: `due_at`, late rules from the enrollment snapshot, extensions (must be later, need a reason). `_is_assignment_past_due` now delegates; every learner write uses `enforce_deadline`.
+- `services/courses/{requirements,progress_gate,course_result,required_work}.py`, router `required_work`, table `gate_override`: required exercises lock later activities in the course tree and on single-activity reads (media, files, trail progress share that path).
+- Migrations `a4c8e2f6b1d9`, `b5d9f3a7c2e8`, `c6e1a4b8d3f7`, `d7f2b5c9e4a8`, `e8a3c6d1f5b9`.
 
 ## Design decisions and rationale
 
-- Models chosen and date: ____
-- Files and size limits for repositories: ____
-- ____
+- Models chosen and date: none chosen yet. Free OpenRouter models must be picked from the live list on the day automatic grading is switched on, and recorded here.
+- Repository limits: 60,000 bytes in total, 12,000 per file, 40 files; dependencies, build output, binaries and lock files skipped; README and manifests first.
+- A required exercise means "submitted", not "passed" (proposed in the plan; owner has not objected). Only assignments can be required. A quiz is an assignment of quiz tasks only; derived, never stored.
+- Only required mini projects enter the course result; weight 1 to 100, default 10.
+- Out-of-range model scores are clamped to the task maximum rather than rejected.
 
 ## Deviations from requirements
 
-____
+- A repository that is empty or unreadable is not given an automatic 0; it is left for a teacher, with the reason stored.
+- Rubric templates are copied by the client from the `instructions` text; there is no server-side apply endpoint.
+- `queue_claim_is_exclusive` is not a new test: the job claim (`FOR UPDATE SKIP LOCKED`) belongs to the phase 1 tick and is covered there.
+- No web screens were built in this pass (see Known debt).
 
 ## Issues and fixes
 
-____
+- A repository link `github.com/../site` was accepted; the name pattern is now strict.
+- A deadline check I moved was left inside a refused-access branch, so it never ran. The existing past-due test caught it; fixed.
+- The required-work summary endpoint answered members of other institutes for a public course; it now requires organisation membership.
 
 ## Tests written
 
-____
+`test_ai_safety`, `test_repository_reader` (22), `test_rubric_templates`, `test_repository_grading_queue` (14), `test_ai_grading_safety`, one added to `test_assignment_ai_grading`, `test_project_groups` (16), `test_lateness` (13), `test_required_work` (19), `test_phase_05_access` (visitor and other-institute refusals for every new endpoint). Regression: all assignment, drip, chapter and activity tests pass. Migrations verified down and up on a throwaway PostgreSQL.
 
 ## How to run automated tests
 
 ```bash
-# exact commands and prerequisites
+cd apps/api && STTIHUB_AUTH_JWT_SECRET_KEY=any-long-test-value python -m pytest -q src/tests/services/test_required_work.py src/tests/services/test_project_groups.py src/tests/services/test_lateness.py src/tests/services/test_repository_grading_queue.py src/tests/routers/test_phase_05_access.py
 ```
 
 ## How to verify this phase by hand
 
-1. Submit a public and a private repository. Result: ____
-2. Anything else you did: ____
+Not done by hand yet. Before automatic AI grading is enabled: compare AI grades with the old system on a few anonymised submissions; test a real repository fetch with `STTIHUB_GITHUB_TOKEN`; click through required work, groups and late hand-ins in a browser.
 
 ## Known debt
 
-_Each `DEBT(prudent-deliberate)` comment with file:line and remedy, or "None"._
+Web screens for all of Phase 5 (authoring switches and weights, required badges and locked messages, grading queue page, rubric template editor, group management, extension dialog, gradebook split) are not built; the API is complete. No `DEBT` comments in code.
 
 ## Handoff notes for phase 06
 
-____
+Graduation should read `required_work.course_result_for`, `requirements.required_items` and `requirements.graduation_marks` (empty requirements count as met and warn).
