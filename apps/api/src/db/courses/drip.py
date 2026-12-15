@@ -38,6 +38,7 @@ class DripLockReason(str, Enum):
     PREVIOUS = "previous"      # previous chapter not completed yet
     PREREQUISITES = "prerequisites"  # other required chapters not completed yet
     CLOSED = "closed"          # was open for a limited time, and that time is over
+    REQUIRED_WORK = "required_work"  # an earlier required exercise has not been handed in
 
 
 def _as_utc(value: Optional[datetime]) -> Optional[datetime]:

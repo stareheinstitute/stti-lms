@@ -543,6 +543,13 @@ async def _apply_locks_to_chapters(
     # the same way, on top of the locks above.
     await apply_drip_to_chapters(chapters, course, current_user, db_session, request)
 
+    # Required exercises: what follows an unsubmitted one stays locked. Editors see all.
+    from src.services.courses.activities.access import can_edit_course
+    from src.services.courses.required_work import apply_required_work_to_chapters
+
+    if request is None or not await can_edit_course(request, course.course_uuid, current_user, db_session):
+        await apply_required_work_to_chapters(chapters, course, current_user, db_session)
+
     await _render_dynamic_chapter_content(chapters, course, current_user, db_session, request)
 
 

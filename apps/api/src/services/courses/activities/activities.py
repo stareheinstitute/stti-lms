@@ -533,6 +533,12 @@ async def update_activity(
     # Update only the fields that were explicitly set (not default values)
     # Using model_dump(exclude_unset=True) to get only the fields that were passed in
     update_data = activity_object.model_dump(exclude_unset=True)
+    if update_data.get("details") is not None:
+        from src.services.courses.requirements import clean_requirement_details
+
+        update_data["details"] = clean_requirement_details(
+            update_data["details"], update_data.get("activity_type") or activity.activity_type
+        )
 
     # Relinking a play activity (or turning one into it) checks the new link.
     target_type = update_data.get("activity_type") or activity.activity_type

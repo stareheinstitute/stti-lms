@@ -10,7 +10,7 @@ from src.core.events.database import get_db_session
 from src.db.rubric_templates import RubricTemplate
 from src.db.user_organizations import UserOrganization
 from src.db.users import PublicUser, User
-from src.routers import assignment_extensions, grading_queue, project_groups, rubric_templates
+from src.routers import assignment_extensions, grading_queue, project_groups, required_work, rubric_templates
 from src.services.classes import classes
 from src.security.auth import get_authenticated_user
 
@@ -28,6 +28,9 @@ ENDPOINTS = [
     ("POST", "/project_groups/class/{cls}/allocate", None),
     ("PUT", "/project_groups/group_unknown/members", {"user_ids": []}),
     ("GET", "/project_groups/work/assignment_test", None),
+    ("GET", "/required_work/{course}", None),
+    ("GET", "/required_work/{course}/marks", None),
+    ("PUT", "/required_work/{course}/overrides", {"user_id": 1, "activity_uuid": "activity_test", "reason": "Ill"}),
     ("PUT", "/assignment_extensions/assignment_test/1", {"until": "2031-01-01T00:00:00Z", "reason": "Ill"}),
 ]
 
@@ -38,6 +41,7 @@ def _app(db) -> FastAPI:
     app.include_router(grading_queue.router, prefix="/grading")
     app.include_router(project_groups.router, prefix="/project_groups")
     app.include_router(assignment_extensions.router, prefix="/assignment_extensions")
+    app.include_router(required_work.router, prefix="/required_work")
     app.dependency_overrides[get_db_session] = lambda: db
     return app
 
@@ -49,7 +53,7 @@ async def things(db, org, admin_user, course):
     await db.commit()
     await db.refresh(template)
     klass = await classes.create_class(db, admin_user.id, org.id, "A", course_uuid=course.course_uuid)
-    return {"org": org.id, "template": template.id, "cls": klass.class_uuid}
+    return {"org": org.id, "template": template.id, "cls": klass.class_uuid, "course": course.course_uuid}
 
 
 @pytest.mark.parametrize("method, path, body", ENDPOINTS)

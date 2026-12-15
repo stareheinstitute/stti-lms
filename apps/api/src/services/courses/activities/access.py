@@ -125,6 +125,12 @@ async def apply_activity_lock(
             activity_read.drip_unlock_at = drip.unlock_at_iso
             activity_read.drip_reason = drip.reason.value if drip.reason else None
 
+    if not activity_locked and not is_anon:
+        from src.services.courses.required_work import lock_activity_if_blocked
+
+        if await lock_activity_if_blocked(activity_read, course, current_user, db_session):
+            return
+
     if activity_locked:
         activity_read.content = {}
         activity_read.details = None

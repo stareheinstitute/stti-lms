@@ -118,6 +118,9 @@ class ActivityRead(ActivityBase):
     # services/courses/drip.py): when the parent chapter opens and why it waits.
     drip_unlock_at: Optional[str] = None
     drip_reason: Optional[str] = None
+    # Set with drip_reason "required_work": the exercise to hand in first.
+    required_work_uuid: Optional[str] = None
+    required_work_name: Optional[str] = None
     # Play activities only: False when the linked play can't be run (Plays
     # unavailable for the org, or the play is gone), so the learner may mark
     # the activity complete themselves instead of being stuck on it.
