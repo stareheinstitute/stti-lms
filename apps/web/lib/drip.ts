@@ -10,7 +10,7 @@
 
 export type DripAnchor = 'enrollment' | 'fixed_date'
 export type DripReleaseMode = 'immediate' | 'delay' | 'date'
-export type DripLockReason = 'schedule' | 'enrollment' | 'previous' | 'prerequisites' | 'closed'
+export type DripLockReason = 'schedule' | 'enrollment' | 'previous' | 'prerequisites' | 'closed' | 'required_work'
 
 export interface DripSettings {
   enabled: boolean

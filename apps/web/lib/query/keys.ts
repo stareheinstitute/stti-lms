@@ -149,6 +149,13 @@ export const queryKeys = {
     coursePipe: (orgId: number, courseUuid: string, pipeName: string, params: string) => ['analytics', orgId, 'course', courseUuid, 'pipe', pipeName, params] as const,
     courseDetail: (orgId: number, courseUuid: string, queryName: string, params: string) => ['analytics', orgId, 'course', courseUuid, 'detail', queryName, params] as const,
   },
+  assessment: {
+    requiredWork: (courseUuid: string) => ['assessment', 'required-work', courseUuid] as const,
+    waiting: (orgId: number) => ['assessment', 'waiting', orgId] as const,
+    rubrics: (orgId: number) => ['assessment', 'rubrics', orgId] as const,
+    groups: (classUuid: string) => ['assessment', 'groups', classUuid] as const,
+    groupWork: (assignmentUuid: string) => ['assessment', 'group-work', assignmentUuid] as const,
+  },
   audit: {
     user: (orgId: number, userId: number, days: number) => ['audit', orgId, 'user', userId, days] as const,
     summary: (orgId: number, userIds: string, days: number) => ['audit', orgId, 'summary', userIds, days] as const,

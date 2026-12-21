@@ -10446,6 +10446,10 @@
           "number_answer": {
             "title": "Number answer",
             "description": "Students enter a number graded with tolerance"
+          },
+          "repository": {
+            "title": "Code repository",
+            "description": "Students hand in a link to a public GitHub repository"
           }
         },
         "toasts": {
@@ -10691,7 +10695,8 @@
           "form": "Form",
           "code": "Code",
           "short_answer": "Short answer",
-          "number_answer": "Number"
+          "number_answer": "Number",
+          "repository": "Repository"
         },
         "untitled_task": "Untitled task",
         "not_available": "n/a",
@@ -17896,6 +17901,22 @@
       "delete_title": "Delete {{name}} ?",
       "delete_chapter_confirm": "Are you sure you want to delete this chapter?",
       "delete_chapter": "Delete Chapter"
+    },
+    "required": {
+      "handed_in": "Handed in",
+      "required": "Required",
+      "result_title": "Your course result",
+      "result_none": "Not available yet",
+      "result_explainer": "Counted from your mini projects. Quizzes are practice and are not part of it.",
+      "weight": "Weight {{weight}}",
+      "practice": "Practice",
+      "to_do": "To hand in",
+      "progress": "{{done}} of {{total}} required exercises handed in",
+      "no_projects": "no mini project counts yet",
+      "hand_in_first": "Hand in \"{{name}}\" first",
+      "hand_in_required": "Hand in the required exercise first",
+      "gate_explanation": "Your course asks you to hand in this exercise before moving on. Quizzes are practice and do not count towards your result; mini projects do.",
+      "go_to_exercise": "Go to the exercise"
     }
   },
   "pagination": {
@@ -32998,6 +33019,110 @@
         "enabled": "Award a certificate",
         "signer_name": "Name of the signer"
       }
+    }
+  },
+  "assessment": {
+    "deadline": {
+      "time_label": "Time of day (optional)",
+      "late_title": "This hand-in will be late",
+      "late_penalty": "Your teacher still accepts it, but {{percent}}% will be taken off your grade.",
+      "late_no_penalty": "Your teacher still accepts it, and nothing is taken off."
+    },
+    "groups": {
+      "title": "Group work",
+      "setting_label": "Hand in as a group",
+      "setting_hint": "Learners work in the groups set up for their class. One hand-in per group, and every member gets the same grade. Groups are managed on the class page.",
+      "tab": "Groups",
+      "class_hint": "Students work in one group for the whole class. A group hands in once and every member gets the same grade; you can still change one member afterwards.",
+      "new_placeholder": "Group name, e.g. Team 1",
+      "add": "Add group",
+      "allocate": "Split the rest at random",
+      "empty_group": "No one in this group yet.",
+      "no_group": "No group yet",
+      "everyone_placed": "Every student is in a group.",
+      "move_to": "Put {{name}} in a group",
+      "choose_group": "Choose a group",
+      "not_in_group": "This is group work. Ask your teacher to put you in a group before you start.",
+      "you_work_in": "You work in {{name}}",
+      "you": "You",
+      "handed_in_by": "Handed in by {{name}} for the whole group.",
+      "one_hand_in": "One person hands in for the whole group, and everyone gets the same grade."
+    },
+    "repository": {
+      "bad_link": "Add a link to a public GitHub repository.",
+      "prompt_label": "What should the repository show?",
+      "prompt_placeholder": "e.g. A personal site with a home page, an about page and a contact form.",
+      "teacher_hint": "Learners hand in a link to a public GitHub repository. The code is read, never run, and the commit that was read is kept with the grade.",
+      "link_label": "Link to your GitHub repository",
+      "student_hint": "The repository must be public. Your code is read to be graded and is never run.",
+      "pinned": "Graded as of commit {{commit}}",
+      "no_link": "No link handed in",
+      "pinned_grader": "The code that was read is commit {{commit}}.",
+      "problem": "The repository could not be read: {{reason}}"
+    },
+    "exceptions": {
+      "error": "That couldn't be saved.",
+      "time_given": "More time given",
+      "released": "Learner released",
+      "late_days": "Handed in {{days}} d {{hours}} h late",
+      "late_hours": "Handed in {{hours}} h {{minutes}} min late",
+      "late_minutes": "Handed in {{minutes}} min late",
+      "penalty": "{{percent}}% taken off",
+      "on_time": "Handed in on time, or not yet handed in.",
+      "give_time": "Give more time",
+      "release": "Release from required work",
+      "until": "New deadline for this learner",
+      "reason": "Reason (kept with the change)",
+      "cancel": "Cancel",
+      "confirm": "Confirm"
+    },
+    "required": {
+      "save_error": "The requirement couldn't be saved.",
+      "saved": "Requirement saved",
+      "title": "Required work",
+      "description": "Make learners hand this in before the next lessons open. Quizzes are practice and never count towards the course result; mini projects do.",
+      "save": "Save",
+      "continue_label": "Required to continue",
+      "continue_quiz_hint": "Learners must submit this quiz to move on. Their score is not counted towards the result.",
+      "continue_project_hint": "Learners must submit this mini project to move on, and it counts towards the result.",
+      "weight_label": "Weight in the course result",
+      "weight_hint": "A project of weight 20 counts twice as much as one of weight 10.",
+      "checkpoint_label": "Checkpoint",
+      "checkpoint_hint": "Graduation can ask for every checkpoint to be done.",
+      "final_label": "Final project",
+      "final_hint": "Graduation can ask for the final project to be handed in."
+    },
+    "rubrics": {
+      "save_error": "The template couldn't be saved.",
+      "delete_error": "The template couldn't be deleted.",
+      "title": "Rubric templates",
+      "description": "Save grading criteria once and reuse them. Applying a template copies its text into the instructions above.",
+      "new": "New template",
+      "empty": "No templates yet.",
+      "apply": "Apply",
+      "delete": "Delete",
+      "name_placeholder": "Template name, e.g. HTML mini project",
+      "criterion_name": "Criterion",
+      "criterion_description": "What earns full points (optional)",
+      "points": "Points",
+      "remove_criterion": "Remove criterion",
+      "add_criterion": "Add criterion",
+      "cancel": "Cancel",
+      "save": "Save template"
+    },
+    "queue": {
+      "state_needs_teacher": "Needs you",
+      "state_suggestion": "AI suggestion ready",
+      "state_queued": "Waiting for the AI",
+      "state_manual": "To grade",
+      "retry_error": "That hand-in couldn't be put back on the queue.",
+      "retry_ok": "Back on the queue",
+      "title": "Grading",
+      "subtitle": "Hand-ins waiting for a grade. The AI never replaces your grade; it only suggests one.",
+      "empty_title": "Nothing waiting",
+      "empty_description": "Every hand-in in your courses has a grade.",
+      "retry": "Retry",
+      "open": "Open"
     }
   }
 }

@@ -10,6 +10,8 @@ type DripGateProps = {
   activityName: string
   dripReason: string
   dripUnlockAt?: string | null
+  requiredWorkName?: string | null
+  requiredWorkHref?: string | null
   courseHref: string
 }
 
@@ -19,10 +21,13 @@ export default function DripGate(props: DripGateProps) {
   const { label, detail } = useDripLabel()({
     drip_reason: props.dripReason,
     drip_unlock_at: props.dripUnlockAt,
+    required_work_name: props.requiredWorkName,
   })
 
   const explanation =
-    props.dripReason === 'enrollment'
+    props.dripReason === 'required_work'
+      ? t('course.required.gate_explanation', 'Your course asks you to hand in this exercise before moving on. Quizzes are practice and do not count towards your result; mini projects do.')
+      : props.dripReason === 'enrollment'
       ? t('course.drip.gate_enrollment', 'This course releases its chapters over time, starting when you begin the course. Start it from the course page to unlock your schedule.')
       : props.dripReason === 'previous'
         ? t('course.drip.gate_previous', 'Finish every lesson of the previous chapter and this one opens right away.')
@@ -47,6 +52,15 @@ export default function DripGate(props: DripGateProps) {
         <h1 className="text-xl font-semibold text-gray-900">{label}</h1>
         {detail && <p className="text-sm font-medium text-amber-600 mt-1">{detail}</p>}
         <p className="text-sm text-gray-500 mt-4 mb-6 leading-relaxed">{explanation}</p>
+        {props.requiredWorkHref && (
+          <Link
+            href={props.requiredWorkHref}
+            data-testid="required-work-link"
+            className="inline-flex items-center justify-center px-4 py-2 mr-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700 transition-colors"
+          >
+            {t('course.required.go_to_exercise', 'Go to the exercise')}
+          </Link>
+        )}
         <Link
           href={props.courseHref}
           className="inline-flex items-center justify-center px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold hover:bg-gray-800 transition-colors"

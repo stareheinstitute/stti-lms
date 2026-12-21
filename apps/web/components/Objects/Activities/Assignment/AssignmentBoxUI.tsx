@@ -8,6 +8,7 @@ import {
   Check,
   Code2,
   FileUp,
+  GitBranch,
   Hash,
   ListTodo,
   Loader2,
@@ -26,7 +27,7 @@ import { useTranslation } from 'react-i18next'
 export type TaskSubmitOptions = { silent?: boolean }
 
 type AssignmentBoxProps = {
-    type: 'quiz' | 'file' | 'form' | 'code' | 'short' | 'number'
+    type: 'quiz' | 'file' | 'form' | 'code' | 'short' | 'number' | 'repository'
     view?: 'teacher' | 'student' | 'grading' | 'custom-grading'
     maxPoints?: number
     currentPoints?: number
@@ -187,7 +188,7 @@ function AssignmentBoxUI({ type, view, currentPoints, currentFeedback, maxPoints
         )
     }
 
-    const TypeIcon = { quiz: ListTodo, file: FileUp, code: Code2, short: Pencil, number: Hash, form: Type }[type]
+    const TypeIcon = { quiz: ListTodo, file: FileUp, code: Code2, short: Pencil, number: Hash, form: Type, repository: GitBranch }[type]
     const typeLabel = {
         quiz: t('activities.quiz'),
         file: t('activities.file_submission'),
@@ -195,6 +196,7 @@ function AssignmentBoxUI({ type, view, currentPoints, currentFeedback, maxPoints
         short: t('dashboard.assignments.editor.task_type_labels.short_answer', { defaultValue: 'Short answer' }),
         number: t('dashboard.assignments.editor.task_type_labels.number_answer', { defaultValue: 'Number' }),
         form: t('activities.form'),
+        repository: t('dashboard.assignments.editor.task_type_labels.repository', { defaultValue: 'Repository' }),
     }[type]
 
     return (

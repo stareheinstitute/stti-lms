@@ -20,6 +20,7 @@ import { useAssignmentSubmission } from '@components/Contexts/Assignments/Assign
 import { useAssignmentDirtyTasks } from '@components/Contexts/Assignments/AssignmentDirtyTasksContext'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
 import { ASSIGNMENT_SUBMIT_EVENT } from '@components/Objects/Activities/Assignment/assignmentUI'
+import { useDeadlineVerdict } from '@components/Hooks/useDeadlineVerdict'
 import { isAssignmentPastDue } from '@components/Objects/Activities/Assignment/AssignmentStudentActivity'
 import { navControlClass } from '@components/Pages/Activity/ActivityNavBar'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
@@ -197,6 +198,8 @@ export function AssignmentStatus({ assignment, lessonHref, onSubmitted }: { assi
     }
   }, [status, uuid, token, session?.data?.user?.id])
 
+  const deadline = useDeadlineVerdict(uuid, isAssignmentPastDue(assignment?.due_date))
+
   const submit = async () => {
     if (!uuid || submitting) return
     setSubmitting(true)
@@ -213,6 +216,8 @@ export function AssignmentStatus({ assignment, lessonHref, onSubmitted }: { assi
           queryKeys.assignments.taskSubmission(uuid),
           queryKeys.assignments.tasks(uuid),
           queryKeys.assignments.detail(uuid),
+          ['assessment'],
+          ['course'],
         ]) {
           queryClient.invalidateQueries({ queryKey: key })
         }
@@ -229,7 +234,7 @@ export function AssignmentStatus({ assignment, lessonHref, onSubmitted }: { assi
   const ungraded = !!assignment.ungraded
 
   if (!status || status === 'PENDING' || status === 'NOT_SUBMITTED') {
-    if (isAssignmentPastDue(assignment.due_date)) {
+    if (deadline.closed) {
       return (
         <span role="status" className={controlClass('danger')}>
           <ClipboardText size={16} className="shrink-0" />

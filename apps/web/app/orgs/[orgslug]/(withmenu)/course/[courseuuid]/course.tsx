@@ -51,6 +51,8 @@ import { useShortcut } from '@/lib/shortcuts/ShortcutsContext'
 import { Keys } from '@components/Objects/Shortcuts/Kbd'
 import DripBadge, { DripIcon, DripUntilBadge, useDripLabel } from '@components/Objects/Courses/DripBadge'
 import { buildIcs } from '@/lib/drip'
+import { useRequiredWork } from '@components/Hooks/useRequiredWork'
+import CourseResultCard from '@components/Objects/Courses/CourseResultCard'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { ContentLanguageSwitcher, contentLangProps } from '@components/Objects/Courses/ContentLanguage/ContentLanguage'
@@ -94,6 +96,7 @@ const CourseClient = (props: any) => {
   // Keyboard: `e` opens every chapter, or folds them all once they are open.
   const chapters: any[] = course?.chapters ?? []
   const dripLabel = useDripLabel()
+  const requiredWork = useRequiredWork(courseuuid)
   // First chapter the drip schedule still holds back, for the "next up" banner.
   const nextDrip = chapters.find((chapter: any) => chapter.drip_locked && chapter.drip_reason !== 'closed')
   // Releases with a known date, for the "Add to calendar" download.
@@ -395,6 +398,8 @@ const CourseClient = (props: any) => {
 
             <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
               <div className="min-w-0 space-y-12">
+                <CourseResultCard summary={requiredWork} />
+
                 {/* Lessons */}
                 <section aria-labelledby="course-lessons">
                   <div className="flex items-center justify-between gap-3">
@@ -486,7 +491,9 @@ const CourseClient = (props: any) => {
                             <ul id={panelId} className="pb-2 px-2 sm:px-3">
                               {activities.map((activity: any) => {
                                 const locked = !!activity.is_locked
-                                const dripped = locked && !!chapter.drip_locked
+                                const heldByWork = locked && activity.drip_reason === 'required_work'
+                                const dripped = locked && (!!chapter.drip_locked || heldByWork)
+                                const requiredItem = requiredWork?.items.find((item) => item.activity_uuid === activity.activity_uuid)
                                 const current = isActivityCurrent(activity)
                                 const row = (
                                   <span className="flex items-center gap-3">
@@ -495,6 +502,8 @@ const CourseClient = (props: any) => {
                                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                         <span className={`text-sm font-medium ${locked ? 'text-neutral-400' : 'text-neutral-800'}`} lang={activity.locale || contentAttrs.lang} dir="auto">{activity.name}</span>
                                         {locked && !dripped && <Chip tone="rose" icon={<LockSimple size={11} />}>{t('course.locked', 'Locked')}</Chip>}
+                                        {heldByWork && <Chip tone="amber" icon={<LockSimple size={11} />}>{dripLabel(activity).label}</Chip>}
+                                        {requiredItem && !heldByWork && <Chip tone={requiredItem.handed_in ? 'emerald' : 'amber'}>{requiredItem.handed_in ? t('course.required.handed_in', 'Handed in') : t('course.required.required', 'Required')}</Chip>}
                                         {!locked && current && <Chip tone="sky">{t('activities.current')}</Chip>}
                                       </span>
                                       <span className="mt-0.5 flex items-center gap-1 text-xs text-neutral-400">
@@ -510,7 +519,7 @@ const CourseClient = (props: any) => {
                                     {locked ? (
                                       <div
                                         className="block rounded-xl px-3 py-2.5 cursor-not-allowed select-none"
-                                        title={dripped ? dripLabel(chapter).label : t('course.activity_locked_hint', 'Sign in or join the right user group to unlock this.')}
+                                        title={dripped ? dripLabel(heldByWork ? activity : chapter).label : t('course.activity_locked_hint', 'Sign in or join the right user group to unlock this.')}
                                       >
                                         {row}
                                       </div>

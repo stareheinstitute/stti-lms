@@ -33,6 +33,7 @@ import {
   ThumbsUp,
   Trash,
   UploadSimple,
+  Users,
   Warning,
 } from '@/lib/icons'
 import { Switch } from '@components/ui/switch'
@@ -57,6 +58,10 @@ import {
 import { queryKeys } from '@/lib/query/keys'
 import { AIMarkIcon, aiSurface } from '@components/Objects/AI/AIBrand'
 import { sortTasksByOrder } from '@/lib/assignments/taskOrder'
+import { joinDueDate, splitDueDate } from '@/lib/assessment/deadline'
+import { useOrg } from '@components/Contexts/OrgContext'
+import RequiredWorkCard from '../../_components/RequiredWorkCard'
+import RubricTemplatesCard from '../../_components/RubricTemplatesCard'
 
 // The assignment settings, as a full tab. This used to be the "Edit settings"
 // modal; the form, payload rules and save flow are unchanged, it just has the
@@ -82,9 +87,9 @@ const SECTIONS = ['details', 'grading', 'options', 'solution', 'ai'] as const
 type Section = (typeof SECTIONS)[number]
 // Which sub-tab edits each form field, for the unsaved dots.
 const SECTION_FIELDS: Record<Section, string[]> = {
-    details: ['title', 'description', 'due_date'],
+    details: ['title', 'description', 'due_date', 'due_time'],
     grading: ['ungraded', 'grading_type', 'pass_threshold_percentage'],
-    options: ['auto_grading', 'anti_copy_paste', 'show_correct_answers', 'allow_retries', 'max_retries'],
+    options: ['auto_grading', 'anti_copy_paste', 'show_correct_answers', 'allow_retries', 'max_retries', 'group_mode'],
     solution: ['solution', 'solution_reveal'],
     ai: ['ai_grading_mode', 'ai_grading_instructions', 'ai_grading_task_instructions'],
 }
@@ -107,6 +112,7 @@ export default function AssignmentGeneralSubPage() {
     const session = useLHSession() as any
     const accessToken = session?.data?.tokens?.access_token
     const queryClient = useQueryClient()
+    const org = useOrg() as any
     const fileInputRef = React.useRef<HTMLInputElement | null>(null)
 
     // Auto-grading is incompatible with file-submission tasks; those need
@@ -128,7 +134,10 @@ export default function AssignmentGeneralSubPage() {
             // component, so a stored "2026-01-01T09:00:00" would render as an
             // empty field and quietly save the old deadline straight back.
             // Trim it to the day the input can display.
-            due_date: toDateInputValue(assignment?.due_date),
+            due_date: splitDueDate(assignment?.due_date).date || toDateInputValue(assignment?.due_date),
+            // Optional time of day; without one the deadline is the end of that day.
+            due_time: splitDueDate(assignment?.due_date).time,
+            group_mode: !!assignment?.group_mode,
             grading_type: (assignment?.grading_type || 'ALPHABET') as GradingType,
             auto_grading: !!assignment?.auto_grading,
             anti_copy_paste: !!assignment?.anti_copy_paste,
@@ -161,7 +170,8 @@ export default function AssignmentGeneralSubPage() {
             const payload: any = hasFileSubmissionTask ? { ...values, auto_grading: false } : { ...values }
             if (!payload.allow_retries) payload.max_retries = 0
             // Clearing the date means "no deadline": send null, not ''.
-            payload.due_date = values.due_date || null
+            payload.due_date = joinDueDate({ date: values.due_date, time: values.due_time })
+            delete payload.due_time
             // Formative mode owns the grading switches: send the consistent
             // state rather than leaving stale flags that would resurface if
             // grading is turned back on.
@@ -321,7 +331,17 @@ export default function AssignmentGeneralSubPage() {
                                         <input name='due_date' type='date' value={v.due_date} onChange={formik.handleChange} className={`${INPUT} ps-9`} />
                                     </div>
                                     {v.due_date && (
-                                        <Button variant='ghost' size='sm' onClick={() => formik.setFieldValue('due_date', '', false)}>
+                                        <input
+                                            name='due_time'
+                                            type='time'
+                                            value={v.due_time}
+                                            onChange={formik.handleChange}
+                                            className={`${INPUT} w-32`}
+                                            aria-label={t('assessment.deadline.time_label', 'Time of day (optional)')}
+                                        />
+                                    )}
+                                    {v.due_date && (
+                                        <Button variant='ghost' size='sm' onClick={() => { formik.setFieldValue('due_date', '', false); formik.setFieldValue('due_time', '', false) }}>
                                             {t('dashboard.assignments.modals.edit.form.due_date_clear')}
                                         </Button>
                                     )}
@@ -513,6 +533,24 @@ export default function AssignmentGeneralSubPage() {
                                 )}
                             </div>
                         </SectionCard>
+                        <SectionCard
+                            icon={<Users size={18} />}
+                            title={t('assessment.groups.title', 'Group work')}
+                            bodyClassName='px-5 pb-5 pt-4'
+                        >
+                            <SettingRow
+                                title={t('assessment.groups.setting_label', 'Hand in as a group')}
+                                description={t('assessment.groups.setting_hint', 'Learners work in the groups set up for their class. One hand-in per group, and every member gets the same grade. Groups are managed on the class page.')}
+                                control={<Switch checked={v.group_mode} onCheckedChange={(next) => set('group_mode', next)} />}
+                            />
+                        </SectionCard>
+                        {assignment.activity_uuid && accessToken && (
+                            <RequiredWorkCard
+                                activityUuid={assignment.activity_uuid}
+                                taskTypes={tasks.map((task: any) => task?.assignment_type)}
+                                accessToken={accessToken}
+                            />
+                        )}
                     </SubTabPanel>
 
                     <SubTabPanel tab='solution' className='flex flex-col gap-4'>
@@ -593,6 +631,9 @@ export default function AssignmentGeneralSubPage() {
                         </SectionCard>
                     </SubTabPanel>
                     <SubTabPanel tab='ai' className='flex flex-col gap-4'>
+                        {org?.id && accessToken && (
+                            <RubricTemplatesCard orgId={org.id} accessToken={accessToken} onApply={(text) => set('ai_grading_instructions', text)} />
+                        )}
                         <AIGradingSection
                             mode={v.ai_grading_mode}
                             instructions={v.ai_grading_instructions}

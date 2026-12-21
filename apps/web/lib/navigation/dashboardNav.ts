@@ -146,6 +146,7 @@ export function buildDashboardNav(viewer: DashboardViewer): NavSection[] {
         destination('courses', '/dash/courses', 'courses.courses', BookOpen),
         destination('classes', '/dash/classes', 'classes_area.classes.title', Chalkboard),
         destination('assignments', '/dash/assignments', 'common.assignments', Files),
+        destination('grading', '/dash/grading', 'assessment.queue.title', ClipboardText),
         ...when(on('paths'), destination('paths', '/dash/paths', 'paths.title', Circuitry)),
         ...when(on('folders'), destination('library', '/dash/library', 'library.library', FolderSimple)),
         ...when(on('communities'), destination('communities', '/dash/communities', 'communities.title', Garage)),

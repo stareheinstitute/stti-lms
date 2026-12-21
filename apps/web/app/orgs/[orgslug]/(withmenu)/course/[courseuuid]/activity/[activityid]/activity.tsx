@@ -686,6 +686,12 @@ function ActivityClient(props: ActivityClientProps) {
         activityName={displayName}
         dripReason={activity.drip_reason}
         dripUnlockAt={activity.drip_unlock_at}
+        requiredWorkName={activity.required_work_name}
+        requiredWorkHref={
+          activity.required_work_uuid
+            ? getUriWithOrg(orgslug, '') + `/course/${String(courseuuid).replace(/^course_/, '')}/activity/${String(activity.required_work_uuid).replace(/^activity_/, '')}`
+            : null
+        }
         courseHref={getUriWithOrg(orgslug, coursePath({ slug: course?.slug, course_uuid: courseuuid }))}
       />
     )

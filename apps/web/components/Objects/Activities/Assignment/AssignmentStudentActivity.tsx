@@ -8,6 +8,7 @@ import TaskFileObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]
 import TaskQuizObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskQuizObject'
 import TaskFormObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskFormObject'
 import TaskCodeObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskCodeObject'
+import TaskRepositoryObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskRepositoryObject'
 import TaskShortAnswerObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskShortAnswerObject'
 import TaskNumberAnswerObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskNumberAnswerObject'
 import toast from 'react-hot-toast';
@@ -37,6 +38,9 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import { sortTasksByOrder } from '@/lib/assignments/taskOrder'
 import { ASSIGNMENT_SUBMIT_EVENT, taskSubmissionHasAnswer } from './assignmentUI'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
+import GroupWorkNotice from './GroupWorkNotice'
+import { useDeadlineVerdict } from '@components/Hooks/useDeadlineVerdict'
 import PeerReviewCard from './PeerReview/PeerReviewCard'
 
 type ParsedDueDate = { at: Date; hasTime: boolean }
@@ -87,6 +91,7 @@ function AssignmentStudentActivity() {
   const assignments = useAssignments() as any;
   const _course = useCourse() as any;
   const org = useOrg() as any;
+  const session = useLHSession() as any;
   const submission = useAssignmentSubmission() as any;
   const taskSubmissionsMap = useAssignmentTaskSubmissions() as Record<string, any> | null;
 
@@ -153,7 +158,11 @@ function AssignmentStudentActivity() {
     }, 60_000);
     return () => clearInterval(interval);
   }, [dueDateRaw]);
-  const isPastDue = useMemo(() => isAssignmentPastDue(dueDateRaw, now), [dueDateRaw, now]);
+  const clientPastDue = useMemo(() => isAssignmentPastDue(dueDateRaw, now), [dueDateRaw, now]);
+  // The server's verdict wins: late work rules and extensions can keep an
+  // assignment open past its due date, or (never) close it earlier.
+  const deadline = useDeadlineVerdict(assignments?.assignment_object?.assignment_uuid, clientPastDue);
+  const isPastDue = deadline.closed;
 
   // Render the raw ISO-ish string as a readable, localized date. Falls back to
   // the raw value when it can't be parsed (same tolerance as the server).
@@ -275,6 +284,27 @@ function AssignmentStudentActivity() {
           </div>
         )}
       </div>
+
+      {assignments?.assignment_object?.group_mode && (
+        <GroupWorkNotice assignmentUuid={assignments.assignment_object.assignment_uuid} userId={Number(session?.data?.user?.id)} />
+      )}
+
+      {/* Late but still accepted: say what handing in now costs, before they do. */}
+      {deadline.late && !isGraded && !isSubmitted && (
+        <div className='flex items-start gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/70 p-4' data-testid='late-notice'>
+          <AlarmClockOff size={18} className='mt-0.5 shrink-0 text-amber-600' />
+          <div className='flex flex-col gap-0.5'>
+            <p className='text-sm font-semibold text-amber-800'>
+              {t('assessment.deadline.late_title', 'This hand-in will be late')}
+            </p>
+            <p className='text-sm leading-relaxed text-amber-800/90'>
+              {deadline.late.penaltyPercent > 0
+                ? t('assessment.deadline.late_penalty', { defaultValue: 'Your teacher still accepts it, but {{percent}}% will be taken off your grade.', percent: deadline.late.penaltyPercent })
+                : t('assessment.deadline.late_no_penalty', 'Your teacher still accepts it, and nothing is taken off.')}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Overdue notice. The server 403s every save/submit once the deadline has
           passed, so say it plainly instead of letting auto-save fail silently. */}
@@ -466,6 +496,7 @@ function AssignmentStudentActivity() {
               {task.assignment_type === 'CODE' && !canRunCode() && <p className='text-sm text-neutral-500'>{t('assignments.code_unavailable', 'Running code is not available on this site.')}</p>}
               {task.assignment_type === 'CODE' && canRunCode() && <TaskCodeObject key={`${task.assignment_task_uuid}-${currentAttempt}`} view='student' assignmentTaskUUID={task.assignment_task_uuid} />}
               {task.assignment_type === 'SHORT_ANSWER' && <TaskShortAnswerObject key={`${task.assignment_task_uuid}-${currentAttempt}`} view='student' assignmentTaskUUID={task.assignment_task_uuid} />}
+              {task.assignment_type === 'REPOSITORY' && <TaskRepositoryObject key={`${task.assignment_task_uuid}-${currentAttempt}`} view='student' assignmentTaskUUID={task.assignment_task_uuid} />}
               {task.assignment_type === 'NUMBER_ANSWER' && <TaskNumberAnswerObject key={`${task.assignment_task_uuid}-${currentAttempt}`} view='student' assignmentTaskUUID={task.assignment_task_uuid} />}
             </div>
           </section>

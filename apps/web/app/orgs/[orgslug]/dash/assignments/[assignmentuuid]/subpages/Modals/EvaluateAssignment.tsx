@@ -19,6 +19,8 @@ import TaskQuizObject from '../../_components/TaskEditor/Subs/TaskTypes/TaskQuiz
 import TaskFileObject from '../../_components/TaskEditor/Subs/TaskTypes/TaskFileObject';
 import TaskFormObject from '../../_components/TaskEditor/Subs/TaskTypes/TaskFormObject';
 import TaskCodeObject from '../../_components/TaskEditor/Subs/TaskTypes/TaskCodeObject';
+import LearnerExceptionsPanel from '../../../_components/LearnerExceptionsPanel';
+import TaskRepositoryObject from '../../_components/TaskEditor/Subs/TaskTypes/TaskRepositoryObject';
 import TaskShortAnswerObject from '../../_components/TaskEditor/Subs/TaskTypes/TaskShortAnswerObject';
 import TaskNumberAnswerObject from '../../_components/TaskEditor/Subs/TaskTypes/TaskNumberAnswerObject';
 import { useOrg } from '@components/Contexts/OrgContext';
@@ -320,6 +322,18 @@ function EvaluateAssignment({
                         })}
                     </nav>
                 )}
+                {assignments?.course_object?.course_uuid && assignments?.activity_object?.activity_uuid && (
+                    <LearnerExceptionsPanel
+                        assignmentUuid={assignmentUuid}
+                        courseUuid={assignments.course_object.course_uuid}
+                        activityUuid={assignments.activity_object.activity_uuid}
+                        userId={Number(user_id)}
+                        dueDate={assignments?.assignment_object?.due_date}
+                        lateMinutes={gradePreview?.late_minutes ?? submission?.late_minutes}
+                        latePenaltyPercent={gradePreview?.late_penalty_percent ?? submission?.late_penalty_percent}
+                        accessToken={access_token}
+                    />
+                )}
 
                 <div className='flex flex-col gap-4 p-2.5 sm:p-5'>
                     {sortedTasks.map((task: any, index: number) => {
@@ -407,6 +421,7 @@ function EvaluateAssignment({
                                     {task.assignment_type === 'FORM' && <TaskFormObject key={`${task.assignment_task_uuid}-${taskReloadKey}`} view='grading' user_id={user_id} assignmentTaskUUID={task.assignment_task_uuid} onGraded={refreshGradePreview} />}
                                     {task.assignment_type === 'CODE' && <TaskCodeObject key={`${task.assignment_task_uuid}-${taskReloadKey}`} view='grading' user_id={user_id} assignmentTaskUUID={task.assignment_task_uuid} onGraded={refreshGradePreview} />}
                                     {task.assignment_type === 'SHORT_ANSWER' && <TaskShortAnswerObject key={`${task.assignment_task_uuid}-${taskReloadKey}`} view='grading' user_id={user_id} assignmentTaskUUID={task.assignment_task_uuid} onGraded={refreshGradePreview} />}
+                                    {task.assignment_type === 'REPOSITORY' && <TaskRepositoryObject key={`${task.assignment_task_uuid}-${taskReloadKey}`} view='grading' user_id={user_id} assignmentTaskUUID={task.assignment_task_uuid} onGraded={refreshGradePreview} />}
                                     {task.assignment_type === 'NUMBER_ANSWER' && <TaskNumberAnswerObject key={`${task.assignment_task_uuid}-${taskReloadKey}`} view='grading' user_id={user_id} assignmentTaskUUID={task.assignment_task_uuid} onGraded={refreshGradePreview} />}
                                 </div>
                             </section>

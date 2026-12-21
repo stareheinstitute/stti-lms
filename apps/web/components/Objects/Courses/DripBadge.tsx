@@ -2,13 +2,15 @@
 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarClock, Hourglass, Link2, ListChecks, PlayCircle, TimerOff } from '@/lib/icons'
+import { CalendarClock, ClipboardText, Hourglass, Link2, ListChecks, PlayCircle, TimerOff } from '@/lib/icons'
 import { DripLockReason, timeUntil } from '@/lib/drip'
 
 type DripInfo = {
   drip_reason?: DripLockReason | string | null
   drip_unlock_at?: string | null
   drip_closes_at?: string | null
+  /** Name of the required exercise that holds this activity back (reason `required_work`). */
+  required_work_name?: string | null
 }
 
 /**
@@ -21,6 +23,14 @@ export function useDripLabel() {
   const locale = i18n.language || 'en'
 
   return (info: DripInfo): { label: string; detail: string | null } => {
+    if (info.drip_reason === 'required_work') {
+      return {
+        label: info.required_work_name
+          ? t('course.required.hand_in_first', { defaultValue: 'Hand in "{{name}}" first', name: info.required_work_name })
+          : t('course.required.hand_in_required', 'Hand in the required exercise first'),
+        detail: null,
+      }
+    }
     if (info.drip_reason === 'enrollment') {
       return { label: t('course.drip.opens_on_enroll', 'Opens when you start the course'), detail: null }
     }
@@ -59,6 +69,7 @@ export function useDripLabel() {
 }
 
 export function DripIcon({ reason, size = 12 }: { reason?: string | null; size?: number }) {
+  if (reason === 'required_work') return <ClipboardText size={size} />
   if (reason === 'previous') return <Link2 size={size} />
   if (reason === 'enrollment') return <PlayCircle size={size} />
   if (reason === 'prerequisites') return <ListChecks size={size} />

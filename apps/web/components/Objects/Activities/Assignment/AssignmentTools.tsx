@@ -27,6 +27,7 @@ import { navControlClass } from '@components/Pages/Activity/ActivityNavBar'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { ASSIGNMENT_SUBMIT_EVENT } from '@components/Objects/Activities/Assignment/assignmentUI'
+import { useDeadlineVerdict } from '@components/Hooks/useDeadlineVerdict'
 import { isAssignmentPastDue } from '@components/Objects/Activities/Assignment/AssignmentStudentActivity'
 import { queryKeys } from '@/lib/query/keys'
 
@@ -63,6 +64,7 @@ export default function AssignmentTools(props: {
   // so the modal doesn't pop back open every time gradeData refreshes.
   const hasAutoOpenedRef = React.useRef(false);
 
+  const deadline = useDeadlineVerdict(props.assignment?.assignment_uuid, isAssignmentPastDue(props.assignment?.due_date));
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const submitForGradingUI = async () => {
@@ -99,6 +101,9 @@ export default function AssignmentTools(props: {
           // The learner's own assignment list (the trail's "due this week"
           // and assignments section) reads status from the same submission.
           queryClient.invalidateQueries({ queryKey: queryKeys.assignments.mine(org?.id) })
+          // A required exercise handed in opens what it was holding back.
+          queryClient.invalidateQueries({ queryKey: ['assessment'] })
+          queryClient.invalidateQueries({ queryKey: ['course'] })
         }
         else {
           toast.error(t('assignments.failed_submit_assignment'))
@@ -207,7 +212,7 @@ export default function AssignmentTools(props: {
     // Past the deadline the server 403s every write, including the flush that
     // "Submit for grading" performs. Offering the button anyway produced a
     // generic failure toast with no explanation of why.
-    if (isAssignmentPastDue(props.assignment?.due_date)) {
+    if (deadline.closed) {
       return (
         <span role="status" className={navControlClass('danger', opts)}>
           <BookOpenCheck size={16} className="shrink-0" />
@@ -276,7 +281,7 @@ export default function AssignmentTools(props: {
       const currentAttempt = Number(submission?.[0]?.attempt_number || 1);
       const canRetry =
         allowRetries &&
-        !isAssignmentPastDue(props.assignment?.due_date) &&
+        !deadline.closed &&
         (maxRetries === 0 || currentAttempt < maxRetries);
 
       return (
@@ -346,7 +351,7 @@ export default function AssignmentTools(props: {
     // the answers, grade and certificate, and every resubmit path is deadline
     // gated, so a retry here would destroy graded work with no way back. Mirror
     // that client-side rather than offering a button that 403s.
-    const retryPastDue = isAssignmentPastDue(props.assignment?.due_date);
+    const retryPastDue = deadline.closed;
     const canRetry =
       allowRetries && !retryPastDue && (maxRetries === 0 || currentAttempt < maxRetries);
 

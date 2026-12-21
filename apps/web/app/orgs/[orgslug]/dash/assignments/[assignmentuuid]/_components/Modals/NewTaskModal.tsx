@@ -2,7 +2,7 @@ import { canRunCode } from '@services/config/config'
 import { useAssignmentsTaskDispatch } from '@components/Contexts/Assignments/AssignmentsTaskContext';
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import { createAssignmentTask } from '@services/courses/assignments'
-import { Code, FileArrowUp, Hash, ListChecks, PencilSimple, TextAa } from '@/lib/icons'
+import { Code, FileArrowUp, GitBranch, Hash, ListChecks, PencilSimple, TextAa } from '@/lib/icons'
 import React from 'react'
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
@@ -74,6 +74,16 @@ const TASK_TYPES: TaskTypeConfig[] = [
     titleColor: 'text-cyan-900',
     bgClass: 'bg-cyan-50',
     stripeRgb: '207, 250, 254',
+  },
+  {
+    value: 'REPOSITORY',
+    Icon: GitBranch,
+    labelKey: 'dashboard.assignments.editor.task_types.repository.title',
+    descKey: 'dashboard.assignments.editor.task_types.repository.description',
+    iconColor: 'text-slate-600',
+    titleColor: 'text-slate-900',
+    bgClass: 'bg-slate-50',
+    stripeRgb: '203, 213, 225',
   },
   {
     value: 'NUMBER_ANSWER',
