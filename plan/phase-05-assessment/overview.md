@@ -6,13 +6,13 @@ Fill this in after the Definition of Done is met. Every section is mandatory; wr
 
 | Step | State | Date | Notes |
 |---|---|---|---|
-| 05.01 Free models, fallback and redaction | API done, web pending | 2026-12-15 | Redaction, shared daily budget (45/day, UTC), fallback model list wired for OpenRouter |
-| 05.02 Repository submission task | API done, web pending | 2026-12-15 | Safe GitHub reader, REPOSITORY task type |
-| 05.03 Repository grading queue and rubric templates | API done, web pending | 2026-12-15 | Job, retries, grading queue and rubric endpoints; web screens not built |
-| 05.04 Group submissions | API done, web pending | 2026-12-15 | Groups, one hand-in per group, shared grade; web screens not built |
-| 05.05 Deadlines, late work and extensions | API done, web pending | 2026-12-15 | due_at, penalties, extensions; web screens not built |
-| 05.06 Checkpoints and capstones | API done, web pending | 2026-12-15 | Flags, derived quiz kind, warnings; web screens not built |
-| 05.07 Required exercises and mini projects | API done, web pending | 2026-12-15 | Gate, result, overrides; authoring switch and badges not built |
+| 05.01 Free models, fallback and redaction | Done (not clicked through) | 2026-12-15 | Redaction, shared daily budget (45/day, UTC), fallback model list wired for OpenRouter |
+| 05.02 Repository submission task | Done (not clicked through) | 2026-12-15 | Safe GitHub reader, REPOSITORY task type |
+| 05.03 Repository grading queue and rubric templates | Done (not clicked through) | 2026-12-15 | Job, retries, grading queue and rubric endpoints |
+| 05.04 Group submissions | Done (not clicked through) | 2026-12-15 | Groups, one hand-in per group, shared grade |
+| 05.05 Deadlines, late work and extensions | Done (not clicked through) | 2026-12-15 | due_at, penalties, extensions |
+| 05.06 Checkpoints and capstones | Done (not clicked through) | 2026-12-15 | Flags, derived quiz kind, warnings |
+| 05.07 Required exercises and mini projects | Done (not clicked through) | 2026-12-15 | Gate, result, overrides; authoring switch and badges not built |
 
 ## What was built
 
@@ -39,7 +39,7 @@ All API work, in `apps/api/src`:
 - A repository that is empty or unreadable is not given an automatic 0; it is left for a teacher, with the reason stored.
 - Rubric templates are copied by the client from the `instructions` text; there is no server-side apply endpoint.
 - `queue_claim_is_exclusive` is not a new test: the job claim (`FOR UPDATE SKIP LOCKED`) belongs to the phase 1 tick and is covered there.
-- No web screens were built in this pass (see Known debt).
+- Added `GET /assignment_extensions/{assignment}/mine` (deadline verdict) so the learner screen follows late-work rules and extensions instead of the old client-side due-date check.
 
 ## Issues and fixes
 
@@ -63,7 +63,7 @@ Not done by hand yet. Before automatic AI grading is enabled: compare AI grades 
 
 ## Known debt
 
-Web screens for all of Phase 5 (authoring switches and weights, required badges and locked messages, grading queue page, rubric template editor, group management, extension dialog, gradebook split) are not built; the API is complete. No `DEBT` comments in code.
+Web screens are built (required-work card on the assignment Options tab, locked messages and result card on the course page, grading queue at /dash/grading, rubric templates on the AI tab, Groups tab on the class page, repository task type, due time, late notice, extension and release panel in the evaluate dialog) but none has been clicked through in a browser; typecheck and unit tests pass. Not built: a staff gradebook view of the course result per learner. No `DEBT` comments in code.
 
 ## Handoff notes for phase 06
 
