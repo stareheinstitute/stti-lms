@@ -31,6 +31,7 @@ ENDPOINTS = [
     ("GET", "/required_work/{course}", None),
     ("GET", "/required_work/{course}/marks", None),
     ("PUT", "/required_work/{course}/overrides", {"user_id": 1, "activity_uuid": "activity_test", "reason": "Ill"}),
+    ("GET", "/assignment_extensions/assignment_test/mine", None),
     ("PUT", "/assignment_extensions/assignment_test/1", {"until": "2031-01-01T00:00:00Z", "reason": "Ill"}),
 ]
 

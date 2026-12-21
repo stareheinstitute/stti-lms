@@ -12,7 +12,7 @@ from src.services.classes import classes
 from src.services.classes.enrollment import enroll
 from src.services.courses.activities import deadlines
 from src.services.courses.activities.lateness import (
-    LateRules, apply_penalty, convert_legacy_due_dates, lateness, legacy_deadline, validate_extension,
+    LateRules, apply_penalty, convert_legacy_due_dates, deadline_state, lateness, legacy_deadline, validate_extension,
 )
 
 pytestmark = pytest.mark.asyncio
@@ -141,3 +141,34 @@ async def test_extension_is_per_student(db, assignment, admin_user, regular_user
         await deadlines.enforce_deadline(db, assignment, admin_user.id, now=late)
 
     assert helped.on_time
+
+
+async def test_deadline_state_is_open_before_the_deadline_and_closed_after_it_when_late_work_is_off():
+    rules = LateRules(allow_late=False, grace_minutes=1)
+
+    before = deadline_state(DUE - timedelta(hours=2), DUE, rules)
+    after = deadline_state(DUE + timedelta(hours=2), DUE, rules)
+
+    assert before["state"] == "open" and before["penalty_percent"] == 0
+    assert after["state"] == "closed"
+
+
+async def test_deadline_state_is_late_with_its_cost_when_late_work_is_allowed():
+    rules = LateRules(allow_late=True, grace_minutes=0, penalty_percent_per_day=10, max_penalty_percent=40)
+
+    state = deadline_state(DUE + timedelta(hours=5), DUE, rules)
+
+    assert state["state"] == "late"
+    assert state["late_minutes"] == 300 and state["penalty_percent"] == 10
+    assert state["max_penalty_percent"] == 40
+
+
+async def test_deadline_state_follows_an_extension_and_reports_no_deadline_when_there_is_none():
+    rules = LateRules(allow_late=False, grace_minutes=1)
+    extended = DUE + timedelta(days=3)
+
+    during = deadline_state(DUE + timedelta(days=1), DUE, rules, extended)
+    nothing = deadline_state(DUE, None, rules)
+
+    assert during["state"] == "open" and during["deadline"] == extended.isoformat()
+    assert nothing["state"] == "no_deadline" and nothing["deadline"] is None

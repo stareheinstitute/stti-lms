@@ -17,7 +17,7 @@ from src.db.assignment_extensions import AssignmentExtension
 from src.db.classes import ClassEnrollment, TeachingClass
 from src.db.courses.assignments import Assignment
 from src.services.courses.activities.lateness import (
-    LateRules, Lateness, deadline_of, lateness, legacy_deadline, validate_extension,
+    LateRules, Lateness, deadline_of, deadline_state, lateness, legacy_deadline, validate_extension,
 )
 
 
@@ -55,6 +55,14 @@ async def enforce_deadline(db: AsyncSession, assignment: Assignment, user_id: in
     if verdict.refused:
         raise HTTPException(status_code=403, detail="Assignment deadline has passed")
     return verdict
+
+
+async def deadline_status(db: AsyncSession, assignment: Assignment, user_id: int, now: Optional[datetime] = None) -> dict:
+    """The learner's own deadline verdict (see ``lateness.deadline_state``)."""
+    return deadline_state(
+        now or datetime.now(timezone.utc), deadline_of(assignment),
+        await late_rules_for(db, assignment, user_id), await extension_for(db, assignment.id, user_id),
+    )
 
 
 def sync_due_at(assignment: Assignment) -> None:

@@ -62,6 +62,29 @@ def lateness(
     return Lateness(late_minutes=late_minutes, penalty_percent=penalty)
 
 
+def deadline_state(
+    now: datetime, due_at: Optional[datetime], rules: LateRules, extension_until: Optional[datetime] = None
+) -> dict:
+    """What a learner is told about the deadline right now.
+
+    ``state`` is ``no_deadline``, ``open`` (on time), ``late`` (still accepted,
+    at ``penalty_percent`` off if handed in now) or ``closed`` (refused). The
+    learner screen follows this verdict instead of re-deriving the rules.
+    """
+    verdict = lateness(now, due_at, rules, extension_until)
+    state = "no_deadline" if due_at is None else "closed" if verdict.refused else "open" if verdict.on_time else "late"
+    effective = max(due_at, extension_until) if due_at and extension_until else due_at
+    return {
+        "state": state,
+        "due_at": due_at.isoformat() if due_at else None,
+        "extended_until": extension_until.isoformat() if extension_until else None,
+        "deadline": effective.isoformat() if effective else None,
+        "late_minutes": verdict.late_minutes,
+        "penalty_percent": verdict.penalty_percent,
+        "max_penalty_percent": rules.max_penalty_percent if rules.allow_late else 0,
+    }
+
+
 def apply_penalty(score: int, penalty_percent: int) -> int:
     """``score`` less ``penalty_percent`` percent, never below zero."""
     return max(0, round(score * (100 - min(max(penalty_percent, 0), 100)) / 100))
