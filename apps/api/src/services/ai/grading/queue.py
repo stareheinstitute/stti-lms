@@ -8,7 +8,8 @@ One run of ``run_repository_grading`` does, in order:
 
 1. Read each repository task's link once and store what was read (pinned to a
    commit) inside the task submission, so retries grade the same files.
-2. Reserve one call from the shared daily model budget. Out of budget means
+2. Check the shared daily model budget has room (each model call is counted
+   when it is made, see ``quota.charge_free_call``). Out of budget means
    the job is put back for the next UTC day, not failed.
 3. Hand the submission to the normal AI grader. In SUGGEST mode this stops
    after step 1: a teacher asks for the grade.
@@ -127,7 +128,7 @@ async def run_repository_grading(db: AsyncSession, payload: dict) -> None:
         return
 
     quota = DailyQuota(DatabaseCounterStore(db), daily_limit_from_environment())
-    if not await quota.reserve():
+    if not await quota.has_room():
         await _requeue(db, payload, quota.next_reset(), attempt=attempt)
         return
 

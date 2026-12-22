@@ -10,7 +10,7 @@ from src.core.events.database import get_db_session
 from src.db.rubric_templates import RubricTemplate
 from src.db.user_organizations import UserOrganization
 from src.db.users import PublicUser, User
-from src.routers import assignment_extensions, grading_queue, project_groups, required_work, rubric_templates
+from src.routers import ai_model_settings, assignment_extensions, grading_queue, project_groups, required_work, rubric_templates
 from src.services.classes import classes
 from src.security.auth import get_authenticated_user
 
@@ -30,7 +30,10 @@ ENDPOINTS = [
     ("GET", "/project_groups/work/assignment_test", None),
     ("GET", "/required_work/{course}", None),
     ("GET", "/required_work/{course}/marks", None),
+    ("GET", "/required_work/{course}/results", None),
     ("PUT", "/required_work/{course}/overrides", {"user_id": 1, "activity_uuid": "activity_test", "reason": "Ill"}),
+    ("GET", "/ai_model_settings?org_id={org}", None),
+    ("PUT", "/ai_model_settings?org_id={org}", {"primary_model": None, "fallback_models": []}),
     ("GET", "/assignment_extensions/assignment_test/mine", None),
     ("PUT", "/assignment_extensions/assignment_test/1", {"until": "2031-01-01T00:00:00Z", "reason": "Ill"}),
 ]
@@ -43,6 +46,7 @@ def _app(db) -> FastAPI:
     app.include_router(project_groups.router, prefix="/project_groups")
     app.include_router(assignment_extensions.router, prefix="/assignment_extensions")
     app.include_router(required_work.router, prefix="/required_work")
+    app.include_router(ai_model_settings.router, prefix="/ai_model_settings")
     app.dependency_overrides[get_db_session] = lambda: db
     return app
 

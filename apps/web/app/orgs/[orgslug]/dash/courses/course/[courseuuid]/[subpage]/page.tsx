@@ -23,6 +23,7 @@ const EditCourseAccess = dynamic(() => import('@components/Dashboard/Pages/Cours
 const EditCourseContributors = dynamic(() => import('@components/Dashboard/Pages/Course/EditCourseContributors/EditCourseContributors'), { loading: tabLoading })
 const EditCourseContributions = dynamic(() => import('@components/Dashboard/Pages/Course/EditCourseContributions/EditCourseContributions'), { loading: tabLoading })
 const EditCourseCertification = dynamic(() => import('@components/Dashboard/Pages/Course/EditCourseCertification/EditCourseCertification'), { loading: tabLoading })
+const EditCourseResults = dynamic(() => import('@components/Dashboard/Pages/Course/EditCourseResults/EditCourseResults'), { loading: tabLoading })
 const EditCourseSEO = dynamic(() => import('@components/Dashboard/Pages/Course/EditCourseSEO/EditCourseSEO'), { loading: tabLoading })
 const EditCourseSchedule = dynamic(() => import('@components/Dashboard/Pages/Course/EditCourseSchedule/EditCourseSchedule'), { loading: tabLoading })
 const EditCourseLanguages = dynamic(() => import('@components/Dashboard/Pages/Course/EditCourseLanguages/EditCourseLanguages'), { loading: tabLoading })
@@ -81,6 +82,8 @@ function CourseEditorTabPage(props: { params: Promise<CourseOverviewParams> }) {
           <EditCourseSchedule orgslug={params.orgslug} />
         </FeatureGate>
       ) : null
+    case 'results':
+      return hasPermission('update') ? <EditCourseResults /> : null
     case 'access':
       return hasPermission('manage_access') ? <EditCourseAccess orgslug={params.orgslug} /> : null
     case 'contributors':

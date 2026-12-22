@@ -32,3 +32,27 @@ export async function releaseLearner(
   )
   return getResponseMetadata(result)
 }
+
+export interface LearnerResultRow {
+  user_id: number
+  name: string
+  required_total: number
+  required_handed_in: number
+  locked: number
+  released_activity_uuids: string[]
+  course_result: number | null
+}
+
+export interface CourseResults {
+  required: { activity_uuid: string; name: string; kind: 'quiz' | 'project' }[]
+  learners: LearnerResultRow[]
+}
+
+/** Staff: every enrolled learner's required work and course result. */
+export async function getCourseResults(courseUuid: string, accessToken: string) {
+  const result = await fetch(
+    `${getAPIUrl()}required_work/${courseUuid}/results`,
+    RequestBodyWithAuthHeader('GET', null, null, accessToken)
+  )
+  return getResponseMetadata(result) as Promise<{ success: boolean; data: CourseResults | null; status: number }>
+}

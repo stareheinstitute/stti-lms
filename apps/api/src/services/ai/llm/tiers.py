@@ -46,8 +46,14 @@ _PURPOSE_TIERS: dict[str, Tier] = {
 
 
 def model_for_tier(tier: Tier) -> str:
-    """Return the configured model name for a tier, falling back to the Gemini default."""
+    """The model for a tier: the administrator's pick when OpenRouter is the provider,
+    else the configured name, else the Gemini default."""
     cfg = get_sttihub_config().ai_config
+    from src.services.ai.llm.model_settings import active_settings
+
+    chosen = active_settings().primary_model
+    if chosen and (getattr(cfg, "provider", None) or "").strip().lower() == "openrouter":
+        return chosen
     return getattr(cfg, _TIER_CONFIG_ATTR[tier], None) or _TIER_DEFAULTS[tier]
 
 

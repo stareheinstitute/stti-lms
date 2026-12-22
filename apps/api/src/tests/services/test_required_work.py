@@ -260,3 +260,27 @@ async def test_only_assignments_can_be_required_and_weights_are_bounded():
     with pytest.raises(HTTPException):
         clean_requirement_details({"weight": 101}, ActivityTypeEnum.TYPE_ASSIGNMENT)
     assert clean_requirement_details({"required": True, "weight": 20}, ActivityTypeEnum.TYPE_ASSIGNMENT) == {"required": True, "weight": 20}
+
+
+async def test_staff_gradebook_lists_each_enrolled_learner_with_their_result(db, org, course, chapter, regular_user, admin_user):
+    from src.db.trail_runs import TrailRun
+    from src.db.trails import Trail
+
+    project = await add_activity(db, org, course, chapter, "HTML project", 1, assignment_tasks=FILE, details={**REQUIRED, "weight": 40})
+    await add_activity(db, org, course, chapter, "Next lesson", 2)
+    await hand_in(db, project.assignment_id, regular_user.id, AssignmentUserSubmissionStatus.GRADED, grade=80)
+    trail = Trail(org_id=org.id, user_id=regular_user.id, trail_uuid="trail_gradebook")
+    db.add(trail)
+    await db.commit()
+    await db.refresh(trail)
+    db.add(TrailRun(trail_id=trail.id, course_id=course.id, org_id=org.id, user_id=regular_user.id,
+                    creation_date=str(datetime.now()), update_date=str(datetime.now())))
+    await db.commit()
+
+    rows = await work.learner_results(db, course.id)
+
+    assert len(rows) == 1
+    assert rows[0]["user_id"] == regular_user.id
+    assert rows[0]["required_total"] == 1 and rows[0]["required_handed_in"] == 1
+    assert rows[0]["locked"] == 0
+    assert rows[0]["course_result"] == 80.0

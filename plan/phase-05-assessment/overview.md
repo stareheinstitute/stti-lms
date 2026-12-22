@@ -24,11 +24,12 @@ All API work, in `apps/api/src`:
 - `services/classes/project_groups.py`, router `project_groups`, tables `project_group`, `project_group_member`, `group_submission`: group work; the grade is copied to every member present at hand-in, in one commit. A teacher's change to one member is kept.
 - `services/courses/activities/{lateness,deadlines}.py`, router `assignment_extensions`: `due_at`, late rules from the enrollment snapshot, extensions (must be later, need a reason). `_is_assignment_past_due` now delegates; every learner write uses `enforce_deadline`.
 - `services/courses/{requirements,progress_gate,course_result,required_work}.py`, router `required_work`, table `gate_override`: required exercises lock later activities in the course tree and on single-activity reads (media, files, trail progress share that path).
-- Migrations `a4c8e2f6b1d9`, `b5d9f3a7c2e8`, `c6e1a4b8d3f7`, `d7f2b5c9e4a8`, `e8a3c6d1f5b9`.
+- Migrations `a4c8e2f6b1d9`, `b5d9f3a7c2e8`, `c6e1a4b8d3f7`, `d7f2b5c9e4a8`, `e8a3c6d1f5b9`, `c6e0a4b8d2f7` (admin-chosen AI models and limits, table `ai_model_settings`).
 
 ## Design decisions and rationale
 
-- Models chosen and date: none chosen yet. Free OpenRouter models must be picked from the live list on the day automatic grading is switched on, and recorded here.
+- Models: the administrator picks them in the admin panel (Settings > AI > Free AI models). The list is OpenRouter's live free catalogue (18 entries on 2026-12-22, 15 answering in text), so nothing is hard-coded and retired models drop out. One primary model serves every AI feature when the provider is OpenRouter, plus up to 5 ordered fallbacks. No model is chosen by default; record the pick and date here when automatic grading is switched on.
+- AI limits: every call on a free model is counted when it is made (table `ai_call_counter`): a shared daily budget (default 45, UTC) and a per-person daily budget (default 15), both editable in the admin panel. Over a limit the call is refused with the usual "AI limit reached" message and queued grading waits for the next UTC day. The existing per-minute limits (30 per user, 120 per institute) still guard every AI route, and the chat routes enforce them in the service.
 - Repository limits: 60,000 bytes in total, 12,000 per file, 40 files; dependencies, build output, binaries and lock files skipped; README and manifests first.
 - A required exercise means "submitted", not "passed" (proposed in the plan; owner has not objected). Only assignments can be required. A quiz is an assignment of quiz tasks only; derived, never stored.
 - Only required mini projects enter the course result; weight 1 to 100, default 10.
@@ -63,7 +64,7 @@ Not done by hand yet. Before automatic AI grading is enabled: compare AI grades 
 
 ## Known debt
 
-Web screens are built (required-work card on the assignment Options tab, locked messages and result card on the course page, grading queue at /dash/grading, rubric templates on the AI tab, Groups tab on the class page, repository task type, due time, late notice, extension and release panel in the evaluate dialog) but none has been clicked through in a browser; typecheck and unit tests pass. Not built: a staff gradebook view of the course result per learner. No `DEBT` comments in code.
+Web screens are built (required-work card on the assignment Options tab, locked messages and result card on the course page, grading queue at /dash/grading, rubric templates on the AI tab, Groups tab on the class page, repository task type, due time, late notice, extension and release panel in the evaluate dialog) but none has been clicked through in a browser; typecheck and unit tests pass. The staff gradebook is the Results tab of the course editor (`GET /required_work/{course}/results`). It reads each learner with a few queries; page it before using it on a course with thousands of learners. No `DEBT` comments in code.
 
 ## Handoff notes for phase 06
 

@@ -342,7 +342,18 @@ def _make_metered_model_class():
                     logger.warning("ai metering: usage hook failed for %s", name, exc_info=True)
             record_usage(billed)
 
+        async def _count_free_call(self) -> None:
+            """Spend the day's free-model budget; over it, raise before the provider is asked."""
+            from src.services.ai.quota import DatabaseCounterStore, charge_free_call, is_free_model
+
+            if not is_free_model(self.price_name):
+                return  # paid and local models never open a database session here
+            meter = current_meter()
+            async with _session_factory()() as session:
+                await charge_free_call(self.price_name, meter.user_id if meter else None, DatabaseCounterStore(session))
+
         async def request(self, messages, model_settings, model_request_parameters):  # type: ignore[override]
+            await self._count_free_call()
             response = await self.wrapped.request(messages, model_settings, model_request_parameters)
             self._record(
                 getattr(response, "model_name", None), response.usage, getattr(response, "provider_details", None),
@@ -352,6 +363,7 @@ def _make_metered_model_class():
 
         @contextlib.asynccontextmanager
         async def request_stream(self, messages, model_settings, model_request_parameters, run_context=None):  # type: ignore[override]
+            await self._count_free_call()
             async with self.wrapped.request_stream(
                 messages, model_settings, model_request_parameters, run_context
             ) as stream:
@@ -437,6 +449,9 @@ async def start(
     from src.security.features_utils.usage import reserve_ai_credit
 
     pricing.feature(feature)  # unknown feature: fail before charging
+    from src.services.ai.llm.model_settings import refresh_if_stale
+
+    await refresh_if_stale(db)  # the administrator's model choice reaches every AI call
     meter = Meter(
         feature=feature,
         org_id=int(org_id),

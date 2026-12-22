@@ -152,3 +152,36 @@ async def course_result_for(db: AsyncSession, course_id: int, user_id: int) -> O
             percent = min(100.0, 100.0 * row.grade / maximum) if maximum else None
         scores.append(ProjectScore(weight=project.weight, percent=percent))
     return course_result(scores)
+
+
+async def learner_results(db: AsyncSession, course_id: int) -> list[dict]:
+    """One row per enrolled learner for the staff gradebook: required work handed in,
+    what is still locked, exercises staff released them from, and the course result.
+
+    Reads each learner with the same functions the learner's own screen uses, so
+    the two can never disagree. That is a few queries per learner, fine for a
+    class; page it before using it on a course with thousands of learners.
+    """
+    from src.db.trail_runs import TrailRun
+    from src.db.users import User
+
+    items = await course_requirements(db, course_id)
+    required = [i for i in items if i.required]
+    learner_ids = sorted(set((await db.execute(select(TrailRun.user_id).where(TrailRun.course_id == course_id))).scalars().all()))
+    rows = []
+    for user_id in learner_ids:
+        user = await db.get(User, user_id)
+        if user is None:
+            continue
+        handed_in = await handed_in_activity_ids(db, user_id, items)
+        released = await _overridden_ids(db, course_id, user_id)
+        rows.append({
+            "user_id": user_id,
+            "name": f"{user.first_name} {user.last_name}".strip() or user.username,
+            "required_total": len(required),
+            "required_handed_in": sum(1 for i in required if i.activity_id in handed_in),
+            "locked": len(await blockers_for(db, course_id, user_id)),
+            "released_activity_uuids": [i.activity_uuid for i in required if i.activity_id in released],
+            "course_result": await course_result_for(db, course_id, user_id),
+        })
+    return rows

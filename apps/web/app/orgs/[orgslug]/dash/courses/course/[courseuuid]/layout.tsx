@@ -75,6 +75,12 @@ export default function CourseEditorLayout(props: {
       icon: CalendarCheck,
       requiredPermission: 'update',
     },
+    {
+      key: 'results',
+      label: t('assessment.results.tab', 'Results'),
+      icon: ChartBar,
+      requiredPermission: 'update',
+    },
     { key: 'access', label: t('dashboard.courses.settings.tabs.access'), icon: Globe, requiredPermission: 'manage_access' },
     {
       // Authors: people added from the org (URL kept as /contributors).

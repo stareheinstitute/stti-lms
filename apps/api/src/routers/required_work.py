@@ -58,6 +58,17 @@ async def api_marks(request: Request, course_uuid: str, user=Depends(get_authent
     return {key: ([i.activity_uuid for i in value] if key != "warnings" else value) for key, value in marks.items()}
 
 
+@router.get("/{course_uuid}/results", summary="Every learner's required work and course result (staff)")
+async def api_results(request: Request, course_uuid: str, user=Depends(get_authenticated_user), db: AsyncSession = Depends(get_db_session)):
+    course = await _course(db, course_uuid)
+    await check_resource_access(request, db, user, course.course_uuid, AccessAction.UPDATE)
+    items = await course_requirements(db, course.id)
+    return {
+        "required": [{"activity_uuid": i.activity_uuid, "name": i.name, "kind": i.kind} for i in items if i.required],
+        "learners": await required_work.learner_results(db, course.id),
+    }
+
+
 @router.put("/{course_uuid}/overrides", summary="Release one learner from one required exercise (staff)")
 async def api_override(request: Request, course_uuid: str, body: Override, user=Depends(get_authenticated_user), db: AsyncSession = Depends(get_db_session)):
     course = await _course(db, course_uuid)
