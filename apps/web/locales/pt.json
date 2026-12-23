@@ -4471,7 +4471,27 @@
     "video_open_original": "Abrir o vídeo",
     "video_transcript": "Transcrição",
     "video_transcript_language": "Idioma da transcrição",
-    "video_transcript_failed": "Não foi possível carregar a transcrição."
+    "video_transcript_failed": "Não foi possível carregar a transcrição.",
+    "reader": {
+      "full_screen": "Tela cheia",
+      "exit_full_screen": "Sair da tela cheia",
+      "practice": "Prática",
+      "start": "Começar",
+      "reopen": "Abrir",
+      "quiz": "Quiz rápido",
+      "question_count": "Perguntas: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Lição",
+      "code": "Código",
+      "output": "Resultado",
+      "expand": "Alargar este painel",
+      "shrink": "Mostrar todos os painéis",
+      "done": "Concluir",
+      "reload": "Recarregar pré-visualização",
+      "preview": "Pré-visualização",
+      "exercise": "Exercício de código"
+    }
   },
   "embed": {
     "not_supported_title": "Esta atividade não é suportada",
@@ -6672,7 +6692,8 @@
           "visibility": "Visibilidade",
           "authors": "Autores",
           "updated": "Atualizado"
-        }
+        },
+        "drafts_group": "Rascunhos para concluir"
       },
       "editor": {
         "header": {
@@ -24561,6 +24582,11 @@
       "offer_count_other": "{{count}} opções disponíveis",
       "updated": "Atualizado {{when}}",
       "offer_count_many": "{{count}} opções disponíveis"
+    },
+    "catalog": {
+      "continue_learning": "Continuar aprendendo",
+      "continue": "Continuar",
+      "next_lesson": "A seguir: {{name}}"
     }
   },
   "messaging": {

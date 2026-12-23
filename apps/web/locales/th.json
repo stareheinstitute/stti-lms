@@ -4389,7 +4389,27 @@
     "video_open_original": "เปิดวิดีโอ",
     "video_transcript": "คำบรรยาย",
     "video_transcript_language": "ภาษาของคำบรรยาย",
-    "video_transcript_failed": "โหลดคำบรรยายไม่ได้"
+    "video_transcript_failed": "โหลดคำบรรยายไม่ได้",
+    "reader": {
+      "full_screen": "เต็มหน้าจอ",
+      "exit_full_screen": "ออกจากโหมดเต็มหน้าจอ",
+      "practice": "แบบฝึกหัด",
+      "start": "เริ่ม",
+      "reopen": "เปิด",
+      "quiz": "แบบทดสอบสั้น",
+      "question_count": "คำถาม: {{count}}"
+    },
+    "workspace": {
+      "lesson": "บทเรียน",
+      "code": "โค้ด",
+      "output": "ผลลัพธ์",
+      "expand": "ขยายแผงนี้",
+      "shrink": "แสดงทุกแผง",
+      "done": "เสร็จสิ้น",
+      "reload": "โหลดตัวอย่างใหม่",
+      "preview": "ตัวอย่าง",
+      "exercise": "แบบฝึกเขียนโค้ด"
+    }
   },
   "embed": {
     "not_supported_title": "กิจกรรมนี้ไม่รองรับ",
@@ -6558,7 +6578,8 @@
           "visibility": "การมองเห็น",
           "authors": "ผู้เขียน",
           "updated": "อัปเดตเมื่อ"
-        }
+        },
+        "drafts_group": "ฉบับร่างที่รอทำให้เสร็จ"
       },
       "editor": {
         "header": {
@@ -24077,6 +24098,11 @@
       "offer_count_one": "มี {{count}} ตัวเลือก",
       "offer_count_other": "มี {{count}} ตัวเลือก",
       "updated": "อัปเดต {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "เรียนต่อ",
+      "continue": "ดำเนินการต่อ",
+      "next_lesson": "ถัดไป: {{name}}"
     }
   },
   "messaging": {

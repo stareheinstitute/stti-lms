@@ -4551,7 +4551,27 @@
     "video_open_original": "Відкрити відео",
     "video_transcript": "Транскрипт",
     "video_transcript_language": "Мова транскрипту",
-    "video_transcript_failed": "Не вдалося завантажити транскрипт."
+    "video_transcript_failed": "Не вдалося завантажити транскрипт.",
+    "reader": {
+      "full_screen": "На весь екран",
+      "exit_full_screen": "Вийти з повноекранного режиму",
+      "practice": "Практика",
+      "start": "Почати",
+      "reopen": "Відкрити",
+      "quiz": "Короткий тест",
+      "question_count": "Запитань: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Урок",
+      "code": "Код",
+      "output": "Результат",
+      "expand": "Розширити панель",
+      "shrink": "Показати всі панелі",
+      "done": "Готово",
+      "reload": "Оновити перегляд",
+      "preview": "Попередній перегляд",
+      "exercise": "Вправа з коду"
+    }
   },
   "embed": {
     "not_supported_title": "Ця активність не підтримується",
@@ -6786,7 +6806,8 @@
           "visibility": "Видимість",
           "authors": "Автори",
           "updated": "Оновлено"
-        }
+        },
+        "drafts_group": "Незавершені чернетки"
       },
       "editor": {
         "header": {
@@ -25048,6 +25069,11 @@
       "offer_count_many": "Доступно {{count}} варіантів",
       "offer_count_other": "Доступно {{count}} варіанта",
       "updated": "Оновлено {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Продовжити навчання",
+      "continue": "Продовжити",
+      "next_lesson": "Далі: {{name}}"
     }
   },
   "messaging": {

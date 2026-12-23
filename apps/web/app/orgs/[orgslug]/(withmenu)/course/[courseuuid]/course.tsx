@@ -4,7 +4,7 @@ import React, { useEffect, useState, Suspense } from 'react'
 import { getUriWithOrg } from '@services/config/config'
 import { getCourseMetadata } from '@services/courses/courses'
 import { useTrail } from '@/hooks/queries/useTrail'
-import ActivityIndicators from '@components/Pages/Courses/ActivityIndicators'
+import { useCourseProgress } from '@components/Pages/Courses/courseProgress'
 import { useRouter } from 'next/navigation'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import {
@@ -19,12 +19,10 @@ import {
   Check,
   CheckCircle,
   Circle,
-  ClockCounterClockwise,
   Diamond,
   Eye,
   ImageSquare,
   LockSimple,
-  Stack,
   VideoCamera,
 } from '@/lib/icons'
 import { buttonClass, Chip, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
@@ -118,18 +116,6 @@ const CourseClient = (props: any) => {
     a.click()
     URL.revokeObjectURL(url)
   }
-  const allChaptersExpanded = chapters.length > 0 && chapters.every(
-    (chapter: any, idx: number) => expandedChapters[chapter.chapter_uuid] ?? idx === 0,
-  )
-  const setAllChapters = (open: boolean) =>
-    setExpandedChapters(Object.fromEntries(chapters.map((chapter: any) => [chapter.chapter_uuid, open])))
-  useShortcut(
-    { id: 'course.chapters', keys: 'e', group: 'page',
-      label: allChaptersExpanded ? t('shortcuts.collapse_chapters') : t('shortcuts.expand_chapters'),
-      run: () => setAllChapters(!allChaptersExpanded) },
-    chapters.length > 0,
-  )
-
   // Track course view
   const courseId = course?.id
   const courseUuidForTracking = course?.course_uuid
@@ -144,91 +130,52 @@ const CourseClient = (props: any) => {
   // Fetch trail data; shared cache with useTrail hook used elsewhere
   const { data: trailData } = useTrail(org?.id);
 
+  // Until the learner opens or closes one, the chapter they would resume in is
+  // open; a short course opens whole.
+  const { focusChapterIndex, total: activityTotal } = useCourseProgress({ course, trailData, orgslug })
+  const isChapterOpen = (chapter: any, idx: number): boolean =>
+    expandedChapters[chapter.chapter_uuid] ?? (idx === focusChapterIndex || activityTotal <= 5)
+
+  const allChaptersExpanded = chapters.length > 0 && chapters.every(
+    (chapter: any, idx: number) => isChapterOpen(chapter, idx),
+  )
+  const setAllChapters = (open: boolean) =>
+    setExpandedChapters(Object.fromEntries(chapters.map((chapter: any) => [chapter.chapter_uuid, open])))
+  useShortcut(
+    { id: 'course.chapters', keys: 'e', group: 'page',
+      label: allChaptersExpanded ? t('shortcuts.collapse_chapters') : t('shortcuts.expand_chapters'),
+      run: () => setAllChapters(!allChaptersExpanded) },
+    chapters.length > 0,
+  )
+
+
   // Must be before any early returns (React rules of hooks)
   useEffect(() => {
     if (!course) return
 
     getLearningTags(course)
-
-    if (course?.chapters) {
-      const totalActivities = course.chapters.reduce((sum: number, chapter: any) => sum + (chapter.activities?.length || 0), 0)
-      const defaultExpanded: {[key: string]: boolean} = {}
-      course.chapters.forEach((chapter: any, idx: number) => {
-        defaultExpanded[chapter.chapter_uuid] = idx === 0 ? true : totalActivities <= 5
-      })
-      setExpandedChapters(defaultExpanded)
-    }
   }, [course])
 
   // Show loading state if fetching course data client-side
   if (!initialCourse && !serverError && courseLoading) {
     return (
       <GeneralWrapperStyled>
-        <div className="animate-pulse">
-          {/* Breadcrumb placeholder */}
-          <div className="pb-4 flex items-center gap-2">
-            <div className="h-3 bg-gray-200 rounded w-16" />
-            <div className="h-3 bg-gray-200 rounded w-2" />
-            <div className="h-3 bg-gray-200 rounded w-32" />
-          </div>
-
-          {/* Course title + share row */}
-          <div className="pb-2 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-            <div className="h-9 bg-gray-200 rounded w-2/3" />
-            <div className="h-8 bg-gray-200 rounded-lg w-24" />
-          </div>
-
-          {/* Main content: left 3/4 + right 1/4 sidebar */}
-          <div className="flex flex-col md:flex-row gap-8 pt-2">
-            {/* Left column */}
-            <div className="w-full md:w-3/4 space-y-4">
-              {/* Thumbnail */}
-              <div className="bg-gray-200 rounded-lg w-full h-[200px] md:h-[400px]" />
-              {/* About text block */}
-              <div className="space-y-2 py-2">
-                <div className="h-3 bg-gray-200 rounded w-full" />
-                <div className="h-3 bg-gray-200 rounded w-5/6" />
-                <div className="h-3 bg-gray-200 rounded w-4/6" />
-                <div className="h-3 bg-gray-200 rounded w-full" />
-                <div className="h-3 bg-gray-200 rounded w-3/4" />
-              </div>
-            </div>
-
-            {/* Right sidebar */}
-            <div className="w-full md:w-1/4 space-y-4">
-              {/* Actions box */}
-              <div className="bg-gray-200 rounded-lg h-40" />
-              {/* Authors box */}
-              <div className="bg-gray-200 rounded-lg h-24" />
+        <div className="animate-pulse" aria-busy="true">
+          <div className="h-4 w-48 rounded bg-neutral-100" />
+          <div className="mt-5 grid overflow-hidden rounded-2xl bg-white nice-shadow lg:grid-cols-2">
+            <div className="aspect-video bg-neutral-100 lg:order-2 lg:aspect-auto lg:min-h-[22rem]" />
+            <div className="space-y-4 p-5 sm:p-8">
+              <div className="h-8 w-3/4 rounded-lg bg-neutral-100" />
+              <div className="h-4 w-full rounded bg-neutral-100" />
+              <div className="h-4 w-2/3 rounded bg-neutral-100" />
+              <div className="h-11 w-44 rounded-xl bg-neutral-100" />
             </div>
           </div>
-
-          {/* Chapter list */}
-          <div className="w-full my-5 mb-10">
-            <div className="h-7 bg-gray-200 rounded w-40 mb-5" />
-            <div className="bg-white shadow-md shadow-gray-300/25 outline outline-1 outline-neutral-200/40 rounded-lg overflow-hidden">
-              {Array.from({ length: 3 }).map((_, chIdx) => (
-                <div key={chIdx}>
-                  {/* Chapter header */}
-                  <div className="flex items-center gap-3 py-4 px-4 bg-neutral-50 outline outline-1 outline-neutral-200/40">
-                    <div className="h-5 w-5 bg-gray-200 rounded-full flex-shrink-0" />
-                    <div className="h-5 bg-gray-200 rounded w-5 flex-shrink-0" />
-                    <div className="h-5 bg-gray-200 rounded w-1/3" />
-                  </div>
-                  {/* Activity rows: only expand first chapter */}
-                  {chIdx === 0 && Array.from({ length: 3 }).map((_, aIdx) => (
-                    <div key={aIdx} className="flex items-center gap-3 px-4 py-4 border-t border-neutral-100">
-                      <div className="h-4 w-4 bg-gray-200 rounded flex-shrink-0" />
-                      <div className="flex-1 space-y-1.5">
-                        <div className="h-4 bg-gray-200 rounded w-1/2" />
-                        <div className="h-3 bg-gray-200 rounded w-20" />
-                      </div>
-                      <div className="h-4 w-4 bg-gray-200 rounded flex-shrink-0" />
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
+          <div className="mt-10 space-y-3 lg:me-[22.5rem]">
+            <div className="h-6 w-40 rounded bg-neutral-100" />
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="h-16 rounded-2xl bg-white nice-shadow" />
+            ))}
           </div>
         </div>
       </GeneralWrapperStyled>
@@ -363,7 +310,7 @@ const CourseClient = (props: any) => {
         </div>
       ) : null
     return (
-      <div className="relative w-full aspect-video md:aspect-auto md:h-[400px] overflow-hidden rounded-2xl bg-neutral-100 nice-shadow max-sm:-mx-4 max-sm:w-auto max-sm:rounded-none">
+      <div className="relative w-full aspect-video overflow-hidden bg-neutral-100 lg:order-2 lg:aspect-auto lg:min-h-[22rem]">
         {showVideo && course.thumbnail_video ? (
           <video
             src={getCourseThumbnailMediaDirectory(org?.org_uuid, course?.course_uuid, course?.thumbnail_video) ?? undefined}
@@ -402,37 +349,14 @@ const CourseClient = (props: any) => {
       {!course || !org ? null : (
         <>
           <GeneralWrapperStyled>
-            <div className="hidden sm:block pb-5">
-              <Breadcrumbs items={[
-                { label: t('courses.courses'), href: getUriWithOrg(orgslug, '/courses'), icon: <Books size={14} /> },
-                { label: course.name }
-              ]} />
-            </div>
-
-            {/* Title and share, as before. */}
-            <div className="pb-4 flex flex-col md:flex-row justify-between items-start md:items-end gap-3">
-              <div className="min-w-0">
-                <h1 className="text-3xl max-sm:text-[26px] max-sm:leading-tight font-bold tracking-tight text-neutral-900" dir="auto" lang={contentAttrs.lang}>
-                  {course.name}
-                </h1>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-500">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Stack size={15} className="text-neutral-400" />
-                    {t('learner.course.contents', {
-                      defaultValue: '{{chapters}} chapters · {{activities}} activities',
-                      chapters: chapters.length,
-                      activities: totalActivityCount,
-                    })}
-                  </span>
-                  {updatedLabel && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <ClockCounterClockwise size={15} className="text-neutral-400" />
-                      {t('learner.course.updated', { defaultValue: 'Updated {{when}}', when: updatedLabel })}
-                    </span>
-                  )}
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="hidden min-w-0 sm:block">
+                <Breadcrumbs items={[
+                  { label: t('courses.courses'), href: getUriWithOrg(orgslug, '/courses'), icon: <Books size={14} /> },
+                  { label: course.name }
+                ]} />
               </div>
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <div className="ms-auto flex min-w-0 flex-wrap items-center gap-2">
                 <ContentLanguageSwitcher course={course} onChange={contentLang.setLanguage} />
                 <ShareCourseInMessagesButton orgslug={orgslug} courseUuid={`course_${courseuuid}`} />
                 <CourseShare
@@ -443,84 +367,38 @@ const CourseClient = (props: any) => {
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row gap-6 md:gap-8">
-              {/* Main column: the big thumbnail, progress if started, then the description. */}
-              <div className="w-full md:w-3/4 min-w-0 space-y-5">
-                {renderMedia()}
-                {courseRun && (
-                  <div className="bg-white rounded-2xl nice-shadow px-4 py-3">
-                    <ActivityIndicators course_uuid={course.course_uuid} orgslug={orgslug} course={course} trailData={trailData} />
-                  </div>
+            {/* What the course is and the one thing to do next. */}
+            <div className="mt-4 grid overflow-hidden rounded-2xl bg-white nice-shadow lg:grid-cols-2">
+              {renderMedia()}
+              <div className="flex min-w-0 flex-col justify-center p-5 sm:p-8 lg:p-10">
+                <h1 className="text-[26px] leading-tight font-bold tracking-tight text-neutral-900 text-balance sm:text-4xl sm:leading-[1.15]" dir="auto" lang={contentAttrs.lang}>
+                  {course.name}
+                </h1>
+                {course.description && (
+                  <p {...contentAttrs} className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-neutral-600 text-pretty line-clamp-4">
+                    {course.description}
+                  </p>
                 )}
-                {course.about && (
-                  <div {...contentAttrs}>
-                    <LinkifiedText
-                      text={course.about}
-                      className="whitespace-pre-line break-words leading-relaxed text-neutral-700 text-pretty"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* Side column: start / continue, paths, authors and updates. */}
-              <aside className="w-full md:w-1/4 min-w-0 space-y-4">
-                <CoursesActions courseuuid={courseuuid} orgslug={orgslug} course={course} trailData={trailData} />
-                <CoursePaths courseUuid={course.course_uuid} orgslug={orgslug} />
-                <div className="bg-white rounded-2xl nice-shadow p-4">
-                  <p className="text-xs font-semibold text-neutral-400 mb-3">{t('courses.authors_and_updates')}</p>
-                  <CourseProvider courseuuid={course.course_uuid} lang={contentLang.lang || undefined}>
-                    <CourseAuthors authors={course.authors} />
-                  </CourseProvider>
+                <p className="mt-3 text-sm text-neutral-500">
+                  {t('learner.course.contents', {
+                    defaultValue: '{{chapters}} chapters · {{activities}} activities',
+                    chapters: chapters.length,
+                    activities: totalActivityCount,
+                  })}
+                  {updatedLabel && ` · ${t('learner.course.updated', { defaultValue: 'Updated {{when}}', when: updatedLabel })}`}
+                </p>
+                <div className="mt-6">
+                  <CoursesActions courseuuid={courseuuid} orgslug={orgslug} course={course} trailData={trailData} />
                 </div>
-                <CourseContributorsStrip courseUuid={course.course_uuid} />
-              </aside>
+              </div>
             </div>
 
-            <div className="mt-10 space-y-10">
-                {displayLearnings.length > 0 && (
-                  <section aria-labelledby="course-learnings">
-                    <h2 id="course-learnings" className="text-lg font-bold text-neutral-900">{t('courses.what_you_will_learn')}</h2>
-                    <ul {...contentAttrs} className="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-3 bg-white rounded-2xl nice-shadow p-5">
-                      {displayLearnings.map((learning: any) => {
-                        const learningText = typeof learning === 'string' ? learning : learning.text
-                        const learningId = typeof learning === 'string' ? learning : learning.id || learning.text
-                        return (
-                          <li key={learningId} className="flex items-start gap-2.5 text-sm text-neutral-700">
-                            <Check size={16} weight="bold" className="mt-0.5 shrink-0 text-teal-500" aria-hidden="true" />
-                            <span className="min-w-0">
-                              {learningText}
-                              {learning.link && (
-                                <a
-                                  href={learning.link}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="ms-1 inline-flex align-middle text-neutral-400 hover:text-neutral-900"
-                                >
-                                  <span className="sr-only">{learningText}</span>
-                                  <ArrowSquareOut size={13} />
-                                </a>
-                              )}
-                            </span>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                  </section>
-                )}
-
+            <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+              <div className="min-w-0 space-y-12">
                 {/* Lessons */}
                 <section aria-labelledby="course-lessons">
-                  <div className="flex items-end justify-between gap-3">
-                    <div>
-                      <h2 id="course-lessons" className="text-lg font-bold text-neutral-900">{t('courses.course_lessons')}</h2>
-                      <p className="text-sm text-neutral-500">
-                        {t('learner.course.contents', {
-                          defaultValue: '{{chapters}} chapters · {{activities}} activities',
-                          chapters: chapters.length,
-                          activities: totalActivityCount,
-                        })}
-                      </p>
-                    </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 id="course-lessons" className="text-xl font-semibold text-neutral-900">{t('courses.course_lessons')}</h2>
                     {chapters.length > 1 && (
                       <button
                         type="button"
@@ -562,7 +440,7 @@ const CourseClient = (props: any) => {
 
                   <div className="mt-3 bg-white rounded-2xl nice-shadow divide-y divide-neutral-100 overflow-hidden">
                     {chapters.map((chapter: any, idx: number) => {
-                      const isExpanded = expandedChapters[chapter.chapter_uuid] ?? idx === 0
+                      const isExpanded = isChapterOpen(chapter, idx)
                       const activities: any[] = Array.isArray(chapter.activities) ? chapter.activities : []
                       const done = activities.filter((a: any) => isActivityDone(a)).length
                       const panelId = `chapter-panel-${idx}`
@@ -658,9 +536,64 @@ const CourseClient = (props: any) => {
                   </div>
                 </section>
 
+                {displayLearnings.length > 0 && (
+                  <section aria-labelledby="course-learnings">
+                    <h2 id="course-learnings" className="text-xl font-semibold text-neutral-900">{t('courses.what_you_will_learn')}</h2>
+                    <ul {...contentAttrs} className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                      {displayLearnings.map((learning: any) => {
+                        const learningText = typeof learning === 'string' ? learning : learning.text
+                        const learningId = typeof learning === 'string' ? learning : learning.id || learning.text
+                        return (
+                          <li key={learningId} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-neutral-700">
+                            <Check size={16} weight="bold" className="mt-1 shrink-0 text-[var(--stti-cobalt-ink)]" aria-hidden="true" />
+                            <span className="min-w-0">
+                              {learningText}
+                              {learning.link && (
+                                <a
+                                  href={learning.link}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="ms-1 inline-flex align-middle text-neutral-400 hover:text-neutral-900"
+                                >
+                                  <span className="sr-only">{learningText}</span>
+                                  <ArrowSquareOut size={13} />
+                                </a>
+                              )}
+                            </span>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </section>
+                )}
+
+                {course.about && (
+                  <section aria-labelledby="course-about">
+                    <h2 id="course-about" className="text-xl font-semibold text-neutral-900">{t('learner.course.about', 'About this course')}</h2>
+                    <div {...contentAttrs}>
+                      <LinkifiedText
+                        text={course.about}
+                        className="mt-3 max-w-[70ch] whitespace-pre-line break-words leading-relaxed text-neutral-700 text-pretty"
+                      />
+                    </div>
+                  </section>
+                )}
+
                 <Suspense fallback={<div className="animate-pulse h-48 bg-neutral-100 rounded-2xl" />}>
                   <CourseCommunitySection courseUuid={course.course_uuid} orgslug={orgslug} />
                 </Suspense>
+              </div>
+
+              <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
+                <div className="bg-white rounded-2xl nice-shadow p-5">
+                  <h2 className="mb-3 text-sm font-semibold text-neutral-900">{t('courses.authors_and_updates')}</h2>
+                  <CourseProvider courseuuid={course.course_uuid} lang={contentLang.lang || undefined}>
+                    <CourseAuthors authors={course.authors} />
+                  </CourseProvider>
+                </div>
+                <CoursePaths courseUuid={course.course_uuid} orgslug={orgslug} />
+                <CourseContributorsStrip courseUuid={course.course_uuid} />
+              </aside>
             </div>
           </GeneralWrapperStyled>
 

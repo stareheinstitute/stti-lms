@@ -2,17 +2,17 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { ArrowsIn } from '@/lib/icons'
+import { ArrowsIn, ArrowsOut, ChevronLeft } from '@/lib/icons'
 import { getUriWithOrg } from '@services/config/config'
-import { getCourseThumbnailMediaDirectory, hasMediaIds } from '@services/media/media'
 import { ShortcutHint } from '@components/Objects/Shortcuts/ShortcutHint'
 import { useCourseProgress } from '@components/Pages/Courses/courseProgress'
+import { useFullscreen } from '@components/Pages/Activity/useFullscreen'
 import { coursePath } from '@/lib/seo/paths'
 
 /**
- * True while a video plays in focus mode and the pointer has been still for a
- * moment: the focus chrome fades out so the picture has the screen. Any
- * pointer, key or touch brings it back. Off whenever `enabled` is false.
+ * True while a video plays and the pointer has been still for a moment: the
+ * reader chrome fades out so the picture has the screen. Any pointer, key or
+ * touch brings it back. Off whenever `enabled` is false.
  */
 export function useChromeIdle(enabled: boolean, delay = 2600): boolean {
   const [idle, setIdle] = useState(false)
@@ -66,7 +66,7 @@ const SWIPE_MAX_MS = 700
 /** Whether a touch that starts at `el` belongs to something that scrolls or drags sideways. */
 function ownsHorizontalGesture(el: Element | null, stop: Element | null): boolean {
   for (let node = el; node && node !== stop; node = node.parentElement) {
-    if (node.matches('input, textarea, select, [contenteditable="true"], [role="slider"], .media-slider, .media-time-slider, .media-volume-slider')) return true
+    if (node.matches('dialog, input, textarea, select, [role="slider"], .media-slider, .media-time-slider, .media-volume-slider')) return true
     const style = getComputedStyle(node)
     if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && node.scrollWidth > node.clientWidth + 1) return true
   }
@@ -74,11 +74,11 @@ function ownsHorizontalGesture(el: Element | null, stop: Element | null): boolea
 }
 
 /**
- * Horizontal swipe to step between lessons in focus mode. Ignores vertical
- * scrolls, slow drags and anything starting on a slider, a field or a strip
- * that scrolls sideways itself. `forward` follows the reading direction.
+ * Horizontal swipe to step between lessons on a touchscreen. Ignores vertical
+ * scrolls, slow drags and anything starting in a pop-up, a slider, a field or a
+ * strip that scrolls sideways itself. `forward` follows the reading direction.
  */
-export function useFocusSwipe({ enabled, isRTL, onNext, onPrev }: { enabled: boolean; isRTL: boolean; onNext: () => void; onPrev: () => void }) {
+export function useLessonSwipe({ enabled, isRTL, onNext, onPrev }: { enabled: boolean; isRTL: boolean; onNext: () => void; onPrev: () => void }) {
   const start = useRef<{ x: number; y: number; t: number; skip: boolean } | null>(null)
   const onTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     if (!enabled || e.touches.length !== 1) {
@@ -110,92 +110,72 @@ export function useFocusSwipe({ enabled, isRTL, onNext, onPrev }: { enabled: boo
   return enabled ? { onTouchStart, onTouchEnd } : {}
 }
 
-interface FocusTopBarProps {
+interface ReaderTopBarProps {
   course: any
-  orgUuid?: string
   orgslug: string
   courseuuid: string
   activityName: string
   activityId: string
   trailData?: any
+  /** Dark styling, for a video lesson. */
   dark: boolean
   /** Fade out (video playing, pointer idle). */
   idle: boolean
-  /** Desktop extras: Ask AI pill, chapter outline. Phones use the bottom bar. */
+  /** The lesson's tools (contents, notes, Ask AI). */
   actions?: React.ReactNode
-  onExit: () => void
 }
 
 /**
- * Focus mode's one bar: where you are (course, lesson, progress) and the way
- * out. Light for reading, dark for the video theater; course progress runs
- * along its bottom edge as on the phone activity bar.
+ * The lesson page's only header: the way back to the course, where you are,
+ * the lesson's tools and full screen. Course progress runs along its bottom
+ * edge.
  */
-export function FocusTopBar({ course, orgUuid, orgslug, courseuuid, activityName, activityId, trailData, dark, idle, actions, onExit }: FocusTopBarProps) {
+export function ReaderTopBar({ course, orgslug, courseuuid, activityName, activityId, trailData, dark, idle, actions }: ReaderTopBarProps) {
   const { t } = useTranslation()
   const model = useCourseProgress({ course, trailData, orgslug, currentActivityId: activityId })
-  // Null until the org uuid is known: show the placeholder, not orgs//...
-  const thumb =
-    (course?.thumbnail_image && hasMediaIds(orgUuid, course.course_uuid) &&
-      getCourseThumbnailMediaDirectory(orgUuid, course.course_uuid, course.thumbnail_image)) ||
-    '/empty_thumbnail.png'
-  const position = model.currentIndex >= 0 ? `${model.currentIndex + 1} / ${model.total}` : ''
+  const fullscreen = useFullscreen()
+  const fullscreenLabel = fullscreen.active
+    ? t('activities.reader.exit_full_screen', 'Exit full screen')
+    : t('activities.reader.full_screen', 'Full screen')
+  const iconButton = `lh-press grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 ${
+    dark ? 'text-white/85 hover:bg-white/10 focus-visible:ring-white/40' : 'text-neutral-600 hover:bg-neutral-100 focus-visible:ring-[var(--stti-cobalt)]'
+  }`
 
   return (
     <header
-      className={`lh-focus-topbar sticky top-0 transition-opacity duration-500 motion-reduce:transition-none ${
+      className={`lh-reader-topbar sticky top-0 border-b transition-opacity duration-500 motion-reduce:transition-none ${
         idle ? 'opacity-0 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
-      } ${dark ? 'bg-[#0b0b0c]/80 text-white' : 'bg-[#f7f7f6]/85 text-neutral-900'} backdrop-blur-xl backdrop-saturate-150`}
-      style={{ zIndex: 'var(--z-modal-content)', paddingTop: 'var(--lh-safe-top)' }}
+      } ${dark ? 'border-white/[0.06] bg-[#0b0b0c] text-white' : 'border-neutral-100 bg-white text-neutral-900'}`}
+      style={{ zIndex: 'var(--z-nav)', paddingTop: 'var(--lh-safe-top)' }}
     >
-      <div className="mx-auto flex h-14 max-w-(--breakpoint-2xl) items-center gap-3 px-3 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-(--breakpoint-2xl) items-center gap-1 px-1 sm:gap-2 sm:px-4">
         <Link
           href={getUriWithOrg(orgslug, coursePath({ slug: course?.slug, course_uuid: courseuuid }))}
-          className="lh-press flex min-w-0 flex-1 items-center gap-3 rounded-xl py-1 pe-2"
+          className={iconButton}
+          aria-label={t('course.back_to_course', 'Back to course')}
           title={t('course.back_to_course', 'Back to course')}
         >
-              <img
-            src={thumb}
-            alt=""
-            className={`h-[27px] w-12 shrink-0 rounded-md object-cover ${dark ? 'ring-1 ring-white/10' : 'ring-1 ring-black/5'}`}
-            onError={(e) => {
-              if (!e.currentTarget.src.endsWith('/empty_thumbnail.png')) e.currentTarget.src = '/empty_thumbnail.png'
-            }}
-          />
-          <span className="flex min-w-0 flex-col leading-tight">
-            <span className={`truncate text-[11px] font-medium ${dark ? 'text-white/45' : 'text-neutral-500'}`}>{course?.name}</span>
-            <span className="truncate text-sm font-semibold">{activityName}</span>
-          </span>
+          <ChevronLeft size={20} weight="bold" className="rtl:rotate-180" />
         </Link>
-
-        {position && (
-          <span
-            className={`hidden shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums sm:inline-flex ${
-              dark ? 'bg-white/[0.07] text-white/70' : 'bg-black/[0.04] text-neutral-600'
-            }`}
-          >
-            {position}
+        <div className="flex min-w-0 flex-1 flex-col leading-tight">
+          <span className="truncate text-sm font-semibold" dir="auto">{course?.name}</span>
+          <span className={`truncate text-xs tabular-nums ${dark ? 'text-white/55' : 'text-neutral-500'}`}>
+            {model.currentIndex >= 0
+              ? t('activities.nav.position', { defaultValue: 'Activity {{current}} of {{total}}', current: model.currentIndex + 1, total: model.total })
+              : activityName}
           </span>
-        )}
+        </div>
         {actions}
-        <ShortcutHint label={t('activities.exit_focus_mode')} keys="escape">
-          <button
-            type="button"
-            onClick={onExit}
-            aria-label={t('activities.exit_focus_mode')}
-            className={`lh-press grid size-9 shrink-0 place-items-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 ${
-              dark
-                ? 'bg-white/[0.07] text-white/85 ring-1 ring-white/10 hover:bg-white/[0.12] focus-visible:ring-white/40'
-                : 'bg-white text-neutral-700 shadow-[0_1px_1px_rgba(0,0,0,0.03),0_0_0_1px_rgba(0,0,0,0.07)] hover:bg-neutral-50 focus-visible:ring-neutral-900/20'
-            }`}
-          >
-            <ArrowsIn size={16} weight="bold" />
-          </button>
-        </ShortcutHint>
+        {fullscreen.supported && (
+          <ShortcutHint label={fullscreenLabel} keys="f">
+            <button type="button" onClick={fullscreen.toggle} aria-label={fullscreenLabel} aria-pressed={fullscreen.active} className={iconButton}>
+              {fullscreen.active ? <ArrowsIn size={18} weight="bold" /> : <ArrowsOut size={18} weight="bold" />}
+            </button>
+          </ShortcutHint>
+        )}
       </div>
-      {/* Course progress along the bottom edge. */}
-      <div className={`absolute inset-x-0 bottom-0 h-[2px] ${dark ? 'bg-white/[0.06]' : 'bg-black/[0.05]'}`}>
-        <div className="lh-t-progress h-full bg-teal-500 transition-[width] duration-500 ease-out" style={{ width: `${model.percent}%` }} />
+      <div className={`absolute inset-x-0 -bottom-px h-[2px] ${dark ? 'bg-white/[0.06]' : 'bg-transparent'}`}>
+        <div className="lh-t-progress h-full bg-[var(--stti-cobalt)] transition-[width] duration-500 ease-out" style={{ width: `${model.percent}%` }} />
       </div>
     </header>
   )

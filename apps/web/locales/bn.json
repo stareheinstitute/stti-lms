@@ -4409,7 +4409,27 @@
     "video_open_original": "ভিডিও খুলুন",
     "video_transcript": "ট্রান্সক্রিপ্ট",
     "video_transcript_language": "ট্রান্সক্রিপ্টের ভাষা",
-    "video_transcript_failed": "ট্রান্সক্রিপ্ট লোড করা যায়নি।"
+    "video_transcript_failed": "ট্রান্সক্রিপ্ট লোড করা যায়নি।",
+    "reader": {
+      "full_screen": "পূর্ণ পর্দা",
+      "exit_full_screen": "পূর্ণ পর্দা থেকে বের হন",
+      "practice": "অনুশীলন",
+      "start": "শুরু করুন",
+      "reopen": "খুলুন",
+      "quiz": "ছোট কুইজ",
+      "question_count": "প্রশ্ন: {{count}}"
+    },
+    "workspace": {
+      "lesson": "পাঠ",
+      "code": "কোড",
+      "output": "আউটপুট",
+      "expand": "এই প্যানেলটি বড় করুন",
+      "shrink": "সব প্যানেল দেখান",
+      "done": "সম্পন্ন",
+      "reload": "প্রিভিউ পুনরায় লোড করুন",
+      "preview": "প্রিভিউ",
+      "exercise": "কোডিং অনুশীলন"
+    }
   },
   "embed": {
     "not_supported_title": "এই কার্যক্রম সমর্থিত নয়",
@@ -6580,7 +6600,8 @@
           "visibility": "দৃশ্যমানতা",
           "authors": "লেখক",
           "updated": "আপডেট"
-        }
+        },
+        "drafts_group": "অসমাপ্ত খসড়া"
       },
       "editor": {
         "header": {
@@ -24118,6 +24139,11 @@
       "offer_count_one": "{{count}}টি বিকল্প পাওয়া যাচ্ছে",
       "offer_count_other": "{{count}}টি বিকল্প পাওয়া যাচ্ছে",
       "updated": "আপডেট হয়েছে {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "শেখা চালিয়ে যান",
+      "continue": "চালিয়ে যান",
+      "next_lesson": "পরবর্তী: {{name}}"
     }
   },
   "messaging": {

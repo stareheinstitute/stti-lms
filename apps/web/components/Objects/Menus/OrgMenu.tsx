@@ -41,7 +41,7 @@ import {
 } from '@components/ui/tooltip'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { Keys } from '@components/Objects/Shortcuts/Kbd'
-import { useFocusPref } from '@components/Pages/Activity/focusModePref'
+import { isLessonPath } from '@/lib/courses/isLessonPath'
 import ContinueButton from '@components/Navigation/ContinueButton'
 
 // The notification bell (signed-in only); its dropdown loads on first open.
@@ -52,10 +52,8 @@ export const OrgMenu = (props: any) => {
   const session = useLHSession() as any;
   const _access_token = session?.data?.tokens?.access_token;
   const org = useOrg() as any;
-  const isPhone = useMediaQuery('(max-width: 767px)')
   // One bell at a time: the header's below lg is the phone bar.
   const isDesktop = useMediaQuery('(min-width: 1024px)')
-  const isFocusMode = useFocusPref(isPhone)
   const pathname = usePathname()
   const { t } = useTranslation()
   const { rights } = useAdminStatus()
@@ -91,9 +89,8 @@ export const OrgMenu = (props: any) => {
   // Hover/focus on a header link warms its page (and the data it reads first).
   const navPrefetch = useDashNavPrefetch('learner')
 
-  // Focus mode takes the whole screen on an activity page (not the course-end
-  // screen, which has no focus layout), so the header steps aside.
-  if (pathname?.includes('/activity/') && !pathname.endsWith('/activity/end') && isFocusMode) {
+  // A lesson has its own top bar (ReaderChrome), so the header steps aside.
+  if (isLessonPath(pathname)) {
     return null;
   }
 

@@ -573,3 +573,23 @@ def test_exercise_file_errors():
         with pytest.raises(HTTPException) as e:
             markdown_to_doc(f"```exercise\nTask.\n{body}\n```")
         assert error in e.value.detail, body
+
+
+def test_html_exercise_round_trips_with_a_linked_stylesheet():
+    source = (
+        "```exercise\nlanguage: html\nAdd a row to the table.\n"
+        "--- starter\n<link rel=\"stylesheet\" href=\"styles.css\">\n<table></table>\n"
+        "--- file styles.css\ntable { width: 100%; }\n```"
+    )
+    doc = markdown_to_doc(source)
+    attrs = doc["content"][0]["attrs"]
+    assert attrs["languageId"] == fences.WEB_LANGUAGE_ID
+    assert attrs["languageName"] == "HTML (web page)"
+    assert attrs["additionalFiles"] == [{"name": "styles.css", "content": "table { width: 100%; }\n"}]
+    assert markdown_to_doc(doc_to_markdown(doc))["content"][0]["attrs"] == attrs
+
+
+def test_html_exercise_refuses_tests():
+    with pytest.raises(HTTPException) as refused:
+        markdown_to_doc("```exercise\nlanguage: html\nMake a heading.\n--- test Heading\noutput:\nHi\n```")
+    assert "no tests" in str(refused.value.detail)

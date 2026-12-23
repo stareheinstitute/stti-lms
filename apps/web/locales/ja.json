@@ -4391,7 +4391,27 @@
     "video_open_original": "動画を開く",
     "video_transcript": "文字起こし",
     "video_transcript_language": "文字起こしの言語",
-    "video_transcript_failed": "文字起こしを読み込めませんでした。"
+    "video_transcript_failed": "文字起こしを読み込めませんでした。",
+    "reader": {
+      "full_screen": "全画面表示",
+      "exit_full_screen": "全画面表示を終了",
+      "practice": "練習",
+      "start": "始める",
+      "reopen": "開く",
+      "quiz": "ミニクイズ",
+      "question_count": "問題数: {{count}}"
+    },
+    "workspace": {
+      "lesson": "レッスン",
+      "code": "コード",
+      "output": "出力",
+      "expand": "このパネルを広げる",
+      "shrink": "すべてのパネルを表示",
+      "done": "完了",
+      "reload": "プレビューを再読み込み",
+      "preview": "プレビュー",
+      "exercise": "コーディング演習"
+    }
   },
   "embed": {
     "not_supported_title": "このアクティビティはサポートされていません",
@@ -6560,7 +6580,8 @@
           "visibility": "表示設定",
           "authors": "作成者",
           "updated": "更新日"
-        }
+        },
+        "drafts_group": "仕上げ待ちの下書き"
       },
       "editor": {
         "header": {
@@ -24079,6 +24100,11 @@
       "offer_count_one": "利用可能なオプション {{count}} 件",
       "offer_count_other": "利用可能なオプション {{count}} 件",
       "updated": "{{when}}に更新"
+    },
+    "catalog": {
+      "continue_learning": "学習を続ける",
+      "continue": "続ける",
+      "next_lesson": "次：{{name}}"
     }
   },
   "messaging": {

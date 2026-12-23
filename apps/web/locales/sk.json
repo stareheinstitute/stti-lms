@@ -4551,7 +4551,27 @@
     "video_open_original": "Otvoriť video",
     "video_transcript": "Prepis",
     "video_transcript_language": "Jazyk prepisu",
-    "video_transcript_failed": "Prepis sa nepodarilo načítať."
+    "video_transcript_failed": "Prepis sa nepodarilo načítať.",
+    "reader": {
+      "full_screen": "Celá obrazovka",
+      "exit_full_screen": "Ukončiť celú obrazovku",
+      "practice": "Cvičenie",
+      "start": "Začať",
+      "reopen": "Otvoriť",
+      "quiz": "Rýchly kvíz",
+      "question_count": "Otázky: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Lekcia",
+      "code": "Kód",
+      "output": "Výstup",
+      "expand": "Rozšíriť tento panel",
+      "shrink": "Zobraziť všetky panely",
+      "done": "Hotovo",
+      "reload": "Obnoviť náhľad",
+      "preview": "Náhľad",
+      "exercise": "Programátorské cvičenie"
+    }
   },
   "embed": {
     "not_supported_title": "Táto aktivita nie je podporovaná",
@@ -6786,7 +6806,8 @@
           "visibility": "Viditeľnosť",
           "authors": "Autori",
           "updated": "Aktualizované"
-        }
+        },
+        "drafts_group": "Koncepty na dokončenie"
       },
       "editor": {
         "header": {
@@ -25048,6 +25069,11 @@
       "offer_count_few": "K dispozícii je {{count}} možností",
       "offer_count_many": "K dispozícii sú {{count}} možnosti",
       "updated": "Aktualizované {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Pokračovať v učení",
+      "continue": "Pokračovať",
+      "next_lesson": "Ďalej: {{name}}"
     }
   },
   "messaging": {

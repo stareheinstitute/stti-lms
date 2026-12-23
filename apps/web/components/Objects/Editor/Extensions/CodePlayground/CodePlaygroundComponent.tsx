@@ -3,9 +3,13 @@
  Code playground block.
 
  Authors write the starter code (and a solution, extra files, tests) right in
- the block; the rest of the settings live in a popover. Learners get the same
- layout: editor on the start side, Instructions / Tests / Output on the other,
- stacked on narrow screens.
+ the block; the rest of the settings live in a popover. On the lesson page a
+ learner opens it as a full-screen workspace (workspace/CodeWorkspace);
+ elsewhere (embeds) they get the author's layout: editor on the start side,
+ Instructions / Tests / Output on the other, stacked on narrow screens.
+
+ HTML exercises run in the browser as a live preview; every other language
+ runs on the server.
 
  Collab: code is a local draft committed after a pause and on blur (useDraft);
  every other field commits on blur/click. Nothing writes per keystroke, and
@@ -18,9 +22,11 @@ import {
   BracketsCurly,
   CheckCircle,
   Code,
+  Check,
   CircleNotch,
   Clock,
   ClockCounterClockwise,
+  Copy,
   Eye,
   Flask,
   FileText,
@@ -45,13 +51,18 @@ import { getAPIUrl } from '@services/config/config'
 import { cn } from '@/lib/utils'
 import EditorBlockFrame from '../../Blocks/ui/EditorBlockFrame'
 import { BlockPopover, Segmented } from '../../Blocks/ui/BlockChrome'
-import { getLanguageById } from './languages'
+import { getLanguageById, mainFileName, WEB_LANGUAGE_ID } from './languages'
+import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
+import { PracticePopup, useInLessonPopups } from '@components/Objects/Activities/Practice/PracticePopup'
+import CodeWorkspace, { PaneButton, type WorkspacePane } from './workspace/CodeWorkspace'
+import WebPreviewFrame from './workspace/WebPreviewFrame'
+import { buildWebDocument } from './workspace/webDocument'
 import SubmissionHistory from './SubmissionHistory'
 import CodeDiff from './CodeDiff'
 import { parseBlankRegions, getBlankRegionExtensions } from './FillInTheBlank'
 import { createPlaygroundKeymap } from './keymap'
 import { parseErrors, errorsToDiagnostics } from './errorAnnotations'
-import { cmClassName, cmStyles, getLanguageExtension, getLockedRegionExtensions, getTheme, parseLockedRegions } from './playground/codemirrorSetup'
+import { cmClassName, lightCmClassName, cmStyles, getLanguageExtension, getLockedRegionExtensions, getTheme, parseLockedRegions } from './playground/codemirrorSetup'
 import {
   LIMITS, checkRun, clampTimeLimitMs, executeOnce, executeTests, normalizeTestCases, shouldReplaceStarter, summarize,
   type AdditionalFile, type RunError, type RunProblem, type TestCase, type TestResult,
@@ -63,7 +74,7 @@ import { InstructionsPanel, OutputPanel, TestsPanel } from './playground/panels'
 
 const CodeMirror = dynamic(() => import('@uiw/react-codemirror'), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse bg-[#1a1b26]" />,
+  loading: () => <div className="h-full w-full animate-pulse bg-neutral-500/10" />,
 })
 const ReactConfetti = dynamic(() => import('react-confetti'), { ssr: false })
 
@@ -128,6 +139,13 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
   const timedMode = !!attrs.timedMode
   const timedDurationMs: number = attrs.timedDurationMs ?? 300000
   const isSql = languageId === 82
+  const isWeb = languageId === WEB_LANGUAGE_ID
+  // The learner's full-screen view follows the app's theme; the block as it
+  // sits in a document keeps its dark editor.
+  const inWorkspace = useInLessonPopups() && !isAuthor
+  const { colorScheme } = useColorScheme()
+  const darkEditor = !inWorkspace || colorScheme === 'dark'
+  const editorClassName = darkEditor ? cmClassName : lightCmClassName
   // Blocks get an id on their first edit (see commit); older ones share 'unknown'.
   const blockId: string = attrs.blockUuid || 'unknown'
   const activityUuid: string = props.extension?.options?.activity?.activity_uuid || ''
@@ -182,7 +200,8 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
     if (!lang) return
     let cancelled = false
     ;(async () => {
-      const [langExt, theme] = await Promise.all([getLanguageExtension(lang.codemirrorLang), getTheme()])
+      // No theme extension means CodeMirror's own light one.
+      const [langExt, theme] = await Promise.all([getLanguageExtension(lang.codemirrorLang), darkEditor ? getTheme() : []])
       const exts: any[] = [langExt, theme]
       try {
         const { autocompletion } = await import('@codemirror/autocomplete')
@@ -206,7 +225,7 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
     }
     // Locked/blank regions are fixed when the learner view mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [languageId, isAuthor])
+  }, [languageId, isAuthor, darkEditor])
 
   // Error marks belong to the run that produced them.
   useEffect(() => {
@@ -223,12 +242,17 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
   const [tab, setTab] = useState<Tab>('instructions')
   const [stdin, setStdin] = useState('')
   const [studentTests, setStudentTests] = useState<TestCase[]>([])
+  const [pane, setPane] = useState<WorkspacePane>('lesson')
+  // The page as of the last Run; until then an HTML exercise shows its starter.
+  const [ranPage, setRanPage] = useState<string | null>(null)
+  const page = useMemo(() => ranPage ?? buildWebDocument(starterCode, files), [ranPage, starterCode, files])
+  const [copied, setCopied] = useState(false)
   const [attempts, setAttempts] = useState(0)
   const [elapsedMs, setElapsedMs] = useState(0)
   const mounted = useRef(true)
   useEffect(() => () => { mounted.current = false }, [])
 
-  const hasTests = tests.length > 0 || (!isAuthor && studentTests.length > 0)
+  const hasTests = !isWeb && (tests.length > 0 || (!isAuthor && studentTests.length > 0))
   const primaryKind: 'run' | 'tests' = hasTests ? 'tests' : 'run'
 
   // Timed challenge (learners).
@@ -250,8 +274,17 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
 
   const run = useCallback(
     async (kind: 'run' | 'tests') => {
-      if (running || !token) return
+      if (running || (!isWeb && !token)) return
       if (!isAuthor && timedMode && (challengeExpired || !challengeStarted)) return
+      setPane('output')
+      if (isWeb) {
+        setTab('output')
+        setRanPage(buildWebDocument(code, files))
+        // With no tests to run, each Run counts towards unlocking the solution.
+        if (!isAuthor) setAttempts((a) => a + 1)
+        return
+      }
+      if (!token) return
       const batch = kind === 'tests' ? [...tests, ...(isAuthor ? [] : studentTests)] : []
       const blocked = checkRun(code, batch, files, kind === 'run' ? stdin : '')
       setTab('output')
@@ -301,7 +334,7 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
         }).catch(() => {})
       }
     },
-    [running, token, isAuthor, timedMode, challengeExpired, challengeStarted, tests, studentTests, code, files, stdin, activityUuid, languageId, isSql, attrs.sqliteDbPath, blockId, t],
+    [running, isWeb, token, isAuthor, timedMode, challengeExpired, challengeStarted, tests, studentTests, code, files, stdin, activityUuid, languageId, isSql, attrs.sqliteDbPath, blockId, t],
   )
 
   const resetCode = useCallback(() => {
@@ -309,6 +342,7 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
     setResults(null)
     setRunError(null)
     setProblem(null)
+    setRanPage(null)
   }, [starterCode])
 
   useEffect(() => {
@@ -453,13 +487,73 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
       type="button"
       onClick={() => setFileTab(id)}
       className={cn(
-        'flex shrink-0 items-center gap-1.5 whitespace-nowrap border-e border-white/[0.06] px-3.5 py-2 text-[11px] font-medium transition-colors',
-        fileTab === id ? 'border-b-2 border-b-blue-500 bg-[#1a1b26] text-neutral-200' : 'text-neutral-500 hover:bg-white/[0.03] hover:text-neutral-300',
+        'flex shrink-0 items-center gap-1.5 whitespace-nowrap border-e font-medium transition-colors',
+        inWorkspace
+          ? cn('h-11 border-b-2 border-e-neutral-200 px-4 text-[13px]', fileTab === id ? 'border-b-[var(--stti-cobalt)] bg-white text-neutral-900' : 'border-b-transparent text-neutral-500 hover:bg-neutral-100')
+          : cn('border-white/[0.06] px-3.5 py-2 text-[11px]', fileTab === id ? 'border-b-2 border-b-blue-500 bg-[#1a1b26] text-neutral-200' : 'text-neutral-500 hover:bg-white/[0.03] hover:text-neutral-300'),
       )}
     >
       {icon}
       {label}
     </button>
+  )
+
+  const codeBody = (sizing: string) => (
+    <div dir="ltr" className={cn('relative min-h-0 overflow-hidden', sizing, editorClassName)}>
+      {extensions.length > 0 && (
+        activeFile !== null ? (
+          isAuthor ? (
+            <DraftEditor key={`file-${activeFile}`} value={files[activeFile]?.content || ''} onCommit={(v) => commitFile(activeFile, { content: v })} extensions={plainExtensions} />
+          ) : (
+            <CodeMirror value={files[activeFile]?.content || ''} editable={false} extensions={plainExtensions} height="100%" style={{ ...cmStyles, height: '100%' }} basicSetup={BASIC_SETUP} />
+          )
+        ) : showingSolution ? (
+          <DraftEditor key="solution" value={solutionCode} onCommit={(v) => commit({ solutionCode: v })} extensions={plainExtensions} />
+        ) : isAuthor ? (
+          <div className="h-full" onBlur={starter.flush}>
+            <CodeMirror
+              value={starter.draft}
+              onChange={starter.setDraft}
+              onCreateEditor={(view: any) => { cmViewRef.current = view }}
+              extensions={extensions}
+              height="100%"
+              style={{ ...cmStyles, height: '100%' }}
+              basicSetup={BASIC_SETUP}
+            />
+          </div>
+        ) : (
+          <CodeMirror
+            value={learnerCode}
+            onChange={setLearnerCode}
+            onCreateEditor={(view: any) => { cmViewRef.current = view }}
+            editable={!challengeExpired}
+            extensions={extensions}
+            height="100%"
+            style={{ ...cmStyles, height: '100%' }}
+            basicSetup={BASIC_SETUP}
+          />
+        )
+      )}
+    </div>
+  )
+
+  const timedGate = timedMode && !isAuthor && (!challengeStarted || challengeExpired) && (
+      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#1a1b26]/95 p-6 text-center">
+        <Clock size={28} className="text-neutral-400" />
+        <span className="text-[14px] font-semibold text-neutral-100">
+          {challengeExpired ? t('editor.blocks_v2.code.time_up', 'Time’s up') : t('editor.blocks.code_playground.timed_challenge', 'Timed challenge')}
+        </span>
+        <span className="max-w-xs text-[12px] text-neutral-400">
+          {challengeExpired
+            ? t('editor.blocks_v2.code.time_up_hint', 'Your last results stay below. Reload the page to try again.')
+            : t('editor.blocks.code_playground.timed_intro', { count: Math.floor(timedDurationMs / 60000) })}
+        </span>
+        {!challengeExpired && (
+          <button type="button" onClick={() => { setChallengeStarted(true); setChallengeLeft(timedDurationMs) }} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-[13px] font-semibold text-neutral-900 hover:bg-neutral-100">
+            <Play size={13} weight="fill" /> {t('editor.blocks.code_playground.start_challenge', 'Start challenge')}
+          </button>
+        )}
+      </div>
   )
 
   const editorArea = (
@@ -498,42 +592,7 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
       {showingSolution && (
         <div className="border-b border-white/[0.06] px-3 py-1.5 text-[11px] text-neutral-500">{t('editor.blocks.code_playground.solution_hint')}</div>
       )}
-      <div dir="ltr" className={cn('relative h-[300px] min-h-0 overflow-hidden @3xl:h-auto @3xl:flex-1', cmClassName)}>
-        {extensions.length > 0 && (
-          activeFile !== null ? (
-            isAuthor ? (
-              <DraftEditor key={`file-${activeFile}`} value={files[activeFile]?.content || ''} onCommit={(v) => commitFile(activeFile, { content: v })} extensions={plainExtensions} />
-            ) : (
-              <CodeMirror value={files[activeFile]?.content || ''} editable={false} extensions={plainExtensions} height="100%" style={{ ...cmStyles, height: '100%' }} basicSetup={BASIC_SETUP} />
-            )
-          ) : showingSolution ? (
-            <DraftEditor key="solution" value={solutionCode} onCommit={(v) => commit({ solutionCode: v })} extensions={plainExtensions} />
-          ) : isAuthor ? (
-            <div className="h-full" onBlur={starter.flush}>
-              <CodeMirror
-                value={starter.draft}
-                onChange={starter.setDraft}
-                onCreateEditor={(view: any) => { cmViewRef.current = view }}
-                extensions={extensions}
-                height="100%"
-                style={{ ...cmStyles, height: '100%' }}
-                basicSetup={BASIC_SETUP}
-              />
-            </div>
-          ) : (
-            <CodeMirror
-              value={learnerCode}
-              onChange={setLearnerCode}
-              onCreateEditor={(view: any) => { cmViewRef.current = view }}
-              editable={!challengeExpired}
-              extensions={extensions}
-              height="100%"
-              style={{ ...cmStyles, height: '100%' }}
-              basicSetup={BASIC_SETUP}
-            />
-          )
-        )}
-      </div>
+      {codeBody('h-[300px] @3xl:h-auto @3xl:flex-1')}
 
       {/* Run bar */}
       <div className="border-t border-white/[0.06]">
@@ -549,7 +608,7 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
           <button
             type="button"
             onClick={() => run(primaryKind)}
-            disabled={running || !token || challengeExpired}
+            disabled={running || (!isWeb && !token) || challengeExpired}
             className="inline-flex items-center gap-2 rounded-lg bg-white/[0.10] px-4 py-2 text-[13px] font-semibold text-neutral-200 transition-all hover:bg-white/[0.14] disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-neutral-500"
           >
             {running ? <CircleNotch size={13} className="animate-spin" /> : primaryKind === 'tests' ? <Flask size={13} weight="fill" /> : <Play size={13} weight="fill" />}
@@ -561,7 +620,7 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
             <button
               type="button"
               onClick={() => run('run')}
-              disabled={running || !token || challengeExpired}
+              disabled={running || (!isWeb && !token) || challengeExpired}
               className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-neutral-300 transition-colors hover:bg-white/10 disabled:opacity-50"
             >
               <Play size={13} /> {t('editor.blocks_v2.code.run', 'Run')}
@@ -576,7 +635,7 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
             {!running && summary && mode === 'tests' && !summary.allPassed && (
               <span className="font-mono text-[12px] font-semibold text-amber-300">{summary.passed}/{summary.total}</span>
             )}
-            {!token && <span className="text-[11px] text-neutral-500">{t('editor.blocks_v2.code.err_auth', 'Sign in to run code.')}</span>}
+            {!token && !isWeb && <span className="text-[11px] text-neutral-500">{t('editor.blocks_v2.code.err_auth', 'Sign in to run code.')}</span>}
             {timedMode && challengeStarted && !isAuthor && (
               <span className={cn('font-mono text-[12px] font-semibold', challengeLeft < 30000 ? 'text-rose-400' : 'text-neutral-300')}>{mmss(challengeLeft)}</span>
             )}
@@ -584,25 +643,7 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
         </div>
       </div>
 
-      {/* Timed challenge gate */}
-      {timedMode && !isAuthor && (!challengeStarted || challengeExpired) && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#1a1b26]/95 p-6 text-center">
-          <Clock size={28} className="text-neutral-400" />
-          <span className="text-[14px] font-semibold text-neutral-100">
-            {challengeExpired ? t('editor.blocks_v2.code.time_up', 'Time’s up') : t('editor.blocks.code_playground.timed_challenge', 'Timed challenge')}
-          </span>
-          <span className="max-w-xs text-[12px] text-neutral-400">
-            {challengeExpired
-              ? t('editor.blocks_v2.code.time_up_hint', 'Your last results stay below. Reload the page to try again.')
-              : t('editor.blocks.code_playground.timed_intro', { count: Math.floor(timedDurationMs / 60000) })}
-          </span>
-          {!challengeExpired && (
-            <button type="button" onClick={() => { setChallengeStarted(true); setChallengeLeft(timedDurationMs) }} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-[13px] font-semibold text-neutral-900 hover:bg-neutral-100">
-              <Play size={13} weight="fill" /> {t('editor.blocks.code_playground.start_challenge', 'Start challenge')}
-            </button>
-          )}
-        </div>
-      )}
+      {timedGate}
     </div>
   )
 
@@ -634,7 +675,7 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
               {solutionView === 'diff' ? (
                 <CodeDiff studentCode={code} solutionCode={solutionCode} />
               ) : (
-                <div dir="ltr" className={cn('overflow-hidden rounded-lg', cmClassName)}>
+                <div dir="ltr" className={cn('overflow-hidden rounded-lg', editorClassName)}>
                   {plainExtensions.length > 0 && <CodeMirror value={solutionCode} extensions={plainExtensions} editable={false} height="auto" maxHeight="300px" style={cmStyles} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: false }} />}
                 </div>
               )}
@@ -649,7 +690,7 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
     </div>
   ) : null
 
-  const tabs: { id: Tab; label: string; icon: React.ReactNode; badge?: React.ReactNode }[] = [
+  const allTabs: { id: Tab; label: string; icon: React.ReactNode; badge?: React.ReactNode }[] = [
     { id: 'instructions', label: t('editor.blocks.code_playground.tab_description', 'Description'), icon: <FileText weight="duotone" size={13} /> },
     {
       id: 'tests',
@@ -664,6 +705,24 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
     { id: 'output', label: t('editor.blocks.code_playground.tab_output', 'Output'), icon: <Terminal size={13} />, badge: running ? <CircleNotch size={11} className="animate-spin text-neutral-400" /> : null },
     ...(!isAuthor ? [{ id: 'history' as Tab, label: t('editor.blocks.code_playground.tab_history', 'History'), icon: <ClockCounterClockwise size={13} /> }] : []),
   ]
+  // A web page has nothing to test against and no saved runs.
+  const tabs = isWeb ? allTabs.filter((tb) => tb.id === 'instructions' || tb.id === 'output') : allTabs
+
+  const instructions = <InstructionsPanel isAuthor={isAuthor} attrs={attrs} commit={commit} hints={hints} isSql={isSql} solution={solutionBlock} />
+
+  const resultsPanel = (which: Tab) => (
+    <>
+      {which === 'tests' && <TestsPanel isAuthor={isAuthor} tests={tests} results={mode === 'tests' ? results : null} commitTests={commitTests} studentTests={studentTests} setStudentTests={setStudentTests} />}
+      {which === 'output' && (
+        <OutputPanel isAuthor={isAuthor} mode={mode} results={results} tests={tests} error={runError} problem={problem} isSql={isSql} stdin={stdin} setStdin={setStdin} showStdin />
+      )}
+      {which === 'history' && (
+        <div className="p-4">
+          <SubmissionHistory activityUuid={activityUuid} blockId={blockId} accessToken={token || ''} onRestoreCode={(c) => setLearnerCode(c)} />
+        </div>
+      )}
+    </>
+  )
 
   const panel = (
     <div className="flex min-h-0 min-w-0 flex-col border-t border-neutral-200/60 bg-white @3xl:border-s @3xl:border-t-0">
@@ -688,30 +747,117 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
         ))}
       </div>
       <div className="max-h-[460px] min-h-[180px] flex-1 overflow-y-auto @3xl:max-h-none">
-        {tab === 'instructions' && <InstructionsPanel isAuthor={isAuthor} attrs={attrs} commit={commit} hints={hints} isSql={isSql} solution={solutionBlock} />}
-        {tab === 'tests' && <TestsPanel isAuthor={isAuthor} tests={tests} results={mode === 'tests' ? results : null} commitTests={commitTests} studentTests={studentTests} setStudentTests={setStudentTests} />}
-        {tab === 'output' && (
-          <OutputPanel
-            isAuthor={isAuthor}
-            mode={mode}
-            results={results}
-            tests={tests}
-            error={runError}
-            problem={problem}
-            isSql={isSql}
-            stdin={stdin}
-            setStdin={setStdin}
-            showStdin
-          />
-        )}
-        {tab === 'history' && (
-          <div className="p-4">
-            <SubmissionHistory activityUuid={activityUuid} blockId={blockId} accessToken={token || ''} onRestoreCode={(c) => setLearnerCode(c)} />
-          </div>
-        )}
+        {tab === 'instructions' ? instructions : isWeb ? <WebPreviewFrame page={page} className="h-full min-h-[320px]" /> : resultsPanel(tab)}
       </div>
     </div>
   )
+
+  const confettiLayer = confetti && (
+    <ReactConfetti width={confetti.w} height={confetti.h} numberOfPieces={600} recycle={false} style={{ position: 'absolute', inset: 0, zIndex: 50, pointerEvents: 'none' }} />
+  )
+
+  // ─── Learner workspace (lesson page) ───
+  const copyCode = () => {
+    navigator.clipboard?.writeText(code).catch(() => {})
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+  const runButton = (kind: 'run' | 'tests', primary: boolean) => (
+    <button
+      type="button"
+      onClick={() => run(kind)}
+      disabled={running || (!isWeb && !token) || challengeExpired}
+      className={cn(
+        'lh-press inline-flex h-11 items-center gap-2 rounded-lg px-5 text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--stti-cobalt)] disabled:cursor-not-allowed disabled:opacity-50',
+        primary ? 'bg-[var(--stti-cobalt)] text-white' : 'border border-neutral-300 text-neutral-800 hover:bg-neutral-100',
+      )}
+    >
+      {running && primary ? <CircleNotch size={15} className="animate-spin" /> : kind === 'tests' ? <Flask size={15} weight="fill" /> : <Play size={15} weight="fill" />}
+      {kind === 'tests' ? t('editor.blocks_v2.code.run_tests', 'Run tests') : t('editor.blocks_v2.code.run', 'Run')}
+    </button>
+  )
+
+  const workspaceCode = (expand: React.ReactNode) => (
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 items-center border-b border-neutral-200 bg-neutral-50 pe-1" dir="ltr">
+        <div className="flex min-w-0 flex-1 overflow-x-auto">
+          {tabBtn('main', mainFileName(languageId), <BracketsCurly size={12} />)}
+          {files.map((f, i) => tabBtn(i, f.name || `file-${i + 1}`, <FileText size={12} />))}
+        </div>
+        {expand}
+      </div>
+      {codeBody('flex-1')}
+      <div className="flex shrink-0 items-center gap-2 border-t border-neutral-200 bg-neutral-50 px-3 py-2">
+        {runButton(primaryKind, true)}
+        {primaryKind === 'tests' && runButton('run', false)}
+        <div className="ms-auto flex items-center gap-1">
+          {timedMode && challengeStarted && (
+            <span className={cn('me-1 font-mono text-[13px] font-semibold', challengeLeft < 30000 ? 'text-rose-600' : 'text-neutral-600')}>{mmss(challengeLeft)}</span>
+          )}
+          <PaneButton label={t('editor.blocks.code_playground.copy_to_clipboard', 'Copy to clipboard')} onClick={copyCode}>
+            {copied ? <Check size={17} /> : <Copy size={17} />}
+          </PaneButton>
+          <PaneButton label={t('editor.blocks.code_playground.reset_code', 'Reset code')} onClick={resetCode}>
+            <ArrowCounterClockwise size={17} />
+          </PaneButton>
+        </div>
+      </div>
+      {!token && !isWeb && <p className="px-3 pb-2 text-[12px] text-neutral-500">{t('editor.blocks_v2.code.err_auth', 'Sign in to run code.')}</p>}
+      {timedGate}
+    </div>
+  )
+
+  const outputTab: Tab = tab === 'instructions' ? 'output' : tab
+  const workspaceOutput = (expand: React.ReactNode) =>
+    isWeb ? (
+      <WebPreviewFrame page={page} actions={expand} className="flex-1" />
+    ) : (
+      <>
+        <div className="flex shrink-0 items-center border-b border-neutral-200 bg-neutral-50 pe-1">
+          <div role="tablist" className="flex min-w-0 flex-1 overflow-x-auto px-2">
+            {tabs.filter((tb) => tb.id !== 'instructions').map((tb) => (
+              <button
+                key={tb.id}
+                type="button"
+                role="tab"
+                aria-selected={outputTab === tb.id}
+                onClick={() => setTab(tb.id)}
+                className={cn('flex h-11 shrink-0 items-center gap-1.5 border-b-2 px-3 text-[14px] font-semibold', outputTab === tb.id ? 'border-[var(--stti-cobalt)] text-neutral-900' : 'border-transparent text-neutral-500')}
+              >
+                {tb.label}
+                {tb.badge}
+              </button>
+            ))}
+          </div>
+          {expand}
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {resultsPanel(outputTab)}
+        </div>
+      </>
+    )
+
+  if (inWorkspace) {
+    const summaryLine = String(attrs.description || '').split('\n').map((l) => l.replace(/[#*`>_]/g, '').trim()).find(Boolean)
+    const name = t('activities.workspace.exercise', 'Coding exercise')
+    return (
+      <NodeViewWrapper className="block-code-playground">
+        <PracticePopup workspace title={name} detail={summaryLine || languageName} icon={<Code />}>
+          <div ref={containerRef} className="relative flex min-h-0 flex-1 flex-col">
+            {confettiLayer}
+            <CodeWorkspace
+              title={`${name} · ${languageName}`}
+              pane={pane}
+              onPane={setPane}
+              lesson={instructions}
+              code={workspaceCode}
+              output={workspaceOutput}
+            />
+          </div>
+        </PracticePopup>
+      </NodeViewWrapper>
+    )
+  }
 
   return (
     <NodeViewWrapper className="block-code-playground">
@@ -727,9 +873,7 @@ const CodePlaygroundComponent: React.FC<any> = (props) => {
         className="p-1"
       >
         <div ref={containerRef} className="@container relative overflow-hidden rounded-2xl bg-white nice-shadow">
-          {confetti && (
-            <ReactConfetti width={confetti.w} height={confetti.h} numberOfPieces={600} recycle={false} style={{ position: 'absolute', inset: 0, zIndex: 50, pointerEvents: 'none' }} />
-          )}
+          {confettiLayer}
           {/* The original split (60 / 40, 560px tall); stacked when the block is narrow. */}
           <div className="grid @3xl:h-[560px] @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             {editorArea}

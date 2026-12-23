@@ -4389,7 +4389,27 @@
     "video_open_original": "Buka video",
     "video_transcript": "Transkrip",
     "video_transcript_language": "Bahasa transkrip",
-    "video_transcript_failed": "Transkrip tidak dapat dimuat."
+    "video_transcript_failed": "Transkrip tidak dapat dimuat.",
+    "reader": {
+      "full_screen": "Layar penuh",
+      "exit_full_screen": "Keluar dari layar penuh",
+      "practice": "Latihan",
+      "start": "Mulai",
+      "reopen": "Buka",
+      "quiz": "Kuis singkat",
+      "question_count": "Pertanyaan: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Pelajaran",
+      "code": "Kode",
+      "output": "Hasil",
+      "expand": "Lebarkan panel ini",
+      "shrink": "Tampilkan semua panel",
+      "done": "Selesai",
+      "reload": "Muat ulang pratinjau",
+      "preview": "Pratinjau",
+      "exercise": "Latihan koding"
+    }
   },
   "embed": {
     "not_supported_title": "Aktivitas ini tidak didukung",
@@ -6558,7 +6578,8 @@
           "visibility": "Visibilitas",
           "authors": "Penulis",
           "updated": "Diperbarui"
-        }
+        },
+        "drafts_group": "Draf yang perlu diselesaikan"
       },
       "editor": {
         "header": {
@@ -24077,6 +24098,11 @@
       "offer_count_one": "{{count}} opsi tersedia",
       "offer_count_other": "{{count}} opsi tersedia",
       "updated": "Diperbarui {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Lanjutkan belajar",
+      "continue": "Lanjutkan",
+      "next_lesson": "Berikutnya: {{name}}"
     }
   },
   "messaging": {

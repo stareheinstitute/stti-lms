@@ -83,7 +83,7 @@ export default function CourseCard({
   onWarm?: () => void
   className?: string
 }) {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const updated = formatRelative(course.update_date, i18n.language)
   const authors = authorsOf(course)
 
@@ -103,7 +103,6 @@ export default function CourseCard({
           fetchPriority={priority ? 'high' : undefined}
           className="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
         {badges && <div className="absolute bottom-2.5 start-2.5 flex items-center gap-1.5">{badges}</div>}
       </Link>
 
@@ -118,7 +117,7 @@ export default function CourseCard({
       )}
 
       {topEnd && (
-        <div className="absolute top-2 end-2 z-10 opacity-0 group-hover:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 transition-opacity">
+        <div className="absolute top-2 end-2 z-10 opacity-0 group-hover:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 pointer-coarse:opacity-100 transition-opacity">
           <div className="rounded-lg bg-white/95 backdrop-blur shadow-sm">{topEnd}</div>
         </div>
       )}
@@ -130,15 +129,17 @@ export default function CourseCard({
           onClick={onOpen}
           dir="auto"
           lang={(course as any).locale || undefined}
-          className="lh-t-heading text-[15px] font-semibold text-neutral-900 leading-snug line-clamp-1 hover:underline underline-offset-2"
+          className="lh-t-heading text-base font-semibold text-neutral-900 leading-snug text-balance line-clamp-2 hover:underline underline-offset-2"
         >
           {course.name}
         </Link>
-        <p className="text-xs text-neutral-500 line-clamp-2 min-h-[2rem]" dir="auto" lang={course.description ? (course as any).locale || undefined : undefined}>
-          {course.description || t('dashboard.courses.home.no_description')}
-        </p>
+        {course.description && (
+          <p className="mt-0.5 text-[13px] leading-relaxed text-neutral-500 line-clamp-2" dir="auto" lang={(course as any).locale || undefined}>
+            {course.description}
+          </p>
+        )}
         {(footer || showMeta || footerEnd) && (
-          <div className="mt-auto pt-3">
+          <div className="mt-auto pt-4">
             {footer ?? (
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">

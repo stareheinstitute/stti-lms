@@ -18,6 +18,7 @@ import {
   Info,
   LinkSimple,
   Plus,
+  ShieldCheck,
   Textbox,
   Ticket,
   Trash,
@@ -46,7 +47,12 @@ import InviteDialog from '../OrgUsersAdd/InviteDialog'
 import InvitationsPanel, { useInvitationList } from '../OrgUsersAdd/InvitationsPanel'
 import { useRoleText } from '../OrgUsersAdd/roleText'
 
-type JoinMethod = 'open' | 'inviteOnly'
+type JoinMethod = 'open' | 'approval' | 'inviteOnly'
+const JOIN_METHOD_TEXT: Record<JoinMethod, { title: string; description: string; confirm: string }> = {
+  open: { title: 'dashboard.users.invitations.page.mode_open', description: 'dashboard.users.invitations.page.mode_open_description', confirm: 'dashboard.users.invitations.page.confirm_open_title' },
+  approval: { title: 'classes_area.signup.approval', description: 'classes_area.signup.approval_description', confirm: 'classes_area.signup.approval_confirm' },
+  inviteOnly: { title: 'dashboard.users.invitations.page.mode_invite_only', description: 'dashboard.users.invitations.page.mode_invite_only_description', confirm: 'dashboard.users.invitations.page.confirm_invite_only_title' },
+}
 // The API caps an org at this many live invite codes.
 const MAX_INVITE_CODES = 6
 const ITEM = 'flex items-center gap-2 cursor-pointer'
@@ -57,7 +63,7 @@ function readJoinMethod(org: any): JoinMethod {
   const signupMode = isV2
     ? config?.admin_toggles?.members?.signup_mode || 'open'
     : config?.features?.members?.signup_mode || 'open'
-  return signupMode === 'open' ? 'open' : 'inviteOnly'
+  return signupMode === 'open' || signupMode === 'approval' ? signupMode : 'inviteOnly'
 }
 
 /**
@@ -187,7 +193,7 @@ function JoinAndCodes() {
   // Expired and used-up codes stay listed (with their usage) but don't count.
   const activeCount = codes.filter((c) => !c.status || c.status === 'active').length
   const atLimit = activeCount >= MAX_INVITE_CODES
-  const isOpen = joinMethod === 'open'
+  const usesCodes = joinMethod === 'inviteOnly'
   const dateFmt = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' })
 
   async function changeJoinMethod(method: JoinMethod) {
@@ -200,7 +206,7 @@ function JoinAndCodes() {
       router.refresh()
       toast.success(
         t('dashboard.users.signups.invite_codes.toasts.change_success', {
-          method: t(method === 'open' ? 'dashboard.users.invitations.page.mode_open' : 'dashboard.users.invitations.page.mode_invite_only'),
+          method: t(JOIN_METHOD_TEXT[method].title),
         })
       )
     } else {
@@ -241,21 +247,21 @@ function JoinAndCodes() {
         title={t('dashboard.users.invitations.page.join_title')}
         description={t('dashboard.users.invitations.page.join_description')}
       >
-        <div id="join-method" className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup">
-          <ChoiceCard
-            selected={isOpen}
-            onClick={() => !isOpen && setPendingMethod('open')}
-            icon={<Globe size={18} />}
-            title={t('dashboard.users.invitations.page.mode_open')}
-            description={t('dashboard.users.invitations.page.mode_open_description')}
-          />
-          <ChoiceCard
-            selected={!isOpen}
-            onClick={() => isOpen && setPendingMethod('inviteOnly')}
-            icon={<Ticket size={18} />}
-            title={t('dashboard.users.invitations.page.mode_invite_only')}
-            description={t('dashboard.users.invitations.page.mode_invite_only_description')}
-          />
+        <div id="join-method" className="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup">
+          {([
+            ['open', <Globe key="open" size={18} />],
+            ['approval', <ShieldCheck key="approval" size={18} />],
+            ['inviteOnly', <Ticket key="invite" size={18} />],
+          ] as [JoinMethod, React.ReactNode][]).map(([method, icon]) => (
+            <ChoiceCard
+              key={method}
+              selected={joinMethod === method}
+              onClick={() => joinMethod !== method && setPendingMethod(method)}
+              icon={icon}
+              title={t(JOIN_METHOD_TEXT[method].title)}
+              description={t(JOIN_METHOD_TEXT[method].description)}
+            />
+          ))}
         </div>
       </SectionCard>
 
@@ -264,7 +270,7 @@ function JoinAndCodes() {
         title={t('dashboard.users.signups.invite_codes.title')}
         description={t('dashboard.users.invitations.page.codes_description')}
         actions={
-          !isOpen && !atLimit ? (
+          usesCodes && !atLimit ? (
             <Button icon={<Plus size={14} weight="bold" />} onClick={() => setGenerateOpen(true)}>
               {t('dashboard.users.dash.signups.new_code')}
             </Button>
@@ -273,13 +279,13 @@ function JoinAndCodes() {
         bodyClassName="pt-4"
       >
         <div id="invite-codes" />
-        {(isOpen || atLimit) && (
+        {(!usesCodes || atLimit) && (
           <p className="mx-5 mb-3 flex items-start gap-2 text-xs text-neutral-500">
             <Info size={14} className="shrink-0 mt-0.5 text-neutral-400" />
-            {isOpen ? t('dashboard.users.invitations.page.codes_need_invite_only') : t('dashboard.users.dash.signups.limit_reached')}
+            {!usesCodes ? t('dashboard.users.invitations.page.codes_need_invite_only') : t('dashboard.users.dash.signups.limit_reached')}
           </p>
         )}
-        <div className={`border-t border-neutral-100 divide-y divide-neutral-100 ${isOpen ? 'opacity-60' : ''}`}>
+        <div className={`border-t border-neutral-100 divide-y divide-neutral-100 ${!usesCodes ? 'opacity-60' : ''}`}>
           {isLoading ? (
             <div className="h-14 animate-pulse bg-neutral-50" />
           ) : codes.length === 0 ? (
@@ -359,16 +365,8 @@ function JoinAndCodes() {
         open={pendingMethod !== null}
         onOpenChange={(o) => !o && setPendingMethod(null)}
         tone="info"
-        title={
-          pendingMethod === 'open'
-            ? t('dashboard.users.invitations.page.confirm_open_title')
-            : t('dashboard.users.invitations.page.confirm_invite_only_title')
-        }
-        message={
-          pendingMethod === 'open'
-            ? t('dashboard.users.invitations.page.mode_open_description')
-            : t('dashboard.users.invitations.page.mode_invite_only_description')
-        }
+        title={pendingMethod ? t(JOIN_METHOD_TEXT[pendingMethod].confirm) : ''}
+        message={pendingMethod ? t(JOIN_METHOD_TEXT[pendingMethod].description) : ''}
         confirmLabel={
           pendingMethod === 'open'
             ? t('dashboard.users.invitations.page.confirm_open')

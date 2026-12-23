@@ -7,6 +7,7 @@
 */
 import React from 'react'
 import { createPortal } from 'react-dom'
+import { overlayRoot } from '@components/Objects/Activities/Practice/PracticePopup'
 import { CheckCircle, Info, Plus, Warning, XCircle } from '@/lib/icons'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
@@ -119,7 +120,7 @@ export function DragGhost({ x, y, children }: { x: number; y: number; children: 
     >
       {children}
     </div>,
-    document.body,
+    overlayRoot(),
   )
 }
 

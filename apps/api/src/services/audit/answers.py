@@ -59,6 +59,7 @@ _TYPE_LABELS = {
 # Judge0 language ids, mirroring PLAYGROUND_LANGUAGES in
 # apps/web/components/Objects/Editor/Extensions/CodePlayground/languages.ts.
 _JUDGE0_LANGUAGES = {
+    1000: "HTML (web page)",
     45: "Assembly (NASM)",
     46: "Bash",
     50: "C",

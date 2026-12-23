@@ -4551,7 +4551,27 @@
     "video_open_original": "Otwórz film",
     "video_transcript": "Transkrypcja",
     "video_transcript_language": "Język transkrypcji",
-    "video_transcript_failed": "Nie udało się wczytać transkrypcji."
+    "video_transcript_failed": "Nie udało się wczytać transkrypcji.",
+    "reader": {
+      "full_screen": "Pełny ekran",
+      "exit_full_screen": "Zamknij pełny ekran",
+      "practice": "Ćwiczenie",
+      "start": "Rozpocznij",
+      "reopen": "Otwórz",
+      "quiz": "Szybki quiz",
+      "question_count": "Pytania: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Lekcja",
+      "code": "Kod",
+      "output": "Wynik",
+      "expand": "Poszerz ten panel",
+      "shrink": "Pokaż wszystkie panele",
+      "done": "Gotowe",
+      "reload": "Odśwież podgląd",
+      "preview": "Podgląd",
+      "exercise": "Ćwiczenie z kodowania"
+    }
   },
   "embed": {
     "not_supported_title": "Ta aktywność nie jest obsługiwana",
@@ -6786,7 +6806,8 @@
           "visibility": "Widoczność",
           "authors": "Autorzy",
           "updated": "Zaktualizowano"
-        }
+        },
+        "drafts_group": "Szkice do dokończenia"
       },
       "editor": {
         "header": {
@@ -25048,6 +25069,11 @@
       "offer_count_many": "Dostępnych {{count}} opcji",
       "offer_count_other": "Dostępnych {{count}} opcji",
       "updated": "Zaktualizowano {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Ucz się dalej",
+      "continue": "Kontynuuj",
+      "next_lesson": "Następnie: {{name}}"
     }
   },
   "messaging": {

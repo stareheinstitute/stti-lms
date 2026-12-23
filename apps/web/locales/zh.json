@@ -4391,7 +4391,27 @@
     "video_open_original": "打开视频",
     "video_transcript": "文字稿",
     "video_transcript_language": "文字稿语言",
-    "video_transcript_failed": "无法加载文字稿。"
+    "video_transcript_failed": "无法加载文字稿。",
+    "reader": {
+      "full_screen": "全屏",
+      "exit_full_screen": "退出全屏",
+      "practice": "练习",
+      "start": "开始",
+      "reopen": "打开",
+      "quiz": "小测验",
+      "question_count": "题目数：{{count}}"
+    },
+    "workspace": {
+      "lesson": "课程",
+      "code": "代码",
+      "output": "输出",
+      "expand": "加宽此面板",
+      "shrink": "显示所有面板",
+      "done": "完成",
+      "reload": "重新加载预览",
+      "preview": "预览",
+      "exercise": "编程练习"
+    }
   },
   "embed": {
     "not_supported_title": "不支持此活动",
@@ -6560,7 +6580,8 @@
           "visibility": "可见性",
           "authors": "作者",
           "updated": "更新时间"
-        }
+        },
+        "drafts_group": "待完成的草稿"
       },
       "editor": {
         "header": {
@@ -24079,6 +24100,11 @@
       "offer_count_one": "{{count}} 个可选方案",
       "offer_count_other": "{{count}} 个可选方案",
       "updated": "更新于 {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "继续学习",
+      "continue": "继续",
+      "next_lesson": "下一节：{{name}}"
     }
   },
   "messaging": {

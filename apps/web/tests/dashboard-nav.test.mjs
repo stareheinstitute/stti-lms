@@ -33,7 +33,7 @@ describe("buildDashboardNav", () => {
     });
     expect(nav.map((s) => s.id)).toEqual(["start", "teach", "manage"]);
     expect(ids(nav, "start")).toEqual(["home"]);
-    expect(ids(nav, "teach")).toEqual(["courses", "assignments", "paths", "library", "communities", "podcasts"]);
+    expect(ids(nav, "teach")).toEqual(["courses", "classes", "assignments", "paths", "library", "communities", "podcasts"]);
     expect(ids(nav, "manage")).toEqual(["users", "website", "organization", "developers"]);
   });
 
@@ -44,7 +44,7 @@ describe("buildDashboardNav", () => {
       features: {},
       isAvailable: () => true,
     });
-    expect(ids(nav, "teach")).toEqual(["courses", "assignments"]);
+    expect(ids(nav, "teach")).toEqual(["courses", "classes", "assignments"]);
     expect(ids(nav, "manage")).toEqual([]);
   });
 

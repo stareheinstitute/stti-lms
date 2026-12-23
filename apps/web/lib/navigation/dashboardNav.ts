@@ -9,6 +9,7 @@
 import {
   BookOpen,
   Buildings,
+  Chalkboard,
   Circuitry,
   ClipboardText,
   Code,
@@ -80,6 +81,7 @@ const USER_TABS = 'dashboard.users.settings.tabs'
 
 const ALL_USERS_PAGES: NavPage[] = [
   { id: 'users', href: '/dash/users/settings/users', labelKey: `${USER_TABS}.users`, Icon: Users },
+  { id: 'requests', href: '/dash/users/requests', labelKey: 'classes_area.requests.title', Icon: UserPlus },
   { id: 'usergroups', href: '/dash/users/settings/usergroups', labelKey: `${USER_TABS}.usergroups`, Icon: UsersThree },
   { id: 'roles', href: '/dash/users/settings/roles', labelKey: `${USER_TABS}.roles`, Icon: Shield },
   { id: 'signups', href: '/dash/users/settings/signups', labelKey: `${USER_TABS}.signups_invite`, Icon: UserPlus },
@@ -99,6 +101,7 @@ export const ORGANIZATION_PAGES: NavPage[] = [
   { id: 'branding', href: '/dash/org/settings/branding', labelKey: `${TABS}.branding`, Icon: Palette },
   { id: 'menu', href: '/dash/org/settings/menu', labelKey: `${TABS}.menu`, fallback: 'Menu', Icon: List },
   // The AI tab draws the AI mark; callers swap it in for this placeholder icon.
+  { id: 'categories', href: '/dash/org/categories', labelKey: 'classes_area.categories.title', Icon: SquaresFour },
   { id: 'ai', href: '/dash/org/settings/ai', labelKey: `${TABS}.ai`, fallback: 'AI', Icon: SlidersHorizontal },
   { id: 'other', href: '/dash/org/settings/other', labelKey: `${TABS}.other`, Icon: Wrench },
   { id: 'danger', href: '/dash/org/settings/danger', labelKey: `${TABS}.danger`, fallback: 'Danger Zone', Icon: Warning },
@@ -141,6 +144,7 @@ export function buildDashboardNav(viewer: DashboardViewer): NavSection[] {
       labelKey: 'dashboard.nav.section_teach',
       items: [
         destination('courses', '/dash/courses', 'courses.courses', BookOpen),
+        destination('classes', '/dash/classes', 'classes_area.classes.title', Chalkboard),
         destination('assignments', '/dash/assignments', 'common.assignments', Files),
         ...when(on('paths'), destination('paths', '/dash/paths', 'paths.title', Circuitry)),
         ...when(on('folders'), destination('library', '/dash/library', 'library.library', FolderSimple)),

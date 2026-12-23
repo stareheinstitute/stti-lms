@@ -4551,7 +4551,27 @@
     "video_open_original": "Открыть видео",
     "video_transcript": "Расшифровка",
     "video_transcript_language": "Язык расшифровки",
-    "video_transcript_failed": "Не удалось загрузить расшифровку."
+    "video_transcript_failed": "Не удалось загрузить расшифровку.",
+    "reader": {
+      "full_screen": "На весь экран",
+      "exit_full_screen": "Выйти из полноэкранного режима",
+      "practice": "Практика",
+      "start": "Начать",
+      "reopen": "Открыть",
+      "quiz": "Мини-тест",
+      "question_count": "Вопросов: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Урок",
+      "code": "Код",
+      "output": "Результат",
+      "expand": "Расширить панель",
+      "shrink": "Показать все панели",
+      "done": "Готово",
+      "reload": "Обновить предпросмотр",
+      "preview": "Предпросмотр",
+      "exercise": "Задание по коду"
+    }
   },
   "embed": {
     "not_supported_title": "Эта активность не поддерживается",
@@ -6786,7 +6806,8 @@
           "visibility": "Видимость",
           "authors": "Авторы",
           "updated": "Обновлён"
-        }
+        },
+        "drafts_group": "Незаконченные черновики"
       },
       "editor": {
         "header": {
@@ -25048,6 +25069,11 @@
       "offer_count_many": "Доступно {{count}} вариантов",
       "offer_count_other": "Доступно {{count}} варианта",
       "updated": "Обновлено {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Продолжить обучение",
+      "continue": "Продолжить",
+      "next_lesson": "Далее: {{name}}"
     }
   },
   "messaging": {

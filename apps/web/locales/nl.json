@@ -4409,7 +4409,27 @@
     "video_open_original": "Video openen",
     "video_transcript": "Transcript",
     "video_transcript_language": "Taal van het transcript",
-    "video_transcript_failed": "Het transcript kon niet worden geladen."
+    "video_transcript_failed": "Het transcript kon niet worden geladen.",
+    "reader": {
+      "full_screen": "Volledig scherm",
+      "exit_full_screen": "Volledig scherm sluiten",
+      "practice": "Oefening",
+      "start": "Starten",
+      "reopen": "Openen",
+      "quiz": "Korte quiz",
+      "question_count": "Vragen: {{count}}"
+    },
+    "workspace": {
+      "lesson": "Les",
+      "code": "Code",
+      "output": "Uitvoer",
+      "expand": "Dit paneel verbreden",
+      "shrink": "Alle panelen tonen",
+      "done": "Klaar",
+      "reload": "Voorbeeld herladen",
+      "preview": "Voorbeeld",
+      "exercise": "Programmeeroefening"
+    }
   },
   "embed": {
     "not_supported_title": "Deze activiteit wordt niet ondersteund",
@@ -6580,7 +6600,8 @@
           "visibility": "Zichtbaarheid",
           "authors": "Auteurs",
           "updated": "Bijgewerkt"
-        }
+        },
+        "drafts_group": "Concepten om af te maken"
       },
       "editor": {
         "header": {
@@ -24118,6 +24139,11 @@
       "offer_count_one": "{{count}} optie beschikbaar",
       "offer_count_other": "{{count}} opties beschikbaar",
       "updated": "Bijgewerkt {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "Verder leren",
+      "continue": "Doorgaan",
+      "next_lesson": "Volgende: {{name}}"
     }
   },
   "messaging": {

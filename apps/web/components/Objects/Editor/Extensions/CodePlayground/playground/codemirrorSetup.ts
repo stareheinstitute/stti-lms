@@ -8,6 +8,13 @@ export const cmStyles: React.CSSProperties = {
   fontSize: '14px',
   fontFamily: "'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
 }
+/** The same layout fixes as cmClassName, on CodeMirror's light theme. */
+export const lightCmClassName = [
+  '[&_.cm-editor]:!outline-none',
+  '[&_.cm-scroller]:!overflow-auto',
+  '[&_.cm-line]:!px-4',
+].join(' ')
+
 export const cmClassName = [
   '[&_.cm-editor]:!bg-[#1a1b26]',
   '[&_.cm-gutters]:!bg-[#1a1b26]',

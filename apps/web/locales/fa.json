@@ -4409,7 +4409,27 @@
     "video_open_original": "باز کردن ویدیو",
     "video_transcript": "متن گفتار",
     "video_transcript_language": "زبان متن گفتار",
-    "video_transcript_failed": "متن گفتار بارگیری نشد."
+    "video_transcript_failed": "متن گفتار بارگیری نشد.",
+    "reader": {
+      "full_screen": "تمام‌صفحه",
+      "exit_full_screen": "خروج از تمام‌صفحه",
+      "practice": "تمرین",
+      "start": "شروع",
+      "reopen": "باز کردن",
+      "quiz": "آزمون کوتاه",
+      "question_count": "پرسش‌ها: {{count}}"
+    },
+    "workspace": {
+      "lesson": "درس",
+      "code": "کد",
+      "output": "خروجی",
+      "expand": "پهن کردن این بخش",
+      "shrink": "نمایش همه بخش‌ها",
+      "done": "انجام شد",
+      "reload": "بارگذاری دوباره پیش‌نمایش",
+      "preview": "پیش‌نمایش",
+      "exercise": "تمرین کدنویسی"
+    }
   },
   "embed": {
     "not_supported_title": "این فعالیت پشتیبانی نمی‌شود",
@@ -6580,7 +6600,8 @@
           "visibility": "قابلیت مشاهده",
           "authors": "نویسندگان",
           "updated": "به‌روزرسانی"
-        }
+        },
+        "drafts_group": "پیش‌نویس‌های ناتمام"
       },
       "editor": {
         "header": {
@@ -24118,6 +24139,11 @@
       "offer_count_one": "{{count}} گزینه در دسترس",
       "offer_count_other": "{{count}} گزینه در دسترس",
       "updated": "به‌روزرسانی {{when}}"
+    },
+    "catalog": {
+      "continue_learning": "ادامه یادگیری",
+      "continue": "ادامه",
+      "next_lesson": "بعدی: {{name}}"
     }
   },
   "messaging": {
