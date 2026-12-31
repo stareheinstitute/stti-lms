@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { MAX_FALLBACKS, parseLimit, toggleFallback } from "../lib/ai/modelChoices.ts";
+import { MAX_FALLBACKS, addFallback, isFreeModel, parseLimit, toggleFallback } from "../lib/ai/modelChoices.ts";
 
 describe("model picker limits", () => {
   test("a limit is a positive whole number, otherwise the default applies", () => {
@@ -24,5 +24,30 @@ describe("fallback order", () => {
     const full = Array.from({ length: MAX_FALLBACKS }, (_, i) => `m/${i}:free`);
 
     expect(toggleFallback(full, "extra/model:free")).toEqual(full);
+  });
+});
+
+describe("backup models", () => {
+  test("a backup is added at the end, never the main model, never twice", () => {
+    const withOne = addFallback([], "gpt-4o", "gpt-4o-mini");
+
+    expect(withOne).toEqual(["gpt-4o-mini"]);
+    expect(addFallback(withOne, "gpt-4o", "gpt-4o")).toEqual(["gpt-4o-mini"]);
+    expect(addFallback(withOne, "gpt-4o", "gpt-4o-mini")).toEqual(["gpt-4o-mini"]);
+    expect(addFallback(withOne, "gpt-4o", "  ")).toEqual(["gpt-4o-mini"]);
+  });
+
+  test("the list stops growing at the maximum", () => {
+    const full = Array.from({ length: MAX_FALLBACKS }, (_, i) => `m${i}`);
+
+    expect(addFallback(full, null, "extra")).toEqual(full);
+  });
+});
+
+describe("free models", () => {
+  test("only OpenRouter's :free slugs and its free router use the free-call limits", () => {
+    expect(isFreeModel("vendor/chat:free")).toBe(true);
+    expect(isFreeModel("openrouter/free")).toBe(true);
+    expect(isFreeModel("gpt-4o-mini")).toBe(false);
   });
 });

@@ -12,3 +12,15 @@ export function toggleFallback(current: string[], modelId: string): string[] {
   if (current.includes(modelId)) return current.filter((id) => id !== modelId)
   return current.length >= MAX_FALLBACKS ? current : [...current, modelId]
 }
+
+/** OpenRouter's free models end in ":free" (plus its free router); only these use the daily free-call limits. */
+export function isFreeModel(name: string): boolean {
+  return name.endsWith(':free') || name === 'openrouter/free'
+}
+
+/** Adds a backup model at the end of the order; skips the main model, repeats, and anything past the maximum. */
+export function addFallback(current: string[], primary: string | null, name: string): string[] {
+  const clean = name.trim()
+  if (!clean || clean === primary || current.includes(clean) || current.length >= MAX_FALLBACKS) return current
+  return [...current, clean]
+}
