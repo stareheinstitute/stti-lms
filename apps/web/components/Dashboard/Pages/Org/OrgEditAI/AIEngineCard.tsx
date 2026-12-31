@@ -402,6 +402,16 @@ function TestRow({ name, result }: { name: string | null; result: ModelTestResul
               : result.error}
           </div>
         )}
+        {result && result !== 'running' && result.request && (
+          <details className="mt-1.5">
+            <summary className="cursor-pointer text-xs font-medium text-neutral-500 hover:text-neutral-800">
+              {t('dashboard.organization.ai.engine.test_details', 'Request and response')}
+            </summary>
+            <pre className="mt-1.5 max-h-72 overflow-auto rounded-lg bg-neutral-50 p-3 text-[11px] leading-relaxed text-neutral-700 ring-1 ring-neutral-200" tabIndex={0}>
+              {JSON.stringify({ request: result.request, response: result.response }, null, 2)}
+            </pre>
+          </details>
+        )}
       </div>
     </li>
   )

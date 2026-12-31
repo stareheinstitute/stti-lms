@@ -196,7 +196,9 @@ async def test_a_failing_provider_comes_back_as_a_message_not_an_error(db, org, 
         )
 
     assert tested.status_code == 200
-    assert tested.json() == {"ok": False, "model": "gpt-4o-mini", "error": "401 invalid API key"}
+    assert tested.json()["ok"] is False
+    assert tested.json()["error"] == "401 invalid API key"
+    assert tested.json()["response"]["error_type"] == "RuntimeError"
 
 
 async def test_a_learner_cannot_run_the_test(db, org, regular_user):
@@ -204,3 +206,31 @@ async def test_a_learner_cannot_run_the_test(db, org, regular_user):
         tested = await client.post(f"/ai_model_settings/test?org_id={org.id}", json={"model": "x"})
 
     assert tested.status_code == 403
+
+
+async def test_the_test_logs_and_returns_the_request_and_response_but_never_the_key(db, org, admin_user, monkeypatch, caplog):
+    import logging
+
+    from pydantic_ai.models.test import TestModel
+
+    from src.services.ai.llm import connection_test
+
+    monkeypatch.setattr(connection_test, "_single_model", lambda kind, key, base_url, name: TestModel(custom_output_text="OK sk-secret-abcd"))
+    async with _client(db, admin_user) as client:
+        created = await client.post(
+            f"/ai_model_settings/providers?org_id={org.id}",
+            json={"label": "OpenAI", "kind": "openai", "api_key": "sk-secret-abcd"},
+        )
+        with caplog.at_level(logging.INFO, logger=connection_test.logger.name):
+            tested = await client.post(
+                f"/ai_model_settings/test?org_id={org.id}",
+                json={"provider_id": created.json()["id"], "model": "gpt-4o-mini"},
+            )
+
+    body = tested.json()
+    assert body["request"]["prompt"] == "Reply with the single word: OK"
+    assert body["request"]["provider"]["kind"] == "openai"
+    assert body["response"]["messages"], "the model messages are returned"
+    assert "sk-secret-abcd" not in tested.text
+    assert "sk-secret-abcd" not in caplog.text
+    assert "gpt-4o-mini" in caplog.text

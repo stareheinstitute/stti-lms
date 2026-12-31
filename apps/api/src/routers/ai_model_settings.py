@@ -165,4 +165,4 @@ async def api_test(
         model = model_for_tier("standard")
     if not model:
         raise HTTPException(status_code=422, detail="Choose a model to test")
-    return await connection_test.run_test(db, body.provider_id, model)
+    return await connection_test.run_test(db, body.provider_id, model, requested_by=user.id)

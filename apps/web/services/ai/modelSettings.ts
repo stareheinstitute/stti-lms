@@ -122,6 +122,10 @@ export interface ModelTestResult {
   reply?: string
   milliseconds?: number
   error?: string
+  /** What was sent: provider kind and address, model, prompt. Never the API key. */
+  request?: Record<string, unknown>
+  /** What came back: the model messages and token usage, or the provider's error, status and body. */
+  response?: Record<string, unknown>
 }
 
 /** Asks one tiny question on the draft provider and model; nothing is saved. */
