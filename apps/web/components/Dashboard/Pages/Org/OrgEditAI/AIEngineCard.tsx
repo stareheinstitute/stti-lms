@@ -4,7 +4,7 @@ import React from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CaretDown, CaretUp, Check, Key, Plus, Robot, X } from '@/lib/icons'
+import { CaretDown, CaretUp, Check, Key, Plus, Robot, Warning, X } from '@/lib/icons'
 import { Button, Chip, INPUT, SectionCard } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { queryKeys } from '@/lib/query/keys'
 import {
@@ -14,6 +14,8 @@ import {
   fetchProviderModels,
   getModelSettings,
   saveModelSettings,
+  testModel,
+  type ModelTestResult,
   updateProvider,
   type AiProvider,
   type FreeModel,
@@ -54,6 +56,7 @@ export default function AIEngineCard({ orgId, accessToken, canEdit }: Props) {
   const [showTyped, setShowTyped] = React.useState(false)
   const [adding, setAdding] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
+  const [tests, setTests] = React.useState<Record<string, ModelTestResult | 'running'>>({})
 
   const load = React.useCallback((saved: NonNullable<typeof data>) => {
     setProviderId(saved.provider_id)
@@ -88,6 +91,7 @@ export default function AIEngineCard({ orgId, accessToken, canEdit }: Props) {
 
   const chooseProvider = (id: number | null) => {
     if (id === providerId) return
+    setTests({})
     setProviderId(id)
     setPrimary(null)
     setFallbacks([])
@@ -101,6 +105,24 @@ export default function AIEngineCard({ orgId, accessToken, canEdit }: Props) {
     else setFallbacks(addFallback(fallbacks, primary, name))
     setTypedModel('')
   }
+
+  // What gets tried: the main model (or the server's default when no provider is chosen), then each backup.
+  const toTest: (string | null)[] = provider ? [primary, ...fallbacks].filter((n) => !!n) : primary ? [primary, ...fallbacks] : [null]
+  const nothingToTest = !!provider && !primary
+
+  const runTests = async () => {
+    setTests({})
+    for (const name of toTest) {
+      const key = name ?? ''
+      setTests((current) => ({ ...current, [key]: 'running' }))
+      const res = await testModel(orgId, { provider_id: providerId, model: name }, accessToken)
+      const outcome: ModelTestResult = res.data && 'ok' in res.data
+        ? res.data
+        : { ok: false, model: key, error: errorDetail(res, t('dashboard.organization.ai.engine.test_unreachable', 'The test could not be run.')) }
+      setTests((current) => ({ ...current, [key]: outcome }))
+    }
+  }
+  const testing = Object.values(tests).includes('running')
 
   const save = async () => {
     setSaving(true)
@@ -293,6 +315,27 @@ export default function AIEngineCard({ orgId, accessToken, canEdit }: Props) {
           )}
         </Step>
 
+        <Step number={3} title={t('dashboard.organization.ai.engine.step_try', 'Try it')}>
+          <p className="text-sm text-neutral-500">
+            {t('dashboard.organization.ai.engine.try_hint', 'Sends one short question with the choices above, before you save. Nothing is changed.')}
+          </p>
+          <div>
+            <Button size="sm" onClick={runTests} disabled={testing || nothingToTest}>
+              {testing ? t('dashboard.organization.ai.engine.testing', 'Testing…') : t('dashboard.organization.ai.engine.test', 'Test this setup')}
+            </Button>
+            {nothingToTest && (
+              <span className="ms-3 text-xs text-neutral-500">{t('dashboard.organization.ai.engine.choose_first', 'Choose a main model first.')}</span>
+            )}
+          </div>
+          {Object.keys(tests).length > 0 && (
+            <ul className="divide-y divide-neutral-100 rounded-xl ring-1 ring-neutral-200" aria-live="polite">
+              {toTest.map((name) => (
+                <TestRow key={name ?? 'default'} name={name} result={tests[name ?? '']} />
+              ))}
+            </ul>
+          )}
+        </Step>
+
         {usesFreeModels && (
           <details className="group rounded-xl ring-1 ring-neutral-200">
             <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-neutral-800">
@@ -333,6 +376,34 @@ export default function AIEngineCard({ orgId, accessToken, canEdit }: Props) {
         </div>
       </div>
     </SectionCard>
+  )
+}
+
+function TestRow({ name, result }: { name: string | null; result: ModelTestResult | 'running' | undefined }) {
+  const { t } = useTranslation()
+  const label = name ?? t('dashboard.organization.ai.engine.default_model_row', 'Server default model')
+  return (
+    <li className="flex items-start gap-3 px-4 py-2.5 text-sm">
+      <span className="mt-0.5 shrink-0">
+        {result === 'running' || result === undefined ? (
+          <span className="block h-3.5 w-3.5 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600" />
+        ) : result.ok ? (
+          <Check size={14} className="text-emerald-600" />
+        ) : (
+          <Warning size={14} className="text-rose-600" />
+        )}
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="truncate font-medium text-neutral-900">{label}</div>
+        {result && result !== 'running' && (
+          <div className={`text-xs ${result.ok ? 'text-neutral-500' : 'text-rose-700'} break-words`}>
+            {result.ok
+              ? t('dashboard.organization.ai.engine.test_ok', 'Answered “{{reply}}” in {{ms}} ms', { reply: result.reply, ms: result.milliseconds })
+              : result.error}
+          </div>
+        )}
+      </div>
+    </li>
   )
 }
 
