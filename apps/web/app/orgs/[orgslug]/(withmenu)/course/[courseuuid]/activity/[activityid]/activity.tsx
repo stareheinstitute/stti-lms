@@ -47,7 +47,9 @@ import CourseEndView from '@components/Pages/Activity/CourseEndView'
 import { useFullscreen } from '@components/Pages/Activity/useFullscreen'
 import { PracticePopupProvider } from '@components/Objects/Activities/Practice/PracticePopup'
 import { ReaderTopBar, useChromeIdle, useLessonSwipe } from './ReaderChrome'
-import { buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
+import { buttonClass, Chip } from '@components/Dashboard/Shared/DashKit/DashKit'
+import { useRequiredWork } from '@components/Hooks/useRequiredWork'
+import { requirementOf } from '@/lib/assessment/requirements'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import { useTranslation } from 'react-i18next'
 import { useDirection } from '@hooks/useDirection'
@@ -224,13 +226,24 @@ function ActivityPageSkeleton() {
 }
 
 /** The lesson's name at the top of the reading column, with its chapter. */
-function LessonHeading({ name, chapterName, lang }: { name: string; chapterName?: string; lang?: string }) {
+function LessonHeading({
+  name, chapterName, lang, requirement,
+}: { name: string; chapterName?: string; lang?: string; requirement?: { handedIn: boolean; practice: boolean } }) {
+  const { t } = useTranslation()
   return (
     <header className="mx-auto mb-6 w-full max-w-[44rem] sm:mb-8">
       <h1 className="text-balance text-start text-[28px] font-bold leading-[1.15] tracking-tight text-neutral-950 sm:text-[36px]">
         <span lang={lang} dir="auto">{name}</span>
       </h1>
       {chapterName && <p className="mt-2 text-sm text-neutral-500" dir="auto">{chapterName}</p>}
+      {requirement && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Chip tone={requirement.handedIn ? 'emerald' : 'amber'}>
+            {requirement.handedIn ? t('course.required.handed_in', 'Handed in') : t('course.required.required', 'Required')}
+          </Chip>
+          {requirement.practice && <Chip>{t('course.required.practice', 'Practice')}</Chip>}
+        </div>
+      )}
     </header>
   )
 }
@@ -344,6 +357,7 @@ function ActivityClient(props: ActivityClientProps) {
   const contentLang = useContentLanguage()
   const langOpts = { lang: contentLang.lang || undefined, enabled: contentLang.ready }
   const { data: course, isLoading: courseQueryLoading, error: courseError } = useCourseMeta(courseuuid, langOpts)
+  const requiredWork = useRequiredWork(courseuuid)
   // "end" is the course-end screen, not an activity: asking the API for it
   // only ever answered 404 (useActivity skips an empty uuid).
   const { data: activity, isLoading: activityQueryLoading } = useActivity(activityid === 'end' ? '' : activityid, langOpts)
@@ -809,6 +823,7 @@ function ActivityClient(props: ActivityClientProps) {
                         name={displayName}
                         chapterName={allActivities[currentIndex]?.chapterName}
                         lang={activity?.locale || courseContentLang}
+                        requirement={requirementOf(requiredWork, activity?.activity_uuid)}
                       />
                     )}
                     {activityLoading || !activity ? (

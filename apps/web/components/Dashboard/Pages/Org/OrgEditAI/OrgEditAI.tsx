@@ -48,6 +48,7 @@ import { AIMark, aiSurface } from '@components/Objects/AI/AIBrand'
 import { Button, Chip, INPUT, SectionCard, SegmentedControl, SettingRow } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { Notice } from '@components/Dashboard/Pages/Org/OrgSettingsShared/orgSettingsUi'
 import ModelPickerCard from './ModelPickerCard'
+import ProvidersCard from './ProvidersCard'
 import {
   AI_GROUP_ORDER,
   type AIFeatureGroup,
@@ -228,6 +229,7 @@ const OrgEditAI: React.FC = () => {
           </div>
         </section>
 
+        <ProvidersCard orgId={org.id} accessToken={access_token} canEdit={canEdit} />
         <ModelPickerCard orgId={org.id} accessToken={access_token} canEdit={canEdit} />
 
         {!settings.enabled && (

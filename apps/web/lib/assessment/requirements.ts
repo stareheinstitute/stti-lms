@@ -87,3 +87,12 @@ export function formatResult(result: number | null | undefined): string | null {
   if (result == null) return null
   return `${Number.isInteger(result) ? result : result.toFixed(1)}%`
 }
+
+/** What the lesson heading shows for an activity: nothing when it is not required. */
+export function requirementOf(
+  summary: RequiredWorkSummary | null | undefined,
+  activityUuid: string | undefined
+): { handedIn: boolean; practice: boolean } | undefined {
+  const item = summary?.items.find((entry) => entry.activity_uuid === activityUuid)
+  return item ? { handedIn: item.handed_in, practice: !item.counts_toward_result } : undefined
+}

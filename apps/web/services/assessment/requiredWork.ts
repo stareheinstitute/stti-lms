@@ -56,3 +56,19 @@ export async function getCourseResults(courseUuid: string, accessToken: string) 
   )
   return getResponseMetadata(result) as Promise<{ success: boolean; data: CourseResults | null; status: number }>
 }
+
+export interface RequiredExerciseSummary {
+  activity_uuid: string
+  name: string
+  kind: 'quiz' | 'project' | 'other'
+  weight: number | null
+}
+
+/** Staff: just the required exercises of a course, cheap enough for the course editor. */
+export async function getRequiredExercises(courseUuid: string, accessToken: string) {
+  const result = await fetch(
+    `${getAPIUrl()}required_work/${courseUuid}/required`,
+    RequestBodyWithAuthHeader('GET', null, null, accessToken)
+  )
+  return getResponseMetadata(result) as Promise<{ success: boolean; data: RequiredExerciseSummary[] | null; status: number }>
+}

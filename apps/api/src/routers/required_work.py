@@ -50,6 +50,16 @@ async def api_mine(request: Request, course_uuid: str, user=Depends(get_authenti
     }
 
 
+@router.get("/{course_uuid}/required", summary="The course's required exercises with kind and weight (staff, for the editor)")
+async def api_required(request: Request, course_uuid: str, user=Depends(get_authenticated_user), db: AsyncSession = Depends(get_db_session)):
+    course = await _course(db, course_uuid)
+    await check_resource_access(request, db, user, course.course_uuid, AccessAction.UPDATE)
+    return [
+        {"activity_uuid": i.activity_uuid, "name": i.name, "kind": i.kind, "weight": i.weight if i.kind == "project" else None}
+        for i in await course_requirements(db, course.id) if i.required
+    ]
+
+
 @router.get("/{course_uuid}/marks", summary="Checkpoints, quizzes and final project, with warnings (staff)")
 async def api_marks(request: Request, course_uuid: str, user=Depends(get_authenticated_user), db: AsyncSession = Depends(get_db_session)):
     course = await _course(db, course_uuid)

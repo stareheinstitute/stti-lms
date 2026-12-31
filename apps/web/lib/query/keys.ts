@@ -152,6 +152,7 @@ export const queryKeys = {
   assessment: {
     courseResults: (courseUuid: string) => ['assessment', 'course-results', courseUuid] as const,
     requiredWork: (courseUuid: string) => ['assessment', 'required-work', courseUuid] as const,
+    requiredExercises: (courseUuid: string) => ['assessment', 'required-exercises', courseUuid] as const,
     waiting: (orgId: number) => ['assessment', 'waiting', orgId] as const,
     rubrics: (orgId: number) => ['assessment', 'rubrics', orgId] as const,
     groups: (classUuid: string) => ['assessment', 'groups', classUuid] as const,

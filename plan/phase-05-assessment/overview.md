@@ -12,7 +12,7 @@ Fill this in after the Definition of Done is met. Every section is mandatory; wr
 | 05.04 Group submissions | Done (not clicked through) | 2026-12-15 | Groups, one hand-in per group, shared grade |
 | 05.05 Deadlines, late work and extensions | Done (not clicked through) | 2026-12-15 | due_at, penalties, extensions |
 | 05.06 Checkpoints and capstones | Done (not clicked through) | 2026-12-15 | Flags, derived quiz kind, warnings |
-| 05.07 Required exercises and mini projects | Done (not clicked through) | 2026-12-15 | Gate, result, overrides; authoring switch and badges not built |
+| 05.07 Required exercises and mini projects | Done (not clicked through) | 2026-12-31 | Gate, result, overrides. Authoring switch on the assignment page and inline in the course editor; Required, Practice and weight badges in the editor, the course page and the lesson heading |
 
 ## What was built
 

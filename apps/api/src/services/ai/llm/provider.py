@@ -8,6 +8,7 @@ logic touches a vendor SDK. Embeddings are handled provider-agnostically in ``em
 from __future__ import annotations
 
 import logging
+from typing import Optional
 
 from pydantic_ai.models import Model
 
@@ -23,7 +24,7 @@ DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434/v1"
 _GOOGLE_ALIASES = {"google", "google-gla", "gemini"}
 # Providers that speak the OpenAI Chat Completions API (incl. local/compatible servers).
 # `openrouter` has its own branch (it auto-configures its base URL), so it's not listed here.
-_OPENAI_ALIASES = {"openai", "openai-compatible", "azure", "together"}
+_OPENAI_ALIASES = {"openai", "openai-compatible", "openai_compatible", "azure", "together"}
 
 
 class AINotConfiguredError(Exception):
@@ -46,7 +47,7 @@ def build_model(model_name: str, *, feature: str | None = None) -> Model:
         return MeteredModel(routed.model, price_name=routed.price_name)
 
     raw = _build_raw_model(model_name)
-    provider_id = (getattr(get_sttihub_config().ai_config, "provider", None) or "").strip().lower()
+    provider_id = _effective_provider()[0]
     # Local models cost nothing per token.
     price_name = f"ollama:{model_name}" if provider_id == "ollama" else model_name
     return MeteredModel(raw, price_name=price_name)
@@ -72,18 +73,51 @@ def _google_profile(model_name: str) -> dict:
     return {**(google_model_profile(model_name) or {}), "google_supports_strict_tool_definition": False}
 
 
-def _build_raw_model(model_name: str) -> Model:
-    """Build a Pydantic AI ``Model`` for ``model_name`` using the global AI config.
+def _effective_provider() -> tuple[str, Optional[str], Optional[str]]:
+    """(provider id, API key, base URL) AI runs on right now.
 
-    Provider SDKs are imported lazily so an unused/uninstalled provider never breaks import.
+    The provider an administrator picked in the panel wins; without one, the
+    server's configuration (``STTIHUB_AI_*``) applies, defaulting to Google.
     """
-    lh_config = get_sttihub_config()
-    cfg = lh_config.ai_config
-    # Treat None / empty / whitespace-only as "unset" and fall back to the default provider.
+    from src.services.ai.llm.model_settings import active_settings
+
+    saved = active_settings().provider
+    if saved is not None:
+        return saved.kind, saved.api_key, saved.base_url
+    cfg = get_sttihub_config().ai_config
     provider_id = (getattr(cfg, "provider", None) or "").strip().lower() or DEFAULT_PROVIDER
     api_key = getattr(cfg, "api_key", None)
-    base_url = getattr(cfg, "base_url", None) or None  # treat "" as unset
+    if provider_id in _GOOGLE_ALIASES and not api_key:
+        # The google provider falls back to the legacy gemini_api_key so upgrades are seamless.
+        api_key = getattr(cfg, "gemini_api_key", None)
+    return provider_id, api_key, getattr(cfg, "base_url", None) or None  # treat "" as unset
 
+
+def _build_raw_model(model_name: str) -> Model:
+    """The model for ``model_name`` on the active provider, with the saved fallback models behind it.
+
+    Fallbacks apply on OpenRouter and on any provider saved in the panel.
+    """
+    provider_id, api_key, base_url = _effective_provider()
+    if provider_id == "openrouter" or _saved_provider_active():
+        from pydantic_ai.models.fallback import FallbackModel
+
+        from src.services.ai.llm.fallback import model_chain
+
+        models = [_single_model(provider_id, api_key, base_url, name) for name in model_chain(model_name)]
+        return models[0] if len(models) == 1 else FallbackModel(*models)
+    return _single_model(provider_id, api_key, base_url, model_name)
+
+
+def _saved_provider_active() -> bool:
+    from src.services.ai.llm.model_settings import active_settings
+
+    return active_settings().provider is not None
+
+
+def _single_model(provider_id: str, api_key: Optional[str], base_url: Optional[str], model_name: str) -> Model:
+    """Build one Pydantic AI ``Model``. Provider SDKs are imported lazily so an
+    unused or uninstalled provider never breaks import."""
     # Ollama (and other local OpenAI-compatible servers) need no real key.
     if provider_id == "ollama":
         from pydantic_ai.models.openai import OpenAIChatModel
@@ -107,13 +141,9 @@ def _build_raw_model(model_name: str) -> Model:
             provider_kwargs["api_key"] = api_key
         return BedrockConverseModel(model_name, provider=BedrockProvider(**provider_kwargs))
 
-    # The google provider falls back to the legacy gemini_api_key so upgrades are seamless.
-    if provider_id in _GOOGLE_ALIASES and not api_key:
-        api_key = getattr(cfg, "gemini_api_key", None)
-
     if not api_key:
         raise AINotConfiguredError(
-            "AI provider API key not configured (set STTIHUB_AI_API_KEY)"
+            "AI provider API key not configured (add one in AI settings or set STTIHUB_AI_API_KEY)"
         )
 
     if provider_id in _GOOGLE_ALIASES:
@@ -129,22 +159,17 @@ def _build_raw_model(model_name: str) -> Model:
         from pydantic_ai.models.openai import OpenAIChatModel
         from pydantic_ai.providers.openrouter import OpenRouterProvider
 
-        from pydantic_ai.models.fallback import FallbackModel
-
-        from src.services.ai.llm.fallback import model_chain
-
-        openrouter = OpenRouterProvider(
-            api_key=api_key,
-            app_title=getattr(lh_config, "site_name", None) or "STTI Hub",
+        return OpenAIChatModel(
+            model_name,
+            provider=OpenRouterProvider(api_key=api_key, app_title=getattr(get_sttihub_config(), "site_name", None) or "STTI Hub"),
         )
-        # STTIHUB_AI_FALLBACK_MODELS: when the first model fails, the next one answers.
-        models = [OpenAIChatModel(name, provider=openrouter) for name in model_chain(model_name)]
-        return models[0] if len(models) == 1 else FallbackModel(*models)
 
     if provider_id in _OPENAI_ALIASES:
         from pydantic_ai.models.openai import OpenAIChatModel
         from pydantic_ai.providers.openai import OpenAIProvider
 
+        if provider_id in ("openai-compatible", "openai_compatible") and not base_url:
+            raise AINotConfiguredError("This provider needs an address (base URL)")
         return OpenAIChatModel(
             model_name, provider=OpenAIProvider(api_key=api_key, base_url=base_url)
         )

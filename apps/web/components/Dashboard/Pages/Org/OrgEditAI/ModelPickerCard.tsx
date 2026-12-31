@@ -7,21 +7,27 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowsClockwise, Robot } from '@/lib/icons'
 import { Button, Chip, INPUT, SectionCard } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { queryKeys } from '@/lib/query/keys'
-import { getModelSettings, saveModelSettings, type FreeModel } from '@services/ai/modelSettings'
+import { errorDetail, getModelSettings, saveModelSettings, type FreeModel } from '@services/ai/modelSettings'
 import { parseLimit, toggleFallback } from '@/lib/ai/modelChoices'
 
 type Props = { orgId: number; accessToken: string; canEdit: boolean }
 
+/** One model the administrator can pick; free OpenRouter models carry extra facts. */
+type ModelOption = { id: string; name: string; free?: FreeModel }
+
 /**
- * Chooses which free OpenRouter model answers every AI feature (grading
- * included), the models tried when it fails, and how many free calls are
- * allowed a day. The list is OpenRouter's live free catalogue, so models that
- * get retired disappear and new ones appear without a release.
+ * Chooses the provider every AI feature runs on (a saved one, or the server's
+ * own), which model answers (grading included), the models tried when it
+ * fails, and how many free calls are allowed a day. With the server on
+ * OpenRouter the list is its live free catalogue; with a saved provider it is
+ * that provider's models, and any other model name can be typed in.
  */
 export default function ModelPickerCard({ orgId, accessToken, canEdit }: Props) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [search, setSearch] = React.useState('')
+  const [providerId, setProviderId] = React.useState<number | null>(null)
+  const [typedModel, setTypedModel] = React.useState('')
   const [primary, setPrimary] = React.useState<string | null>(null)
   const [fallbacks, setFallbacks] = React.useState<string[]>([])
   const [dailyLimit, setDailyLimit] = React.useState('')
@@ -37,6 +43,7 @@ export default function ModelPickerCard({ orgId, accessToken, canEdit }: Props) 
 
   React.useEffect(() => {
     if (!data) return
+    setProviderId(data.provider_id)
     setPrimary(data.primary_model)
     setFallbacks(data.fallback_models)
     setDailyLimit(data.daily_call_limit ? String(data.daily_call_limit) : '')
@@ -45,7 +52,25 @@ export default function ModelPickerCard({ orgId, accessToken, canEdit }: Props) 
 
   if (!canEdit || !data) return null
 
-  const shown = data.models.filter((m) => `${m.id} ${m.name}`.toLowerCase().includes(search.trim().toLowerCase()))
+  const provider = data.providers.find((p) => p.id === providerId) ?? null
+  const options: ModelOption[] = provider
+    ? [...new Set([...provider.models, ...[primary, ...fallbacks].filter((n): n is string => !!n)])].map((id) => ({ id, name: id }))
+    : data.models.map((m) => ({ id: m.id, name: m.name, free: m }))
+  const shown = options.filter((m) => `${m.id} ${m.name}`.toLowerCase().includes(search.trim().toLowerCase()))
+
+  const chooseProvider = (value: string) => {
+    setProviderId(value ? Number(value) : null)
+    setPrimary(null)
+    setFallbacks([])
+  }
+
+  const addTypedModel = () => {
+    const name = typedModel.trim()
+    if (!name) return
+    setPrimary(primary ?? name)
+    if (primary && name !== primary) setFallbacks(toggleFallback(fallbacks.filter((f) => f !== name), name))
+    setTypedModel('')
+  }
 
   const refreshList = async () => {
     const fresh = await getModelSettings(orgId, accessToken, true)
@@ -58,6 +83,7 @@ export default function ModelPickerCard({ orgId, accessToken, canEdit }: Props) 
     const res = await saveModelSettings(
       orgId,
       {
+        provider_id: providerId,
         primary_model: primary,
         fallback_models: fallbacks,
         daily_call_limit: parseLimit(dailyLimit),
@@ -67,7 +93,7 @@ export default function ModelPickerCard({ orgId, accessToken, canEdit }: Props) 
     )
     setBusy(false)
     if (!res.success || !res.data) {
-      toast.error(t('dashboard.organization.ai.models.save_error', "The model choice couldn't be saved."))
+      toast.error(errorDetail(res, t('dashboard.organization.ai.models.save_error', "The model choice couldn't be saved.")))
       return
     }
     queryClient.setQueryData(queryKeys.aiModels.settings(orgId), res.data)
@@ -77,24 +103,50 @@ export default function ModelPickerCard({ orgId, accessToken, canEdit }: Props) 
   return (
     <SectionCard
       icon={<Robot size={18} className="text-violet-600" />}
-      title={t('dashboard.organization.ai.models.title', 'Free AI models (OpenRouter)')}
+      title={t('dashboard.organization.ai.models.title', 'AI provider and model')}
       description={t(
         'dashboard.organization.ai.models.description',
-        'Pick the model that answers AI features and grading. If it fails, the fallbacks are tried in order.'
+        'Pick the provider and the model that answer AI features and grading. If it fails, the fallbacks are tried in order.'
       )}
       actions={
-        <Button size="sm" onClick={refreshList} disabled={isFetching}>
-          <ArrowsClockwise size={14} />
-          {t('dashboard.organization.ai.models.refresh', 'Refresh list')}
-        </Button>
+        !provider && data.models.length > 0 ? (
+          <Button size="sm" onClick={refreshList} disabled={isFetching}>
+            <ArrowsClockwise size={14} />
+            {t('dashboard.organization.ai.models.refresh', 'Refresh list')}
+          </Button>
+        ) : undefined
       }
     >
       <div className="flex flex-col gap-4" data-testid="ai-model-picker">
+        <label className="flex flex-col gap-1 text-xs font-medium text-neutral-600">
+          {t('dashboard.organization.ai.models.provider', 'Provider')}
+          <select className={INPUT} value={providerId ?? ''} onChange={(e) => chooseProvider(e.target.value)}>
+            <option value="">{t('dashboard.organization.ai.models.server_default', 'Server default')}</option>
+            {data.providers.map((p) => (
+              <option key={p.id} value={p.id}>{p.label}</option>
+            ))}
+          </select>
+        </label>
+        {provider && (
+          <div className="flex gap-2">
+            <input
+              className={INPUT}
+              value={typedModel}
+              onChange={(e) => setTypedModel(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && addTypedModel()}
+              placeholder={t('dashboard.organization.ai.models.type_model', 'Type a model name, e.g. gpt-4o-mini')}
+              aria-label={t('dashboard.organization.ai.models.type_model_label', 'Model name')}
+            />
+            <Button size="sm" onClick={addTypedModel} disabled={!typedModel.trim()}>
+              {t('dashboard.organization.ai.models.add_model', 'Add')}
+            </Button>
+          </div>
+        )}
         <input
           className={INPUT}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder={t('dashboard.organization.ai.models.search', 'Search {{count}} free models', { count: data.models.length })}
+          placeholder={t('dashboard.organization.ai.models.search', 'Search {{count}} models', { count: options.length })}
           aria-label={t('dashboard.organization.ai.models.search_label', 'Search models')}
         />
         <ul className="max-h-80 divide-y divide-neutral-100 overflow-y-auto rounded-xl ring-1 ring-neutral-200">
@@ -111,13 +163,13 @@ export default function ModelPickerCard({ orgId, accessToken, canEdit }: Props) 
         </ul>
         <div className="grid gap-3 sm:grid-cols-2">
           <LimitField
-            label={t('dashboard.organization.ai.models.daily_limit', 'Free calls a day (everyone)')}
+            label={t('dashboard.organization.ai.models.daily_limit', 'Free-model calls a day (everyone)')}
             hint={t('dashboard.organization.ai.models.default_is', 'Default {{count}}', { count: data.default_daily_call_limit })}
             value={dailyLimit}
             onChange={setDailyLimit}
           />
           <LimitField
-            label={t('dashboard.organization.ai.models.user_limit', 'Free calls a day (per person)')}
+            label={t('dashboard.organization.ai.models.user_limit', 'Free-model calls a day (per person)')}
             hint={t('dashboard.organization.ai.models.default_is', 'Default {{count}}', { count: data.default_per_user_daily_limit })}
             value={userLimit}
             onChange={setUserLimit}
@@ -134,7 +186,7 @@ export default function ModelPickerCard({ orgId, accessToken, canEdit }: Props) 
 }
 
 function ModelRow(props: {
-  model: FreeModel
+  model: ModelOption
   isPrimary: boolean
   fallbackPosition: number
   onPick: () => void
@@ -156,9 +208,9 @@ function ModelRow(props: {
         <div className="truncate text-sm font-medium text-neutral-900">{model.name}</div>
         <div className="truncate text-xs text-neutral-500">{model.id}</div>
       </div>
-      {model.suits_grading && <Chip tone="emerald">{t('dashboard.organization.ai.models.suits_grading', 'Good for grading')}</Chip>}
-      {model.accepts_images && <Chip tone="sky">{t('dashboard.organization.ai.models.images', 'Images')}</Chip>}
-      <Chip>{`${Math.round(model.context_length / 1000)}K`}</Chip>
+      {model.free?.suits_grading && <Chip tone="emerald">{t('dashboard.organization.ai.models.suits_grading', 'Good for grading')}</Chip>}
+      {model.free?.accepts_images && <Chip tone="sky">{t('dashboard.organization.ai.models.images', 'Images')}</Chip>}
+      {model.free && <Chip>{`${Math.round(model.free.context_length / 1000)}K`}</Chip>}
       <label className="flex items-center gap-1.5 text-xs text-neutral-600">
         <input type="checkbox" checked={fallbackPosition > 0} disabled={isPrimary} onChange={props.onToggleFallback} />
         {fallbackPosition > 0

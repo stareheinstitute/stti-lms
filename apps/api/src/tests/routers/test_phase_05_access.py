@@ -30,6 +30,7 @@ ENDPOINTS = [
     ("GET", "/project_groups/work/assignment_test", None),
     ("GET", "/required_work/{course}", None),
     ("GET", "/required_work/{course}/marks", None),
+    ("GET", "/required_work/{course}/required", None),
     ("GET", "/required_work/{course}/results", None),
     ("PUT", "/required_work/{course}/overrides", {"user_id": 1, "activity_uuid": "activity_test", "reason": "Ill"}),
     ("GET", "/ai_model_settings?org_id={org}", None),

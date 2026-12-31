@@ -28,6 +28,7 @@ def _free_list_and_clean_snapshot(monkeypatch):
         })]
 
     monkeypatch.setattr(catalog, "free_models", listed)
+    monkeypatch.setattr(ai_model_settings, "_server_uses_openrouter", lambda: True)
     model_settings._snapshot = model_settings.ModelChoices()
     yield
     model_settings._snapshot = model_settings.ModelChoices()

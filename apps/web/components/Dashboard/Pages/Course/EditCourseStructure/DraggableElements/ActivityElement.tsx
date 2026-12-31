@@ -60,6 +60,7 @@ import { SelectBox } from '../../courseEditorUi'
 import { ConfirmDialog } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useRenameDraft } from '../useRenameDraft'
 import { InlineNameEditor } from './InlineNameEditor'
+import RequiredWorkToggle from './RequiredWorkToggle'
 import { useModalFormHost } from '@components/Objects/Modals/Activities/activityFormKit'
 import dynamic from 'next/dynamic'
 
@@ -316,6 +317,9 @@ function ActivityElement(props: ActivitiyElementProps) {
                     : t('dashboard.courses.structure.activity.status.draft')}
                 </span>
               </button>
+              {props.activity.activity_type === 'TYPE_ASSIGNMENT' && (
+                <RequiredWorkToggle courseUuid={props.course_uuid} activityUuid={props.activity.activity_uuid} accessToken={access_token} />
+              )}
               <div className="hidden sm:block w-px h-5 bg-neutral-200 mx-0.5" />
               <div className="flex items-center gap-0.5 sm:gap-1">
               {props.activity.activity_type === 'TYPE_VIDEO' ? (
