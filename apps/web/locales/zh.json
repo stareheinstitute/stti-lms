@@ -31457,6 +31457,8 @@
       "automation": "Atlas 智能体的定时运行。"
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "消息",
       "assignment_graded": "作业已批改",
       "assignment_due": "作业即将截止",
@@ -31516,6 +31518,8 @@
       "feedback_reply": "对你反馈的回复"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "已批改：{{assignment}}",
       "assignment_due": "即将截止：{{assignment}}",
       "training_assigned": "新的必修培训：{{course}}",

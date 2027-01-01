@@ -4882,7 +4882,9 @@
       "go_home": "العودة إلى الرئيسية",
       "earned_for_course": "مُنحت لإتمام",
       "earned_for_path": "مُنحت لإتمام هذه الدورات",
-      "view_and_share": "عرض ومشاركة"
+      "view_and_share": "عرض ومشاركة",
+      "revoked": "Revoked",
+      "revoked_hint": "This certificate has been revoked and is no longer valid."
     },
     "designer": {
       "signer": "التوقيع باسم (اختياري)",
@@ -8029,11 +8031,11 @@
             "large": "كبير"
           },
           "weight": {
-            "auto": "تلقائي",
             "500": "متوسط",
             "600": "شبه عريض",
             "700": "عريض",
-            "800": "ثقيل"
+            "800": "ثقيل",
+            "auto": "تلقائي"
           },
           "shape": {
             "title": "الشكل والعمق",
@@ -30889,6 +30891,12 @@
       "network": "الشبكة"
     },
     "options": {
+      "1": "عنوان 1",
+      "2": "عنوان 2",
+      "3": "عنوان 3",
+      "4": "عنوان 4",
+      "5": "عنوان 5",
+      "6": "عنوان 6",
       "section": "قسم",
       "header": "الترويسة",
       "footer": "التذييل",
@@ -30906,12 +30914,6 @@
       "tablet": "الجهاز اللوحي والهاتف",
       "mobile": "الهاتف فقط",
       "never": "أبدًا",
-      "1": "عنوان 1",
-      "2": "عنوان 2",
-      "3": "عنوان 3",
-      "4": "عنوان 4",
-      "5": "عنوان 5",
-      "6": "عنوان 6",
       "primary": "أساسي",
       "secondary": "ثانوي",
       "outline": "محدد",
@@ -34151,7 +34153,9 @@
       "suggestion_accepted": "تم قبول التعديل",
       "suggestion_rejected": "تم رفض التعديل",
       "suggestion_changes_requested": "مطلوب تغييرات",
-      "feedback_reply": "رد على ملاحظاتك"
+      "feedback_reply": "رد على ملاحظاتك",
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered"
     },
     "copy": {
       "assignment_graded": "تم التقييم: {{assignment}}",
@@ -34219,7 +34223,9 @@
       "suggestion_rejected": "رفض {{actor}} تعديلك على {{activity}}",
       "suggestion_changes_requested": "طلب {{actor}} تغييرات على تعديلك في {{activity}}",
       "feedback_reply": "رد {{actor}} على ملاحظاتك في {{activity}}",
-      "feedback_reply_many": "{{count}} ردود جديدة على ملاحظاتك في {{activity}}"
+      "feedback_reply_many": "{{count}} ردود جديدة على ملاحظاتك في {{activity}}",
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer"
     },
     "routing": {
       "short": "من يُخطَر",
@@ -35780,5 +35786,154 @@
       "retry": "إعادة المحاولة",
       "open": "فتح"
     }
+  },
+  "graduation": {
+    "title": "Graduation",
+    "tab": "Graduation",
+    "stage": {
+      "certified": "Certified",
+      "revoked": "Certificate revoked",
+      "ready": "Ready to certify",
+      "waiting_for_class_end": "Waiting for the class to end",
+      "in_progress": "In progress"
+    },
+    "view_certificate": "Open your certificate",
+    "met": "Done",
+    "not_met": "Not done yet",
+    "waiting_hint": "You have met every requirement. Your certificate is issued when the class ends.",
+    "revoked_hint": "This certificate was withdrawn. Ask your teacher or administrator about it.",
+    "no_classes": "You are not in a class with graduation requirements.",
+    "path_class": "This class follows a path. Its certificate follows the path’s own rules.",
+    "no_certificate": "This course has no certificate set up, so nobody can be certified yet.",
+    "class_hint": "Students are certified when they meet the class’s graduation rules. Anyone who has not can only be certified through an exception, which an administrator must approve.",
+    "needs_review": "A grade changed after this certificate was issued. Keep it or revoke it.",
+    "by_exception": "Issued through an exception",
+    "issue_now": "Issue now",
+    "keep": "Keep it",
+    "reason": "Reason",
+    "no_students": "No students yet.",
+    "first_page": "Showing the first {{count}} of {{total}} students.",
+    "exception": {
+      "title": "Ask for a graduation exception",
+      "ask": "Ask for exception",
+      "waiting": "Exception waiting",
+      "list_title": "Exceptions waiting for a decision",
+      "asked_by": "Asked by {{name}}",
+      "cancel": "Withdraw",
+      "explain": "Explain why {{name}} should be certified without meeting every rule. An administrator will review it. Write at least {{min}} characters."
+    },
+    "approve": {
+      "title": "Approve this exception",
+      "action": "Approve",
+      "confirm_label": "Type the student’s username to confirm",
+      "note": "Note (required if you asked for it yourself)"
+    },
+    "reject": {
+      "title": "Reject this exception",
+      "action": "Reject"
+    },
+    "revoke": {
+      "title": "Revoke this certificate",
+      "action": "Revoke"
+    },
+    "restore": {
+      "title": "Restore this certificate",
+      "action": "Restore"
+    }
+  },
+  "insight": {
+    "audit": {
+      "after": "After",
+      "all_areas": "All areas",
+      "all_outcomes": "Any outcome",
+      "area": "Area",
+      "before": "Before",
+      "denied": "Denied",
+      "details": "Details",
+      "empty": "Nothing recorded for these filters",
+      "failed": "Failed",
+      "failed_writes": "{{count}} events could not be recorded since the last restart. The actions themselves went through.",
+      "forbidden": "Only administrators can read the audit log.",
+      "outcome": "Outcome",
+      "search": "Search by person or target",
+      "subtitle": "Who changed grades, attendance, roles, certificates and settings. Kept for {{days}} days.",
+      "success": "Succeeded",
+      "title": "Audit log"
+    },
+    "cell": {
+      "awaiting_grading": "Awaiting grade",
+      "formative": "Not graded",
+      "late": "late",
+      "not_handed_in": "No score"
+    },
+    "class": {
+      "at_risk": "Below class rules",
+      "at_risk_hint": "Below the attendance or score rule they joined under. Students with nothing counted yet are not listed.",
+      "at_risk_title": "Students to look at",
+      "backlog": "Waiting for a grade",
+      "completion": "Lessons done",
+      "more": "…and {{count}} more",
+      "no_sessions": "No session has been held and counted yet.",
+      "nobody_at_risk": "Nobody is below the class rules.",
+      "students": "Active students",
+      "trend": "Attendance, latest sessions"
+    },
+    "gradebook": {
+      "counts": "Counts toward the overall score",
+      "export": "Export CSV",
+      "hint": "The overall score counts only required projects that have been graded. Quizzes are practice and never count.",
+      "no_students": "No students are in this class yet.",
+      "overall": "Overall",
+      "page_title": "Gradebook and insight",
+      "path_class": "This class follows a path, so there is no single gradebook.",
+      "showing": "{{from}}–{{to}} of {{total}}",
+      "student": "Student",
+      "title": "Gradebook"
+    },
+    "none": "—",
+    "org": {
+      "certificates": "Certificates issued",
+      "hint": "Numbers refresh within five minutes.",
+      "row": "{{students}} students · {{backlog}} to grade · {{risk}} below rules",
+      "students": "Active students",
+      "title": "Classes at a glance"
+    },
+    "progress": {
+      "hint": "Only graded required projects count. Work still waiting for a grade is left out until it is graded.",
+      "mastery": "Skills from peer review",
+      "no_classes": "You are not in a class yet.",
+      "overall": "Overall score",
+      "title": "My progress"
+    }
+  },
+  "support": {
+    "back": "All my tickets",
+    "close": "Close ticket",
+    "message": "Tell us what happened and what you expected.",
+    "mine": "My tickets",
+    "new": "Ask for help",
+    "none": "You have not raised a ticket.",
+    "private": "This ticket is private to the person who raised it and the administrators.",
+    "queue": {
+      "all": "All",
+      "empty": "No tickets here",
+      "forbidden": "Only administrators can see the support queue.",
+      "pick": "Pick a ticket to read and answer it.",
+      "subtitle": "Questions from students. Waiting tickets are listed first.",
+      "title": "Support"
+    },
+    "raised": "Sent. An administrator will reply here.",
+    "reply": "Your reply",
+    "reply_reopens": "Replying reopens this ticket",
+    "send": "Send reply",
+    "send_ticket": "Send",
+    "staff": "Administrator",
+    "status": {
+      "answered": "Answered",
+      "closed": "Closed",
+      "open": "Open"
+    },
+    "subject": "What is it about?",
+    "title": "Help and support"
   }
 }

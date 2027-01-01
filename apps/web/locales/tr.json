@@ -31498,6 +31498,8 @@
       "automation": "Zamanlanmış Atlas ajanı çalıştırmaları."
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "Mesaj",
       "assignment_graded": "Ödev notlandırıldı",
       "assignment_due": "Ödev süresi yaklaşıyor",
@@ -31557,6 +31559,8 @@
       "feedback_reply": "Geri bildiriminize yanıt"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "Notlandırıldı: {{assignment}}",
       "assignment_due": "Süresi yaklaşıyor: {{assignment}}",
       "training_assigned": "Yeni zorunlu eğitim: {{course}}",

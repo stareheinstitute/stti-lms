@@ -7545,11 +7545,11 @@
             "large": "Large"
           },
           "weight": {
-            "auto": "Auto",
             "500": "Medium",
             "600": "Semibold",
             "700": "Bold",
-            "800": "Heavy"
+            "800": "Heavy",
+            "auto": "Auto"
           },
           "shape": {
             "title": "Shape & depth",
@@ -30134,6 +30134,12 @@
       "network": "Network"
     },
     "options": {
+      "1": "Heading 1",
+      "2": "Heading 2",
+      "3": "Heading 3",
+      "4": "Heading 4",
+      "5": "Heading 5",
+      "6": "Heading 6",
       "section": "Section",
       "header": "Header",
       "footer": "Footer",
@@ -30151,12 +30157,6 @@
       "tablet": "Tablet and phone",
       "mobile": "Phone only",
       "never": "Never",
-      "1": "Heading 1",
-      "2": "Heading 2",
-      "3": "Heading 3",
-      "4": "Heading 4",
-      "5": "Heading 5",
-      "6": "Heading 6",
       "primary": "Primary",
       "secondary": "Secondary",
       "outline": "Outline",
@@ -31565,7 +31565,9 @@
       "suggestion_accepted": "Edit accepted",
       "suggestion_rejected": "Edit declined",
       "suggestion_changes_requested": "Changes requested",
-      "feedback_reply": "Reply to your feedback"
+      "feedback_reply": "Reply to your feedback",
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered"
     },
     "copy": {
       "assignment_graded": "Graded: {{assignment}}",
@@ -31633,7 +31635,9 @@
       "suggestion_rejected": "{{actor}} declined your edit to {{activity}}",
       "suggestion_changes_requested": "{{actor}} asked for changes to your edit to {{activity}}",
       "feedback_reply": "{{actor}} replied to your feedback on {{activity}}",
-      "feedback_reply_many": "{{count}} new replies to your feedback on {{activity}}"
+      "feedback_reply_many": "{{count}} new replies to your feedback on {{activity}}",
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer"
     },
     "routing": {
       "short": "Who's notified",
@@ -33180,5 +33184,100 @@
       "title": "Restore this certificate",
       "action": "Restore"
     }
+  },
+  "insight": {
+    "audit": {
+      "after": "After",
+      "all_areas": "All areas",
+      "all_outcomes": "Any outcome",
+      "area": "Area",
+      "before": "Before",
+      "denied": "Denied",
+      "details": "Details",
+      "empty": "Nothing recorded for these filters",
+      "failed": "Failed",
+      "failed_writes": "{{count}} events could not be recorded since the last restart. The actions themselves went through.",
+      "forbidden": "Only administrators can read the audit log.",
+      "outcome": "Outcome",
+      "search": "Search by person or target",
+      "subtitle": "Who changed grades, attendance, roles, certificates and settings. Kept for {{days}} days.",
+      "success": "Succeeded",
+      "title": "Audit log"
+    },
+    "cell": {
+      "awaiting_grading": "Awaiting grade",
+      "formative": "Not graded",
+      "late": "late",
+      "not_handed_in": "No score"
+    },
+    "class": {
+      "at_risk": "Below class rules",
+      "at_risk_hint": "Below the attendance or score rule they joined under. Students with nothing counted yet are not listed.",
+      "at_risk_title": "Students to look at",
+      "backlog": "Waiting for a grade",
+      "completion": "Lessons done",
+      "more": "…and {{count}} more",
+      "no_sessions": "No session has been held and counted yet.",
+      "nobody_at_risk": "Nobody is below the class rules.",
+      "students": "Active students",
+      "trend": "Attendance, latest sessions"
+    },
+    "gradebook": {
+      "counts": "Counts toward the overall score",
+      "export": "Export CSV",
+      "hint": "The overall score counts only required projects that have been graded. Quizzes are practice and never count.",
+      "no_students": "No students are in this class yet.",
+      "overall": "Overall",
+      "page_title": "Gradebook and insight",
+      "path_class": "This class follows a path, so there is no single gradebook.",
+      "showing": "{{from}}–{{to}} of {{total}}",
+      "student": "Student",
+      "title": "Gradebook"
+    },
+    "none": "—",
+    "org": {
+      "certificates": "Certificates issued",
+      "hint": "Numbers refresh within five minutes.",
+      "row": "{{students}} students · {{backlog}} to grade · {{risk}} below rules",
+      "students": "Active students",
+      "title": "Classes at a glance"
+    },
+    "progress": {
+      "hint": "Only graded required projects count. Work still waiting for a grade is left out until it is graded.",
+      "mastery": "Skills from peer review",
+      "no_classes": "You are not in a class yet.",
+      "overall": "Overall score",
+      "title": "My progress"
+    }
+  },
+  "support": {
+    "back": "All my tickets",
+    "close": "Close ticket",
+    "message": "Tell us what happened and what you expected.",
+    "mine": "My tickets",
+    "new": "Ask for help",
+    "none": "You have not raised a ticket.",
+    "private": "This ticket is private to the person who raised it and the administrators.",
+    "queue": {
+      "all": "All",
+      "empty": "No tickets here",
+      "forbidden": "Only administrators can see the support queue.",
+      "pick": "Pick a ticket to read and answer it.",
+      "subtitle": "Questions from students. Waiting tickets are listed first.",
+      "title": "Support"
+    },
+    "raised": "Sent. An administrator will reply here.",
+    "reply": "Your reply",
+    "reply_reopens": "Replying reopens this ticket",
+    "send": "Send reply",
+    "send_ticket": "Send",
+    "staff": "Administrator",
+    "status": {
+      "answered": "Answered",
+      "closed": "Closed",
+      "open": "Open"
+    },
+    "subject": "What is it about?",
+    "title": "Help and support"
   }
 }

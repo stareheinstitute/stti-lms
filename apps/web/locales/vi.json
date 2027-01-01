@@ -31455,6 +31455,8 @@
       "automation": "Các lần chạy theo lịch của tác nhân Atlas."
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "Tin nhắn",
       "assignment_graded": "Bài tập đã được chấm",
       "assignment_due": "Bài tập sắp đến hạn",
@@ -31514,6 +31516,8 @@
       "feedback_reply": "Trả lời phản hồi của bạn"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "Đã chấm điểm: {{assignment}}",
       "assignment_due": "Sắp đến hạn: {{assignment}}",
       "training_assigned": "Khóa đào tạo bắt buộc mới: {{course}}",

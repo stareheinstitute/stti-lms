@@ -31455,6 +31455,8 @@
       "automation": "การรันตามกำหนดเวลาของเอเจนต์ Atlas"
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "ข้อความ",
       "assignment_graded": "ตรวจงานแล้ว",
       "assignment_due": "งานใกล้ครบกำหนด",
@@ -31514,6 +31516,8 @@
       "feedback_reply": "ตอบกลับข้อเสนอแนะของคุณ"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "ตรวจแล้ว: {{assignment}}",
       "assignment_due": "ใกล้ครบกำหนด: {{assignment}}",
       "training_assigned": "การอบรมภาคบังคับใหม่: {{course}}",

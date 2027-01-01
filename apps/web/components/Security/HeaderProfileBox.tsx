@@ -275,6 +275,18 @@ export const HeaderProfileBox = ({ primaryColor = '' }: { primaryColor?: string 
                     <span>{t('graduation.title', 'Graduation')}</span>
                   </Link>
                 </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={getUriWithOrg(org?.slug, '/progress')} className="flex items-center space-x-2">
+                    <ListChecks size={16} weight="fill" />
+                    <span>{t('insight.progress.title', 'My progress')}</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={getUriWithOrg(org?.slug, '/support')} className="flex items-center space-x-2">
+                    <ListChecks size={16} weight="fill" />
+                    <span>{t('support.title', 'Help and support')}</span>
+                  </Link>
+                </DropdownMenuItem>
                 <GroupMenuItems />
                 <DropdownMenuSeparator />
                 <ThemeMenuSub />

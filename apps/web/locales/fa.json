@@ -31498,6 +31498,8 @@
       "automation": "اجراهای زمان‌بندی‌شده عامل‌های Atlas."
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "پیام",
       "assignment_graded": "تکلیف نمره گرفت",
       "assignment_due": "سررسید تکلیف نزدیک است",
@@ -31557,6 +31559,8 @@
       "feedback_reply": "پاسخ به بازخورد شما"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "نمره‌دهی شد: {{assignment}}",
       "assignment_due": "سررسید نزدیک است: {{assignment}}",
       "training_assigned": "آموزش اجباری جدید: {{course}}",

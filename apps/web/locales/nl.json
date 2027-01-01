@@ -31498,6 +31498,8 @@
       "automation": "Geplande runs van Atlas-agents."
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "Bericht",
       "assignment_graded": "Opdracht beoordeeld",
       "assignment_due": "Opdracht bijna aan de beurt",
@@ -31557,6 +31559,8 @@
       "feedback_reply": "Antwoord op je feedback"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "Beoordeeld: {{assignment}}",
       "assignment_due": "Bijna aan de beurt: {{assignment}}",
       "training_assigned": "Nieuwe verplichte training: {{course}}",

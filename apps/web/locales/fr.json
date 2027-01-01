@@ -32137,6 +32137,8 @@
       "automation": "Exécutions planifiées des agents Atlas."
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "Message",
       "assignment_graded": "Devoir noté",
       "assignment_due": "Devoir bientôt dû",
@@ -32196,6 +32198,8 @@
       "feedback_reply": "Réponse à votre retour"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "Noté : {{assignment}}",
       "assignment_due": "Bientôt dû : {{assignment}}",
       "training_assigned": "Nouvelle formation obligatoire : {{course}}",

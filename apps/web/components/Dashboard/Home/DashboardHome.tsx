@@ -17,6 +17,7 @@ import WelcomeTourCard from '@components/Dashboard/Onboarding/WelcomeTourCard'
 import FirstCourseHero from '@components/Dashboard/Onboarding/FirstCourseHero'
 import { useHomeCourses } from './homeData'
 import ContentOverview from './ContentOverview'
+import InstituteOverview from './InstituteOverview'
 import WaitingPanel from './WaitingPanel'
 import RecentCourses from './RecentCourses'
 import WebsiteCard from './WebsiteCard'
@@ -81,6 +82,7 @@ export default function DashboardHome() {
           <OnboardingHomeCard />
 
           <ContentOverview />
+          <InstituteOverview />
 
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
             <div className="min-w-0 lg:col-span-2">

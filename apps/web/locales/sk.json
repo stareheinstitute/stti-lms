@@ -32902,6 +32902,8 @@
       "automation": "Plánované spustenia agentov Atlas."
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "Správa",
       "assignment_graded": "Zadanie ohodnotené",
       "assignment_due": "Zadanie sa blíži k termínu",
@@ -32961,6 +32963,8 @@
       "feedback_reply": "Odpoveď na vašu spätnú väzbu"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "Ohodnotené: {{assignment}}",
       "assignment_due": "Blíži sa termín: {{assignment}}",
       "training_assigned": "Nové povinné školenie: {{course}}",

@@ -32902,6 +32902,8 @@
       "automation": "Zaplanowane uruchomienia agentów Atlas."
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "Wiadomość",
       "assignment_graded": "Zadanie ocenione",
       "assignment_due": "Zbliża się termin zadania",
@@ -32961,6 +32963,8 @@
       "feedback_reply": "Odpowiedź na Twoją opinię"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "Oceniono: {{assignment}}",
       "assignment_due": "Zbliża się termin: {{assignment}}",
       "training_assigned": "Nowe obowiązkowe szkolenie: {{course}}",

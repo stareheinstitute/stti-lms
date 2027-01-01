@@ -31498,6 +31498,8 @@
       "automation": "Geplante Läufe der Atlas-Agenten."
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "Nachricht",
       "assignment_graded": "Aufgabe bewertet",
       "assignment_due": "Aufgabe bald fällig",
@@ -31557,6 +31559,8 @@
       "feedback_reply": "Antwort auf dein Feedback"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "Bewertet: {{assignment}}",
       "assignment_due": "Bald fällig: {{assignment}}",
       "training_assigned": "Neue Pflichtschulung: {{course}}",

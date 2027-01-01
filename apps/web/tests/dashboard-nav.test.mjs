@@ -34,7 +34,7 @@ describe("buildDashboardNav", () => {
     expect(nav.map((s) => s.id)).toEqual(["start", "teach", "manage"]);
     expect(ids(nav, "start")).toEqual(["home"]);
     expect(ids(nav, "teach")).toEqual(["courses", "classes", "assignments", "grading", "paths", "library", "communities", "podcasts"]);
-    expect(ids(nav, "manage")).toEqual(["users", "website", "organization", "developers"]);
+    expect(ids(nav, "manage")).toEqual(["users", "support", "website", "organization", "developers"]);
   });
 
   test("an instructor sees no management destinations", () => {

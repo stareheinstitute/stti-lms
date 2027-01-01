@@ -31457,6 +31457,8 @@
       "automation": "Atlasエージェントの定期実行です。"
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "メッセージ",
       "assignment_graded": "課題が採点されました",
       "assignment_due": "課題の期限が近づいています",
@@ -31516,6 +31518,8 @@
       "feedback_reply": "フィードバックへの返信"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "採点されました：{{assignment}}",
       "assignment_due": "期限が近づいています：{{assignment}}",
       "training_assigned": "新しい必須研修：{{course}}",

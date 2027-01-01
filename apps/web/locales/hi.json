@@ -31498,6 +31498,8 @@
       "automation": "Atlas एजेंट के निर्धारित रन।"
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "संदेश",
       "assignment_graded": "असाइनमेंट का ग्रेड मिला",
       "assignment_due": "असाइनमेंट की तिथि पास है",
@@ -31557,6 +31559,8 @@
       "feedback_reply": "आपके फ़ीडबैक का जवाब"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "ग्रेड मिला: {{assignment}}",
       "assignment_due": "जल्द तिथि: {{assignment}}",
       "training_assigned": "नया ज़रूरी प्रशिक्षण: {{course}}",

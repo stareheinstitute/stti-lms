@@ -32902,6 +32902,8 @@
       "automation": "Запуски агентов Atlas по расписанию."
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "Сообщение",
       "assignment_graded": "Задание оценено",
       "assignment_due": "Скоро срок сдачи",
@@ -32961,6 +32963,8 @@
       "feedback_reply": "Ответ на ваш отзыв"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "Оценено: {{assignment}}",
       "assignment_due": "Скоро срок: {{assignment}}",
       "training_assigned": "Новое обязательное обучение: {{course}}",

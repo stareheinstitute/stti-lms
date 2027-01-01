@@ -31455,6 +31455,8 @@
       "automation": "예약된 Atlas 에이전트 실행입니다."
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "메시지",
       "assignment_graded": "과제 채점 완료",
       "assignment_due": "과제 마감 임박",
@@ -31514,6 +31516,8 @@
       "feedback_reply": "내 피드백에 대한 답장"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "채점 완료: {{assignment}}",
       "assignment_due": "마감 임박: {{assignment}}",
       "training_assigned": "새 필수 교육: {{course}}",

@@ -31455,6 +31455,8 @@
       "automation": "Jadwal eksekusi agen Atlas."
     },
     "types": {
+      "support_ticket_opened": "New support ticket",
+      "support_ticket_answered": "Support ticket answered",
       "message": "Pesan",
       "assignment_graded": "Tugas dinilai",
       "assignment_due": "Tugas segera jatuh tempo",
@@ -31514,6 +31516,8 @@
       "feedback_reply": "Balasan atas umpan balik Anda"
     },
     "copy": {
+      "support_ticket_opened": "{{actor}} asked for help: {{title}}",
+      "support_ticket_answered": "Your support ticket \"{{title}}\" has an answer",
       "assignment_graded": "Dinilai: {{assignment}}",
       "assignment_due": "Segera jatuh tempo: {{assignment}}",
       "training_assigned": "Pelatihan wajib baru: {{course}}",

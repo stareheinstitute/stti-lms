@@ -189,7 +189,7 @@ async def _tell_administrators(db: AsyncSession, ticket: SupportTicket, asker: O
 
     await emit_admin(
         db, "support_ticket_opened", org_id=ticket.org_id, title=f"Support: {ticket.subject}"[:200],
-        body=f"{_display_name(asker)} needs help", params={"actor": _display_name(asker), "subject": ticket.subject},
+        body=f"{_display_name(asker)} needs help", params={"actor": _display_name(asker), "title": ticket.subject},
         data={"ticket": ticket.ticket_uuid}, actor_id=ticket.user_id, dedupe_key=None,
     )
 
@@ -200,6 +200,6 @@ async def _tell_student(db: AsyncSession, ticket: SupportTicket, body: str, now:
 
     await emit(
         db, "support_ticket_answered", [ticket.user_id], org_id=ticket.org_id, title="Your support ticket has an answer",
-        body=ticket.subject, params={"subject": ticket.subject}, data={"ticket": ticket.ticket_uuid},
+        body=ticket.subject, params={"title": ticket.subject}, data={"ticket": ticket.ticket_uuid},
     )
     await email_answer(db, ticket, body, now)

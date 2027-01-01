@@ -22,6 +22,7 @@ import {
   Headphones,
   House,
   Key,
+  Lifebuoy,
   List,
   MagnifyingGlass,
   Palette,
@@ -104,6 +105,7 @@ export const ORGANIZATION_PAGES: NavPage[] = [
   { id: 'categories', href: '/dash/org/categories', labelKey: 'classes_area.categories.title', Icon: SquaresFour },
   { id: 'ai', href: '/dash/org/settings/ai', labelKey: `${TABS}.ai`, fallback: 'AI', Icon: SlidersHorizontal },
   { id: 'other', href: '/dash/org/settings/other', labelKey: `${TABS}.other`, Icon: Wrench },
+  { id: 'audit', href: '/dash/org/audit', labelKey: 'insight.audit.title', fallback: 'Audit log', Icon: ClipboardText },
   { id: 'danger', href: '/dash/org/settings/danger', labelKey: `${TABS}.danger`, fallback: 'Danger Zone', Icon: Warning },
 ]
 
@@ -158,6 +160,7 @@ export function buildDashboardNav(viewer: DashboardViewer): NavSection[] {
       labelKey: 'dashboard.nav.section_manage',
       items: [
         ...when(viewer.canSeeUsers, destination('users', '/dash/users/settings/users', 'common.users', Users, { match: '/dash/users', pages: usersPages(viewer.isAvailable) })),
+        ...when(viewer.isOrgStaff, destination('support', '/dash/support', 'support.queue.title', Lifebuoy)),
         ...when(viewer.isOrgStaff, destination('website', '/dash/website', 'website.title', Globe, { aliases: ['/dash/org/landing-builder'] })),
         ...when(viewer.isOrgStaff, destination('organization', '/dash/org/settings/overview', 'common.organization', Buildings, {
           match: '/dash/org',

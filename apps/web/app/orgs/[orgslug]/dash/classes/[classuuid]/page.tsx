@@ -72,6 +72,9 @@ export default function ClassPage(props: { params: Promise<{ classuuid: string }
             <Link href={`/dash/classes/${classuuid}/attendance`} className={BTN_SECONDARY}>
               {t('attendance_area.title')}
             </Link>
+            <Link href={`/dash/classes/${classuuid}/gradebook`} className={BTN_SECONDARY}>
+              {t('insight.gradebook.page_title', 'Gradebook and insight')}
+            </Link>
             {klass.students?.length === 0 && (
               <button type="button" disabled={busy} onClick={remove} className={BTN_SECONDARY}>
                 {t('classes_area.remove')}
