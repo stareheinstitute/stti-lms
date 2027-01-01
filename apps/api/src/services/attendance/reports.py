@@ -19,7 +19,7 @@ def safe_cell(value) -> str:
     return "'" + text if text.startswith(_FORMULA_STARTS) else text
 
 
-def _line(cells: list) -> str:
+def csv_line(cells: list) -> str:
     out = io.StringIO()
     csv.writer(out).writerow([safe_cell(c) for c in cells])
     return out.getvalue()
@@ -32,14 +32,14 @@ def _percent(summary) -> str:
 async def class_report_csv(db: AsyncSession, klass: TeachingClass, now: Optional[datetime] = None) -> AsyncIterator[str]:
     """One row per student: name, email, totals, then one column per counted session."""
     sessions = await counted_sessions(db, klass)
-    yield _line(
+    yield csv_line(
         ["Name", "Email", "Attended", "Absent", "Excused (left out)", "Unmarked", "Rate %"]
         + [s.starts_at.strftime("%Y-%m-%d %H:%M") + " UTC" + (f" {s.title}" if s.title else "") for s in sessions]
     )
     async for page in all_standings(db, klass, now):
         for row in page:
             summary = row["summary"]
-            yield _line(
+            yield csv_line(
                 [row["name"], row["email"], summary.attended, summary.absent, summary.excused_excluded, summary.unmarked, _percent(summary)]
                 + [row["marks"].get(s.id, "") for s in sessions]
             )

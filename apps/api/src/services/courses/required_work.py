@@ -32,6 +32,7 @@ from src.db.users import AnonymousUser
 from src.security.auth import resolve_acting_user_id
 from src.services.ai.grading.queue import PROBLEM_KEY
 from src.services.ai.grading.repository import RepositoryProblem, parse_github_link
+from src.services.rules.scoring import percent_of
 from src.services.courses.course_result import ProjectScore, course_result
 from src.services.courses.progress_gate import GateItem, blockers_by_activity
 from src.services.courses.requirements import ActivityRequirement, course_requirements
@@ -160,8 +161,8 @@ async def course_results_for(db: AsyncSession, course_id: int, user_ids: list[in
         scores = []
         for project in projects:
             row, top = graded.get((user_id, project.assignment_id)), maximum.get(project.assignment_id, 0)
-            counts = row is not None and not assignments[project.assignment_id].ungraded and top > 0
-            scores.append(ProjectScore(weight=project.weight, percent=min(100.0, 100.0 * row.grade / top) if counts else None))
+            counts = row is not None and not assignments[project.assignment_id].ungraded
+            scores.append(ProjectScore(weight=project.weight, percent=percent_of(row.grade, top) if counts else None))
         results[user_id] = course_result(scores)
     return results
 
