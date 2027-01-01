@@ -234,3 +234,18 @@ async def test_the_test_logs_and_returns_the_request_and_response_but_never_the_
     assert "sk-secret-abcd" not in tested.text
     assert "sk-secret-abcd" not in caplog.text
     assert "gpt-4o-mini" in caplog.text
+
+
+async def test_a_provider_with_hundreds_of_models_such_as_openrouter_can_store_its_whole_list(db, org, admin_user):
+    models = [f"vendor/model-{n}" for n in range(450)]
+    async with _client(db, admin_user) as client:
+        created = await client.post(
+            f"/ai_model_settings/providers?org_id={org.id}",
+            json={"label": "OpenRouter", "kind": "openrouter", "api_key": "or-key-1234"},
+        )
+        updated = await client.patch(
+            f"/ai_model_settings/providers/{created.json()['id']}?org_id={org.id}", json={"models": models}
+        )
+
+    assert updated.status_code == 200
+    assert len(updated.json()["models"]) == 450

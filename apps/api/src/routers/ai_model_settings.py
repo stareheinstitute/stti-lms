@@ -35,7 +35,7 @@ class ProviderCreateBody(BaseModel):
     kind: str = Field(max_length=24)
     base_url: Optional[str] = Field(default=None, max_length=500)
     api_key: Optional[str] = Field(default=None, max_length=500)
-    models: list[str] = Field(default_factory=list, max_length=200)
+    models: list[str] = Field(default_factory=list, max_length=2000)
 
 
 class ProviderUpdateBody(BaseModel):
@@ -43,7 +43,7 @@ class ProviderUpdateBody(BaseModel):
     base_url: Optional[str] = Field(default=None, max_length=500)
     # Omit to keep the stored key.
     api_key: Optional[str] = Field(default=None, max_length=500)
-    models: Optional[list[str]] = Field(default=None, max_length=200)
+    models: Optional[list[str]] = Field(default=None, max_length=2000)
 
 
 async def _require_admin(db: AsyncSession, user_id: int, org_id: int) -> None:
