@@ -15,12 +15,12 @@ from src.services.classes import access
 router = APIRouter()
 
 
-@router.get("/dashboards/classes/{class_uuid}", summary="One class at a glance (class staff)")
+@router.get("/overview/classes/{class_uuid}", summary="One class at a glance (class staff)")
 async def api_class_dashboard(class_uuid: str, user=Depends(get_authenticated_user), db: AsyncSession = Depends(get_db_session)):
     return await dashboards.class_dashboard(db, user.id, class_uuid)
 
 
-@router.get("/dashboards/orgs/{org_id}", summary="The institute at a glance (administrators; teachers see their own classes)")
+@router.get("/overview/orgs/{org_id}", summary="The institute at a glance (administrators; teachers see their own classes)")
 async def api_org_dashboard(org_id: int, user=Depends(get_authenticated_user), db: AsyncSession = Depends(get_db_session)):
     return await dashboards.org_dashboard(db, user.id, org_id)
 

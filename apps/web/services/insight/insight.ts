@@ -121,8 +121,8 @@ export interface OrgDashboard {
   totals?: { active_students: number; certificates_issued: number; exceptions_waiting: number }
 }
 
-export const getClassDashboard = (classUuid: string, token: string) => api<ClassDashboard>('insight', `dashboards/classes/${classUuid}`, token)
-export const getOrgDashboard = (orgId: number, token: string) => api<OrgDashboard>('insight', `dashboards/orgs/${orgId}`, token)
+export const getClassDashboard = (classUuid: string, token: string) => api<ClassDashboard>('insight', `overview/classes/${classUuid}`, token)
+export const getOrgDashboard = (orgId: number, token: string) => api<OrgDashboard>('insight', `overview/orgs/${orgId}`, token)
 
 export interface AuditEntry {
   id: number

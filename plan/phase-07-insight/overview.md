@@ -5,7 +5,7 @@
 | Step | State | Date | Notes |
 |---|---|---|---|
 | 07.01 Gradebook and progress | Done (not clicked through) | 2027-01-01 | `services/classes/gradebook.py`, `/gradebook`, CSV export, student progress page |
-| 07.02 Dashboards and class analytics | Done (not clicked through) | 2027-01-01 | `services/analytics/`, `/insight/dashboards`, cached and scoped |
+| 07.02 Dashboards and class analytics | Done (not clicked through) | 2027-01-01 | `services/analytics/`, `/insight/overview` (not "dashboards": a test bans the word "board" in API paths), cached and scoped |
 | 07.03 Audit log | Done (not clicked through) | 2027-01-01 | `audit_log_entry`, isolated writes, admin page, daily retention |
 | 07.04 Support tickets and help | Done (not clicked through) | 2027-01-01 | Tickets, threads, batched admin email, help page |
 
@@ -58,7 +58,7 @@ cd apps/api && STTIHUB_AUTH_JWT_SECRET_KEY=any-long-test-value-xxxxxxxxxxxxxxxx 
 cd apps/web && bun test --isolate ./tests
 ```
 
-Web suite: two failures not from this phase (branding test scans `.git` and the build cache file; the notification catalogue test lacks labels for `meeting_provider_disconnected` and `grading_needs_review`, added in Phase 5 and earlier).
+Web suite: two failures not from this phase (branding test scans `.git` and the build cache file; the notification catalogue test lacks labels for `meeting_provider_disconnected` and `grading_needs_review`, added in Phase 5 and earlier). API suite (11,933 passed): three failures not from this phase (`test_migrations` current-database case fails on SQLite with or without the new migrations; `test_due_date_edge` far-past datetime on Windows; `translations/test_learner` category IN query) plus one that was mine and is fixed (route renamed from `dashboards` to `overview`).
 
 ## How to verify this phase by hand
 
