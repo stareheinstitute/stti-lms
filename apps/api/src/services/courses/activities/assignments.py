@@ -4149,10 +4149,13 @@ async def _apply_grade_and_finalize(
     from src.services.classes.project_groups import share_group_grade
 
     await share_group_grade(db_session, assignment_user_submission)
+    from src.services.analytics.dashboard_cache import invalidate_dashboards
     from src.services.audit.org_log import record_event
 
+    invalidate_dashboards(course.org_id)
+
     record_event(
-        None, action="assignment.graded", org_id=course.org_id,
+        None, action="assignment.graded", org_id=course.org_id, actor=grader_id,
         target_type="assignment", target_id=assignment.assignment_uuid, target_name=assignment.title,
         changes={"grade": {
             "from": previous_grade if previous_status == "GRADED" else None,

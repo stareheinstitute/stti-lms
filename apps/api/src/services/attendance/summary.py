@@ -63,7 +63,7 @@ class AttendanceSummary:
         return self.rate is not None and self.rate * 100 >= minimum_percent
 
 
-def _judge(status: str, rules: AttendanceRules) -> Optional[bool]:
+def judge_mark(status: str, rules: AttendanceRules) -> Optional[bool]:
     """True attended, False absent, None left out of the rate."""
     if status == "excused":
         return {"attended": True, "absent": False}.get(rules.excused)
@@ -89,7 +89,7 @@ def attendance_summary(
         if status is None:
             unmarked += 1
             continue
-        verdict = _judge(status, rules)
+        verdict = judge_mark(status, rules)
         if verdict is None:
             excluded += 1
         elif verdict:

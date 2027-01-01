@@ -16,7 +16,7 @@ from src.db.class_sessions import ClassSession
 from src.db.classes import ClassEnrollment, TeachingClass
 from src.db.users import User
 from src.services.attendance.roster import LISTED_ENROLLMENT_STATUSES, _utc, marking_source
-from src.services.attendance.summary import AttendanceRules, AttendanceSummary, SessionFact, attendance_summary
+from src.services.attendance.summary import AttendanceRules, AttendanceSummary, SessionFact, attendance_summary, judge_mark
 from src.services.classes import access
 from src.services.rules.store import effective_for_class
 
@@ -186,4 +186,30 @@ async def _sessions_markable_by(db: AsyncSession, user_id: int, klass: TeachingC
         {"session_uuid": s.session_uuid, "starts_at": _utc(s.starts_at), "title": s.title}
         for s in around_now
         if await marking_source(db, user_id, klass, s, now) == "representative"
+    ]
+
+
+async def session_trend(db: AsyncSession, klass: TeachingClass, now: Optional[datetime] = None, limit: int = 12) -> list[dict]:
+    """The attendance rate of each of the latest ended, counted sessions, oldest first.
+
+    A session's rate is the share of its judged marks that count as attended, by the
+    class's attendance rules; with no judged marks it is None (not available), never 0.
+    """
+    now = now or datetime.now(timezone.utc)
+    ended = [s for s in await counted_sessions(db, klass) if _utc(s.ends_at) <= now][-limit:]
+    if not ended:
+        return []
+    rules = await _rules_of(db, klass)
+    tallies: dict[int, list[int]] = {s.id: [0, 0] for s in ended}  # [attended, judged]
+    rows = await db.execute(select(AttendanceRecord.session_id, AttendanceRecord.status).where(col(AttendanceRecord.session_id).in_(list(tallies))))
+    for session_id, status in rows.all():
+        verdict = judge_mark(status, rules)
+        if verdict is not None:
+            tallies[session_id][1] += 1
+            tallies[session_id][0] += 1 if verdict else 0
+    return [
+        {"session_uuid": s.session_uuid, "title": s.title, "starts_at": s.starts_at,
+         "attended": tallies[s.id][0], "counted": tallies[s.id][1],
+         "percent": None if tallies[s.id][1] == 0 else round(100.0 * tallies[s.id][0] / tallies[s.id][1], 1)}
+        for s in ended
     ]

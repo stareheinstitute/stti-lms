@@ -408,6 +408,15 @@ async def create_certificate_user(
                     "course_uuid": course.course_uuid,
                 },
             )
+            from src.services.audit.org_log import record_event
+
+            record_event(
+                request, action="certificate.issued", org_id=course.org_id, actor=current_user,
+                target_type="certificate", target_id=user_certification_uuid,
+                target_name=" ".join(p for p in (user.first_name, user.last_name) if p) or user.username,
+                details={"course_uuid": course.course_uuid, "course_name": course.name, "by_exception": bool(issued_by_exception)},
+                via=None if current_user is not None else "system",
+            )
             await record_audit_event(
                 event_type=UserAuditEventType.CERTIFICATE_CLAIMED,
                 user_id=user_id,

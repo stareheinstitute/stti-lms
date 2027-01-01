@@ -106,6 +106,18 @@ async def _upload_cleanup(db: AsyncSession, now: datetime):
     return await asyncio.to_thread(remove_orphan_uploads, now)
 
 
+async def _audit_retention(db: AsyncSession, now: datetime):
+    from src.services.audit.org_log_store import purge_expired
+
+    return await purge_expired(db, now)
+
+
+async def _support_digest(db: AsyncSession, now: datetime):
+    from src.services.support.emails import send_admin_digest
+
+    return await send_admin_digest(db, now)
+
+
 def active_schedules() -> list[Schedule]:
     """The jobs to run on this installation. The environment variables that
     switch a loop off, or change its interval, do the same here."""
@@ -121,6 +133,8 @@ def active_schedules() -> list[Schedule]:
         ("STTIHUB_NOTIFICATIONS_SCHEDULER_DISABLED", Schedule("notifications", 900, _notifications)),
         (None, Schedule("attendance_auto_mark", 900, _attendance_auto_mark)),
         (None, Schedule("graduation_sweep", 3600, _graduation_sweep)),
+        (None, Schedule("audit_retention", 86400, _audit_retention)),
+        (None, Schedule("support_digest", 900, _support_digest)),
         (None, Schedule("search_index_queue", 60, _search_index_queue)),
         (None, Schedule("search_index_backfill", int(rag_hours() * 3600), _search_index_backfill)),
         (None, Schedule("content_backfill", int(backfill_hours() * 3600), _content_backfill)),

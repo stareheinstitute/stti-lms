@@ -61,6 +61,7 @@ ADMIN_ROLE_GROUPS = ("admins", "maintainers", "course_authors")
 NOTIFICATION_TYPE_META: dict[str, TypeMeta] = {
     # messages
     "message": TypeMeta("messages"),
+    "support_ticket_answered": TypeMeta("messages", priority="important"),
     # assignments, deadlines, required training
     "assignment_graded": TypeMeta("assignments"),
     "assignment_due": TypeMeta("assignments", priority="important"),
@@ -117,6 +118,7 @@ NOTIFICATION_TYPE_META: dict[str, TypeMeta] = {
     "invitation_accepted": TypeMeta("people", "admin"),
     "signup_pending": TypeMeta("people", "admin", "important", default_roles=("admins",)),
     "join_request": TypeMeta("people", "admin", "important", default_roles=("admins",)),
+    "support_ticket_opened": TypeMeta("people", "admin", "important", default_roles=("admins",)),
     "seat_limit_reached": TypeMeta("people", "admin", "important", default_roles=("admins",)),
     "integration_alert": TypeMeta("integrations", "admin", "important", default_roles=("admins",)),
     "meeting_provider_disconnected": TypeMeta("integrations", "admin", "important", default_roles=("admins",)),
@@ -179,6 +181,8 @@ NOTIFICATION_LINKS: dict[str, str] = {
     "feedback_submitted": "/dash/courses/course/{course}/contributions?tab=feedback&feedback={thread}",
     "member_joined": "/dash/users/settings/users",
     "join_request": "/dash/users/requests",
+    "support_ticket_opened": "/dash/support?ticket={ticket}",
+    "support_ticket_answered": "/support/{ticket}",
     "invitation_accepted": "/dash/users/settings/users",
     "signup_pending": "/dash/users/settings/users",
     "seat_limit_reached": "/dash/companies/{company}",

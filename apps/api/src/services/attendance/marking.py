@@ -73,6 +73,15 @@ async def mark_session(
     except BaseException:
         await db.rollback()
         raise
+    from src.services.analytics.dashboard_cache import invalidate_dashboards
+    from src.services.audit.org_log import record_event
+
+    invalidate_dashboards(klass.org_id)
+    record_event(
+        None, action="attendance.marked", org_id=klass.org_id, actor=None if source else user_id, via=source,
+        target_type="class_session", target_id=session_uuid, target_name=klass.name,
+        details={"class_uuid": class_uuid, "students": len(marks), "source": actor_source},
+    )
     # Attendance can complete someone's graduation rules; the queue re-checks them shortly.
     from src.services.classes.completion import queue_class_check
 

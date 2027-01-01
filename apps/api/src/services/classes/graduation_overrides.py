@@ -74,6 +74,16 @@ async def _existing_certificate(db: AsyncSession, course_id: int, user_id: int) 
     )).scalars().first()
 
 
+def _audit(action: str, record: GraduationOverride, actor_id: int, **details) -> None:
+    from src.services.audit.org_log import record_event
+
+    record_event(
+        None, action=action, org_id=record.org_id, actor=actor_id, target_type="graduation_exception",
+        target_id=record.override_uuid, details={"student_id": record.user_id, "course_id": record.course_id, **details},
+        reason=record.reason if action.endswith(".requested") else record.decision_note,
+    )
+
+
 async def request_exception(
     db: AsyncSession, actor_id: int, class_uuid: str, student_id: int, reason: str, now: Optional[datetime] = None
 ) -> GraduationOverride:
@@ -109,6 +119,7 @@ async def request_exception(
         _refuse("An exception for this student is already waiting for a decision")
     await db.refresh(record)
     logger.info("Graduation exception %s requested for user %s by user %s", record.override_uuid, student_id, actor_id)
+    _audit("graduation.exception.requested", record, actor_id)
     return record
 
 
@@ -150,6 +161,7 @@ async def decide(
         record.status, record.decided_by, record.decided_at, record.decision_note = REJECTED, actor_id, now, note[:500]
         db.add(record)
         await db.commit()
+        _audit("graduation.exception.rejected", record, actor_id)
         return record
     return await _approve(db, request, actor_id, record, confirm_username, note, now)
 
@@ -187,6 +199,7 @@ async def _approve(
         "Graduation exception %s approved by user %s for user %s (self_approved=%s)",
         record.override_uuid, actor_id, record.user_id, self_approved,
     )
+    _audit("graduation.exception.approved", record, actor_id, self_approved=self_approved, certificate_uuid=record.certificate_uuid)
     return record
 
 
@@ -200,6 +213,7 @@ async def cancel(db: AsyncSession, actor_id: int, override_uuid: str) -> Graduat
     record.status, record.decided_by, record.decided_at = CANCELLED, actor_id, _utc_now()
     db.add(record)
     await db.commit()
+    _audit("graduation.exception.cancelled", record, actor_id)
     return record
 
 

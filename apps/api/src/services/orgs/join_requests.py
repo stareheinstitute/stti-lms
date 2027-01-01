@@ -111,6 +111,15 @@ async def _decide(db: AsyncSession, admin_id: int, request_id: int, status: str,
     return asked, won
 
 
+def _audit_join_decision(action: str, admin_id: int, asked: OrgJoinRequest) -> None:
+    from src.services.audit.org_log import record_event
+
+    record_event(
+        None, action=action, org_id=asked.org_id, actor=admin_id, target_type="user", target_id=asked.user_id,
+        reason=asked.reason or None,
+    )
+
+
 async def approve(
     request: Optional[Request], db: AsyncSession, admin_id: int, request_id: int, class_uuid: Optional[str] = None
 ) -> dict:
@@ -133,6 +142,7 @@ async def approve(
     await db.commit()
     _invalidate_session_cache(user_id)
     if won:
+        _audit_join_decision("members.join_request.approved", admin_id, asked)
         await notify_user_joined_org(request, db, await db.get(User, user_id), org_id)
 
     result = {"status": "approved", "class_error": None}
@@ -150,6 +160,7 @@ async def reject(db: AsyncSession, admin_id: int, request_id: int, reason: str) 
     org_id, user_id, reason = asked.org_id, asked.user_id, asked.reason
     await db.commit()
     if won:
+        _audit_join_decision("members.join_request.rejected", admin_id, asked)
         await _email_rejection(db, org_id, user_id, reason)
     return {"status": "rejected"}
 

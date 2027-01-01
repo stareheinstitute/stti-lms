@@ -11,6 +11,7 @@ from src.core.events.database import get_db_session
 from src.db.courses.certifications import CertificateUser, Certifications
 from src.db.courses.courses import Course
 from src.security.auth import get_authenticated_user
+from src.services.audit.org_log import record_event
 from src.services.classes import access, completion, graduation_overrides, graduation_views
 from src.services.courses.certifications import restore_user_certificate, revoke_user_certificate
 
@@ -108,28 +109,35 @@ async def _admin_certificate(db: AsyncSession, user_id: int, certificate_uuid: s
     return certificate, org_id, course_id
 
 
+def _audit_certificate(action: str, actor_id: int, org_id: int, certificate_uuid: str, reason: Optional[str] = None) -> None:
+    record_event(None, action=action, org_id=org_id, actor=actor_id, target_type="certificate", target_id=certificate_uuid, reason=reason)
+
+
 @router.post("/certificates/{certificate_uuid}/revoke", summary="Revoke a certificate, keeping the record (administrators)")
 async def api_revoke(certificate_uuid: str, body: Reason, user=Depends(get_authenticated_user), db: AsyncSession = Depends(get_db_session)):
     if len(body.reason.strip()) < 10:
         raise HTTPException(status_code=422, detail="Say why the certificate is being revoked (at least 10 characters)")
-    certificate, _, course_id = await _admin_certificate(db, user.id, certificate_uuid)
+    certificate, org_id, course_id = await _admin_certificate(db, user.id, certificate_uuid)
     done = await revoke_user_certificate(certificate.user_id, course_id, db, reason=body.reason.strip(), revoked_by=user.id)
     if not done:
         raise HTTPException(status_code=409, detail="This certificate is already revoked")
+    _audit_certificate("certificate.revoked", user.id, org_id, certificate_uuid, reason=body.reason.strip())
     return {"revoked": True}
 
 
 @router.post("/certificates/{certificate_uuid}/restore", summary="Restore a revoked certificate (administrators)")
 async def api_restore(certificate_uuid: str, body: Reason, user=Depends(get_authenticated_user), db: AsyncSession = Depends(get_db_session)):
-    await _admin_certificate(db, user.id, certificate_uuid)
+    _, org_id, _ = await _admin_certificate(db, user.id, certificate_uuid)
     await restore_user_certificate(certificate_uuid, db, user.id, body.reason)
+    _audit_certificate("certificate.restored", user.id, org_id, certificate_uuid, reason=body.reason.strip())
     return {"revoked": False}
 
 
 @router.post("/certificates/{certificate_uuid}/keep", summary="Clear the review flag: the certificate stays as it is (administrators)")
 async def api_keep(certificate_uuid: str, user=Depends(get_authenticated_user), db: AsyncSession = Depends(get_db_session)):
-    certificate, _, _ = await _admin_certificate(db, user.id, certificate_uuid)
+    certificate, org_id, _ = await _admin_certificate(db, user.id, certificate_uuid)
     certificate.review_flag = None
     db.add(certificate)
     await db.commit()
+    _audit_certificate("certificate.review_cleared", user.id, org_id, certificate_uuid)
     return {"review_flag": None}

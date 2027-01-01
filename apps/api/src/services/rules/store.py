@@ -88,12 +88,19 @@ async def save_group(db: AsyncSession, user_id: int, scope: str, key: str, group
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error))
     row = await _row(db, scope, scope_id) or RuleSettings(org_id=org_id, scope=scope, scope_id=scope_id)
+    before = dict((row.values or {}).get(group) or {})
     merged = {name: stored for name, stored in (row.values or {}).items() if name != group}
     row.values = {**merged, **cleaned}
     row.updated_by = user_id
     row.updated_at = datetime.now(timezone.utc)
     db.add(row)
     await db.commit()
+    from src.services.audit.org_log import record_event
+
+    record_event(
+        None, action="rules.updated", org_id=org_id, actor=user_id, target_type=f"{scope}_rules", target_id=key,
+        before={group: before}, after={group: cleaned.get(group) or {}},
+    )
     return await get_rules(db, user_id, scope, key)
 
 

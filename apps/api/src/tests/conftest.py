@@ -602,6 +602,19 @@ def analytics_queue():
 
 
 @pytest.fixture(autouse=True)
+def audit_drafts():
+    """Collect the entries ``record_event`` would write to the audit log.
+
+    Nothing reaches a database: each entry is kept as the dict the store would
+    receive, in order. Tests of the store itself call ``org_log_store.write``
+    directly against the test database.
+    """
+    drafts: list[dict] = []
+    with patch("src.services.audit.org_log_store.write_in_background", side_effect=drafts.append):
+        yield drafts
+
+
+@pytest.fixture(autouse=True)
 def rag_dispatch():
     """Keep content saves from starting real AI indexing runs.
 
