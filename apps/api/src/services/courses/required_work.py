@@ -14,7 +14,7 @@ could not be read does not count.
 
 from typing import Optional
 
-from sqlmodel import select
+from sqlmodel import func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.courses.assignments import (
@@ -137,21 +137,38 @@ async def apply_required_work_to_chapters(chapters: list, course, current_user, 
                 _mark(activity, blockers[activity.id])
 
 
+async def course_results_for(db: AsyncSession, course_id: int, user_ids: list[int]) -> dict[int, Optional[float]]:
+    """Each learner's course result from required mini projects, in a fixed number of queries
+    however many learners are asked for; quizzes never count."""
+    projects = [i for i in await course_requirements(db, course_id) if i.required and i.kind == "project"]
+    if not projects or not user_ids:
+        return {user_id: None for user_id in user_ids}
+    assignment_ids = [p.assignment_id for p in projects]
+    assignments = {a.id: a for a in (await db.execute(select(Assignment).where(Assignment.id.in_(assignment_ids)))).scalars().all()}
+    maximum = {aid: int(total or 0) for aid, total in (await db.execute(
+        select(AssignmentTask.assignment_id, func.coalesce(func.sum(AssignmentTask.max_grade_value), 0))
+        .where(AssignmentTask.assignment_id.in_(assignment_ids)).group_by(AssignmentTask.assignment_id)
+    )).all()}
+    graded = {(row.user_id, row.assignment_id): row for row in (await db.execute(
+        select(AssignmentUserSubmission).where(
+            AssignmentUserSubmission.assignment_id.in_(assignment_ids), AssignmentUserSubmission.user_id.in_(user_ids),
+            AssignmentUserSubmission.submission_status == AssignmentUserSubmissionStatus.GRADED,
+        )
+    )).scalars().all()}
+    results: dict[int, Optional[float]] = {}
+    for user_id in user_ids:
+        scores = []
+        for project in projects:
+            row, top = graded.get((user_id, project.assignment_id)), maximum.get(project.assignment_id, 0)
+            counts = row is not None and not assignments[project.assignment_id].ungraded and top > 0
+            scores.append(ProjectScore(weight=project.weight, percent=min(100.0, 100.0 * row.grade / top) if counts else None))
+        results[user_id] = course_result(scores)
+    return results
+
+
 async def course_result_for(db: AsyncSession, course_id: int, user_id: int) -> Optional[float]:
     """The learner's course result from required mini projects; quizzes never count."""
-    projects = [i for i in await course_requirements(db, course_id) if i.required and i.kind == "project"]
-    scores = []
-    for project in projects:
-        row = (await db.execute(select(AssignmentUserSubmission).where(
-            AssignmentUserSubmission.assignment_id == project.assignment_id, AssignmentUserSubmission.user_id == user_id
-        ))).scalars().first()
-        percent = None
-        assignment = await db.get(Assignment, project.assignment_id)
-        if row is not None and row.submission_status == AssignmentUserSubmissionStatus.GRADED and not assignment.ungraded:
-            maximum = sum((await db.execute(select(AssignmentTask.max_grade_value).where(AssignmentTask.assignment_id == project.assignment_id))).scalars().all())
-            percent = min(100.0, 100.0 * row.grade / maximum) if maximum else None
-        scores.append(ProjectScore(weight=project.weight, percent=percent))
-    return course_result(scores)
+    return (await course_results_for(db, course_id, [user_id]))[user_id]
 
 
 async def learner_results(db: AsyncSession, course_id: int) -> list[dict]:

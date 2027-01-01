@@ -107,6 +107,24 @@ async def all_standings(db: AsyncSession, klass: TeachingClass, now: Optional[da
         offset += PAGE_SIZE
 
 
+async def summaries_for(
+    db: AsyncSession, klass: TeachingClass, enrollments: list[ClassEnrollment], now: Optional[datetime] = None
+) -> dict[int, AttendanceSummary]:
+    """user id -> attendance summary for these enrollments, in a fixed number of queries.
+
+    Graduation reads attendance only through here, so the rate it judges is the
+    one every attendance screen shows.
+    """
+    now = now or datetime.now(timezone.utc)
+    sessions = await _session_rows(db, klass)
+    facts, rules = [_fact(s) for s in sessions], await _rules_of(db, klass)
+    marks = await _marks_by_student(db, sessions, [e.user_id for e in enrollments])
+    return {
+        e.user_id: attendance_summary(marks[e.user_id], facts, rules, joined_at=_utc(e.joined_at), now=now)
+        for e in enrollments
+    }
+
+
 async def counted_sessions(db: AsyncSession, klass: TeachingClass) -> list[ClassSession]:
     """The sessions that appear as columns in a report: not cancelled, flagged to count."""
     return [s for s in await _session_rows(db, klass) if s.status != "cancelled" and s.counts_for_attendance]

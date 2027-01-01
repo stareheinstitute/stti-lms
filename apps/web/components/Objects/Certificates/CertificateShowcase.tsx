@@ -23,6 +23,8 @@ export interface CertificateShowcaseProps {
   isOwner: boolean
   /** What the certificate was earned for: a course row or a path's courses. */
   subject: React.ReactNode
+  /** A revoked certificate stays on its page but says it is no longer valid and offers no sharing. */
+  revoked?: boolean
 }
 
 /** One page layout for every credential: course certificates and path
@@ -34,6 +36,7 @@ export function CertificateShowcase({
   verifyLink,
   isOwner,
   subject,
+  revoked = false,
 }: CertificateShowcaseProps) {
   const { t } = useTranslation()
   const captureRef = useRef<HTMLDivElement>(null)
@@ -70,10 +73,17 @@ export function CertificateShowcase({
       <div className="pb-16">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 bg-green-50 ring-1 ring-green-600/15 rounded-full px-2.5 py-1 mb-3">
-              <ShieldCheck size={14} />
-              {t('certificate.page.verified')}
-            </div>
+            {revoked ? (
+              <div role="status" className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-rose-50 ring-1 ring-rose-600/15 rounded-full px-2.5 py-1 mb-3">
+                <XCircle size={14} />
+                {t('certificate.page.revoked')}: {t('certificate.page.revoked_hint')}
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 bg-green-50 ring-1 ring-green-600/15 rounded-full px-2.5 py-1 mb-3">
+                <ShieldCheck size={14} />
+                {t('certificate.page.verified')}
+              </div>
+            )}
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight max-sm:line-clamp-3 sm:truncate" dir="auto">
               {certificate.certificationName}
             </h1>
@@ -99,7 +109,7 @@ export function CertificateShowcase({
 
           <aside className="space-y-4 lg:sticky lg:top-[calc(6rem+var(--lh-company-bar-h,0px))]">
             <div className="bg-white rounded-xl nice-shadow p-5 space-y-2.5">
-              {isOwner && (
+              {isOwner && !revoked && (
                 <>
                   <button
                     type="button"

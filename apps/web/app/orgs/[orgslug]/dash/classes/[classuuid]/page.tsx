@@ -18,11 +18,12 @@ import { STATUS_TONES } from '@components/Dashboard/Classes/statusTones'
 import ClassStudents from '@components/Dashboard/Classes/ClassStudents'
 import ClassTimetable from '@components/Dashboard/Classes/ClassTimetable'
 import ClassGroups from '@components/Dashboard/Classes/ClassGroups'
+import ClassGraduation from '@components/Dashboard/Classes/ClassGraduation'
 import ClassPeople from '@components/Dashboard/Classes/ClassPeople'
 import RulesEditor from '@components/Dashboard/Rules/RulesEditor'
 import { NEXT_STATUSES, applyRulesToCurrent, deleteClass, getClass, setClassStatus } from '@services/classes/classes'
 
-type Tab = 'students' | 'groups' | 'people' | 'timetable' | 'rules'
+type Tab = 'students' | 'groups' | 'graduation' | 'people' | 'timetable' | 'rules'
 
 export default function ClassPage(props: { params: Promise<{ classuuid: string }> }) {
   const { classuuid } = use(props.params)
@@ -85,6 +86,7 @@ export default function ClassPage(props: { params: Promise<{ classuuid: string }
         options={[
           { key: 'students', label: t('classes_area.tabs.students') },
           { key: 'groups', label: t('assessment.groups.tab', 'Groups') },
+          { key: 'graduation', label: t('graduation.tab', 'Graduation') },
           { key: 'people', label: t('classes_area.tabs.people') },
           { key: 'timetable', label: t('classes_area.tabs.timetable') },
           { key: 'rules', label: t('classes_area.tabs.rules') },
@@ -92,6 +94,7 @@ export default function ClassPage(props: { params: Promise<{ classuuid: string }
       />
       {tab === 'students' && <ClassStudents klass={klass} />}
       {tab === 'groups' && <ClassGroups klass={klass} />}
+      {tab === 'graduation' && <ClassGraduation klass={klass} />}
       {tab === 'people' && <ClassPeople klass={klass} />}
       {tab === 'timetable' && <ClassTimetable klass={klass} />}
       {tab === 'rules' && (

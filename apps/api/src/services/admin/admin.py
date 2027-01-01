@@ -3057,7 +3057,7 @@ async def get_course_analytics(
     if certification:
         certificate_count = (await db_session.execute(
             select(func.count(CertificateUser.id)).where(  # type: ignore
-                CertificateUser.certification_id == certification.id
+                CertificateUser.certification_id == certification.id, CertificateUser.revoked_at.is_(None)
             )
         )).scalar_one()
 

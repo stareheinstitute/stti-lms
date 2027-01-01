@@ -1890,7 +1890,7 @@ class TestRevokeUserCertificate:
             )
 
         assert revoked is True
-        # Row is gone.
+        # The row is kept and marked revoked: certificates are never deleted.
         remaining = (
             await db.execute(
                 select(CertificateUser).where(
@@ -1899,7 +1899,9 @@ class TestRevokeUserCertificate:
                 )
             )
         ).scalars().first()
-        assert remaining is None
+        assert remaining is not None
+        assert remaining.revoked_at is not None
+        assert remaining.revoke_reason == "regraded_below_threshold"
         # certificate_revoked emitted with the reason + revoked uuid.
         mock_track.assert_awaited_once()
         assert mock_track.await_args.kwargs["event_name"] == analytics_events.CERTIFICATE_REVOKED

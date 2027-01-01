@@ -139,14 +139,14 @@ class TestDeleteTaskSubmissionReconciles:
 
 
 class TestReconcileCertificateAfterGradeChange:
-    """The reconcile helper revokes when a regrade drops a learner below the
+    """The reconcile helper flags a held certificate for staff (never revokes) when a regrade drops a learner below the
     threshold and reissues when it lifts them above."""
 
     @pytest.mark.asyncio
-    async def test_revokes_when_no_longer_passing(self, mock_request, db, org, course):
+    async def test_flags_when_no_longer_passing(self, mock_request, db, org, course):
         from src.services.courses.activities import assignments as ag
         with patch.object(ag, "are_course_assignments_passed", new=AsyncMock(return_value=False)), \
-             patch.object(ag, "revoke_user_certificate", new_callable=AsyncMock) as revoke, \
+             patch.object(ag, "flag_certificate_for_review", new_callable=AsyncMock) as revoke, \
              patch.object(ag, "sync_trailrun_status", new_callable=AsyncMock) as sync, \
              patch.object(ag, "check_course_completion_and_create_certificate", new_callable=AsyncMock) as issue:
             await ag._reconcile_certificate_after_grade_change(mock_request, 7, course, db)
@@ -158,7 +158,7 @@ class TestReconcileCertificateAfterGradeChange:
     async def test_reissues_when_now_passing(self, mock_request, db, org, course):
         from src.services.courses.activities import assignments as ag
         with patch.object(ag, "are_course_assignments_passed", new=AsyncMock(return_value=True)), \
-             patch.object(ag, "revoke_user_certificate", new_callable=AsyncMock) as revoke, \
+             patch.object(ag, "flag_certificate_for_review", new_callable=AsyncMock) as revoke, \
              patch.object(ag, "check_course_completion_and_create_certificate", new_callable=AsyncMock) as issue:
             await ag._reconcile_certificate_after_grade_change(mock_request, 7, course, db)
         issue.assert_awaited_once()

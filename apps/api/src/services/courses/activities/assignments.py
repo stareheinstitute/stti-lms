@@ -76,7 +76,7 @@ from src.services.trail.trail import check_trail_presence
 from src.services.courses.certifications import (
     check_course_completion_and_create_certificate,
     is_course_fully_completed,
-    revoke_user_certificate,
+    flag_certificate_for_review,
     sync_trailrun_status,
     are_course_assignments_passed,
 )
@@ -2140,16 +2140,17 @@ async def _reconcile_certificate_after_grade_change(
     """Bring a learner's certificate back in line with their current grades.
 
     Recomputing a grade can flip a learner across the passing threshold. If they
-    no longer pass every gating assignment, a held certificate is revoked and the
-    enrollment status demoted; if they now pass and the course is otherwise
-    complete, a certificate is (re)issued. Best-effort: never abort the caller.
+    no longer pass every gating assignment, a held certificate is flagged for
+    staff (never revoked by a machine) and the enrollment status demoted; if they
+    now pass and the course is otherwise complete, a certificate is issued if
+    they hold none. Best-effort: never abort the caller.
     """
     if not course.id:
         return
     try:
         passed = await are_course_assignments_passed(user_id, course.id, db_session)
         if not passed:
-            await revoke_user_certificate(
+            await flag_certificate_for_review(
                 user_id, course.id, db_session, reason="regraded_below_threshold"
             )
             await sync_trailrun_status(user_id, course.id, db_session)
@@ -3761,14 +3762,10 @@ async def delete_assignment_submission(
     await _drop_ai_grade(db_session, assignment.id, user_id)
     await db_session.commit()
 
-    # If a course certificate was already issued to this user (the activity was
-    # previously counted as complete and this was the final one), revoke it: the
-    # student can't hold a certificate while a gating assignment is rejected. A
-    # new certificate is re-issued automatically once the rework is accepted.
-    # revoke_user_certificate emits a certificate_revoked event so consumers
-    # learn it's no longer valid.
+    # A certificate already issued stays valid: a rejected hand-in never withdraws
+    # it. Staff are shown a flag on it and decide whether to revoke.
     if course.id:
-        await revoke_user_certificate(
+        await flag_certificate_for_review(
             user_id, course.id, db_session, reason="assignment_rejected"
         )
         # The activity is no longer complete; demote the enrollment status so
@@ -3947,11 +3944,10 @@ async def retry_assignment_submission(
         db_session, assignment.id, int(current_user.id), assignment_user_submission.attempt_number
     )
 
-    # Revoke any course certificate previously issued. If this assignment was the
-    # final activity, a new certificate is re-issued once the retry attempt is
-    # graded and the course is again fully complete. Emits certificate_revoked.
+    # A certificate already issued stays valid while the learner retries; staff
+    # are shown a flag on it instead.
     if course.id:
-        await revoke_user_certificate(
+        await flag_certificate_for_review(
             int(current_user.id), course.id, db_session, reason="assignment_retried"
         )
 
@@ -4335,12 +4331,11 @@ async def grade_assignment_submission(
             await check_course_completion_and_create_certificate(
                 request, user_id, course.id, db_session
             )
-            # Conversely, a regrade DOWN below the pass threshold must pull a
-            # previously issued certificate; the create path only ever adds one,
-            # so without this a learner keeps a valid certificate after failing a
-            # gating assignment on re-grade. No-op when they still pass or hold none.
+            # A regrade DOWN below the pass threshold flags a previously issued
+            # certificate for staff to review; it stays valid until they decide.
+            # No-op when the learner still passes or holds none.
             if not await are_course_assignments_passed(user_id, course.id, db_session):
-                await revoke_user_certificate(
+                await flag_certificate_for_review(
                     user_id, course.id, db_session, reason="regraded_below_threshold"
                 )
         except Exception:

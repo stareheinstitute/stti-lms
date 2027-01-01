@@ -269,6 +269,12 @@ export const HeaderProfileBox = ({ primaryColor = '' }: { primaryColor?: string 
                     <span>{t('attendance_area.mine_title')}</span>
                   </Link>
                 </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={getUriWithOrg(org?.slug, '/graduation')} className="flex items-center space-x-2">
+                    <ListChecks size={16} weight="fill" />
+                    <span>{t('graduation.title', 'Graduation')}</span>
+                  </Link>
+                </DropdownMenuItem>
                 <GroupMenuItems />
                 <DropdownMenuSeparator />
                 <ThemeMenuSub />

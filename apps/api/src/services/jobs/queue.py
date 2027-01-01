@@ -61,6 +61,12 @@ async def _meeting_cancel(db: AsyncSession, payload: dict):
     await run_meeting_cancel(db, payload)
 
 
+async def _graduation_check(db: AsyncSession, payload: dict):
+    from src.services.classes.completion import run_graduation_check
+
+    await run_graduation_check(db, payload)
+
+
 #: Job kind -> what runs it.
 HANDLERS: dict[str, Handler] = {
     "webhook_delivery": _webhook_delivery,
@@ -69,6 +75,7 @@ HANDLERS: dict[str, Handler] = {
     "video_chapters": _video_chapters,
     "meeting_sync": _meeting_sync,
     "meeting_cancel": _meeting_cancel,
+    "graduation_check": _graduation_check,
 }
 
 

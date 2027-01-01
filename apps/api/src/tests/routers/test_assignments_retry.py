@@ -268,7 +268,10 @@ class TestRetryAssignmentSubmissionService:
         leftover_cert = (await db.execute(
             select(CertificateUser).where(CertificateUser.id == cert_user.id)
         )).scalars().first()
-        assert leftover_cert is None
+        # A retry never withdraws an issued certificate; it is flagged for staff.
+        assert leftover_cert is not None
+        assert leftover_cert.revoked_at is None
+        assert leftover_cert.review_flag == "assignment_retried"
 
     async def test_retry_forbidden_when_allow_retries_false(
         self, db, regular_user, mock_request, assignment

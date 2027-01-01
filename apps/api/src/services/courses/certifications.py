@@ -2,7 +2,7 @@ import logging
 import secrets
 from typing import List, Optional
 from uuid import uuid4
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlmodel import select, func
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlalchemy.exc import IntegrityError
@@ -277,9 +277,17 @@ async def create_certificate_user(
     certification_id: int,
     db_session: AsyncSession,
     current_user: PublicUser | AnonymousUser | None = None,
+    *,
+    class_enrollment_id: Optional[int] = None,
+    rules_snapshot: Optional[dict] = None,
+    issued_by_exception: bool = False,
 ) -> CertificateUserRead:
     """
     Create a certificate user link
+
+    ``class_enrollment_id`` and ``rules_snapshot`` record which class rules
+    earned it; ``issued_by_exception`` marks an approved graduation exception.
+    A revoked certificate still counts as held, so it is never silently reissued.
     
     SECURITY NOTES:
     - This function should only be called by authorized users (course owners, instructors, or system)
@@ -360,6 +368,9 @@ async def create_certificate_user(
         user_certification_uuid=user_certification_uuid,
         created_at=str(datetime.now()),
         updated_at=str(datetime.now()),
+        class_enrollment_id=class_enrollment_id,
+        rules_snapshot=rules_snapshot,
+        issued_by_exception=issued_by_exception,
     )
 
     db_session.add(certificate_user)
@@ -439,15 +450,16 @@ async def revoke_user_certificate(
     course_id: int,
     db_session: AsyncSession,
     reason: str = "revoked",
+    revoked_by: Optional[int] = None,
 ) -> bool:
-    """Revoke any certificate this user holds for the given course.
+    """Mark the certificate this user holds for the course as revoked.
 
-    Deletes the CertificateUser row and emits a ``certificate_revoked``
-    analytics + webhook event so downstream systems learn the certificate is no
-    longer valid (previously the row was silently deleted on retry/reject with
-    no signal, and a re-pass fired a second ``certificate_claimed``). No-ops and
-    returns False when the course has no certification or the user holds none.
-    The event dispatch is best-effort and never fails the caller.
+    The row is kept (certificates are formal records): verification shows it as
+    revoked, it stays on the holder's list, and it is never reissued by itself;
+    staff restore it with :func:`restore_user_certificate`. Emits a
+    ``certificate_revoked`` analytics + webhook event, best-effort. Returns
+    False when the course has no certification, the user holds none, or it is
+    already revoked.
     """
     from src.db.users import User
 
@@ -463,11 +475,16 @@ async def revoke_user_certificate(
             CertificateUser.certification_id == certification.id,
         )
     )).scalars().first()
-    if not cert_user:
+    if not cert_user or cert_user.revoked_at:
         return False
 
     revoked_uuid = cert_user.user_certification_uuid
-    await db_session.delete(cert_user)
+    cert_user.revoked_at = datetime.now(timezone.utc).isoformat()
+    cert_user.revoked_by = revoked_by
+    cert_user.revoke_reason = reason[:500]
+    cert_user.review_flag = None
+    cert_user.updated_at = str(datetime.now())
+    db_session.add(cert_user)
     await db_session.commit()
 
     # Best-effort revocation event (mirrors the claimed-event payload shape).
@@ -505,6 +522,64 @@ async def revoke_user_certificate(
     except Exception as e:
         logger.warning("Certificate revocation tracking failed (non-critical): %s", e)
 
+    return True
+
+
+async def restore_user_certificate(
+    certificate_uuid: str,
+    db_session: AsyncSession,
+    restored_by: int,
+    reason: str,
+) -> CertificateUserRead:
+    """Bring a revoked certificate back, with a written reason. The only way back."""
+    if len((reason or "").strip()) < 10:
+        raise HTTPException(status_code=422, detail="Say why the certificate is being restored (at least 10 characters)")
+    cert_user = (await db_session.execute(
+        select(CertificateUser).where(CertificateUser.user_certification_uuid == certificate_uuid)
+    )).scalars().first()
+    if not cert_user:
+        raise HTTPException(status_code=404, detail="Certificate not found")
+    if not cert_user.revoked_at:
+        raise HTTPException(status_code=409, detail="This certificate is not revoked")
+    cert_user.revoked_at = None
+    cert_user.revoked_by = None
+    cert_user.revoke_reason = None
+    cert_user.review_flag = None
+    cert_user.updated_at = str(datetime.now())
+    db_session.add(cert_user)
+    await db_session.commit()
+    await db_session.refresh(cert_user)
+    logger.info("Certificate %s restored by user %s: %s", certificate_uuid, restored_by, reason[:200])
+    return CertificateUserRead(**cert_user.model_dump())
+
+
+async def flag_certificate_for_review(
+    user_id: int,
+    course_id: int,
+    db_session: AsyncSession,
+    reason: str,
+) -> bool:
+    """A grade changed after a certificate was issued.
+
+    The certificate stays valid: a certificate is never withdrawn by a machine.
+    It is flagged so staff see it in the class graduation tab and decide.
+    Returns True when a held, unrevoked certificate was flagged.
+    """
+    certification = (await db_session.execute(
+        select(Certifications).where(Certifications.course_id == course_id)
+    )).scalars().first()
+    if not certification or not certification.id:
+        return False
+    cert_user = (await db_session.execute(
+        select(CertificateUser).where(
+            CertificateUser.user_id == user_id, CertificateUser.certification_id == certification.id
+        )
+    )).scalars().first()
+    if not cert_user or cert_user.revoked_at:
+        return False
+    cert_user.review_flag = reason[:500]
+    db_session.add(cert_user)
+    await db_session.commit()
     return True
 
 
@@ -824,6 +899,20 @@ async def check_course_completion_and_create_certificate(
 
     await sync_trailrun_status(user_id, course_id, db_session, is_complete=is_complete)
 
+    # A student in a class of this course is certified by the class's rules, and
+    # only by them: finishing every lesson is neither enough (stricter class
+    # rules) nor required (looser ones).
+    from src.services.classes import completion
+
+    enrollment = await completion.enrollment_for_course(db_session, user_id, course_id)
+    if enrollment is not None:
+        klass = await db_session.get(completion.TeachingClass, enrollment.class_id)
+        issued = await completion.issue_if_graduated(db_session, request, klass, enrollment)
+        if is_complete:
+            from src.services.paths.paths import check_paths_for_completed_course
+            await check_paths_for_completed_course(request, user_id, course_id, db_session)
+        return issued
+
     if is_complete:
         # A finished course can finish a learning path the learner follows.
         # Best-effort: it never fails the course completion itself.
@@ -834,7 +923,7 @@ async def check_course_completion_and_create_certificate(
         statement = select(Certifications).where(Certifications.course_id == course_id)
         certification = (await db_session.execute(statement)).scalars().first()
         
-        if certification and certification.id:
+        if certification and certification.id and not (certification.config or {}).get("disabled"):
             # Certificate integrity: completion is necessary but not sufficient;
             # every graded assignment in the course must be passed. This withholds
             # the certificate from learners who finished all activities but failed

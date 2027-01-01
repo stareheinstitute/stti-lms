@@ -237,6 +237,7 @@ function MobileMoreSheet({
               <SheetRow href={getUriWithOrg(orgslug, '/calendar')} Icon={CalendarDots} label={t('calendar.title')} />
               {menuGroups.any && <SheetRow href={getUriWithOrg(orgslug, '/groups')} Icon={UsersThree} label={t('groups.menu.title')} />}
               <SheetRow href={getUriWithOrg(orgslug, '/attendance')} Icon={ListChecks} label={t('attendance_area.mine_title')} />
+              <SheetRow href={getUriWithOrg(orgslug, '/graduation')} Icon={ListChecks} label={t('graduation.title', 'Graduation')} />
               <SheetRow href={getUriWithOrg(orgslug, '/account/purchases')} Icon={ShoppingBag} label={t('account.purchases')} />
               <SheetRow href={getUriWithOrg(orgslug, '/account/general')} Icon={User} label={t('user.user_settings')} />
             </SheetGroup>

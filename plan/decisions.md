@@ -78,3 +78,11 @@ Shared boards, interactive playgrounds and plays, newsletters, payments, single 
 | Google organiser account; Zoom account and its meeting limits | 03 |
 | Accept third-party AI processing of redacted student work | 05.01 |
 | Migration date | 08.03 |
+
+## Phase 06 decisions
+
+| ID | Decision | Reason | Consequence |
+|---|---|---|---|
+| ADR-020 | Certificates are never deleted; revoking marks them and only an administrator restores. **OVERRIDE** of delete-on-revoke | Formal records; verification links must keep working | Counts and lists ignore revoked rows |
+| ADR-021 | A grade change after issue flags the certificate, never revokes it | A machine must not withdraw a formal record | Staff decide in the class Graduation tab. **OVERRIDE** of automatic revoke and reissue |
+| ADR-022 | The only bypass of graduation rules is an exception: requested by class staff with a reason, approved by an administrator who retypes the student's username, expiring after 14 days | Owner, 2027-01-01: strict, confirmed, checked | Self-approval only by a lone administrator with a note, flagged |

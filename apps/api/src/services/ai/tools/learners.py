@@ -458,7 +458,8 @@ async def certificate_state(
         return set(), {}
     by_cert = {cert_id: course_id for cert_id, course_id in certs}
     statement = select(CertificateUser.certification_id, CertificateUser.user_id, CertificateUser.created_at).where(
-        CertificateUser.certification_id.in_(list(by_cert))  # type: ignore[attr-defined]
+        CertificateUser.certification_id.in_(list(by_cert)),  # type: ignore[attr-defined]
+        CertificateUser.revoked_at.is_(None),
     )
     if user_ids is not None:
         statement = statement.where(CertificateUser.user_id.in_(user_ids))  # type: ignore[attr-defined]

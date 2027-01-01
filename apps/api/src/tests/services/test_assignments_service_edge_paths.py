@@ -787,7 +787,7 @@ class TestDeleteAssignmentSubmissionResetsTrail:
         await db.refresh(step)
 
         with patch(f"{_SVC}.check_resource_access", new_callable=AsyncMock), \
-             patch(f"{_SVC}.revoke_user_certificate", new_callable=AsyncMock) as revoke, \
+             patch(f"{_SVC}.flag_certificate_for_review", new_callable=AsyncMock) as revoke, \
              patch(f"{_SVC}.sync_trailrun_status", new_callable=AsyncMock):
             result = await svc.delete_assignment_submission(
                 mock_request, regular_user.id, assignment.assignment_uuid, admin_user, db

@@ -4581,7 +4581,9 @@
       "go_home": "Go home",
       "earned_for_course": "Earned for completing",
       "earned_for_path": "Earned by completing these courses",
-      "view_and_share": "View and share"
+      "view_and_share": "View and share",
+      "revoked": "Revoked",
+      "revoked_hint": "This certificate has been revoked and is no longer valid."
     },
     "designer": {
       "signer": "Signed by (optional)",
@@ -33123,6 +33125,60 @@
       "empty_description": "Every hand-in in your courses has a grade.",
       "retry": "Retry",
       "open": "Open"
+    }
+  },
+  "graduation": {
+    "title": "Graduation",
+    "tab": "Graduation",
+    "stage": {
+      "certified": "Certified",
+      "revoked": "Certificate revoked",
+      "ready": "Ready to certify",
+      "waiting_for_class_end": "Waiting for the class to end",
+      "in_progress": "In progress"
+    },
+    "view_certificate": "Open your certificate",
+    "met": "Done",
+    "not_met": "Not done yet",
+    "waiting_hint": "You have met every requirement. Your certificate is issued when the class ends.",
+    "revoked_hint": "This certificate was withdrawn. Ask your teacher or administrator about it.",
+    "no_classes": "You are not in a class with graduation requirements.",
+    "path_class": "This class follows a path. Its certificate follows the path’s own rules.",
+    "no_certificate": "This course has no certificate set up, so nobody can be certified yet.",
+    "class_hint": "Students are certified when they meet the class’s graduation rules. Anyone who has not can only be certified through an exception, which an administrator must approve.",
+    "needs_review": "A grade changed after this certificate was issued. Keep it or revoke it.",
+    "by_exception": "Issued through an exception",
+    "issue_now": "Issue now",
+    "keep": "Keep it",
+    "reason": "Reason",
+    "no_students": "No students yet.",
+    "first_page": "Showing the first {{count}} of {{total}} students.",
+    "exception": {
+      "title": "Ask for a graduation exception",
+      "ask": "Ask for exception",
+      "waiting": "Exception waiting",
+      "list_title": "Exceptions waiting for a decision",
+      "asked_by": "Asked by {{name}}",
+      "cancel": "Withdraw",
+      "explain": "Explain why {{name}} should be certified without meeting every rule. An administrator will review it. Write at least {{min}} characters."
+    },
+    "approve": {
+      "title": "Approve this exception",
+      "action": "Approve",
+      "confirm_label": "Type the student’s username to confirm",
+      "note": "Note (required if you asked for it yourself)"
+    },
+    "reject": {
+      "title": "Reject this exception",
+      "action": "Reject"
+    },
+    "revoke": {
+      "title": "Revoke this certificate",
+      "action": "Revoke"
+    },
+    "restore": {
+      "title": "Restore this certificate",
+      "action": "Restore"
     }
   }
 }

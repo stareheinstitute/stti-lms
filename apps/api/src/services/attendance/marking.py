@@ -73,6 +73,10 @@ async def mark_session(
     except BaseException:
         await db.rollback()
         raise
+    # Attendance can complete someone's graduation rules; the queue re-checks them shortly.
+    from src.services.classes.completion import queue_class_check
+
+    await queue_class_check(db, klass, list(marks))
     return len(marks)
 
 

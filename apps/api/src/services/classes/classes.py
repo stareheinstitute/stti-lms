@@ -163,6 +163,11 @@ async def set_status(db: AsyncSession, user_id: int, class_uuid: str, status: st
     db.add(klass)
     await db.commit()
     await db.refresh(klass)
+    if status == "completed":
+        # The class ending is what certifies students who met their rules but were waiting for it.
+        from src.services.classes.completion import queue_class_check
+
+        await queue_class_check(db, klass)
     return klass
 
 

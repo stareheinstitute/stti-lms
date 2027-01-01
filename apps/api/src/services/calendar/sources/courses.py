@@ -142,7 +142,7 @@ async def certificates_earned(ctx: CalendarContext) -> list[CalendarEvent]:
         select(CertificateUser, Course)
         .join(Certifications, Certifications.id == CertificateUser.certification_id)  # type: ignore[arg-type]
         .join(Course, Course.id == Certifications.course_id)  # type: ignore[arg-type]
-        .where(CertificateUser.user_id == ctx.user_id, Course.org_id == ctx.org.id)
+        .where(CertificateUser.user_id == ctx.user_id, Course.org_id == ctx.org.id, CertificateUser.revoked_at.is_(None))
     )).all()
     events = []
     for awarded, course in rows:

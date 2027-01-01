@@ -256,8 +256,10 @@ async def test_turning_off_with_issued_certificates(
 
     done = ok(await call(registry, ctx_for(db, org, admin_user, approved=True), "set_course_certificate", args))
     assert done["revoked"] == 2 and "revoked 2" in done["summary"]
-    assert await _cert(db) is None
-    assert (await db.execute(select(CertificateUser))).scalars().all() == []
+    # Awarded certificates are permanent: the certification stays, switched off, and the rows stay, revoked.
+    assert (await _cert(db)).config["disabled"] is True
+    rows = (await db.execute(select(CertificateUser))).scalars().all()
+    assert len(rows) == 2 and all(row.revoked_at for row in rows)
     # Each revocation went out as its own certificate_revoked event.
     events = [c.kwargs["event_name"] for c in quiet_services.await_args_list]
     assert events.count("certificate_revoked") == 2
@@ -286,7 +288,8 @@ async def test_revoke_one_learner(registry, db, org, admin_user, course, alice, 
     assert {r["member"]: r["result"] for r in done["revoke_results"]} == {
         "alice": "revoked", "bob": "no_certificate",
     }
-    assert (await db.execute(select(CertificateUser))).scalars().all() == []
+    kept = (await db.execute(select(CertificateUser))).scalars().all()
+    assert len(kept) == 1 and kept[0].revoked_at  # revoked, never deleted
     assert await _cert(db) is not None  # the certificate itself stays on
 
 

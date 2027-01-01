@@ -344,7 +344,7 @@ async def _apply(
     from src.services.courses.certifications import (
         are_course_assignments_passed,
         check_course_completion_and_create_certificate,
-        revoke_user_certificate,
+        flag_certificate_for_review,
     )
 
     if applied_by is None:
@@ -406,7 +406,7 @@ async def _apply(
     try:
         await check_course_completion_and_create_certificate(request, user_sub.user_id, ctx.course.id, db)  # type: ignore[arg-type]
         if not await are_course_assignments_passed(user_sub.user_id, ctx.course.id, db):  # type: ignore[arg-type]
-            await revoke_user_certificate(user_sub.user_id, ctx.course.id, db, reason="regraded_below_threshold")  # type: ignore[arg-type]
+            await flag_certificate_for_review(user_sub.user_id, ctx.course.id, db, reason="regraded_below_threshold")  # type: ignore[arg-type]
     except Exception:
         logger.warning("Certificate check after AI grading failed", exc_info=True)
     return computed

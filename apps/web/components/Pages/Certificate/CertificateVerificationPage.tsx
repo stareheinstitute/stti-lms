@@ -81,6 +81,7 @@ function CertificateVerificationPage({ certificateUuid }: { certificateUuid: str
       issuerName={org.name}
       issuedAt={record.certificate_user.created_at}
       verifyLink={getAbsoluteUriWithOrg(orgslug, `/certificates/${record.certificate_user.user_certification_uuid}/verify`)}
+      revoked={!!record.certificate_user.revoked_at}
       isOwner={!!holder.user_uuid && session?.data?.user?.user_uuid === holder.user_uuid}
       subject={
         <CertificateSubject title={t('certificate.page.earned_for_course')}>

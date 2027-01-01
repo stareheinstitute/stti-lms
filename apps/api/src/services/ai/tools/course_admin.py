@@ -147,18 +147,31 @@ async def _holders(ctx: ToolContext, certification_id: int) -> list[int]:
     return list(
         (
             await ctx.db_session.execute(
-                select(CertificateUser.user_id).where(CertificateUser.certification_id == certification_id)
+                select(CertificateUser.user_id).where(
+                    CertificateUser.certification_id == certification_id, CertificateUser.revoked_at.is_(None)
+                )
             )
         ).scalars().all()
     )
 
 
 async def _issued_count(ctx: ToolContext, certification_id: int) -> int:
+    """Certificates that are valid now; revoked ones are kept but no longer count."""
     return (
+        await ctx.db_session.execute(
+            select(func.count(CertificateUser.id)).where(
+                CertificateUser.certification_id == certification_id, CertificateUser.revoked_at.is_(None)
+            )
+        )
+    ).scalar_one()
+
+
+async def _has_any_certificate_row(ctx: ToolContext, certification_id: int) -> bool:
+    return bool((
         await ctx.db_session.execute(
             select(func.count(CertificateUser.id)).where(CertificateUser.certification_id == certification_id)
         )
-    ).scalar_one()
+    ).scalar_one())
 
 
 async def _creator_name(ctx: ToolContext, course: Course) -> str:
@@ -184,7 +197,7 @@ async def _certificate_view(ctx: ToolContext, course: Course, *, with_issued: bo
             raise
         return {"visible": False, "reason": str(e.detail)}
     url = await _settings_url(ctx, course, "certification")
-    if cert is None:
+    if cert is None or (cert.config or {}).get("disabled"):
         off: dict[str, Any] = {"enabled": False, "award_rule": AWARD_RULE}
         if url:
             off["settings_url"] = url
@@ -359,7 +372,7 @@ async def _set_course_certificate(ctx: ToolContext, p: SetCourseCertificateParam
 
     # ── turn off ──
     if p.enabled is False:
-        if cert is None:
+        if cert is None or (cert.config or {}).get("disabled"):
             return changed(f"Certificates were already off for '{course.name}'.", course=course_ref)
         issued = await _issued_count(ctx, cert.id)
         if issued and not p.revoke_issued:
@@ -379,7 +392,15 @@ async def _set_course_certificate(ctx: ToolContext, p: SetCourseCertificateParam
             )
             for user_id in await _holders(ctx, cert.id):
                 await revoke_user_certificate(user_id, course.id, ctx.db_session, reason="certification_disabled")
-        await delete_certification(ctx.request, cert.certification_uuid, ctx.user, ctx.db_session)
+        if await _has_any_certificate_row(ctx, cert.id):
+            # Certificates already awarded are permanent records: they are revoked (and kept),
+            # and the certification stays so their verification pages keep working.
+            await update_certification(
+                ctx.request, cert.certification_uuid,
+                CertificationUpdate(config={**(cert.config or {}), "disabled": True}), ctx.user, ctx.db_session,
+            )
+        else:
+            await delete_certification(ctx.request, cert.certification_uuid, ctx.user, ctx.db_session)
         tail = f" and revoked {issued} issued certificate(s)" if issued else ""
         return changed(
             f"Turned certificates off for '{course.name}'{tail}.",
@@ -416,8 +437,8 @@ async def _set_course_certificate(ctx: ToolContext, p: SetCourseCertificateParam
             ctx.request, CertificationCreate(course_id=course.id, config=config), ctx.user, ctx.db_session
         )
         parts.append("turned certificates on")
-    elif settings:
-        merged = dict(cert.config or {}) | settings
+    elif settings or (p.enabled is True and (cert.config or {}).get("disabled")):
+        merged = {**(cert.config or {}), "disabled": False} | settings
         if merged != (cert.config or {}):
             await update_certification(
                 ctx.request, cert.certification_uuid, CertificationUpdate(config=merged), ctx.user, ctx.db_session

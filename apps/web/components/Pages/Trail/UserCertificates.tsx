@@ -64,7 +64,7 @@ const UserCertificates: React.FC<UserCertificatesProps> = ({ orgslug }) => {
         href: getUriWithOrg(orgslug, `/certificates/${c.certificate_user.user_certification_uuid}/verify`),
         createdAt: c.certificate_user.created_at,
         subtitle: c.course?.name,
-        tag: t('certificate.kind_course'),
+        tag: c.certificate_user.revoked_at ? t('certificate.page.revoked') : t('certificate.kind_course'),
         certificate: {
           certificationName: config.certification_name || c.course?.name,
           certificationDescription: config.certification_description,

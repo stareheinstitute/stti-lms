@@ -372,13 +372,13 @@ async def test_accept_survives_a_certificate_error(
     assert result["ai_grade"]["status"] == "APPLIED"
 
 
-async def test_accept_below_threshold_revokes_certificate(
+async def test_accept_below_threshold_flags_certificate_for_review(
     db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai
 ):
     await _run(db, mock_request, admin_user, regular_user.id)
     revoke = AsyncMock()
     with patch("src.services.courses.certifications.are_course_assignments_passed", new=AsyncMock(return_value=False)), \
-         patch("src.services.courses.certifications.revoke_user_certificate", new=revoke):
+         patch("src.services.courses.certifications.flag_certificate_for_review", new=revoke):
         await svc.accept_ai_grade(mock_request, "assignment_test", regular_user.id, None, admin_user, db)
     revoke.assert_awaited_once()
 

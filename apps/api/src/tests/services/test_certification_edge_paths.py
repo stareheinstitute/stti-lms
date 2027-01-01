@@ -85,7 +85,7 @@ class TestRevokeTrackingFailure:
         assert revoked is True
         hooks.assert_not_awaited()
         remaining = (await db.execute(select(CertificateUser))).scalars().all()
-        assert remaining == []
+        assert [row.revoked_at is not None for row in remaining] == [True]
 
 
 class TestCompletionWithFailedAssignment:
