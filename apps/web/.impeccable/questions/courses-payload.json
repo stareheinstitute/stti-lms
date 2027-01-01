@@ -1,0 +1,65 @@
+{
+  "title": "How should the courses pages be laid out?",
+  "intro": "Same colours, fonts and icons in all three. The sketches show the learner catalogue; the course page and the dashboard list follow the same idea.",
+  "options": [
+    {
+      "id": "resume-first",
+      "kicker": "THE ROLL",
+      "label": "Resume first",
+      "thesis": "One large panel says what to do next; everything else is quieter.",
+      "palette": ["#ffffff", "#f8f8f8", "#0056d2", "#171717"],
+      "materials": ["one big Continue panel", "compact rows", "calm course grid"],
+      "viewport": "A wide panel with the current course, next lesson, progress and Continue. Other started courses sit beside it. Search and all courses below. Course page: title, progress and Start/Continue at the top, lessons straight under. Dashboard: drafts to finish on top, then one clean table.",
+      "case": "The fastest way back into a lesson: one click, no searching.",
+      "risk": "A learner who has started nothing needs a different top: it becomes plain browsing.",
+      "wireframe": {"cols": 12, "rows": 10, "regions": [
+        {"label": "Title + search", "x": 0, "y": 0, "w": 12, "h": 1},
+        {"label": "Continue: next lesson, progress, button", "x": 0, "y": 1, "w": 8, "h": 4, "accent": true},
+        {"label": "Other started courses", "x": 8, "y": 1, "w": 4, "h": 4},
+        {"label": "All courses: filters", "x": 0, "y": 5, "w": 12, "h": 1},
+        {"label": "Course", "x": 0, "y": 6, "w": 4, "h": 4},
+        {"label": "Course", "x": 4, "y": 6, "w": 4, "h": 4},
+        {"label": "Course", "x": 8, "y": 6, "w": 4, "h": 4}
+      ]}
+    },
+    {
+      "id": "two-columns",
+      "label": "My courses beside the catalogue",
+      "thesis": "Your courses stay in a side column while you browse the rest.",
+      "palette": ["#ffffff", "#f8f8f8", "#0056d2", "#171717"],
+      "materials": ["fixed side column", "progress rows", "two-wide course grid"],
+      "viewport": "Left: started courses with progress and Continue, staying in place on scroll. Right: search and the catalogue. On a phone, your courses come first. Course page: lessons in the main column, progress and Continue held in the side column. Dashboard: filters in the side column, table on the right.",
+      "case": "Both jobs are visible at once without switching tabs.",
+      "risk": "Busier than the other two, and the catalogue gets less width.",
+      "wireframe": {"cols": 12, "rows": 10, "regions": [
+        {"label": "My courses: progress + Continue", "x": 0, "y": 0, "w": 4, "h": 10, "accent": true},
+        {"label": "Search + filters", "x": 4, "y": 0, "w": 8, "h": 1},
+        {"label": "Course", "x": 4, "y": 1, "w": 4, "h": 4},
+        {"label": "Course", "x": 8, "y": 1, "w": 4, "h": 4},
+        {"label": "Course", "x": 4, "y": 5, "w": 4, "h": 4},
+        {"label": "Course", "x": 8, "y": 5, "w": 4, "h": 4}
+      ]}
+    },
+    {
+      "id": "one-list",
+      "label": "One simple list",
+      "thesis": "Every course is a row; the ones you started are at the top.",
+      "palette": ["#ffffff", "#f8f8f8", "#0056d2", "#171717"],
+      "materials": ["single column", "large rows with small image", "three filter pills"],
+      "viewport": "Title, search, then All / In progress / Completed. Rows with image, name, one line of text, progress and one button. Course page: one narrow column, Continue at the top, lessons as a plain list. Dashboard: the same rows with Draft/Published and Edit.",
+      "case": "The simplest of the three, and identical on phone and desktop.",
+      "risk": "Course images are small, so it feels less like a showcase.",
+      "wireframe": {"cols": 12, "rows": 10, "regions": [
+        {"label": "Title + search", "x": 2, "y": 0, "w": 8, "h": 1},
+        {"label": "All / In progress / Completed", "x": 2, "y": 1, "w": 8, "h": 1},
+        {"label": "Started course: progress + Continue", "x": 2, "y": 2, "w": 8, "h": 2, "accent": true},
+        {"label": "Started course", "x": 2, "y": 4, "w": 8, "h": 2},
+        {"label": "Course", "x": 2, "y": 6, "w": 8, "h": 2},
+        {"label": "Course", "x": 2, "y": 8, "w": 8, "h": 2}
+      ]}
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "buildPath": {"value": "code"},
+  "steer": true
+}

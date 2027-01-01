@@ -147,3 +147,105 @@ def test_openai_style_model_lists_are_read_from_data():
     payload = {"data": [{"id": "gpt-4o-mini"}, {"id": "gpt-4o"}, {"id": "gpt-4o"}]}
 
     assert providers.model_names_from("openai", payload) == ["gpt-4o", "gpt-4o-mini"]
+
+
+async def test_testing_a_model_reports_success_and_does_not_save_anything(db, org, admin_user, monkeypatch):
+    from pydantic_ai.models.test import TestModel
+
+    from src.services.ai.llm import connection_test
+
+    seen = {}
+
+    def fake_model(kind, key, base_url, name):
+        seen.update(kind=kind, key=key, name=name)
+        return TestModel(custom_output_text="OK")
+
+    monkeypatch.setattr(connection_test, "_single_model", fake_model)
+    async with _client(db, admin_user) as client:
+        created = await client.post(
+            f"/ai_model_settings/providers?org_id={org.id}",
+            json={"label": "OpenAI", "kind": "openai", "api_key": "sk-secret-abcd"},
+        )
+        tested = await client.post(
+            f"/ai_model_settings/test?org_id={org.id}",
+            json={"provider_id": created.json()["id"], "model": "gpt-4o-mini"},
+        )
+        saved = await client.get(f"/ai_model_settings?org_id={org.id}")
+
+    assert tested.json()["ok"] is True
+    assert tested.json()["reply"] == "OK"
+    assert seen == {"kind": "openai", "key": "sk-secret-abcd", "name": "gpt-4o-mini"}
+    assert saved.json()["primary_model"] is None
+
+
+async def test_a_failing_provider_comes_back_as_a_message_not_an_error(db, org, admin_user, monkeypatch):
+    from src.services.ai.llm import connection_test
+
+    def refuse(kind, key, base_url, name):
+        raise RuntimeError("401 invalid API key")
+
+    monkeypatch.setattr(connection_test, "_single_model", refuse)
+    async with _client(db, admin_user) as client:
+        created = await client.post(
+            f"/ai_model_settings/providers?org_id={org.id}",
+            json={"label": "OpenAI", "kind": "openai", "api_key": "sk-secret-abcd"},
+        )
+        tested = await client.post(
+            f"/ai_model_settings/test?org_id={org.id}",
+            json={"provider_id": created.json()["id"], "model": "gpt-4o-mini"},
+        )
+
+    assert tested.status_code == 200
+    assert tested.json()["ok"] is False
+    assert tested.json()["error"] == "401 invalid API key"
+    assert tested.json()["response"]["error_type"] == "RuntimeError"
+
+
+async def test_a_learner_cannot_run_the_test(db, org, regular_user):
+    async with _client(db, regular_user) as client:
+        tested = await client.post(f"/ai_model_settings/test?org_id={org.id}", json={"model": "x"})
+
+    assert tested.status_code == 403
+
+
+async def test_the_test_logs_and_returns_the_request_and_response_but_never_the_key(db, org, admin_user, monkeypatch, caplog):
+    import logging
+
+    from pydantic_ai.models.test import TestModel
+
+    from src.services.ai.llm import connection_test
+
+    monkeypatch.setattr(connection_test, "_single_model", lambda kind, key, base_url, name: TestModel(custom_output_text="OK sk-secret-abcd"))
+    async with _client(db, admin_user) as client:
+        created = await client.post(
+            f"/ai_model_settings/providers?org_id={org.id}",
+            json={"label": "OpenAI", "kind": "openai", "api_key": "sk-secret-abcd"},
+        )
+        with caplog.at_level(logging.INFO, logger=connection_test.logger.name):
+            tested = await client.post(
+                f"/ai_model_settings/test?org_id={org.id}",
+                json={"provider_id": created.json()["id"], "model": "gpt-4o-mini"},
+            )
+
+    body = tested.json()
+    assert body["request"]["prompt"] == "Reply with the single word: OK"
+    assert body["request"]["provider"]["kind"] == "openai"
+    assert body["response"]["messages"], "the model messages are returned"
+    assert "sk-secret-abcd" not in tested.text
+    assert "sk-secret-abcd" not in caplog.text
+    assert "gpt-4o-mini" in caplog.text
+
+
+async def test_a_provider_with_hundreds_of_models_such_as_openrouter_can_store_its_whole_list(db, org, admin_user):
+    models = [f"vendor/model-{n}" for n in range(450)]
+    async with _client(db, admin_user) as client:
+        created = await client.post(
+            f"/ai_model_settings/providers?org_id={org.id}",
+            json={"label": "OpenRouter", "kind": "openrouter", "api_key": "or-key-1234"},
+        )
+        updated = await client.patch(
+            f"/ai_model_settings/providers/{created.json()['id']}?org_id={org.id}", json={"models": models}
+        )
+
+    assert updated.status_code == 200
+    assert len(updated.json()["models"]) == 450

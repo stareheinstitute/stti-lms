@@ -73,17 +73,9 @@ def _google_profile(model_name: str) -> dict:
     return {**(google_model_profile(model_name) or {}), "google_supports_strict_tool_definition": False}
 
 
-def _effective_provider() -> tuple[str, Optional[str], Optional[str]]:
-    """(provider id, API key, base URL) AI runs on right now.
-
-    The provider an administrator picked in the panel wins; without one, the
-    server's configuration (``STTIHUB_AI_*``) applies, defaulting to Google.
-    """
-    from src.services.ai.llm.model_settings import active_settings
-
-    saved = active_settings().provider
-    if saved is not None:
-        return saved.kind, saved.api_key, saved.base_url
+def server_provider() -> tuple[str, Optional[str], Optional[str]]:
+    """(provider id, API key, base URL) from the server's configuration (``STTIHUB_AI_*``),
+    defaulting to Google. Ignores any provider saved in the admin panel."""
     cfg = get_sttihub_config().ai_config
     provider_id = (getattr(cfg, "provider", None) or "").strip().lower() or DEFAULT_PROVIDER
     api_key = getattr(cfg, "api_key", None)
@@ -91,6 +83,20 @@ def _effective_provider() -> tuple[str, Optional[str], Optional[str]]:
         # The google provider falls back to the legacy gemini_api_key so upgrades are seamless.
         api_key = getattr(cfg, "gemini_api_key", None)
     return provider_id, api_key, getattr(cfg, "base_url", None) or None  # treat "" as unset
+
+
+def _effective_provider() -> tuple[str, Optional[str], Optional[str]]:
+    """(provider id, API key, base URL) AI runs on right now.
+
+    The provider an administrator picked in the panel wins; without one, the
+    server's configuration applies.
+    """
+    from src.services.ai.llm.model_settings import active_settings
+
+    saved = active_settings().provider
+    if saved is not None:
+        return saved.kind, saved.api_key, saved.base_url
+    return server_provider()
 
 
 def _build_raw_model(model_name: str) -> Model:

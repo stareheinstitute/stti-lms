@@ -115,3 +115,24 @@ export function errorDetail(reply: { data?: unknown } | null | undefined, fallba
   const detail = (reply?.data as { detail?: unknown } | null | undefined)?.detail
   return typeof detail === 'string' ? detail : fallback
 }
+
+export interface ModelTestResult {
+  ok: boolean
+  model: string
+  reply?: string
+  milliseconds?: number
+  error?: string
+  /** What was sent: provider kind and address, model, prompt. Never the API key. */
+  request?: Record<string, unknown>
+  /** What came back: the model messages and token usage, or the provider's error, status and body. */
+  response?: Record<string, unknown>
+}
+
+/** Asks one tiny question on the draft provider and model; nothing is saved. */
+export async function testModel(orgId: number, body: { provider_id: number | null; model: string | null }, accessToken: string) {
+  const result = await fetch(
+    `${getAPIUrl()}ai_model_settings/test?org_id=${orgId}`,
+    RequestBodyWithAuthHeader('POST', body, null, accessToken)
+  )
+  return getResponseMetadata(result) as Promise<{ success: boolean; data: ModelTestResult | null; status: number }>
+}

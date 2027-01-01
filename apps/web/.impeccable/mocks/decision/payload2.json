@@ -1,0 +1,55 @@
+{
+  "title": "Choose the new dashboard layout",
+  "question": "A safer hand. All three lead with what is waiting for you, in the current colours and fonts, with doodle icons.",
+  "options": [
+    {
+      "id": "two-column",
+      "label": "Classic overview",
+      "kicker": "THE ROLL",
+      "thesis": "The familiar dashboard shape, cut to essentials: waiting list on the left, your courses and website on the right.",
+      "palette": ["#ffffff", "#f6f8fb", "#0f172a", "#0056d2"],
+      "materials": ["white panels", "hairlines"],
+      "viewport": "Title and New course button. Four small counts in one row. A wide Waiting for you list with one button per row. Beside it, recent courses and a compact website box with a small link.",
+      "risk": "The least distinctive of the three; its quality rests on spacing and type.",
+      "wireframe": {"cols": 12, "rows": 10, "regions": [
+        {"label": "title + New course", "x": 1, "y": 0, "w": 10, "h": 1},
+        {"label": "four small counts", "x": 1, "y": 1, "w": 10, "h": 1},
+        {"label": "Waiting for you", "x": 1, "y": 2, "w": 7, "h": 8, "accent": true},
+        {"label": "recent courses", "x": 8, "y": 2, "w": 3, "h": 5},
+        {"label": "website + small link", "x": 8, "y": 7, "w": 3, "h": 3}
+      ]}
+    },
+    {
+      "id": "split-triage",
+      "label": "Inbox split view",
+      "thesis": "Like a mail app: the waiting list on the left, the selected item's details and action on the right.",
+      "palette": ["#ffffff", "#f6f8fb", "#0f172a", "#0056d2"],
+      "materials": ["list and detail", "selected row tint"],
+      "viewport": "Counts in one line. A narrow list of waiting items with the first selected; the large pane shows who, what and when, with the open button. Courses and website sit below.",
+      "risk": "Most items still open another page to finish, so the large pane can feel thin. Phones show the list only.",
+      "wireframe": {"cols": 12, "rows": 10, "regions": [
+        {"label": "counts in one line", "x": 1, "y": 0, "w": 10, "h": 1},
+        {"label": "waiting list", "x": 1, "y": 1, "w": 4, "h": 7, "accent": true},
+        {"label": "selected item + action", "x": 5, "y": 1, "w": 6, "h": 7},
+        {"label": "courses | website", "x": 1, "y": 8, "w": 10, "h": 2}
+      ]}
+    },
+    {
+      "id": "checklist",
+      "label": "To-do list",
+      "thesis": "One centred checklist: tick items off as you clear them.",
+      "palette": ["#ffffff", "#f6f8fb", "#0f172a", "#0056d2"],
+      "materials": ["checkboxes", "single column"],
+      "viewport": "A single calm column: greeting line with how many are left, the checklist with open and done actions, then courses, website link and counts underneath.",
+      "risk": "Wide screens have a lot of empty space, and ticking only dismisses a notice; it does not do the work.",
+      "wireframe": {"cols": 12, "rows": 10, "regions": [
+        {"label": "3 left to do", "x": 3, "y": 0, "w": 6, "h": 2},
+        {"label": "checklist", "x": 3, "y": 2, "w": 6, "h": 5, "accent": true},
+        {"label": "courses", "x": 3, "y": 7, "w": 6, "h": 2},
+        {"label": "website link + counts", "x": 3, "y": 9, "w": 6, "h": 1}
+      ]}
+    }
+  ],
+  "reroll": true,
+  "steer": true
+}

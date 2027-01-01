@@ -28,7 +28,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.ai_providers import AiProvider
 from src.services.webhooks.crypto import decrypt_secret, encrypt_secret
 
-MAX_MODELS_PER_PROVIDER = 200
+MAX_MODELS_PER_PROVIDER = 2000
 MAX_PROVIDERS = 20
 REQUEST_TIMEOUT_SECONDS = 15
 _SLUG = re.compile(r"[^a-z0-9]+")

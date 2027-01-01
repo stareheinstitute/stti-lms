@@ -9,7 +9,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.events.database import get_db_session
 from src.security.auth import get_authenticated_user
 from src.security.org_auth import is_org_admin, require_org_membership
-from src.services.ai.llm import catalog, model_settings, providers
+from src.services.ai.llm import catalog, connection_test, model_settings, providers
 from src.services.ai.quota import DEFAULT_DAILY_LIMIT, DEFAULT_USER_DAILY_LIMIT
 
 router = APIRouter()
@@ -24,12 +24,18 @@ class ModelSettingsBody(BaseModel):
     provider_id: Optional[int] = None
 
 
+class TestBody(BaseModel):
+    # The draft choice on screen; nothing is saved by testing it.
+    provider_id: Optional[int] = None
+    model: Optional[str] = Field(default=None, max_length=200)
+
+
 class ProviderCreateBody(BaseModel):
     label: str = Field(min_length=1, max_length=80)
     kind: str = Field(max_length=24)
     base_url: Optional[str] = Field(default=None, max_length=500)
     api_key: Optional[str] = Field(default=None, max_length=500)
-    models: list[str] = Field(default_factory=list, max_length=200)
+    models: list[str] = Field(default_factory=list, max_length=2000)
 
 
 class ProviderUpdateBody(BaseModel):
@@ -37,7 +43,7 @@ class ProviderUpdateBody(BaseModel):
     base_url: Optional[str] = Field(default=None, max_length=500)
     # Omit to keep the stored key.
     api_key: Optional[str] = Field(default=None, max_length=500)
-    models: Optional[list[str]] = Field(default=None, max_length=200)
+    models: Optional[list[str]] = Field(default=None, max_length=2000)
 
 
 async def _require_admin(db: AsyncSession, user_id: int, org_id: int) -> None:
@@ -144,3 +150,19 @@ async def api_provider_models(
 ):
     await _require_admin(db, user.id, org_id)
     return {"models": await providers.fetch_models(await providers.get_provider(db, provider_id))}
+
+
+@router.post("/test", summary="Ask one tiny question on a provider and model, without saving anything")
+async def api_test(
+    org_id: int, body: TestBody,
+    user=Depends(get_authenticated_user), db: AsyncSession = Depends(get_db_session),
+):
+    await _require_admin(db, user.id, org_id)
+    model = (body.model or "").strip()
+    if not model and body.provider_id is None:
+        from src.services.ai.llm.tiers import model_for_tier
+
+        model = model_for_tier("standard")
+    if not model:
+        raise HTTPException(status_code=422, detail="Choose a model to test")
+    return await connection_test.run_test(db, body.provider_id, model, requested_by=user.id)
